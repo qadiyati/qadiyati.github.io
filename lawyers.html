@@ -69,7 +69,8 @@ main{padding:22px 0 50px}
 .lcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;cursor:pointer;align-content:start}
 .lcard:hover{border-color:var(--ink)}
 .who{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}
-.av{width:54px;height:54px;border-radius:14px;background:var(--deep);color:#f6f4ef;display:grid;place-items:center;font-size:22px;font-weight:700}
+.av{width:54px;height:54px;border-radius:14px;background:var(--deep);color:#f6f4ef;display:grid;place-items:center;font-size:22px;font-weight:700;object-fit:cover}
+.av.big{width:76px;height:76px;border-radius:18px;font-size:30px}.ologo{width:26px;height:26px;border-radius:7px;object-fit:cover;vertical-align:middle;margin-inline-end:6px}
 .who h3{margin:0;font-size:18px;line-height:1.3}.who .sub{font-size:14px;color:var(--mute)}
 .ver{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok2);border-radius:99px;padding:2px 9px;margin-top:3px}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:13px;background:var(--soft);border-radius:99px;padding:3px 10px}
@@ -127,6 +128,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const intl = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith("964")) s=s.slice(3); if(s.startsWith("0")) s=s.slice(1); return "964"+s; };
 const local0 = p => "0"+intl(p).slice(3);
+const av = (l,big) => l.avatar_url?`<img class="av${big?" big":""}" src="${esc(l.avatar_url)}" alt="صورة ${esc(l.name)}" loading="lazy">`:`<div class="av${big?" big":""}">${esc(initial(l.name))}</div>`;
 const initial = n => String(n||"؟").replace(/^(المحامي|المحامية|الأستاذ|الأستاذة|المحامي\/ة)\s*/,"").trim().charAt(0) || "؟";
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let L = [], spec = "";
@@ -139,7 +141,7 @@ chips();
 
 function card(l){
   return `<article class="lcard" tabindex="0" data-id="${esc(l.id)}">
-    <div class="who"><div class="av">${esc(initial(l.name))}</div><div><h3>${esc(l.name)}</h3><div class="sub">${esc(l.governorate||"")}${l.area?" · "+esc(l.area):""}</div><span class="ver">✓ محامي موثّق</span></div></div>
+    <div class="who">${av(l)}<div><h3>${esc(l.name)}</h3><div class="sub">${esc(l.governorate||"")}${l.area?" · "+esc(l.area):""}</div><span class="ver">✓ محامي موثّق</span></div></div>
     ${(l.specialties||[]).length?`<div class="tags">${l.specialties.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`:""}
     ${l.bio?`<p class="bio">${esc(l.bio)}</p>`:""}
     <div class="acts"><a class="btn call" href="tel:+${intl(l.phone)}" data-log="call" data-lid="${esc(l.id)}"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>اتصال</a>
@@ -160,15 +162,15 @@ function openLawyer(id){
   log(id,"view");
   if(location.hash!=="#l-"+id) history.replaceState(null,"","#l-"+id);
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
-    <div class="who"><div class="av">${esc(initial(l.name))}</div><div><h3 style="font-size:22px">${esc(l.name)}</h3><span class="ver">✓ محامي موثّق برقم النقابة</span></div></div>
+    <div class="who" style="grid-template-columns:76px 1fr">${av(l,1)}<div><h3 style="font-size:22px">${esc(l.name)}</h3><span class="ver">✓ محامي موثّق برقم النقابة</span></div></div>
     ${(l.specialties||[]).length?`<div class="tags">${l.specialties.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`:""}
     ${l.bio?`<p style="margin:0;white-space:pre-wrap">${esc(l.bio)}</p>`:""}
     <dl class="dl"><dt>المحافظة</dt><dd>${esc(l.governorate||"—")}${l.area?" · "+esc(l.area):""}</dd>
-      ${l.office_name?`<dt>المكتب</dt><dd>${esc(l.office_name)}</dd>`:""}
+      ${l.office_name?`<dt>المكتب</dt><dd>${l.office_logo?`<img class="ologo" src="${esc(l.office_logo)}" alt="">`:""}${esc(l.office_name)}</dd>`:""}
       ${l.office?`<dt>العنوان</dt><dd>${esc(l.office)}</dd>`:""}
       <dt>الهاتف</dt><dd dir="ltr" style="text-align:right">${esc(local0(l.phone))}</dd></dl>
     <div class="acts"><a class="btn call" href="tel:+${intl(l.phone)}" data-log="call" data-lid="${esc(l.id)}">اتصال</a><a class="btn wa" href="${esc(waLink(l))}" target="_blank" rel="noopener" data-log="whatsapp" data-lid="${esc(l.id)}">واتساب</a><button class="btn msg" data-chat="${esc(l.id)}">مراسلة المحامي</button></div>
-    ${l.office_id?`<button class="btn" data-chatoff="${esc(l.office_id)}" data-oname="${esc(l.office_name)}" style="width:100%">🏢 مراسلة ${esc(l.office_name)}</button>`:""}
+    ${l.office_id?`<button class="btn" data-chatoff="${esc(l.office_id)}" data-oname="${esc(l.office_name)}" style="width:100%">${l.office_logo?`<img class="ologo" src="${esc(l.office_logo)}" alt="">`:"🏢 "}مراسلة ${esc(l.office_name)}</button>`:""}
     <p class="note">لما تتصل، عرّف عن نفسك واشرح مشكلتك باختصار. الاتفاق على الأتعاب يكون بينك وبين المحامي مباشرة.</p>`;
   $("#modal").classList.remove("hidden");
 }

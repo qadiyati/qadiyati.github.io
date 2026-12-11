@@ -209,6 +209,9 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
 .bub small{display:block;font-size:11px;opacity:.6;margin-top:2px}
 .bub.me{align-self:flex-start;background:var(--ink);color:var(--bg);border-end-start-radius:4px}.bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
 .send{display:flex;gap:8px}.send textarea{flex:1;resize:none;min-height:48px;max-height:120px}
+.avrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avbig{width:84px;height:84px;border-radius:20px;object-fit:cover;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:32px;font-weight:700;flex:none}
+.avsm{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-inline-end:4px}
 .subbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;margin-bottom:14px;font-weight:500;font-size:15px}
 .subbar .btn{min-height:38px;padding:6px 14px}
 .subbar.info{background:var(--soft)}.subbar.warn{background:var(--warn2);color:var(--warn)}.subbar.end{background:var(--acc2);color:var(--acc);border:1px solid #8a2a3544}
@@ -316,7 +319,7 @@ const DB = {
     ls.set(LKEY,d);
   },
   async saveProfile(p){
-    if(LIVE){ const row={user_id:S.user.id,full_name:p.full_name||null,bar_no:p.bar_no||null,phone:p.phone||null,governorate:p.governorate||null,office:p.office||null,area:p.area||null,bio:p.bio||null,listed:!!p.listed,specialties:p.specialties||[],updated_at:new Date().toISOString()}; const {error}=await sb.from("profiles").upsert(row); if(error) throw error; return; }
+    if(LIVE){ const row={user_id:S.user.id,avatar_url:p.avatar_url||null,full_name:p.full_name||null,bar_no:p.bar_no||null,phone:p.phone||null,governorate:p.governorate||null,office:p.office||null,area:p.area||null,bio:p.bio||null,listed:!!p.listed,specialties:p.specialties||[],updated_at:new Date().toISOString()}; const {error}=await sb.from("profiles").upsert(row); if(error) throw error; return; }
     const d=local(); d.profile=p; ls.set(LKEY,d);
   }
 };
@@ -393,7 +396,7 @@ function go(v){
 function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
 function bar(){
   const h=subBar(); if(h) $("#view").insertAdjacentHTML("afterbegin",h);
-  if(S.office && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">🏢 ${esc(S.office.name)}</button></div>`); }
+  if(S.office && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">${S.office.logo_url?`<img class="avsm" src="${esc(S.office.logo_url)}" alt="">`:"🏢 "}${esc(S.office.name)}</button></div>`); }
 }
 function badge(){ const n=pending().length; const d=$("#dotToday"); d.textContent=n; d.classList.toggle("hidden",!n); }
 
@@ -510,6 +513,29 @@ function viewOffice(){
   <div class="sec"><h3>مواعيد المكتب خلال 7 أيام</h3></div>
   <div class="hl">${wk.length?wk.map(h=>hRow(h).replace('<div class="sub">','<div class="sub"><b style="display:inline;color:var(--acc)">'+esc(memberName(caseOf(h.case_id)?.user_id))+'</b> · ')).join(""):`<div class="empty">ماكو مواعيد</div>`}</div>`;
 }
+
+/* ===== الصور ===== */
+function avatarHtml(url,name,cls){ return url?`<img class="${cls}" src="${esc(url)}" alt="">`:`<div class="${cls}">${esc(String(name||"؟").replace(/^(المحامي|المحامية)\s*/,"").charAt(0)||"؟")}</div>`; }
+function squareJpeg(file,size=400){ return new Promise((ok,no)=>{ const img=new Image(), u=URL.createObjectURL(file);
+  img.onload=()=>{ const m=Math.min(img.width,img.height), c=document.createElement("canvas"); c.width=c.height=size; const x=c.getContext("2d");
+    x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size); URL.revokeObjectURL(u); c.toBlob(b=>b?ok(b):no(new Error("تعذر قراءة الصورة")),"image/jpeg",.85); };
+  img.onerror=()=>no(new Error("الملف مو صورة")); img.src=u; }); }
+async function uploadImg(path,blob){
+  if(!LIVE) return await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(blob); });
+  const {error}=await sb.storage.from("avatars").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"86400"});
+  if(error) throw error; return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+}
+async function onAvatar(file){
+  try{ toast("جارِ رفع الصورة…"); const b=await squareJpeg(file); const url=await uploadImg(S.user.id+"/avatar-"+Date.now()+".jpg",b);
+    S.profile={...S.profile,avatar_url:url}; await DB.saveProfile(S.profile); toast("تم حفظ الصورة ✓"); viewSettings(); bar(); }
+  catch(e){ toast(/bucket|policy|row-level/i.test(e.message||"")?"ميزة الصور بعدها ما تفعّلت (photos.sql)":"ما انرفعت: "+(e.message||e)); }
+}
+async function onLogo(file){
+  try{ toast("جارِ رفع الشعار…"); const b=await squareJpeg(file); const url=await uploadImg("offices/"+S.office.id+"/logo-"+Date.now()+".jpg",b);
+    const {error}=await sb.rpc("office_set_logo",{p_url:url}); if(error) throw error; toast("تم حفظ الشعار ✓"); await reloadAll(); }
+  catch(e){ toast(/bucket|policy|row-level|office_set_logo/i.test(e.message||"")?"ميزة الصور بعدها ما تفعّلت (photos.sql)":"ما انرفع: "+(e.message||e)); }
+}
+document.addEventListener("change",e=>{ if(e.target.id==="avIn"&&e.target.files[0]) onAvatar(e.target.files[0]); if(e.target.id==="logoIn"&&e.target.files[0]) onLogo(e.target.files[0]); });
 
 /* ===== الاشتراك ===== */
 function subInfo(){
@@ -861,6 +887,8 @@ function viewSettings(){
   $("#view").innerHTML=`<div class="head"><h1>حسابي</h1>${LIVE?(S.verified?'<span class="chip ok">محامي موثّق ✓</span>':'<span class="chip warn">بانتظار التوثيق</span>'):""}</div>
   ${LIVE&&!S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">اكتب رقم هوية النقابة واحفظ، وفريق «قضيتي» يتأكد منه ويوثّق حسابك.</p>':""}
   <form class="card fg" id="pf" style="max-width:760px">
+    <div class="full avrow">${avatarHtml(p.avatar_url,p.full_name,"avbig")}<div style="display:grid;gap:6px"><b>صورتك الشخصية</b><span class="sm mute">تظهر بدليل المحامين. صورة واضحة ورسمية تزيد ثقة الناس.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="min-height:40px">${p.avatar_url?"تغيير الصورة":"إضافة صورة"}<input type="file" accept="image/*" id="avIn" hidden></label>${p.avatar_url?'<button type="button" class="btn line" data-avdel style="min-height:40px">حذف</button>':""}</div></div></div>
     <div class="full"><label for="p_name">الاسم كما يظهر برسائل الموكلين</label><input id="p_name" value="${esc(p.full_name)}" placeholder="المحامي ..."></div>
     <div><label for="p_bar">رقم هوية النقابة</label><input id="p_bar" dir="ltr" value="${esc(p.bar_no)}"></div>
     <div><label for="p_phone">رقم الهاتف</label><input id="p_phone" dir="ltr" inputmode="tel" value="${esc(p.phone)}"></div>
@@ -915,6 +943,7 @@ function officeCard(){
     <div class="tools" style="margin:0"><input id="o_name" placeholder="اسم المكتب، مثال: مكتب العدالة للمحاماة"><button class="btn acc" data-oact="create">سوّي مكتب</button></div>
     <div class="tools" style="margin:0"><input id="o_code" dir="ltr" placeholder="رمز دعوة من مكتب"><button class="btn ghost" data-oact="join">انضم لمكتب</button></div></div>`;
   if(o.role==="manager") return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px"><h3 style="margin:0">🏢 ${esc(o.name)} <span class="chip">إنت المدير</span></h3>
+    <div class="avrow">${avatarHtml(o.logo_url,o.name,"avbig")}<div style="display:grid;gap:6px"><b>شعار المكتب</b><span class="sm mute">يظهر بالدليل جنب اسم المكتب</span><label class="btn ghost" style="min-height:40px;justify-self:start">${o.logo_url?"تغيير الشعار":"إضافة شعار"}<input type="file" accept="image/*" id="logoIn" hidden></label></div></div>
     <div class="sm mute">${(o.members||[]).length} محامي · إدارة المكتب من صفحة «المكتب»</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="invite">+ دعوة محامي</button><button class="btn ghost" data-v2="office">صفحة المكتب</button>${(o.members||[]).length<=1?`<button class="btn danger" data-oact="leave">حذف المكتب</button>`:""}</div></div>`;
   return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px"><h3 style="margin:0">🏢 ${esc(o.name)}</h3>
@@ -946,9 +975,10 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); })
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-conv]"); if(!t) return;
+  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-conv],[data-avdel]"); if(!t) return;
   const d=t.dataset;
   if(t.dataset.copytxt) return copy(t.dataset.copytxt);
+  if(t.dataset.avdel!==undefined){ S.profile={...S.profile,avatar_url:null}; try{ await DB.saveProfile(S.profile); toast("انحذفت الصورة"); }catch(err){ toast("ما انحفظ"); } return viewSettings(); }
   if(t.dataset.conv) return openConv(t.dataset.conv);
   if(d.ws){ if(d.ws!==S.ws) setWS(d.ws); return; }
   if(d.v2) return go(d.v2);

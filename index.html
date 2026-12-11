@@ -644,7 +644,7 @@ function viewSettings(){
   </div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">نصّب «قضيتي» على موبايلك</h3>
     <p class="sm mute" style="margin:0">أندرويد (Chrome): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ويصير عندك أيقونة مثل أي تطبيق.</p></div>
-  <p class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</p>`;
+  <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل خروج</button></div>`;
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value.trim(),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; $("#who").textContent=n.full_name||S.user.email; toast("تم الحفظ"); }catch(err){ toast("ما انحفظ: "+(err.message||err)); } };
 }
@@ -697,6 +697,7 @@ document.addEventListener("click",async e=>{
     case "editC": return caseForm(caseOf(S.caseId));
     case "notify": return notifyClient(S.caseId);
     case "csv": return exportCsv();
+    case "logout": await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); return showAuth();
     case "perm": try{ const r=await Notification.requestPermission(); if(r==="granted"){ toast("تفعّلت التنبيهات"); scheduleAlerts(); } else toast("ما انسمح بالتنبيهات"); }catch(err){ toast("المتصفح ما سمح"); } return viewSettings();
     case "reset": if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } ls.set(LKEY,{cases:[],hearings:[],updates:[],profile:S.profile}); Object.assign(S,local()); toast("انمسحت بيانات التجربة"); return go("today");
   }

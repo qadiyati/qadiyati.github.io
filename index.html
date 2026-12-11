@@ -108,6 +108,7 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
     <button class="nav" data-v="today"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h3"/></svg><span>اليوم</span><b class="dot hidden" id="dotToday"></b></button>
     <button class="nav" data-v="cases"><svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>القضايا</span></button>
     <button class="nav" data-v="agenda"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>المواعيد</span></button>
+    <button class="nav" data-v="messages"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>الرسائل</span><b class="dot hidden" id="dotMsg"></b></button>
     <button class="nav hidden" data-v="office" id="navOffice"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg><span>المكتب</span></button>
     <button class="nav" data-v="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button>
     <div class="sp"></div>
@@ -199,6 +200,15 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
 .ws button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
 .otab{width:100%;border-collapse:collapse}.otab th{font-size:13px;color:var(--mute);font-weight:500;text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}.otab td{padding:10px 6px;border-bottom:1px solid var(--line)}.otab tr:last-child td{border:0}.otab tr.on td{background:var(--soft)}.otab .n{font-weight:700;white-space:nowrap}
 @media(max-width:700px){.otab thead{display:none}.otab tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.otab td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.otab td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.otab td:empty{display:none}}
+.convs{display:grid;gap:8px}.conv{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;text-align:start;width:100%}
+.conv:hover{border-color:var(--ink)}.conv .av{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:700;grid-row:span 2}
+.conv .t{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.conv .n{background:var(--acc);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
+.chat{display:grid;grid-template-rows:auto 1fr auto;height:calc(100vh - 210px);min-height:380px;gap:10px}
+.msgs{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:16px}
+.bub{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+.bub small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.bub.me{align-self:flex-start;background:var(--ink);color:var(--bg);border-end-start-radius:4px}.bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
+.send{display:flex;gap:8px}.send textarea{flex:1;resize:none;min-height:48px;max-height:120px}
 .subbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;margin-bottom:14px;font-weight:500;font-size:15px}
 .subbar .btn{min-height:38px;padding:6px 14px}
 .subbar.info{background:var(--soft)}.subbar.warn{background:var(--warn2);color:var(--warn)}.subbar.end{background:var(--acc2);color:var(--acc);border:1px solid #8a2a3544}
@@ -228,6 +238,8 @@ const RESULTS = ["تأجيل","حجز للحكم","صدور حكم","إحالة 
 const PRICES = {monthly:5000, yearly:25000, office_monthly:15000, office_yearly:100000};
 const SUPPORT_PHONE = "07812236822"; // رقم الاشتراك
 const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
+const GOVS = ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
+const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور"];
 const COURTS = ["محكمة الأحوال الشخصية","محكمة البداءة","محكمة الجنح","محكمة الجنايات","محكمة التحقيق","محكمة العمل","محكمة الاستئناف","محكمة التمييز"];
 
 const $ = s => document.querySelector(s);
@@ -304,7 +316,7 @@ const DB = {
     ls.set(LKEY,d);
   },
   async saveProfile(p){
-    if(LIVE){ const row={user_id:S.user.id,full_name:p.full_name||null,bar_no:p.bar_no||null,phone:p.phone||null,governorate:p.governorate||null,office:p.office||null,updated_at:new Date().toISOString()}; const {error}=await sb.from("profiles").upsert(row); if(error) throw error; return; }
+    if(LIVE){ const row={user_id:S.user.id,full_name:p.full_name||null,bar_no:p.bar_no||null,phone:p.phone||null,governorate:p.governorate||null,office:p.office||null,area:p.area||null,bio:p.bio||null,listed:!!p.listed,specialties:p.specialties||[],updated_at:new Date().toISOString()}; const {error}=await sb.from("profiles").upsert(row); if(error) throw error; return; }
     const d=local(); d.profile=p; ls.set(LKEY,d);
   }
 };
@@ -361,7 +373,7 @@ async function boot(){
   S.user=await DB.session();
   if(!S.user) return showAuth();
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+(e.message||e)); }
-  await loadOffice();
+  await loadOffice(); try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
@@ -373,7 +385,7 @@ async function boot(){
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
 function go(v){
-  S.view=v; S.caseId=null;
+  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   VIEWS[v](); bar(); badge(); window.scrollTo(0,0);
@@ -381,7 +393,7 @@ function go(v){
 function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
 function bar(){
   const h=subBar(); if(h) $("#view").insertAdjacentHTML("afterbegin",h);
-  if(S.office && S.view!=="office"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">🏢 ${esc(S.office.name)}</button></div>`); }
+  if(S.office && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">🏢 ${esc(S.office.name)}</button></div>`); }
 }
 function badge(){ const n=pending().length; const d=$("#dotToday"); d.textContent=n; d.classList.toggle("hidden",!n); }
 
@@ -418,6 +430,53 @@ function transferModal(caseId){
   <div class="mute sm">${esc(c.title)} · حالياً ويه ${esc(memberName(c.user_id))}</div>
   ${others.length?`<div style="display:grid;gap:8px">${others.map(m=>`<button class="btn ghost" data-otr="${esc(m.user_id)}" style="justify-content:space-between"><span>${esc(m.name)}</span><span class="sm mute">${m.role==="manager"?"المدير":"محامي"}</span></button>`).join("")}</div><p class="sm mute" style="margin:0">القضية ومواعيدها وتحديثاتها ودفعاتها تنتقل كلها.</p>`:`<p class="mute">ماكو محامين ثانين بالمكتب. ادعِ محامي أولاً.</p>`}`);
 }
+
+/* ===== الرسائل ===== */
+S.convs=[]; let chChan=null, cvChan=null;
+const fT=d=>new Date(d).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+async function loadConvs(){
+  if(!LIVE) return;
+  const {data,error}=await sb.from("conversations").select("*").order("last_at",{ascending:false});
+  if(error){ S.convErr=error.message; return; }
+  S.convs=(data||[]).filter(c=>c.client_id!==S.user.id); msgBadge();
+}
+function msgBadge(){ const n=S.convs.reduce((t,c)=>t+(+c.lawyer_unread||0),0), d=$("#dotMsg"); d.textContent=n; d.classList.toggle("hidden",!n); }
+function listenConvs(){
+  if(!LIVE || cvChan) return;
+  cvChan=sb.channel("convs").on("postgres_changes",{event:"*",schema:"public",table:"conversations"},async()=>{ await loadConvs(); if(S.view==="messages"&&!S.chatId) viewMessages(); }).subscribe();
+  setInterval(async()=>{ if(document.visibilityState==="visible"){ await loadConvs(); if(S.view==="messages"&&!S.chatId) viewMessages(); } },30000);
+}
+function viewMessages(){
+  S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; }
+  if(!LIVE){ $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1></div><div class="empty"><b>المراسلة تشتغل بعد الربط</b>الناس يراسلونك من دليل المحامين</div>`; return; }
+  const list=S.convs;
+  $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1><span class="sm mute">من دليل المحامين</span></div>
+  ${S.convErr&&!list.length?`<div class="empty"><b>المراسلة بعدها ما تفعّلت</b>شغّل chat.sql بـ Supabase</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.office_id&&S.office?` <span class="chip" style="font-weight:500">🏢 للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
+  :`<div class="empty"><b>ما عندك رسائل بعد</b>لما تظهر بدليل المحامين، الناس يكدرون يراسلونك من هناك</div>`}`;
+}
+async function openConv(id){
+  const c=S.convs.find(x=>x.id===id); if(!c) return;
+  S.chatId=id; window.scrollTo(0,0);
+  const tel=c.client_phone?String(c.client_phone).replace(/\D/g,""):"";
+  $("#view").innerHTML=`<div class="chat"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2>${c.client_phone?`<div class="sm mute" dir="ltr" style="text-align:right">${esc(c.client_phone)}</div>`:""}</div>
+    ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}</div>
+    <div class="msgs" id="msgs"><div class="mute sm">جارِ التحميل…</div></div>
+    <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;
+  const {data}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
+  seenM.clear(); (data||[]).forEach(m=>seenM.add(m.id));
+  $("#msgs").innerHTML=(data||[]).map(bub).join("")||'<div class="mute sm">ماكو رسائل</div>'; $("#msgs").scrollTop=1e9;
+  sb.rpc("mark_read",{p_conv:id}).then(()=>{ c.lawyer_unread=0; msgBadge(); });
+  if(chChan) sb.removeChannel(chChan);
+  chChan=sb.channel("m-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(S.chatId!==id) return; addM(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
+  $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
+    const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:false,sender:S.user.id}).select().single();
+    if(error){ $("#mt").value=t; toast("ما انرسلت: "+error.message); } else addM(m); };
+  $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
+}
+const seenM=new Set();
+const bub=m=>`<div class="bub ${m.from_client?"them":"me"}">${esc(m.body)}<small>${fT(m.created_at)}</small></div>`;
+function addM(m){ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bub(m)); $("#msgs").scrollTop=1e9; }
 
 /* ===== صفحة المكتب (للمدير) ===== */
 function viewOffice(){
@@ -805,13 +864,18 @@ function viewSettings(){
     <div class="full"><label for="p_name">الاسم كما يظهر برسائل الموكلين</label><input id="p_name" value="${esc(p.full_name)}" placeholder="المحامي ..."></div>
     <div><label for="p_bar">رقم هوية النقابة</label><input id="p_bar" dir="ltr" value="${esc(p.bar_no)}"></div>
     <div><label for="p_phone">رقم الهاتف</label><input id="p_phone" dir="ltr" inputmode="tel" value="${esc(p.phone)}"></div>
-    <div><label for="p_gov">المحافظة</label><input id="p_gov" value="${esc(p.governorate)}"></div>
-    <div><label for="p_office">عنوان المكتب</label><input id="p_office" value="${esc(p.office)}"></div>
+    <div><label for="p_gov">المحافظة</label><select id="p_gov"><option value="">اختار</option>${GOVS.map(g=>`<option ${p.governorate===g?"selected":""}>${g}</option>`).join("")}</select></div>
+    <div><label for="p_area">المنطقة</label><input id="p_area" value="${esc(p.area)}" placeholder="مثال: الكرادة"></div>
+    <div class="full"><label for="p_office">عنوان المكتب</label><input id="p_office" value="${esc(p.office)}"></div>
+    <div class="full"><label>اختصاصاتك</label><div class="qchips" id="p_specs">${SPECS.map(x=>`<button type="button" class="${(p.specialties||[]).includes(x)?"on":""}">${x}</button>`).join("")}</div></div>
+    <div class="full"><label for="p_bio">نبذة عنك (تظهر بالدليل)</label><textarea id="p_bio" rows="3" maxlength="400" placeholder="مثال: محامي منذ 2012، متخصص بقضايا الأحوال الشخصية والعقارات…">${esc(p.bio)}</textarea></div>
+    <label class="full" style="display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--ink);font-size:16px;background:var(--soft);padding:12px;border-radius:12px;margin:0"><input type="checkbox" id="p_listed" ${p.listed?"checked":""} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> <span><b>اظهرني بدليل المحامين</b><br><span class="sm mute">الناس يلكوك حسب محافظتك واختصاصك ويتصلون بيك مباشرة</span></span></label>
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <div><h3 style="margin:0 0 4px">الاشتراك</h3>${si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهي</span>':si.trial?`<span class="chip warn">تجربة مجانية · باقي ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال لغاية ${fShort(si.ends)}</span>`}</div>
     ${si.owner?"":`<button class="btn ghost" data-act="paywall">الأسعار والاشتراك</button>`}</div>`}
+  <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px" id="dirCard"><h3 style="margin:0">دليل المحامين</h3><div class="sm mute" id="dirTxt">${LIVE?"جارِ التحقق…":"الدليل يشتغل بعد الربط بقاعدة البيانات."}</div></div>
   ${officeCard()}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
@@ -827,8 +891,21 @@ function viewSettings(){
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">نصّب «قضيتي» على موبايلك</h3>
     <p class="sm mute" style="margin:0">أندرويد (Chrome): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ويصير عندك أيقونة مثل أي تطبيق.</p></div>
   <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل خروج</button></div>`;
-  $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value.trim(),office:$("#p_office").value.trim()};
-    try{ await DB.saveProfile(n); S.profile=n; $("#who").textContent=n.full_name||S.user.email; toast("تم الحفظ"); }catch(err){ toast("ما انحفظ: "+(err.message||err)); } };
+  $("#p_specs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
+  if(LIVE) dirStats();
+  $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
+    try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("ما انحفظ: "+(err.message||err)); } };
+}
+async function dirStats(){
+  const {data,error}=await sb.rpc("my_contact_stats"); const el=$("#dirTxt"); if(!el) return;
+  if(error){ el.textContent="الدليل بعده ما تفعّل (directory.sql)."; return; }
+  const p=S.profile, link=location.origin+location.pathname.replace(/index\.html$/,"")+"lawyers.html#l-"+S.user.id;
+  const why=[]; if(!p.listed) why.push("فعّل «اظهرني بدليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); if(!subInfo().active) why.push("اشتراكك منتهي");
+  el.innerHTML=data.listed?`<span class="chip ok">ظاهر بالدليل ✓</span>
+    <div class="stats" style="margin:10px 0 4px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${data.calls_30d}</b><span>اتصال</span></div><div class="stat"><b>${data.whatsapp_30d}</b><span>رسالة واتساب</span></div><div class="stat"><b>${data.views_30d}</b><span>شاف ملفك</span></div></div>
+    <div class="sm mute">خلال آخر 30 يوم · المجموع الكلي ${data.total} تواصل</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">شوف صفحتك بالدليل</a><button class="btn line" data-copytxt="${esc(link)}">نسخ رابط صفحتك</button></div>`
+   :`<span class="chip warn">مو ظاهر بالدليل</span><div class="sm" style="margin-top:6px">حتى تظهر:</div><ul class="sm" style="margin:4px 0 0;padding-inline-start:20px">${(why.length?why:["لحظات ويظهر ملفك"]).map(w=>`<li>${w}</li>`).join("")}</ul>`;
 }
 function officeCard(){
   const o=S.office;
@@ -851,7 +928,7 @@ function exportCsv(){
   try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="qadiyati-"+dayKey(Date.now())+".csv"; document.body.appendChild(a); a.click(); a.remove(); toast("تم التنزيل"); }catch(e){ copy(csv); }
 }
 
-const VIEWS={today:viewToday,cases:viewCases,agenda:viewAgenda,office:viewOffice,settings:viewSettings};
+const VIEWS={today:viewToday,cases:viewCases,agenda:viewAgenda,messages:viewMessages,office:viewOffice,settings:viewSettings};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }
 
 /* ===== الأحداث ===== */
@@ -869,8 +946,10 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); })
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2]"); if(!t) return;
+  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-conv]"); if(!t) return;
   const d=t.dataset;
+  if(t.dataset.copytxt) return copy(t.dataset.copytxt);
+  if(t.dataset.conv) return openConv(t.dataset.conv);
   if(d.ws){ if(d.ws!==S.ws) setWS(d.ws); return; }
   if(d.v2) return go(d.v2);
   if(d.omem!==undefined){ S.omember=d.omem||null; return viewOffice(); }

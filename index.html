@@ -108,6 +108,7 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
     <button class="nav" data-v="today"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h3"/></svg><span>اليوم</span><b class="dot hidden" id="dotToday"></b></button>
     <button class="nav" data-v="cases"><svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>القضايا</span></button>
     <button class="nav" data-v="agenda"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>المواعيد</span></button>
+    <button class="nav hidden" data-v="office" id="navOffice"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg><span>المكتب</span></button>
     <button class="nav" data-v="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button>
     <div class="sp"></div>
     <div class="demo hidden" id="demoBadge">وضع تجريبي: البيانات محفوظة بهذا الجهاز فقط.</div>
@@ -193,7 +194,17 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
 .qchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;z-index:60;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}
 #loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute)}
-.pre{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px;font-size:14px;margin:0}
+.ws{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.ws button{flex:1;border:0;background:none;border-radius:11px;padding:9px 10px;cursor:pointer;font-weight:600;color:var(--mute);min-height:42px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.otab{width:100%;border-collapse:collapse}.otab th{font-size:13px;color:var(--mute);font-weight:500;text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}.otab td{padding:10px 6px;border-bottom:1px solid var(--line)}.otab tr:last-child td{border:0}.otab tr.on td{background:var(--soft)}.otab .n{font-weight:700;white-space:nowrap}
+@media(max-width:700px){.otab thead{display:none}.otab tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.otab td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.otab td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.otab td:empty{display:none}}
+.subbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;margin-bottom:14px;font-weight:500;font-size:15px}
+.subbar .btn{min-height:38px;padding:6px 14px}
+.subbar.info{background:var(--soft)}.subbar.warn{background:var(--warn2);color:var(--warn)}.subbar.end{background:var(--acc2);color:var(--acc);border:1px solid #8a2a3544}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}.plan{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;display:grid;gap:2px}.plan.best{border-color:var(--acc)}.plan b{font-size:22px;white-space:nowrap}.plan span{font-size:13px;color:var(--mute)}
+.pays{display:grid;gap:6px;margin-top:10px}.pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px;cursor:pointer}.pay b{white-space:nowrap}
+.pre{font-family:inherit;white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px;font-size:14px;margin:0}
 </style>
 <div id="modal" class="modal hidden"><div class="box" id="mbox"></div></div>
 <div id="toast" class="toast hidden"></div>
@@ -214,6 +225,9 @@ const STATUS = [
 const ROLES = ["مدعي","مدعى عليه","مشتكي","متهم","مستأنف","مستأنف عليه","أخرى"];
 const HKINDS = ["مرافعة","مراجعة","موعد ويه موكل","تبليغ","تنفيذ","أخرى"];
 const RESULTS = ["تأجيل","حجز للحكم","صدور حكم","إحالة لخبير","تبليغ الخصم","أخرى"];
+const PRICES = {monthly:5000, yearly:25000, office_monthly:15000, office_yearly:100000};
+const SUPPORT_PHONE = "07812236822"; // رقم الاشتراك
+const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
 const COURTS = ["محكمة الأحوال الشخصية","محكمة البداءة","محكمة الجنح","محكمة الجنايات","محكمة التحقيق","محكمة العمل","محكمة الاستئناف","محكمة التمييز"];
 
 const $ = s => document.querySelector(s);
@@ -248,7 +262,7 @@ const sb = LIVE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) 
 const mem = {};
 const ls = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return mem[k] ?? null; } }, set(k,v){ mem[k]=v; try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 const LKEY = "qd_demo_v1";
-const local = () => ls.get(LKEY) || {cases:[],hearings:[],updates:[],profile:{}};
+const local = () => { const d=ls.get(LKEY) || {cases:[],hearings:[],updates:[],profile:{}}; d.fee_payments ||= []; return d; };
 
 const DB = {
   async session(){ if(LIVE){ const {data}=await sb.auth.getSession(); return data.session?.user||null; } return ls.get("qd_user"); },
@@ -259,13 +273,16 @@ const DB = {
   async signOut(){ if(LIVE) await sb.auth.signOut(); else ls.set("qd_user",null); },
   async load(){
     if(LIVE){
-      const [c,h,u,p]=await Promise.all([
+      const [c,h,u,p,v,f,sub]=await Promise.all([
         sb.from("cases").select("*").order("updated_at",{ascending:false}),
         sb.from("hearings").select("*").order("starts_at"),
         sb.from("updates").select("*").order("created_at",{ascending:false}),
-        sb.from("profiles").select("*").maybeSingle()]);
+        sb.from("profiles").select("*").maybeSingle(),
+        sb.from("lawyer_status").select("verified").maybeSingle(),
+        sb.from("fee_payments").select("*").order("paid_at",{ascending:false}),
+        sb.from("subscriptions").select("*").maybeSingle()]);
       const err=c.error||h.error||u.error; if(err) throw err;
-      return {cases:c.data,hearings:h.data,updates:u.data,profile:p.data||{}};
+      return {cases:c.data,hearings:h.data,updates:u.data,profile:p.data||{},verified:!!v.data?.verified,fee_payments:f.error?[]:(f.data||[]),sub:sub.data||null,subReady:!sub.error};
     }
     return local();
   },
@@ -283,21 +300,31 @@ const DB = {
   async del(table,id){
     if(LIVE){ const {error}=await sb.from(table).delete().eq("id",id); if(error) throw error; return; }
     const d=local(); d[table]=d[table].filter(x=>x.id!==id);
-    if(table==="cases"){ d.hearings=d.hearings.filter(x=>x.case_id!==id); d.updates=d.updates.filter(x=>x.case_id!==id); }
+    if(table==="cases"){ d.hearings=d.hearings.filter(x=>x.case_id!==id); d.updates=d.updates.filter(x=>x.case_id!==id); d.fee_payments=d.fee_payments.filter(x=>x.case_id!==id); }
     ls.set(LKEY,d);
   },
   async saveProfile(p){
-    if(LIVE){ const {error}=await sb.from("profiles").upsert({...p,user_id:S.user.id}); if(error) throw error; return; }
+    if(LIVE){ const row={user_id:S.user.id,full_name:p.full_name||null,bar_no:p.bar_no||null,phone:p.phone||null,governorate:p.governorate||null,office:p.office||null,updated_at:new Date().toISOString()}; const {error}=await sb.from("profiles").upsert(row); if(error) throw error; return; }
     const d=local(); d.profile=p; ls.set(LKEY,d);
   }
 };
 
 /* ===== الحالة ===== */
-const S = {user:null,cases:[],hearings:[],updates:[],profile:{},view:"today",caseId:null,q:"",fst:"all",ftype:"all",showPast:false};
+const S = {ws:(()=>{ try{ return localStorage.getItem("qd_ws")||"personal"; }catch(e){ return "personal"; } })(),office:null,omember:null,joinCode:null,user:null,cases:[],hearings:[],updates:[],fee_payments:[],sub:null,subReady:false,profile:{},view:"today",caseId:null,q:"",fst:"all",ftype:"all",showPast:false};
 const caseOf = id => S.cases.find(c=>c.id===id);
 const hearingsOf = id => S.hearings.filter(h=>h.case_id===id).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
 const nextHearing = id => hearingsOf(id).find(h=>!h.done && new Date(h.starts_at)>Date.now()-3600000);
-const pending = () => S.hearings.filter(h=>!h.done && new Date(h.starts_at)<Date.now()-3*3600000);
+const paysOf = id => S.fee_payments.filter(p=>p.case_id===id).sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at));
+const paidOf = id => paysOf(id).reduce((t,p)=>t+Number(p.amount||0),0);
+const mineC = c => !c?.user_id || c.user_id===S.user?.id;
+const inWS = c => !!c && mineC(c) && (S.ws==="office" ? (!!S.office && c.office_id===S.office.id) : !c.office_id);
+const WC = () => S.cases.filter(inWS);
+const WH = () => S.hearings.filter(h=>inWS(caseOf(h.case_id)));
+const WU = () => S.updates.filter(u=>inWS(caseOf(u.case_id)));
+const WP = () => S.fee_payments.filter(p=>inWS(caseOf(p.case_id)));
+const MH = () => S.hearings.filter(h=>mineC(caseOf(h.case_id)));
+const memberName = uid => (S.office?.members||[]).find(m=>m.user_id===uid)?.name || "محامي";
+const pending = () => WH().filter(h=>!h.done && new Date(h.starts_at)<Date.now()-3*3600000);
 
 function seed(){
   if(ls.get(LKEY)) return;
@@ -309,7 +336,9 @@ function seed(){
     {no:"96/ع/2026",title:"دعوى فصل تعسفي",court:"محكمة العمل في بغداد",type:"عمل",client:"مصطفى حسن",phone:"07712340000",opp:"شركة البناء الحديث",role:"مدعي",st:"judged",fee:1000000,paid:1000000}
   ];
   const d={cases:[],hearings:[],updates:[],profile:{full_name:"المحامي مروان",governorate:"بغداد",phone:"07700000000"}};
-  cs.forEach((c,i)=>{ const id=uid(); d.cases.push({id,case_no:c.no,title:c.title,court:c.court,case_type:c.type,client_name:c.client,client_phone:c.phone,opponent:c.opp,role:c.role,status:c.st,fee_total:c.fee,fee_paid:c.paid,notes:"",created_at:at(-40+i*5,10),updated_at:at(-i,10)}); c.id=id; });
+  d.fee_payments=[];
+  cs.forEach((c,i)=>{ const id=uid(); d.cases.push({id,case_no:c.no,title:c.title,court:c.court,case_type:c.type,client_name:c.client,client_phone:c.phone,opponent:c.opp,role:c.role,status:c.st,fee_total:c.fee,fee_paid:0,notes:"",created_at:at(-40+i*5,10),updated_at:at(-i,10)}); c.id=id;
+    if(c.paid){ const half=c.paid===c.fee?[c.paid/2,c.paid/2]:[c.paid]; half.forEach((a,j)=>d.fee_payments.push({id:uid(),case_id:id,amount:a,paid_at:at(-35+i*5+j*10,12),method:j?"زين كاش":"نقد",note:j?"":"دفعة أولى عند التوكيل",created_at:at(-35,12)})); } });
   const H=(ci,when,kind,done,result)=>d.hearings.push({id:uid(),case_id:cs[ci].id,starts_at:when,kind,place:cs[ci].court,notes:"",done:!!done,result:result||"",created_at:at(-30,9)});
   H(0,at(-7,9),"مرافعة",1,"تأجيل: لتبليغ المدعى عليه"); H(0,at(0,11),"مرافعة"); H(1,at(1,9,30),"مرافعة"); H(2,at(-2,10),"مرافعة"); H(2,at(6,10),"مرافعة"); H(1,at(3,17),"موعد ويه موكل");
   H(3,at(-12,9),"مرافعة",1,"صدور حكم: إعادة المدعي للعمل وصرف رواتبه");
@@ -328,25 +357,133 @@ const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) retu
 /* ===== التشغيل ===== */
 async function boot(){
   if(!LIVE) seed();
+  const jm=location.hash.match(/^#join-([A-Za-z0-9]+)$/); if(jm){ try{ localStorage.setItem("qd_join",jm[1]); }catch(e){} history.replaceState(null,"","#today"); }
   S.user=await DB.session();
   if(!S.user) return showAuth();
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+(e.message||e)); }
+  await loadOffice();
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
-  $("#who").textContent=S.profile.full_name||S.user.email;
+  whoLabel();
   const h=location.hash.slice(1);
   if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else go(VIEWS[h]?h:"today");
   scheduleAlerts();
+  let jc=null; try{ jc=localStorage.getItem("qd_join"); }catch(e){}
+  if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
 function go(v){
   S.view=v; S.caseId=null;
   document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
-  VIEWS[v](); badge(); window.scrollTo(0,0);
+  VIEWS[v](); bar(); badge(); window.scrollTo(0,0);
 }
-function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); badge(); scheduleAlerts(); }
+function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
+function bar(){
+  const h=subBar(); if(h) $("#view").insertAdjacentHTML("afterbegin",h);
+  if(S.office && S.view!=="office"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">🏢 ${esc(S.office.name)}</button></div>`); }
+}
 function badge(){ const n=pending().length; const d=$("#dotToday"); d.textContent=n; d.classList.toggle("hidden",!n); }
+
+/* ===== المكتب ===== */
+async function loadOffice(){
+  S.office=null;
+  if(LIVE){ const {data,error}=await sb.rpc("office_info"); if(!error) S.office=data||null; }
+  if(!S.office) S.ws="personal";
+  $("#navOffice").classList.toggle("hidden",!(S.office&&S.office.role==="manager"));
+  whoLabel();
+}
+function whoLabel(){ const n=S.profile.full_name||S.user?.email||""; $("#who").textContent=S.ws==="office"&&S.office?S.office.name+" · "+n:n; }
+function setWS(w){ S.ws=w; try{ localStorage.setItem("qd_ws",w); }catch(e){} whoLabel(); if(S.caseId && !inWS(caseOf(S.caseId))) go("cases"); else refresh(); toast(w==="office"?"وضع المكتب: "+S.office.name:"قضاياي الشخصية"); }
+async function reloadAll(){ try{ Object.assign(S, await DB.load()); }catch(e){} await loadOffice(); refresh(); }
+const OERR = e => { const m=e?.message||""; if(/already_in_office/.test(m)) return "إنت أصلاً ضمن مكتب"; if(/bad_code/.test(m)) return "رمز الدعوة غير صحيح"; if(/code_used/.test(m)) return "رمز الدعوة مستخدم"; if(/code_expired/.test(m)) return "انتهت صلاحية رمز الدعوة، اطلب رمز جديد"; if(/manager_has_members/.test(m)) return "انقل أو احذف محامين المكتب أولاً"; if(/not_manager/.test(m)) return "هذي لمدير المكتب فقط"; if(/office_info|function/.test(m)) return "ميزة المكاتب بعدها ما تفعّلت (office.sql)"; return "صار خطأ: "+m; };
+function inviteModal(code){
+  const link=location.origin+location.pathname+"#join-"+code;
+  const msg=`أستاذ، أدعوك تنضم لمكتب «${S.office.name}» على تطبيق قضيتي لإدارة القضايا.\nافتح الرابط وسوّي حسابك أو سجّل دخول:\n${link}\n\nرمز الدعوة: ${code} (صالح 7 أيام، ولشخص واحد)`;
+  modal(`<h2>دعوة محامي للمكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <p style="margin:0">دز هذا الرابط للمحامي. يفتحه، يسجّل، وينضم لمكتبك تلقائياً.</p>
+  <div style="text-align:center;font-size:28px;font-weight:700;letter-spacing:3px" dir="ltr">${esc(code)}</div>
+  <pre class="pre" id="nmsg">${esc(msg)}</pre>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn acc" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">إرسال بواتساب</a><button class="btn ghost" data-copy>نسخ</button></div>`);
+}
+function joinPrompt(code){
+  modal(`<h2>انضمام لمكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <p style="margin:0">وصلتك دعوة للانضمام لمكتب محاماة على «قضيتي». بعد الانضمام يصير عندك وضعين: <b>قضاياك الشخصية</b> (ما يشوفها أحد) و<b>قضايا المكتب</b> (يشوفها مدير المكتب).</p>
+  <div class="sm mute" dir="ltr" style="text-align:center">${esc(code)}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-ojoin="${esc(code)}">انضم للمكتب</button><button class="btn ghost" data-close>لاحقاً</button></div>`);
+}
+function transferModal(caseId){
+  const c=caseOf(caseId), others=(S.office?.members||[]).filter(m=>m.user_id!==c.user_id);
+  modal(`<h2>نقل القضية لمحامي ثاني<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <div class="mute sm">${esc(c.title)} · حالياً ويه ${esc(memberName(c.user_id))}</div>
+  ${others.length?`<div style="display:grid;gap:8px">${others.map(m=>`<button class="btn ghost" data-otr="${esc(m.user_id)}" style="justify-content:space-between"><span>${esc(m.name)}</span><span class="sm mute">${m.role==="manager"?"المدير":"محامي"}</span></button>`).join("")}</div><p class="sm mute" style="margin:0">القضية ومواعيدها وتحديثاتها ودفعاتها تنتقل كلها.</p>`:`<p class="mute">ماكو محامين ثانين بالمكتب. ادعِ محامي أولاً.</p>`}`);
+}
+
+/* ===== صفحة المكتب (للمدير) ===== */
+function viewOffice(){
+  const o=S.office; if(!o||o.role!=="manager") return go("today");
+  const oc=S.cases.filter(c=>c.office_id===o.id), ids=new Set(oc.map(c=>c.id));
+  const oh=S.hearings.filter(h=>ids.has(h.case_id)), op=S.fee_payments.filter(p=>ids.has(p.case_id));
+  const now=Date.now(), mk=dayKey(now).slice(0,7), wk=oh.filter(h=>!h.done&&new Date(h.starts_at)>now-3*3600000&&new Date(h.starts_at)-now<7*DAY).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+  const sumM=a=>a.filter(p=>dayKey(p.paid_at).startsWith(mk)).reduce((t,p)=>t+Number(p.amount||0),0), sum=a=>a.reduce((t,p)=>t+Number(p.amount||0),0);
+  const paid=o.paid_until&&new Date(o.paid_until)>now;
+  const rows=(o.members||[]).map(m=>{ const mc=oc.filter(c=>c.user_id===m.user_id), mids=new Set(mc.map(c=>c.id)), mp=op.filter(p=>mids.has(p.case_id)), mh=oh.filter(h=>mids.has(h.case_id));
+    const last=[...mc.map(c=>c.updated_at),...mh.map(h=>h.created_at)].filter(Boolean).sort().pop();
+    return {m,active:mc.filter(c=>!["closed","judged"].includes(c.status)).length,total:mc.length,up:mh.filter(h=>!h.done&&new Date(h.starts_at)>now).length,month:sumM(mp),all:sum(mp),last}; });
+  const sel=S.omember, selCases=sel?oc.filter(c=>c.user_id===sel):[];
+  $("#view").innerHTML=`<div class="head"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="invite">+ دعوة محامي</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
+  <div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال لغاية "+fShort(o.paid_until):"المكتب بدون اشتراك. المحامين يشتغلون على تجربتهم الشخصية لحد ما تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>
+  <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="stat"><b>${(o.members||[]).length}</b><span>محامي بالمكتب</span></div>
+    <div class="stat"><b>${oc.filter(c=>!["closed","judged"].includes(c.status)).length}</b><span>قضية فعّالة</span></div>
+    <div class="stat"><b>${wk.length}</b><span>موعد خلال 7 أيام</span></div>
+    <div class="stat"><b style="font-size:20px">${num(sumM(op))}</b><span>د.ع مستلمة هالشهر</span></div>
+  </div>
+  <div class="sec"><h3>المحامين</h3><span class="sm mute">اضغط على محامي حتى تشوف قضاياه</span></div>
+  <div class="card" style="padding:4px 12px"><table class="otab"><thead><tr><th>المحامي</th><th>قضايا فعّالة</th><th>مواعيد جاية</th><th>استلم هالشهر</th><th>استلم كلياً</th><th>آخر نشاط</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${sel===r.m.user_id?"on":""}"><td data-l="المحامي"><button class="back" data-omem="${esc(r.m.user_id)}" style="min-height:0;color:var(--ink);text-decoration:underline">${esc(r.m.name)}</button> ${r.m.role==="manager"?'<span class="chip">المدير</span>':""}</td>
+    <td data-l="قضايا فعّالة" class="n">${r.active} <span class="sm mute">من ${r.total}</span></td><td data-l="مواعيد جاية" class="n">${r.up}</td>
+    <td data-l="استلم هالشهر" class="n">${num(r.month)} د.ع</td><td data-l="استلم كلياً" class="n">${num(r.all)} د.ع</td><td data-l="آخر نشاط" class="sm mute">${r.last?rel(r.last):"—"}</td>
+    <td>${r.m.role!=="manager"?`<button class="btn danger" data-orm="${esc(r.m.user_id)}" style="min-height:34px;padding:4px 10px;font-size:13px">إخراج</button>`:""}</td></tr>`).join("")}</tbody></table></div>
+  ${sel?`<div class="sec"><h3>قضايا ${esc(memberName(sel))} بالمكتب</h3><button class="back" data-omem="">إغلاق ×</button></div>
+    ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}"><div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">ماكو قضايا مكتب ويه هذا المحامي</div>`}`:""}
+  <div class="sec"><h3>مواعيد المكتب خلال 7 أيام</h3></div>
+  <div class="hl">${wk.length?wk.map(h=>hRow(h).replace('<div class="sub">','<div class="sub"><b style="display:inline;color:var(--acc)">'+esc(memberName(caseOf(h.case_id)?.user_id))+'</b> · ')).join(""):`<div class="empty">ماكو مواعيد</div>`}</div>`;
+}
+
+/* ===== الاشتراك ===== */
+function subInfo(){
+  if(!LIVE || !S.subReady) return {active:true,none:true};
+  if(S.ws==="office" && S.office && S.office.paid_until && new Date(S.office.paid_until)>Date.now()){ const e=new Date(S.office.paid_until); return {active:true,trial:false,office:true,days:Math.ceil((e-Date.now())/DAY),ends:e,plan:S.office.plan}; }
+  const s=S.sub; if(!s) return {active:false,trial:true,days:0};
+  const t=new Date(s.trial_ends).getTime(), p=s.paid_until?new Date(s.paid_until).getTime():0, e=Math.max(t,p), now=Date.now();
+  return {active:e>now,trial:p<=now,days:Math.max(0,Math.ceil((e-now)/DAY)),ends:new Date(e),plan:s.plan,owner:s.plan==="owner"};
+}
+const locked = () => !subInfo().active;
+function subBar(){
+  const i=subInfo(); if(i.none||i.owner||i.office) return "";
+  if(!i.active) return `<div class="subbar end"><span>انتهى ${i.trial?"وقت التجربة المجانية":"اشتراكك"}. قضاياك ومواعيدك محفوظة وتكدر تشوفها، بس الإضافة والتعديل يحتاجن اشتراك.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
+  if(i.days<=5) return `<div class="subbar warn"><span>${i.trial?"التجربة المجانية":"اشتراكك"} ينتهي ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span><button class="btn acc" data-act="paywall">${i.trial?"اشترك":"جدّد"}</button></div>`;
+  return i.trial?`<div class="subbar info"><span>تجربة مجانية: باقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الأسعار</button></div>`:"";
+}
+function paywall(){
+  const i=subInfo(), tel=SUPPORT_PHONE;
+  if(S.ws==="office" && S.office && S.office.role!=="manager" && !i.active){ modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">اشتراك «${esc(S.office.name)}» يدفعه مدير المكتب (${esc(S.office.manager||"")}). تواصل وياه حتى يفعّله، وتكدر تبقى تشتغل على قضاياك الشخصية.</p><button class="btn ghost" data-close>تمام</button>`); return; }
+  if(S.ws==="office" && S.office && S.office.role==="manager"){
+    modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <p style="margin:0">${i.office?"اشتراك «"+esc(S.office.name)+"» فعّال لغاية "+fShort(i.ends)+".":"اشتراك واحد يغطي كل محامين «"+esc(S.office.name)+"»."}</p>
+    <div class="plans"><div class="plan"><span>شهري</span><b>${num(PRICES.office_monthly)} د.ع</b><span>30 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.office_yearly)} د.ع</b><span>توفّر ${num(PRICES.office_monthly*12-PRICES.office_yearly)} د.ع</span></div></div>
+    <p class="sm mute" style="margin:0">للاشتراك اتصل بينا، ونفعّل المكتب مباشرة.</p>
+    <div style="text-align:center;font-size:26px;font-weight:700" dir="ltr">${tel}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn acc" href="tel:+964${tel.slice(1)}">اتصل بنا</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
+  modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <p style="margin:0">${i.active?(i.trial?"إنت بالتجربة المجانية، باقي "+i.days+" يوم.":"اشتراكك فعّال لغاية "+fShort(i.ends)+"."):"حتى ترجع تضيف وتعدّل قضاياك ومواعيدك، اشترك بإحدى الباقتين."}</p>
+  <div class="plans"><div class="plan"><span>شهري</span><b>${num(PRICES.monthly)} د.ع</b><span>30 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.yearly)} د.ع</b><span>توفّر ${num(PRICES.monthly*12-PRICES.yearly)} د.ع</span></div></div>
+  <p class="sm mute" style="margin:0">للاشتراك اتصل بينا، ونرتب وياك الدفع ونفعّل حسابك مباشرة. كل قضاياك تبقى محفوظة.</p>
+  <div style="text-align:center;font-size:26px;font-weight:700" dir="ltr">${tel}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn acc" href="tel:+964${tel.slice(1)}">اتصل بنا للاشتراك</a><button class="btn ghost" data-close>لاحقاً</button></div>`);
+}
 
 /* ===== اليوم ===== */
 function hRow(h){
@@ -359,11 +496,11 @@ function hRow(h){
   </div>`;
 }
 function viewToday(){
-  const now=Date.now(), up=S.hearings.filter(h=>!h.done && new Date(h.starts_at)>now-3*3600000).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+  const now=Date.now(), up=WH().filter(h=>!h.done && new Date(h.starts_at)>now-3*3600000).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
   const nx=up[0], tk=dayKey(now), tmK=dayKey(now+DAY);
   const today=up.filter(h=>dayKey(h.starts_at)===tk), tom=up.filter(h=>dayKey(h.starts_at)===tmK);
   const week=up.filter(h=>new Date(h.starts_at)-now<7*DAY && dayKey(h.starts_at)!==tk && dayKey(h.starts_at)!==tmK);
-  const pend=pending(), active=S.cases.filter(c=>!["closed","judged"].includes(c.status)).length;
+  const pend=pending(), active=WC().filter(c=>!["closed","judged"].includes(c.status)).length;
   const hr=new Date().getHours(), hello=hr<12?"صباح الخير":"مساء الخير";
   const nc=nx?caseOf(nx.case_id)||{}:null, nd=nx?new Date(nx.starts_at):null;
   $("#view").innerHTML=`
@@ -388,7 +525,7 @@ function viewToday(){
 /* ===== المواعيد ===== */
 function viewAgenda(){
   const now=Date.now();
-  const list=S.hearings.filter(h=>S.showPast?new Date(h.starts_at)<now:new Date(h.starts_at)>=now-3*3600000).sort((a,b)=>S.showPast?new Date(b.starts_at)-new Date(a.starts_at):new Date(a.starts_at)-new Date(b.starts_at));
+  const list=WH().filter(h=>S.showPast?new Date(h.starts_at)<now:new Date(h.starts_at)>=now-3*3600000).sort((a,b)=>S.showPast?new Date(b.starts_at)-new Date(a.starts_at):new Date(a.starts_at)-new Date(b.starts_at));
   const groups={}; list.forEach(h=>{ (groups[dayKey(h.starts_at)] ||= []).push(h); });
   $("#view").innerHTML=`<div class="head"><h1>المواعيد</h1>
     <div class="chips" style="margin:0"><button class="fchip ${S.showPast?"":"on"}" data-past="0">الجاية</button><button class="fchip ${S.showPast?"on":""}" data-past="1">السابقة</button></div></div>
@@ -398,24 +535,24 @@ function viewAgenda(){
 
 /* ===== القضايا ===== */
 function viewCases(){
-  const cnt=k=>S.cases.filter(c=>c.status===k).length;
-  $("#view").innerHTML=`<div class="head"><h1>القضايا</h1><span class="mute sm">${S.cases.length} قضية</span></div>
+  const all=WC(), cnt=k=>all.filter(c=>c.status===k).length;
+  $("#view").innerHTML=`<div class="head"><h1>القضايا</h1><span class="mute sm">${all.length} قضية</span></div>
   <div class="tools"><input id="q" placeholder="ابحث برقم الدعوى، الموكل، المحكمة، الخصم…" value="${esc(S.q)}">
     <select id="ft"><option value="all">كل الأنواع</option>${TYPES.map(t=>`<option ${S.ftype===t?"selected":""}>${t}</option>`).join("")}</select></div>
-  <div class="chips"><button class="fchip ${S.fst==="all"?"on":""}" data-st="all">الكل<em>${S.cases.length}</em></button>${STATUS.map(s=>`<button class="fchip ${S.fst===s.k?"on":""}" data-st="${s.k}">${s.t}<em>${cnt(s.k)}</em></button>`).join("")}</div>
+  <div class="chips"><button class="fchip ${S.fst==="all"?"on":""}" data-st="all">الكل<em>${all.length}</em></button>${STATUS.map(s=>`<button class="fchip ${S.fst===s.k?"on":""}" data-st="${s.k}">${s.t}<em>${cnt(s.k)}</em></button>`).join("")}</div>
   <div id="clist"></div>`;
   renderCases();
 }
 function renderCases(){
   const q=S.q.trim().toLowerCase();
-  const list=S.cases.filter(c=>(S.fst==="all"||c.status===S.fst)&&(S.ftype==="all"||c.case_type===S.ftype)&&(!q||[c.case_no,c.title,c.client_name,c.court,c.opponent,c.client_phone].some(v=>String(v??"").toLowerCase().includes(q))))
+  const all=WC(), list=all.filter(c=>(S.fst==="all"||c.status===S.fst)&&(S.ftype==="all"||c.case_type===S.ftype)&&(!q||[c.case_no,c.title,c.client_name,c.court,c.opponent,c.client_phone].some(v=>String(v??"").toLowerCase().includes(q))))
     .sort((a,b)=>{ const na=nextHearing(a.id), nb=nextHearing(b.id); if(na&&nb) return new Date(na.starts_at)-new Date(nb.starts_at); if(na) return -1; if(nb) return 1; return new Date(b.updated_at||0)-new Date(a.updated_at||0); });
   $("#clist").innerHTML=list.length?`<div class="clist">${list.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}">
     <div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3>
     <div class="meta">${esc(c.client_name||"")}${c.opponent&&c.opponent!=="—"?" ضد "+esc(c.opponent):""}</div>
     <div class="meta">${esc(c.court||"")}</div>
     <div class="foot">${chip(c.status)}${n?`<span class="nx">${esc(n.kind)} ${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:`<span class="sm mute">${esc(c.case_type||"")}</span>`}</div></div>`; }).join("")}</div>`
-    :`<div class="empty"><b>${S.cases.length?"ما لقينا قضية بهذا البحث":"ما عندك قضايا بعد"}</b>${S.cases.length?"جرّب كلمة ثانية":"اضغط زر + حتى تضيف أول قضية"}</div>`;
+    :`<div class="empty"><b>${all.length?"ما لقينا قضية بهذا البحث":"ما عندك قضايا بعد"}</b>${all.length?"جرّب كلمة ثانية":"اضغط زر + حتى تضيف أول قضية"}</div>`;
 }
 
 /* ===== ملف القضية ===== */
@@ -425,21 +562,23 @@ function openCase(id,keep){
   const hs=hearingsOf(id), ups=S.updates.filter(u=>u.case_id===id);
   const tl=[...ups.map(u=>({d:u.created_at,t:u.body,k:"u",id:u.id}))].sort((a,b)=>new Date(b.d)-new Date(a.d));
   const upcoming=hs.filter(h=>!h.done), done=hs.filter(h=>h.done).reverse();
-  const fee=Number(c.fee_total||0), paid=Number(c.fee_paid||0);
+  const fee=Number(c.fee_total||0), paid=paidOf(id), pays=paysOf(id), ro=!mineC(c), mgr=S.office&&S.office.role==="manager"&&c.office_id===S.office.id;
   $("#view").innerHTML=`
   <button class="back" data-back>→ رجوع</button>
   <div class="dhead"><div class="mute">${esc(c.case_no||"بدون رقم")}</div><h1>${esc(c.title)}</h1>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${chip(c.status)}<span class="chip">${esc(c.case_type||"")}</span>${c.role?`<span class="chip">موكلنا: ${esc(c.role)}</span>`:""}</div></div>
+  ${c.office_id&&S.office?`<div class="sm mute" style="margin:-6px 0 8px">🏢 ${esc(S.office.name)}${mgr?" · المحامي: <b>"+esc(memberName(c.user_id))+"</b>":""}</div>`:""}
   <div class="acts">
-    <button class="btn acc" data-act="addH">+ موعد / جلسة</button>
+    ${ro?`<span class="chip warn" style="align-self:center">للاطلاع: القضية ويه ${esc(memberName(c.user_id))}</span>`:`<button class="btn acc" data-act="addH">+ موعد / جلسة</button>
     <button class="btn ghost" data-act="addU">+ تحديث</button>
     ${c.client_phone?`<button class="btn ghost" data-act="notify">تبليغ الموكل</button>`:""}
-    <button class="btn line" data-act="editC">تعديل</button>
+    <button class="btn line" data-act="editC">تعديل</button>`}
+    ${mgr?`<button class="btn line" data-otrans="${esc(c.id)}">نقل لمحامي ثاني</button>`:""}
   </div>
   <div class="grid2">
     <div class="card"><h3 style="margin:0 0 10px">المواعيد</h3>
-      ${upcoming.length?`<div style="display:grid;gap:8px">${upcoming.map(h=>hCard(h)).join("")}</div>`:`<div class="mute sm">ماكو مواعيد جاية. أضف الجلسة الجاية.</div>`}
-      ${done.length?`<details style="margin-top:12px"><summary class="sm mute" style="cursor:pointer">الجلسات السابقة (${done.length})</summary><div style="display:grid;gap:8px;margin-top:8px">${done.map(h=>hCard(h)).join("")}</div></details>`:""}
+      ${upcoming.length?`<div style="display:grid;gap:8px">${upcoming.map(h=>hCard(h,ro)).join("")}</div>`:`<div class="mute sm">ماكو مواعيد جاية. أضف الجلسة الجاية.</div>`}
+      ${done.length?`<details style="margin-top:12px"><summary class="sm mute" style="cursor:pointer">الجلسات السابقة (${done.length})</summary><div style="display:grid;gap:8px;margin-top:8px">${done.map(h=>hCard(h,ro)).join("")}</div></details>`:""}
     </div>
     <div class="card"><h3 style="margin:0 0 10px">معلومات القضية</h3>
       <dl class="info">
@@ -449,20 +588,24 @@ function openCase(id,keep){
         ${c.notes?`<dt>ملاحظات</dt><dd style="white-space:pre-wrap">${esc(c.notes)}</dd>`:""}
         <dt>أُضيفت</dt><dd>${fShort(c.created_at||Date.now())}</dd>
       </dl>
-      ${fee?`<div class="fee"><div class="sm mute">الأتعاب</div><div class="bar"><i style="width:${Math.min(100,Math.round(paid/fee*100))}%"></i></div><div class="sm"><b>${num(paid)}</b> مستلم من <b>${num(fee)}</b> د.ع${fee>paid?` · باقي <b style="color:var(--acc)">${num(fee-paid)}</b>`:" ✓"}</div></div>`:""}
+      <div class="fee"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="sm mute">الأتعاب</span><button class="btn acc ${ro?"hidden":""}" data-act="addPay" style="min-height:38px;padding:6px 12px;font-size:14px">+ استلام دفعة</button></div>
+        ${fee?`<div class="bar"><i style="width:${Math.min(100,Math.round(paid/fee*100))}%"></i></div><div class="sm"><b>${num(paid)}</b> مستلم من <b>${num(fee)}</b> د.ع${fee>paid?` · باقي <b style="color:var(--acc)">${num(fee-paid)}</b>`:" ✓ مدفوعة بالكامل"}</div>`
+          :`<div class="sm" style="margin-top:6px">${paid?`مستلم <b>${num(paid)}</b> د.ع · `:""}<button class="back" data-act="editC" style="min-height:0;color:var(--acc)">حدد مبلغ الأتعاب</button></div>`}
+        ${pays.length?`<div class="pays">${pays.map(p=>`<div class="pay tap" tabindex="0" ${ro?"":`data-pay="${esc(p.id)}"`}><span>${fShort(p.paid_at)} · ${esc(p.method||"")}${p.note?" · "+esc(p.note):""}</span><b>${num(p.amount)} د.ع</b></div>`).join("")}</div>`:""}
+      </div>
     </div>
   </div>
   <div class="card" style="margin-top:14px"><h3 style="margin:0 0 12px">سجل القضية</h3>
     ${tl.length?`<div class="tl">${tl.map(x=>`<div class="ti"><div class="dt">${fShort(x.d)} · ${rel(x.d)}</div><p>${esc(x.t)}</p></div>`).join("")}</div>`:`<div class="mute sm">ماكو تحديثات بعد.</div>`}
   </div>`;
-  if(!keep) window.scrollTo(0,0);
+  bar(); if(!keep) window.scrollTo(0,0);
 }
-function hCard(h){
+function hCard(h,ro){
   const past=new Date(h.starts_at)<Date.now()-3*3600000;
   return `<div class="hcard ${!h.done&&!past?"up":""}">
     <div class="top"><b>${esc(h.kind)} · ${fDate(h.starts_at)}</b><span class="sm">${fTime(h.starts_at)}</span></div>
     ${h.done?`<div class="sm"><span class="chip ok">النتيجة</span> ${esc(h.result)}</div>`:`<div class="sm mute">${past?"فات الموعد، سجّل النتيجة":countdown(h.starts_at)}${h.notes?" · "+esc(h.notes):""}</div>`}
-    <div class="row">${!h.done?`<button class="btn ${past?"acc":"ghost"}" data-res="${esc(h.id)}">سجّل النتيجة</button><button class="btn ghost" data-cal="${esc(h.id)}">أضف للتقويم</button>`:""}<button class="btn line" data-edh="${esc(h.id)}">تعديل</button></div>
+    ${ro?"":`<div class="row">${!h.done?`<button class="btn ${past?"acc":"ghost"}" data-res="${esc(h.id)}">سجّل النتيجة</button><button class="btn ghost" data-cal="${esc(h.id)}">أضف للتقويم</button>`:""}<button class="btn line" data-edh="${esc(h.id)}">تعديل</button></div>`}
   </div>`;
 }
 
@@ -473,7 +616,7 @@ const opts=(arr,sel)=>arr.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</op
 
 function caseForm(c={}){
   const ed=!!c.id;
-  modal(`<h2>${ed?"تعديل القضية":"قضية جديدة"}<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  modal(`<h2>${ed?"تعديل القضية":(S.ws==="office"&&S.office?"قضية جديدة للمكتب":"قضية جديدة")}<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="cf" class="fg">
     <div class="full"><label for="c_title">موضوع الدعوى *</label><input id="c_title" required value="${esc(c.title)}" placeholder="مثال: دعوى نفقة، مطالبة بمبلغ…"></div>
     <div><label for="c_no">رقم الدعوى</label><input id="c_no" value="${esc(c.case_no)}" placeholder="1245/ش/2026"></div>
@@ -486,20 +629,21 @@ function caseForm(c={}){
     <div><label for="c_status">الحالة</label><select id="c_status">${STATUS.map(s=>`<option value="${s.k}" ${(c.status||"open")===s.k?"selected":""}>${s.t}</option>`).join("")}</select></div>
     <div></div>
     <div><label for="c_fee">الأتعاب المتفق عليها (د.ع)</label><input id="c_fee" type="number" min="0" step="1000" inputmode="numeric" value="${esc(c.fee_total||"")}"></div>
-    <div><label for="c_paid">المستلم منها (د.ع)</label><input id="c_paid" type="number" min="0" step="1000" inputmode="numeric" value="${esc(c.fee_paid||"")}"></div>
+    ${ed?`<div class="sm mute" style="align-self:end;padding-bottom:12px">الدفعات تنضاف من «استلام دفعة» بملف القضية</div>`:`<div><label for="c_paid">دفعة مستلمة الآن (اختياري)</label><input id="c_paid" type="number" min="0" step="1000" inputmode="numeric"></div>`}
     <div class="full"><label for="c_notes">ملاحظات</label><textarea id="c_notes" rows="2">${esc(c.notes)}</textarea></div>
     ${ed?"":`<div class="full card" style="background:var(--soft);border:0"><label for="c_first">موعد الجلسة الجاية (اختياري)</label><input id="c_first" type="datetime-local"></div>`}
     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">${ed?"حفظ التعديلات":"حفظ القضية"}</button><button type="button" class="btn ghost" data-close>إلغاء</button>${ed?`<button type="button" class="btn danger" data-delc="${esc(c.id)}" style="margin-inline-start:auto">حذف القضية</button>`:""}</div>
   </form>`);
   $("#cf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true;
-    const row={title:$("#c_title").value.trim(),case_no:$("#c_no").value.trim(),case_type:$("#c_type").value,court:$("#c_court").value.trim(),client_name:$("#c_client").value.trim(),client_phone:$("#c_phone").value.trim(),role:$("#c_role").value,opponent:$("#c_opp").value.trim(),status:$("#c_status").value,fee_total:Number($("#c_fee").value||0),fee_paid:Number($("#c_paid").value||0),notes:$("#c_notes").value.trim()};
-    if(ed) row.id=c.id;
+    const row={title:$("#c_title").value.trim(),case_no:$("#c_no").value.trim(),case_type:$("#c_type").value,court:$("#c_court").value.trim(),client_name:$("#c_client").value.trim(),client_phone:$("#c_phone").value.trim(),role:$("#c_role").value,opponent:$("#c_opp").value.trim(),status:$("#c_status").value,fee_total:Number($("#c_fee").value||0),notes:$("#c_notes").value.trim()};
+    if(ed) row.id=c.id; else row.office_id=(S.ws==="office"&&S.office)?S.office.id:null;
     try{
       const saved=await DB.save("cases",row);
       if(ed) Object.assign(caseOf(c.id),saved); else S.cases.unshift(saved);
       const first=!ed && $("#c_first").value;
       if(first){ const h=await DB.save("hearings",{case_id:saved.id,starts_at:new Date(first).toISOString(),kind:"مرافعة",place:saved.court,notes:"",done:false,result:""}); S.hearings.push(h); }
-      if(!ed){ const u=await DB.save("updates",{case_id:saved.id,body:"تم فتح ملف القضية"}); S.updates.unshift(u); }
+      if(!ed){ const u=await DB.save("updates",{case_id:saved.id,body:"تم فتح ملف القضية"}); S.updates.unshift(u);
+        const first=Number($("#c_paid").value||0); if(first>0){ const fp=await DB.save("fee_payments",{case_id:saved.id,amount:first,paid_at:new Date().toISOString(),method:"نقد",note:"دفعة عند فتح القضية"}); S.fee_payments.unshift(fp); } }
       closeM(); toast(ed?"تم الحفظ":"تمت إضافة القضية"); openCase(saved.id);
     }catch(err){ toast("ما انحفظ: "+(err.message||err)); b.disabled=false; }
   };
@@ -555,6 +699,37 @@ function resultForm(h){
   };
 }
 
+function payForm(caseId,p={}){
+  const ed=!!p.id, c=caseOf(caseId)||{}, rem=Math.max(0,Number(c.fee_total||0)-paidOf(caseId));
+  modal(`<h2>${ed?"تعديل الدفعة":"استلام دفعة"}<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <div class="mute sm">${esc(c.title||"")} · ${esc(c.client_name||"")}${c.fee_total?` · الباقي ${num(rem)} د.ع`:""}</div>
+  <form id="pyf" class="fg">
+    <div><label for="py_amt">المبلغ المستلم (د.ع) *</label><input id="py_amt" type="number" min="1" step="any" inputmode="numeric" required value="${esc(p.amount||(rem||""))}"></div>
+    <div><label for="py_at">التاريخ</label><input id="py_at" type="date" value="${dayKey(p.paid_at||Date.now())}"></div>
+    <div class="full"><label>طريقة الدفع</label><div class="qchips" id="pym">${METHODS.map(m=>`<button type="button" class="${(p.method||"نقد")===m?"on":""}">${m}</button>`).join("")}</div></div>
+    <div class="full"><label for="py_note">ملاحظة</label><input id="py_note" value="${esc(p.note)}" placeholder="مثال: الدفعة الثانية، رقم الوصل…"></div>
+    <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">${ed?"حفظ":"تسجيل الدفعة"}</button><button type="button" class="btn ghost" data-close>إلغاء</button>${ed?`<button type="button" class="btn danger" data-delp="${esc(p.id)}" style="margin-inline-start:auto">حذف</button>`:""}</div>
+  </form>`);
+  pickChips("#pym");
+  $("#pyf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true;
+    const row={case_id:caseId,amount:Number($("#py_amt").value),paid_at:new Date($("#py_at").value+"T12:00").toISOString(),method:$("#pym .on").textContent,note:$("#py_note").value.trim()};
+    if(ed) row.id=p.id;
+    try{ const s=await DB.save("fee_payments",row); if(ed) Object.assign(S.fee_payments.find(x=>x.id===p.id),s); else S.fee_payments.unshift(s);
+      if(!ed){ const u=await DB.save("updates",{case_id:caseId,body:"استلام دفعة أتعاب: "+num(row.amount)+" د.ع ("+row.method+")"}); S.updates.unshift(u); }
+      await touch(caseId); closeM(); toast(ed?"تم الحفظ":"تم تسجيل الدفعة"); refresh();
+      if(!ed && c.client_phone) setTimeout(()=>receipt(caseId,s),250);
+    }catch(err){ toast("ما انحفظ: "+(err.message||err)); b.disabled=false; } };
+}
+function receipt(caseId,p){
+  const c=caseOf(caseId); if(!c) return;
+  const paid=paidOf(caseId), fee=Number(c.fee_total||0);
+  const msg=`السلام عليكم ${c.client_name||""}\nنؤكد استلام دفعة أتعاب بمبلغ ${num(p.amount)} د.ع بتاريخ ${fShort(p.paid_at)}\nبخصوص: ${c.title}${c.case_no?" ("+c.case_no+")":""}${fee?"\n\nمجموع المستلم: "+num(paid)+" د.ع من "+num(fee)+" د.ع"+(fee>paid?"\nالمتبقي: "+num(fee-paid)+" د.ع":"\nالأتعاب مدفوعة بالكامل، شكراً لكم"):""}\n\n${S.profile.full_name||"المحامي"}`;
+  const wa="https://wa.me/"+normPhone(c.client_phone)+"?text="+encodeURIComponent(msg);
+  modal(`<h2>وصل استلام للموكل<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <pre class="pre" id="nmsg">${esc(msg)}</pre>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn acc" href="${esc(wa)}" target="_blank" rel="noopener">إرسال بواتساب</a><button class="btn ghost" data-copy>نسخ</button><button class="btn line" data-close>لاحقاً</button></div>`);
+}
+
 function updateForm(caseId){
   modal(`<h2>تحديث جديد<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="uf" style="display:grid;gap:12px"><textarea id="u_txt" rows="4" required placeholder="مثال: تم تقديم لائحة جوابية، تم دفع الرسم…"></textarea>
@@ -608,7 +783,7 @@ function scheduleAlerts(){
   timers.forEach(clearTimeout); timers=[];
   if(!("Notification" in window) || Notification.permission!=="granted") return;
   const now=Date.now();
-  S.hearings.filter(h=>!h.done).forEach(h=>{
+  MH().filter(h=>!h.done).forEach(h=>{
     const t=new Date(h.starts_at).getTime(), c=caseOf(h.case_id)||{};
     [[DAY,"باجر"],[3600000,"بعد ساعة"]].forEach(([b,lbl])=>{ const at=t-b-now; if(at>0 && at<2147483000) timers.push(setTimeout(()=>notify(lbl+": "+h.kind,(c.title||"")+" · "+fTime(h.starts_at)+" · "+(c.court||"")),at)); });
   });
@@ -621,8 +796,11 @@ async function touch(id){ const c=caseOf(id); if(!c) return; try{ const s=await 
 /* ===== حسابي ===== */
 function viewSettings(){
   const p=S.profile, perm=("Notification" in window)?Notification.permission:"unsupported";
-  const fees=S.cases.reduce((a,c)=>a+Number(c.fee_total||0),0), paid=S.cases.reduce((a,c)=>a+Number(c.fee_paid||0),0);
-  $("#view").innerHTML=`<div class="head"><h1>حسابي</h1></div>
+  const fees=WC().reduce((a,c)=>a+Number(c.fee_total||0),0), paid=WP().reduce((a,p)=>a+Number(p.amount||0),0);
+  const mk=dayKey(Date.now()).slice(0,7), month=WP().filter(p=>dayKey(p.paid_at).startsWith(mk)).reduce((a,p)=>a+Number(p.amount||0),0);
+  const si=subInfo();
+  $("#view").innerHTML=`<div class="head"><h1>حسابي</h1>${LIVE?(S.verified?'<span class="chip ok">محامي موثّق ✓</span>':'<span class="chip warn">بانتظار التوثيق</span>'):""}</div>
+  ${LIVE&&!S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">اكتب رقم هوية النقابة واحفظ، وفريق «قضيتي» يتأكد منه ويوثّق حسابك.</p>':""}
   <form class="card fg" id="pf" style="max-width:760px">
     <div class="full"><label for="p_name">الاسم كما يظهر برسائل الموكلين</label><input id="p_name" value="${esc(p.full_name)}" placeholder="المحامي ..."></div>
     <div><label for="p_bar">رقم هوية النقابة</label><input id="p_bar" dir="ltr" value="${esc(p.bar_no)}"></div>
@@ -631,6 +809,10 @@ function viewSettings(){
     <div><label for="p_office">عنوان المكتب</label><input id="p_office" value="${esc(p.office)}"></div>
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
+  ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div><h3 style="margin:0 0 4px">الاشتراك</h3>${si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهي</span>':si.trial?`<span class="chip warn">تجربة مجانية · باقي ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال لغاية ${fShort(si.ends)}</span>`}</div>
+    ${si.owner?"":`<button class="btn ghost" data-act="paywall">الأسعار والاشتراك</button>`}</div>`}
+  ${officeCard()}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
     <p class="sm mute" style="margin:0">التنبيه داخل «قضيتي» يشتغل لما التطبيق مفتوح. وللتنبيه المضمون قبل يوم وقبل ساعة، أضف كل موعد للتقويم من زر «أضف للتقويم».</p>
@@ -638,8 +820,8 @@ function viewSettings(){
   </div>
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px">
     <h3 style="margin:0">ملخص</h3>
-    <div class="sm">${S.cases.length} قضية · ${S.hearings.length} موعد مسجّل · ${S.updates.length} تحديث</div>
-    ${fees?`<div class="sm">الأتعاب: مستلم <b>${num(paid)}</b> من <b>${num(fees)}</b> د.ع · باقي <b style="color:var(--acc)">${num(fees-paid)}</b></div>`:""}
+    <div class="sm">${S.ws==="office"?"بالمكتب: ":""}${WC().length} قضية · ${WH().length} موعد مسجّل · ${WU().length} تحديث</div>
+    ${fees||paid?`<div class="sm">الأتعاب: مستلم <b>${num(paid)}</b> من <b>${num(fees)}</b> د.ع · باقي <b style="color:var(--acc)">${num(Math.max(0,fees-paid))}</b> · استلمت هالشهر <b>${num(month)}</b></div>`:""}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-act="csv">تصدير القضايا (Excel)</button>${LIVE?"":`<button class="btn danger" data-act="reset">مسح بيانات التجربة</button>`}</div>
   </div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">نصّب «قضيتي» على موبايلك</h3>
@@ -648,14 +830,28 @@ function viewSettings(){
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value.trim(),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; $("#who").textContent=n.full_name||S.user.email; toast("تم الحفظ"); }catch(err){ toast("ما انحفظ: "+(err.message||err)); } };
 }
+function officeCard(){
+  const o=S.office;
+  if(!LIVE) return `<div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 4px">مكتب محاماة</h3><p class="sm mute" style="margin:0">ميزة المكاتب تشتغل بعد ربط التطبيق بقاعدة البيانات.</p></div>`;
+  if(!o) return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:12px"><h3 style="margin:0">مكتب محاماة</h3>
+    <p class="sm mute" style="margin:0">إذا عندك مكتب، سوّيه هنا وادعِ محاميك. كل محامي يبقى عنده قضاياه الشخصية، وقضايا المكتب يشوفها المدير. اشتراك المكتب ${num(PRICES.office_monthly)} د.ع بالشهر أو ${num(PRICES.office_yearly)} بالسنة ويغطي كل المحامين.</p>
+    <div class="tools" style="margin:0"><input id="o_name" placeholder="اسم المكتب، مثال: مكتب العدالة للمحاماة"><button class="btn acc" data-oact="create">سوّي مكتب</button></div>
+    <div class="tools" style="margin:0"><input id="o_code" dir="ltr" placeholder="رمز دعوة من مكتب"><button class="btn ghost" data-oact="join">انضم لمكتب</button></div></div>`;
+  if(o.role==="manager") return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px"><h3 style="margin:0">🏢 ${esc(o.name)} <span class="chip">إنت المدير</span></h3>
+    <div class="sm mute">${(o.members||[]).length} محامي · إدارة المكتب من صفحة «المكتب»</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="invite">+ دعوة محامي</button><button class="btn ghost" data-v2="office">صفحة المكتب</button>${(o.members||[]).length<=1?`<button class="btn danger" data-oact="leave">حذف المكتب</button>`:""}</div></div>`;
+  return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px"><h3 style="margin:0">🏢 ${esc(o.name)}</h3>
+    <div class="sm mute">مدير المكتب: ${esc(o.manager||"")}. قضايا المكتب اللي تضيفها يشوفها المدير، وقضاياك الشخصية ما يشوفها أحد.</div>
+    <div><button class="btn danger" data-oact="leave">الخروج من المكتب</button></div></div>`;
+}
 function exportCsv(){
   const rows=[["رقم الدعوى","الموضوع","النوع","المحكمة","الموكل","الهاتف","صفة الموكل","الخصم","الحالة","الموعد الجاي","الأتعاب","المستلم","ملاحظات"]];
-  S.cases.forEach(c=>{ const n=nextHearing(c.id); rows.push([c.case_no,c.title,c.case_type,c.court,c.client_name,c.client_phone,c.role,c.opponent,stOf(c.status).t,n?dayKey(n.starts_at)+" "+fTime(n.starts_at):"",c.fee_total,c.fee_paid,c.notes]); });
+  WC().forEach(c=>{ const n=nextHearing(c.id); rows.push([c.case_no,c.title,c.case_type,c.court,c.client_name,c.client_phone,c.role,c.opponent,stOf(c.status).t,n?dayKey(n.starts_at)+" "+fTime(n.starts_at):"",c.fee_total,paidOf(c.id),c.notes]); });
   const csv="﻿"+rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
   try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="qadiyati-"+dayKey(Date.now())+".csv"; document.body.appendChild(a); a.click(); a.remove(); toast("تم التنزيل"); }catch(e){ copy(csv); }
 }
 
-const VIEWS={today:viewToday,cases:viewCases,agenda:viewAgenda,settings:viewSettings};
+const VIEWS={today:viewToday,cases:viewCases,agenda:viewAgenda,office:viewOffice,settings:viewSettings};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }
 
 /* ===== الأحداث ===== */
@@ -667,17 +863,34 @@ $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b
 $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) return amsg("اكتب بريدك أولاً"); if(!LIVE) return amsg("بالوضع التجريبي ما تحتاج كلمة مرور",true); try{ await DB.reset(em); amsg("أرسلنا رابط تغيير كلمة المرور لبريدك",true); }catch(err){ amsg(AERR(err)); } };
 document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#outBtn").onclick=async()=>{ await DB.signOut(); S.user=null; showAuth(); };
-$("#fab").onclick=()=>{ if(S.caseId) hearingForm(S.caseId); else caseForm(); };
+$("#fab").onclick=()=>{ if(S.caseId && !mineC(caseOf(S.caseId))) return toast("هذي القضية ويه محامي ثاني، تكدر تنقلها أو تطّلع عليها بس"); if(S.view==="office"&&!S.caseId){ S.ws="office"; whoLabel(); return caseForm(); } if(locked()) return paywall(); if(S.caseId) hearingForm(S.caseId); else caseForm(); };
 window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(h); });
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy]"); if(!t) return;
+  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2]"); if(!t) return;
   const d=t.dataset;
+  if(d.ws){ if(d.ws!==S.ws) setWS(d.ws); return; }
+  if(d.v2) return go(d.v2);
+  if(d.omem!==undefined){ S.omember=d.omem||null; return viewOffice(); }
+  if(d.otrans){ return transferModal(d.otrans); }
+  if(d.otr){ const {error}=await sb.rpc("office_transfer_case",{p_case:S.caseId,p_to:d.otr}); if(error) return toast(OERR(error)); closeM(); toast("انتقلت القضية لـ "+memberName(d.otr)); return reloadAll(); }
+  if(d.orm){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ قضايا المكتب ويّاه تنتقل إلك"; return; } const {error}=await sb.rpc("office_remove",{p_user:d.orm}); if(error) return toast(OERR(error)); toast("انطلع من المكتب، وقضاياه بالمكتب صارت عندك"); return reloadAll(); }
+  if(d.ojoin){ const {data,error}=await sb.rpc("join_office",{p_code:d.ojoin}); try{ localStorage.removeItem("qd_join"); }catch(e){} if(error){ closeM(); return toast(OERR(error)); } closeM(); toast("انضميت لـ «"+data+"» ✓"); await reloadAll(); return setWS("office"); }
+  if(d.oact){
+    if(d.oact==="create"){ const n=$("#o_name").value.trim(); if(!n) return toast("اكتب اسم المكتب"); const {error}=await sb.rpc("create_office",{p_name:n}); if(error) return toast(OERR(error)); toast("تم إنشاء «"+n+"» ✓"); await reloadAll(); return go("office"); }
+    if(d.oact==="join"){ const c=$("#o_code").value.trim(); if(!c) return toast("اكتب رمز الدعوة"); return joinPrompt(c); }
+    if(d.oact==="invite"){ const {data,error}=await sb.rpc("office_invite"); if(error) return toast(OERR(error)); return inviteModal(data); }
+    if(d.oact==="rename"){ modal(`<h2>اسم المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><input id="o_rn" value="${esc(S.office.name)}"><div style="display:flex;gap:10px"><button class="btn acc" data-oact="rename2">حفظ</button><button class="btn ghost" data-close>إلغاء</button></div>`); return; }
+    if(d.oact==="rename2"){ const {error}=await sb.rpc("office_rename",{p_name:$("#o_rn").value}); if(error) return toast(OERR(error)); closeM(); toast("تم الحفظ"); return reloadAll(); }
+    if(d.oact==="leave"){ if(d.sure!=="1"){ d.sure="1"; t.textContent=S.office.role==="manager"?"متأكد؟ قضايا المكتب تصير شخصية إلك":"متأكد؟ قضايا المكتب تبقى للمكتب"; return; } const {error}=await sb.rpc("office_leave"); if(error) return toast(OERR(error)); toast("تم"); S.ws="personal"; await reloadAll(); return go("settings"); }
+  }
+  if(locked() && (d.res||d.edh||d.pay||["addH","addU","editC","addPay"].includes(d.act))){ return paywall(); }
+  if(d.pay){ const p=S.fee_payments.find(x=>x.id===d.pay); return payForm(p.case_id,p); }
   if(d.close!==undefined) return closeM();
   if(d.case){ return openCase(d.case); }
-  if(d.back!==undefined){ return go(S.view==="today"||S.view==="agenda"?S.view:"cases"); }
+  if(d.back!==undefined){ return go(["today","agenda","office"].includes(S.view)?S.view:"cases"); }
   if(d.st){ S.fst=d.st; return viewCases(); }
   if(d.past){ S.showPast=d.past==="1"; return viewAgenda(); }
   if(d.copy!==undefined) return copy($("#nmsg").textContent);
@@ -685,6 +898,10 @@ document.addEventListener("click",async e=>{
   if(d.cal){ return calPrompt(S.hearings.find(h=>h.id===d.cal)); }
   if(d.ics){ return downloadIcs(S.hearings.find(h=>h.id===d.ics)); }
   if(d.edh){ const h=S.hearings.find(x=>x.id===d.edh); return hearingForm(h.case_id,h); }
+  if(d.delp){
+    if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; }
+    try{ await DB.del("fee_payments",d.delp); S.fee_payments=S.fee_payments.filter(x=>x.id!==d.delp); closeM(); toast("انحذفت الدفعة"); refresh(); }catch(err){ toast("ما انحذفت: "+(err.message||err)); } return;
+  }
   if(d.delc||d.delh){
     if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; }
     try{ if(d.delc){ await DB.del("cases",d.delc); S.cases=S.cases.filter(c=>c.id!==d.delc); S.hearings=S.hearings.filter(h=>h.case_id!==d.delc); S.updates=S.updates.filter(u=>u.case_id!==d.delc); closeM(); toast("انحذفت القضية"); go("cases"); }
@@ -696,10 +913,12 @@ document.addEventListener("click",async e=>{
     case "addU": return updateForm(S.caseId);
     case "editC": return caseForm(caseOf(S.caseId));
     case "notify": return notifyClient(S.caseId);
+    case "addPay": return payForm(S.caseId);
+    case "paywall": closeM(); return paywall();
     case "csv": return exportCsv();
     case "logout": await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); return showAuth();
     case "perm": try{ const r=await Notification.requestPermission(); if(r==="granted"){ toast("تفعّلت التنبيهات"); scheduleAlerts(); } else toast("ما انسمح بالتنبيهات"); }catch(err){ toast("المتصفح ما سمح"); } return viewSettings();
-    case "reset": if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } ls.set(LKEY,{cases:[],hearings:[],updates:[],profile:S.profile}); Object.assign(S,local()); toast("انمسحت بيانات التجربة"); return go("today");
+    case "reset": if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } ls.set(LKEY,{cases:[],hearings:[],updates:[],fee_payments:[],profile:S.profile}); Object.assign(S,local()); toast("انمسحت بيانات التجربة"); return go("today");
   }
 });
 document.addEventListener("input",e=>{ if(e.target.id==="q"){ S.q=e.target.value; renderCases(); } });

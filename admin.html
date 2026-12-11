@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>قضيتي - لوحة الإدارة</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#66707e,#98a2b0);--line:light-dark(#e4e0d6,#26303d);--acc:#8a2a35;--acc2:light-dark(#f6e9ea,#3a1e23);--soft:light-dark(#eef1f5,#1d2632);--ok:#2f7a55;--ok2:light-dark(#e5f2ea,#173327);--warn:#a8641a;--warn2:light-dark(#fbefdf,#3a2a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.btn{border:0;border-radius:11px;padding:9px 15px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.acc{background:var(--acc);color:#fff}.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}.btn.red{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+input,select{border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px;background:var(--card);font-size:16px;width:100%}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8a2a3555;outline-offset:2px}
+.hidden{display:none!important}.mute{color:var(--mute)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft)}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}.chip.acc{background:var(--acc2);color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.center{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login{width:100%;max-width:380px;display:grid;gap:12px}.login h1{margin:0;font-size:28px}
+.msg{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--acc)}
+</style>
+<div id="loading" class="center mute">جارِ التحميل…</div>
+<div id="loginBox" class="center hidden"><form class="login card" id="lf"><h1>لوحة إدارة قضيتي</h1><p class="mute" style="margin:0">للإدارة فقط.</p>
+  <input id="le" type="email" placeholder="البريد الإلكتروني" required dir="ltr" autocomplete="email"><input id="lp" type="password" placeholder="كلمة المرور" required dir="ltr" autocomplete="current-password">
+  <div id="lm" class="msg hidden"></div><button class="btn">دخول</button></form></div>
+<div id="denied" class="center hidden"><div class="card login"><h1>ما عندك صلاحية</h1><p id="dt" class="mute" style="margin:0"></p><button class="btn ghost" data-out>تسجيل خروج</button></div></div>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{margin:0;font-size:clamp(26px,3.5vw,34px);line-height:1.15}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat .k{font-size:13px;color:var(--mute)}.stat .v{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.2}.stat .s{font-size:12px;color:var(--mute)}
+.stat.hl{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stat.hl .k,.stat.hl .s{color:inherit;opacity:.75}
+.card h3{margin:0 0 4px;font-size:18px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;direction:ltr;border-bottom:1px solid var(--line)}
+.day{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}.day span{flex:1;border-radius:3px 3px 0 0}.day:hover{background:var(--soft)}
+.c1{background:var(--ink)}.c2{background:var(--acc)}.c3{background:#c9a26a}
+.axis{display:flex;justify-content:space-between;direction:ltr;font-size:12px;color:var(--mute);margin-top:6px}
+.tip{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 10px}.tools input{flex:2 1 220px}.tools select{flex:1 1 160px;width:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.num{font-weight:700;white-space:nowrap}
+.link{background:none;border:0;padding:0;cursor:pointer;font-weight:700;text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.link:hover{color:var(--acc)}
+.hidden-v{color:var(--mute);font-size:13px}
+.empty{text-align:center;padding:36px;color:var(--mute)}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .hl{grid-column:1/-1}}
+@media(max-width:720px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}}
+</style>
+<style>
+.back{background:none;border:0;color:var(--mute);cursor:pointer;font-weight:600;padding:0;min-height:40px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.brow{display:grid;grid-template-columns:7.5em 1fr 4em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.brow .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.brow .tr i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.brow b{text-align:left;white-space:nowrap}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.perms{display:flex;gap:6px;flex-wrap:wrap}
+.perms label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:14px;min-height:36px;background:var(--card)}
+.perms label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.perms input{width:15px;height:15px;min-height:0;accent-color:var(--acc)}.perms label.off{opacity:.45;cursor:not-allowed}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--mute);min-height:38px;font-size:14px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0001}
+.pk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.pk div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pk b{display:block;font-size:24px;line-height:1.2}.pk span{font-size:12px;color:var(--mute)}
+.pk em{font-style:normal;font-size:12px;font-weight:600;margin-inline-start:6px}.pk em.up{color:var(--ok)}.pk em.dn{color:var(--acc)}
+@media(max-width:760px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg button{flex:1;padding:7px 4px}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;z-index:60}
+@media(max-width:760px){.g2{grid-template-columns:1fr}}
+</style>
+<main id="dash" class="hidden">
+  <div id="overview">
+    <div class="head"><div><div class="mute sm" id="who"></div><h1>لوحة إدارة قضيتي</h1></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-refresh>تحديث</button><a class="btn ghost" href="index.html">التطبيق</a><button class="btn ghost" data-out>خروج</button></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="pTitle">النشاط</h3>
+        <div class="seg" id="seg"><button data-p="week">أسبوعي</button><button data-p="month" class="on">شهري</button><button data-p="quarter">ربع سنوي</button><button data-p="year">سنوي</button></div></div>
+      <div class="pk" id="pk"></div>
+      <div class="legend"><span><i class="c1"></i>محامين جدد</span><span><i class="c2"></i>قضايا مضافة</span><span><i class="c3"></i>مواعيد مضافة</span></div>
+      <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></div>
+    <div class="tools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
+      <select id="f"><option value="all">كل المحامين</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقين</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 ما بدأ</option></select></div>
+    <div class="card" id="list"></div>
+    <div class="card" style="margin-top:14px"><h3>فريق الإدارة</h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
+      <form id="addF" class="hidden" style="display:grid;gap:10px;margin-bottom:6px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required><button class="btn">إضافة</button></div><div class="perms" id="np"></div></form>
+      <div id="team"></div></div>
+    <p class="sm mute">🔒 اللوحة تعرض أرقام الاستخدام فقط. محتوى القضايا وأسماء الموكلين سرية ولا تظهر هنا لأي أحد.</p>
+  </div>
+  <div id="detail" class="hidden"></div>
+</main>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPABASE_URL = "https://dxvwfwhoevcasbkeidlk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_O0MC7wv_-BGsrc-NaoAOqA_c4tCma8Y";
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY = 86400000;
+const dAgo = d => d ? Math.floor((Date.now()-new Date(d))/DAY) : null;
+const ago = d => { const n=dAgo(d); if(n===null) return "—"; if(n<=0) return "اليوم"; if(n===1) return "أمس"; return "قبل "+n+" يوم"; };
+const fDay = d => new Date(d).toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",year:"numeric"});
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.remove("hidden"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.add("hidden"),2500); }
+const show = id => ["loading","loginBox","denied","dash"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
+const PERMS = {lawyers:"يشوف بيانات المحامين",verify:"يوثّق المحامين",subs:"يدير الاشتراكات",team:"يدير الفريق"};
+const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية"};
+const HL = {g:["ok","🟢 نشط"],y:["warn","🟡 متوقف"],r:["acc","🔴 ما بدأ"]};
+const health = l => !Number(l.cases_count) ? "r" : (dAgo(l.last_activity) ?? 99) <= 3 ? "g" : "y";
+const ERR = e => { const m=e?.message||""; if(/no_user/.test(m)) return "ما لقينا حساب بهذا البريد. خلّيه يسوي حساب بالتطبيق أولاً"; if(/already/.test(m)) return "موجود أصلاً بالفريق"; if(/owner_only/.test(m)) return "هذي للمالك فقط"; if(/no_permission/.test(m)) return "ما عندك صلاحية"; return "صار خطأ: "+m; };
+
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let user=null, role=null, perms=[], L=[], D=[], T=[], detailId=null, period="month", A=null;
+const PNAME={week:"آخر 7 أيام",month:"آخر 30 يوم",quarter:"آخر 3 أشهر (أسبوعياً)",year:"آخر 12 شهر (شهرياً)"};
+const PREV={week:"الأسبوع اللي قبله",month:"الشهر اللي قبله",quarter:"الربع اللي قبله",year:"السنة اللي قبلها"};
+const can = p => perms.includes(p);
+
+async function boot(){
+  const {data} = await sb.auth.getSession(); user = data.session?.user || null;
+  if(!user) return show("loginBox");
+  const {data:me, error} = await sb.rpc("my_admin");
+  role = me?.role || null; perms = me?.perms || [];
+  if(error || !role){ $("#dt").textContent = user.email+" مو حساب إدارة."+(error?" ("+error.message+")":""); return show("denied"); }
+  $("#who").textContent = user.email+" · "+(role==="owner"?"المالك":"موظف");
+  $("#addF").classList.toggle("hidden",!can("team"));
+  $("#np").innerHTML = boxes([],"new");
+  $("#teamSub").textContent = can("team") ? "الموظف يسوي حساب بالتطبيق أولاً، بعدها تضيفه ببريده وتختار صلاحياته. أي موظف يشوف الأرقام العامة." : "إدارة الفريق حسب الصلاحية.";
+  await load(); show("dash");
+}
+async function load(){
+  const [a,b,c] = await Promise.all([sb.rpc("admin_lawyers"), sb.rpc("admin_activity",{p_period:period}), sb.rpc("admin_team")]);
+  if(a.error){ toast("خطأ: "+a.error.message); return; }
+  if(b.error){ toast(/admin_activity/.test(b.error.message)?"شغّل ملف stats.sql بـ Supabase أولاً":"خطأ: "+b.error.message); A={buckets:[],cur:{},prev:{},unit:"day"}; } else A=b.data;
+  D=A.buckets||[]; L=a.data||[]; T=c.data||[]; render();
+}
+
+function render(){
+  const ver=L.filter(l=>l.verified).length, act=L.filter(l=>health(l)==="g").length, new7=L.filter(l=>dAgo(l.signed_up)<7).length;
+  const cases=L.reduce((t,l)=>t+Number(l.cases_count),0), active=L.reduce((t,l)=>t+Number(l.active_cases),0), up=L.reduce((t,l)=>t+Number(l.upcoming),0);
+  $("#stats").innerHTML=`
+    <div class="card stat hl"><div class="k">المحامين النشطين</div><div class="v">${act} / ${L.length}</div><div class="s">استخدموا التطبيق خلال 3 أيام</div></div>
+    <div class="card stat"><div class="k">المحامين</div><div class="v">${L.length}</div><div class="s">${new7} جديد هالأسبوع</div></div>
+    <div class="card stat"><div class="k">موثّقين</div><div class="v">${ver}</div><div class="s">${L.length-ver} بانتظار التوثيق</div></div>
+    <div class="card stat"><div class="k">القضايا</div><div class="v">${cases}</div><div class="s">${active} قضية فعّالة</div></div>
+    <div class="card stat"><div class="k">مواعيد جاية</div><div class="v">${up}</div><div class="s">مسجّلة بالتطبيق</div></div>`;
+  renderPeriod();
+  renderList(); renderTeam();
+}
+const bLabel=(d,short)=>{ const x=new Date(d+"T12:00"); if(A.unit==="month") return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{month:"short"}:{month:"long",year:"numeric"}); if(A.unit==="week") return (short?"":"أسبوع ")+x.toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short"}); return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{day:"numeric",month:"short"}:{weekday:"long",day:"numeric",month:"long"}); };
+function renderPeriod(){
+  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.p===period));
+  $("#pTitle").textContent="النشاط: "+PNAME[period];
+  const cur=A.cur||{}, prev=A.prev||{};
+  const k=(key,label)=>{ const c=+cur[key]||0, p=+prev[key]||0, ch=p?Math.round((c-p)/p*100):null;
+    return `<div><span>${label}</span><b>${c}</b><span>${PREV[period]}: ${p}${ch===null?"":`<em class="${ch>=0?"up":"dn"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}%</em>`}</span></div>`; };
+  $("#pk").innerHTML=k("active","محامين نشطين")+k("signups","محامين جدد")+k("cases","قضايا مضافة")+k("hearings","مواعيد مضافة")+k("updates","تحديثات");
+  const max=Math.max(1,...D.map(d=>Math.max(+d.signups,+d.cases,+d.hearings)));
+  $("#chart").innerHTML=D.map((d,i)=>`<div class="day" data-i="${i}"><span class="c1" style="height:${d.signups/max*100}%"></span><span class="c2" style="height:${d.cases/max*100}%"></span><span class="c3" style="height:${d.hearings/max*100}%"></span></div>`).join("");
+  const mid=D[Math.floor(D.length/2)];
+  $("#axis").innerHTML=D.length?`<span>${bLabel(D[0].start,1)}</span><span>${bLabel(mid.start,1)}</span><span>${bLabel(D[D.length-1].start,1)}</span>`:"";
+  $("#tip").textContent="";
+}
+function filtered(){
+  const q=$("#q").value.trim().toLowerCase(), fv=$("#f").value;
+  return L.filter(l=>(fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||health(l)===fv)
+    && (!q||[l.full_name,l.email,l.bar_no,l.governorate,l.phone].some(v=>String(v??"").toLowerCase().includes(q))));
+}
+function renderList(){
+  const list=filtered(), seeP=can("lawyers");
+  if(!list.length){ $("#list").innerHTML=`<div class="empty">${L.length?"ما في نتائج":"ما في محامين بعد"}</div>`; return; }
+  $("#list").innerHTML=`<table class="stack"><thead><tr><th>المحامي</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>القضايا</th><th>مواعيد جاية</th><th>آخر استخدام</th><th>سجّل</th></tr></thead><tbody>
+  ${list.map(l=>{ const h=health(l); return `<tr>
+    <td data-l="المحامي">${seeP?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button><div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>`:'<span class="hidden-v">مخفي</span>'}</td>
+    <td data-l="رقم النقابة">${seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
+    <td data-l="المحافظة">${esc(l.governorate||"—")}</td>
+    <td data-l="التوثيق">${l.verified?`<span class="chip ok">موثّق ✓</span>`:`<span class="chip warn">بانتظار</span>`}${can("verify")?`<div style="margin-top:6px"><button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button></div>`:""}</td>
+    <td data-l="النشاط"><span class="chip ${HL[h][0]}">${HL[h][1]}</span></td>
+    <td data-l="القضايا" class="num">${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span></td>
+    <td data-l="مواعيد جاية" class="num">${l.upcoming}</td>
+    <td data-l="آخر استخدام" class="mute sm">${ago(l.last_activity||l.last_sign_in)}</td>
+    <td data-l="سجّل" class="mute sm">${ago(l.signed_up)}</td></tr>`; }).join("")}</tbody></table>`;
+}
+
+const bars=(rows,names)=>{ const tot=rows.reduce((t,r)=>t+Number(r.n),0); if(!tot) return '<div class="mute sm">ما في بيانات بعد</div>';
+  return rows.map(r=>`<div class="brow"><span>${esc(names[r.k]||r.k)}</span><div class="tr"><i style="width:${pct(r.n,tot)}%"></i></div><b>${r.n} <span class="mute sm">${pct(r.n,tot)}%</span></b></div>`).join(""); };
+async function openDetail(id){
+  const l=L.find(x=>x.user_id===id); if(!l) return;
+  detailId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0);
+  $("#detail").innerHTML='<div class="empty">جارِ التحميل…</div>';
+  const {data:d,error}=await sb.rpc("admin_lawyer_detail",{p_user:id});
+  if(detailId!==id) return;
+  if(error){ $("#detail").innerHTML=`<button class="back" data-back>→ رجوع</button><div class="empty">${esc(ERR(error))}</div>`; return; }
+  const t=d.totals||{}, h=health(l), max=Math.max(1,...(d.daily||[]).map(x=>+x.n)), todayIdx=29;
+  $("#detail").innerHTML=`<button class="back" data-back>→ رجوع لكل المحامين</button>
+  <div class="head"><div><h1>${esc(l.full_name||"بدون اسم")}</h1><div class="mute sm"><span dir="ltr">${esc(l.email)}</span>${l.phone?" · <span dir='ltr'>"+esc(l.phone)+"</span>":""} · رقم النقابة: ${esc(l.bar_no||"—")} · ${esc(l.governorate||"")}</div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${l.verified?`<span class="chip ok">موثّق ✓ ${l.verified_at?fDay(l.verified_at):""}</span>`:`<span class="chip warn">بانتظار التوثيق</span>`}<span class="chip ${HL[h][0]}">${HL[h][1]}</span><span class="chip">سجّل ${ago(l.signed_up)}</span></div></div>
+    ${can("verify")?`<button class="btn ${l.verified?"red":"acc"}" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق المحامي"}</button>`:""}</div>
+  <div class="stats">
+    <div class="card stat hl"><div class="k">القضايا</div><div class="v">${l.cases_count}</div><div class="s">${l.active_cases} فعّالة</div></div>
+    <div class="card stat"><div class="k">مواعيد جاية</div><div class="v">${l.upcoming}</div><div class="s">${l.hearings_30d} موعد انضاف بـ30 يوم</div></div>
+    <div class="card stat"><div class="k">جلسات سجّل نتيجتها</div><div class="v">${t.hearings_done||0}</div><div class="s">${t.hearings_missed||0} فاتت بدون نتيجة</div></div>
+    <div class="card stat"><div class="k">تحديثات</div><div class="v">${t.updates||0}</div><div class="s">${l.updates_30d} بآخر 30 يوم</div></div>
+    <div class="card stat"><div class="k">آخر استخدام</div><div class="v" style="font-size:22px">${ago(l.last_activity||l.last_sign_in)}</div><div class="s">${t.with_fees||0} قضية بيها أتعاب مسجّلة</div></div>
+  </div>
+  <div class="card"><h3>جلساته: آخر 30 يوم والأسبوعين الجايات</h3><div class="mute sm">عدد المواعيد بكل يوم. اللون الخمري = اليوم وما بعده</div>
+    <div class="chart" id="dc" style="margin-top:10px">${(d.daily||[]).map((x,i)=>`<div class="day" data-di="${i}"><span class="${i>=todayIdx?"c2":"c1"}" style="height:${x.n/max*100}%"></span></div>`).join("")}</div>
+    <div class="axis" style="position:relative"><span>قبل 30 يوم</span><span style="position:absolute;left:${(todayIdx+.5)/((d.daily||[]).length||1)*100}%;transform:translateX(-50%);color:var(--acc);font-weight:600">اليوم ▲</span><span>بعد أسبوعين</span></div><div class="tip" id="dtip"></div></div>
+  <div class="g2"><div class="card"><h3>القضايا حسب الحالة</h3>${bars(d.by_status||[],ST)}</div><div class="card"><h3>القضايا حسب النوع</h3>${bars(d.by_type||[],{})}</div></div>
+  <p class="sm mute">🔒 أرقام فقط. محتوى القضايا والموكلين سري.</p>`;
+  $("#dc").onmouseover=e=>{ const x=d.daily[e.target.closest(".day")?.dataset.di]; if(x) $("#dtip").textContent=new Date(x.day+"T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})+": "+x.n+" موعد"; };
+}
+const closeDetail=()=>{ detailId=null; $("#detail").classList.add("hidden"); $("#overview").classList.remove("hidden"); };
+
+const boxes=(sel,g)=>Object.entries(PERMS).map(([k,t])=>{ const off=k==="team"&&role!=="owner"; return `<label class="${off?"off":""}"><input type="checkbox" value="${k}" data-g="${g}" ${sel.includes(k)?"checked":""} ${off?"disabled":""}>${t}</label>`; }).join("");
+function renderTeam(){
+  $("#team").innerHTML=T.map(t=>{ const own=t.role==="owner", ed=can("team")&&!own&&t.user_id!==user.id&&(role==="owner"||!(t.perms||[]).includes("team"));
+    return `<div class="trow"><div style="display:grid;gap:6px"><div><b dir="ltr">${esc(t.email)}</b> <span class="chip ${own?"ok":"warn"}">${own?"المالك":"موظف"}</span> <span class="mute sm">أُضيف ${ago(t.added_at)}</span></div>
+    ${own?'<span class="mute sm">كل الصلاحيات</span>':ed?`<div class="perms">${boxes(t.perms||[],t.user_id)}</div>`:`<div class="perms">${(t.perms||[]).map(p=>`<span class="chip">${PERMS[p]||p}</span>`).join("")||'<span class="mute sm">الأرقام العامة فقط</span>'}</div>`}</div>
+    ${ed?`<button class="btn red sm" data-rm="${esc(t.user_id)}">حذف</button>`:""}</div>`; }).join("");
+}
+
+$("#lf").onsubmit=async e=>{ e.preventDefault(); const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});
+  if(error){ const m=$("#lm"); m.textContent=/Invalid login/i.test(error.message)?"البريد أو كلمة المرور غير صحيحة":error.message; m.classList.remove("hidden"); return; } show("loading"); boot(); };
+$("#addF").onsubmit=async e=>{ e.preventDefault(); const ps=[...document.querySelectorAll('input[data-g="new"]:checked')].map(i=>i.value);
+  const {error}=await sb.rpc("admin_add",{p_email:$("#ne").value,p_perms:ps}); if(error) return toast(ERR(error)); $("#ne").value=""; toast("تمت الإضافة"); load(); };
+$("#q").oninput=renderList; $("#f").onchange=renderList;
+$("#chart").addEventListener("mouseover",e=>{ const d=D[e.target.closest(".day")?.dataset.i]; if(d) $("#tip").textContent=bLabel(d.start)+": "+d.signups+" محامي جديد، "+d.cases+" قضية، "+d.hearings+" موعد، "+d.updates+" تحديث"; });
+$("#seg").addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b||b.dataset.p===period) return; period=b.dataset.p; renderPeriod();
+  const r=await sb.rpc("admin_activity",{p_period:period}); if(r.error) return toast(/admin_activity/.test(r.error.message)?"شغّل ملف stats.sql بـ Supabase أولاً":"خطأ: "+r.error.message); A=r.data; D=A.buckets||[]; renderPeriod(); });
+document.addEventListener("change",async e=>{ const b=e.target.closest('#team input[type=checkbox]'); if(!b) return; const g=b.dataset.g;
+  const ps=[...document.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i=>i.value);
+  const {error}=await sb.rpc("admin_set_perms",{p_user:g,p_perms:ps}); if(error){ toast(ERR(error)); return load(); } const t=T.find(x=>x.user_id===g); if(t) t.perms=ps; toast("تم حفظ الصلاحيات"); });
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-out],[data-refresh],[data-open],[data-back],[data-ver],[data-rm]"); if(!t) return; const d=t.dataset;
+  if(d.out!==undefined){ await sb.auth.signOut(); return show("loginBox"); }
+  if(d.refresh!==undefined){ await load(); return toast("تم التحديث"); }
+  if(d.open) return openDetail(d.open);
+  if(d.back!==undefined) return closeDetail();
+  if(d.ver){ const {error}=await sb.rpc("admin_verify",{p_user:d.ver,p_verified:d.to==="1"}); if(error) return toast(ERR(error)); toast(d.to==="1"?"تم التوثيق ✓":"انلغى التوثيق"); await load(); if(detailId) openDetail(detailId); return; }
+  if(d.rm){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_remove",{p_user:d.rm}); if(error) return toast(ERR(error)); toast("انحذف"); load(); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&detailId) closeDetail(); });
+
+if(!sb) $("#loading").textContent="تعذر التحميل، تأكد من الإنترنت وحدّث الصفحة.";
+else boot().catch(e=>{ console.error(e); show("loginBox"); });
+}
+</script>
+</body>
+</html>

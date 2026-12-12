@@ -138,7 +138,7 @@ const PERMS = {lawyers:"يشوف بيانات المحامين",verify:"يوثّ
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية"};
 const PRICES = {monthly:5000, yearly:25000};
 const OPRICES = {monthly:15000, yearly:100000};
-const PLAN_T = {trial:"تجربة",monthly:"شهري",yearly:"سنوي",custom:"مخصص",gift:"🎁 مجاني",owner:"المالك",office_monthly:"🏢 مكتب شهري",office_yearly:"🏢 مكتب سنوي",office_custom:"🏢 مكتب مخصص",office_gift:"🏢 مكتب مجاني"};
+const PLAN_T = {trial:"تجربة",founder:"⭐ مؤسس (سنة مجانية)",monthly:"شهري",yearly:"سنوي",custom:"مخصص",gift:"🎁 مجاني",owner:"المالك",office_monthly:"🏢 مكتب شهري",office_yearly:"🏢 مكتب سنوي",office_custom:"🏢 مكتب مخصص",office_gift:"🏢 مكتب مجاني"};
 const num = n => Number(n||0).toLocaleString("en-US");
 function subOf(l){ const t=l.trial_ends?new Date(l.trial_ends).getTime():0, p=l.paid_until?new Date(l.paid_until).getTime():0, e=Math.max(t,p), now=Date.now();
   return {active:e>now,trial:p<=now,days:Math.max(0,Math.ceil((e-now)/DAY)),ends:new Date(e),owner:l.plan==="owner",none:!l.trial_ends}; }

@@ -11,7 +11,7 @@
 <meta property="og:locale" content="ar_IQ">
 <meta property="og:site_name" content="قضيتي">
 <meta property="og:title" content="قضيتي للمحامين: لا تفوتك جلسة بعد اليوم">
-<meta property="og:description" content="مواعيدك وقضاياك وأتعابك بمكان واحد، وموكلين جدد من دليل المحامين. 30 يوم مجاناً.">
+<meta property="og:description" content="مواعيدك وقضاياك وأتعابك بمكان واحد. أول 50 محامي: سنة كاملة مجاناً.">
 <meta property="og:url" content="https://qadiyati.github.io/join.html">
 <meta property="og:image" content="https://qadiyati.github.io/og-join.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -583,6 +583,7 @@ function subBar(){
   const i=subInfo(); if(i.none||i.owner||i.office) return "";
   if(!i.active) return `<div class="subbar end"><span>انتهى ${i.trial?"وقت التجربة المجانية":"اشتراكك"}. قضاياك ومواعيدك محفوظة وتكدر تشوفها، بس الإضافة والتعديل يحتاجن اشتراك.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
   if(i.days<=5) return `<div class="subbar warn"><span>${i.trial?"التجربة المجانية":"اشتراكك"} ينتهي ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span><button class="btn acc" data-act="paywall">${i.trial?"اشترك":"جدّد"}</button></div>`;
+  if(i.trial && i.plan==="founder") return `<div class="subbar info"><span>⭐ إنت من أول 50 محامي: سنة مجانية، باقي ${i.days} يوم</span></div>`;
   return i.trial?`<div class="subbar info"><span>تجربة مجانية: باقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الأسعار</button></div>`:"";
 }
 function paywall(){

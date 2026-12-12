@@ -26,10 +26,6 @@ main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .avt{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#eee;cursor:zoom-in;vertical-align:middle;margin-inline-end:8px}
 .avbig2{width:96px;height:96px;border-radius:14px;object-fit:cover;cursor:zoom-in}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.pgrid figure{margin:0;display:grid;gap:4px;text-align:center}
-.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:zoom-in;background:#eee}
-.pgrid figcaption{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:999;cursor:zoom-out}
 #zoom img{max-width:92vw;max-height:88vh;border-radius:12px}
 </style>
@@ -122,7 +118,6 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div class="seg" id="kind" style="margin:18px 0 4px;max-width:420px"><button data-k="solo" class="on">👤 المحامين الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button></div>
     <div class="tools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
       <select id="f"><option value="all">كل المحامين</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقين</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 ما بدأ</option><option value="trial">بالتجربة</option><option value="paid">مشتركين</option><option value="expired">منتهي الاشتراك</option></select></div>
-    <div class="card" style="margin-bottom:14px" id="photoCard"><h3>📷 صور المحامين والمكاتب</h3><div class="mute sm" style="margin-bottom:8px">راجع الصور، واحذف أي صورة غير لائقة. الحذف يشيلها من التطبيق ومن الدليل.</div><div id="photos"></div></div>
     <div class="card" id="list"></div>
     <div class="card" style="margin-top:14px" id="offCard"><h3>مكاتب المحاماة</h3><div class="mute sm" style="margin-bottom:8px">حسابات المكاتب التنظيمية، واشتراك المكتب يغطي كل محاميه. المحامين التابعين للمكاتب تحت.</div><div id="offs"></div></div>
     <div class="card hidden" style="margin-top:14px" id="payCard"><h3>سجل دفعات الاشتراك</h3><div class="mute sm" id="paySub" style="margin-bottom:8px"></div><div id="pays"></div></div>
@@ -241,7 +236,7 @@ function render(){
     <div class="card stat"><div class="k">القضايا</div><div class="v">${cases}</div><div class="s">${active} قضية فعّالة</div></div>
     <div class="card stat"><div class="k">مشتركين يدفعون</div><div class="v">${L.filter(l=>{const s=subOf(l);return s.active&&!s.trial&&!s.owner&&l.plan!=="gift";}).length}</div><div class="s">${L.filter(l=>{const s=subOf(l);return s.active&&s.trial;}).length} بالتجربة · ${L.filter(l=>!subOf(l).none&&!subOf(l).active).length} منتهي</div></div>
     <div class="card stat"><div class="k">مواعيد جاية</div><div class="v">${up}</div><div class="s">مسجّلة بالتطبيق</div></div>`;
-  renderPeriod(); renderPays(); renderOffices(); renderPhotos(); renderKind();
+  renderPeriod(); renderPays(); renderOffices(); renderKind();
   renderList(); renderTeam();
 }
 const bLabel=(d,short)=>{ const x=new Date(d+"T12:00"); if(A.unit==="month") return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{month:"short"}:{month:"long",year:"numeric"}); if(A.unit==="week") return (short?"":"أسبوع ")+x.toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short"}); return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{day:"numeric",month:"short"}:{weekday:"long",day:"numeric",month:"long"}); };
@@ -273,7 +268,7 @@ function renderList(){
   if(!list.length){ $("#list").innerHTML=`<div class="empty">${KIND==="office"?"ما في محامين تابعين لمكاتب بعد":(L.length?"ما في نتائج":"ما في محامين بعد")}</div>`; return; }
   $("#list").innerHTML=`<table class="stack"><thead><tr><th>المحامي</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد جاية</th><th>آخر استخدام</th><th>سجّل</th></tr></thead><tbody>
   ${list.map(l=>{ const h=health(l); return `<tr>
-    <td data-l="المحامي">${seeP?`${l.avatar_url?`<img class="avt" data-zoom="${esc(l.avatar_url)}" src="${esc(l.avatar_url)}" alt="" loading="lazy">`:""}<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button><div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:""}</td>
+    <td data-l="المحامي">${seeP?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button><div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:""}</td>
     <td data-l="رقم النقابة">${seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
     <td data-l="المحافظة">${esc(l.governorate||"—")}</td>
     <td data-l="التوثيق">${l.verified?`<span class="chip ok">موثّق ✓</span>`:`<span class="chip warn">بانتظار</span>`}${can("verify")?`<div style="margin-top:6px"><button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button></div>`:""}</td>
@@ -315,13 +310,6 @@ async function openDetail(id){
   $("#dc").onmouseover=e=>{ const x=d.daily[e.target.closest(".day")?.dataset.di]; if(x) $("#dtip").textContent=new Date(x.day+"T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})+": "+x.n+" موعد"; };
 }
 function offSub(o){ const p=o.paid_until&&new Date(o.paid_until)>Date.now(); return p?`<span class="chip ok">${PLAN_T[o.plan]||"مشترك"} · لغاية ${fDay(o.paid_until)}</span>`:`<span class="chip ${o.paid_until?"acc":"warn"}">${o.paid_until?"منتهي":"بدون اشتراك"}</span>`; }
-function renderPhotos(){
-  const el=$("#photos"); if(!el) return;
-  if(!can("lawyers")){ $("#photoCard").classList.add("hidden"); return; }
-  const items=[...L.filter(l=>l.avatar_url).map(l=>({u:l.avatar_url,n:l.full_name||l.email||"محامي",k:"delav",id:l.user_id,t:"صورة"})),
-    ...(O||[]).filter(o=>o.logo_url).map(o=>({u:o.logo_url,n:"🏢 "+o.name,k:"dellogo",id:o.id,t:"شعار"}))];
-  el.innerHTML=items.length?`<div class="pgrid">${items.map(x=>`<figure><img src="${esc(x.u)}" data-zoom="${esc(x.u)}" alt="" loading="lazy"><figcaption>${esc(x.n)}</figcaption><button class="btn red sm" data-${x.k}="${esc(x.id)}">حذف ${x.t}</button></figure>`).join("")}</div>`:'<div class="mute sm">ما في صور بعد.</div>';
-}
 function renderOffices(){
   if(O===null){ $("#offs").innerHTML='<div class="mute sm">شغّل ملف office.sql بـ Supabase حتى تشتغل المكاتب.</div>'; return; }
   $("#offs").innerHTML=O.length?`<table class="stack"><thead><tr><th>المكتب</th><th>المدير</th><th>المحامين</th><th>قضايا المكتب</th><th>الاشتراك</th><th>أُنشئ</th></tr></thead><tbody>${O.map(o=>`<tr>

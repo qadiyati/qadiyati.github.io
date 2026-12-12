@@ -586,7 +586,7 @@ function squareJpeg(file,size=400){ return new Promise((ok,no)=>{ const img=new 
   img.onerror=()=>no(new Error("الملف مو صورة")); img.src=u; }); }
 async function uploadImg(path,blob){
   if(!LIVE) return await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(blob); });
-  const {error}=await sb.storage.from("avatars").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"86400"});
+  const {error}=await sb.storage.from("avatars").upload(path,blob,{upsert:false,contentType:"image/jpeg",cacheControl:"86400"});
   if(error) throw error; return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
 }
 async function onAvatar(file){

@@ -74,6 +74,9 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <form class="acard" id="authForm">
       <h2 id="aTitle">أهلاً بك أستاذ</h2>
       <div class="tabs"><button type="button" class="on" data-m="in">تسجيل الدخول</button><button type="button" data-m="up">حساب جديد</button></div>
+      <div id="typeField" class="hidden"><label>نوع الحساب</label><div class="tabs" id="aType" style="margin:0"><button type="button" class="on" data-t="lawyer">محامي</button><button type="button" data-t="office">مكتب محاماة</button></div>
+        <p class="sm mute" id="aTypeNote" style="margin:6px 0 0">حساب شخصي تتابع بيه قضاياك ومواعيدك.</p></div>
+      <div id="officeField" class="hidden"><label for="aOffice">اسم المكتب</label><input id="aOffice" placeholder="مثال: مكتب العدالة للمحاماة"></div>
       <div id="nameField" class="hidden"><label for="aName">الاسم الكامل</label><input id="aName" autocomplete="name" placeholder="المحامي ..."></div>
       <div><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email"></div>
       <div><label for="aPass">كلمة المرور</label><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password"></div>
@@ -322,7 +325,7 @@ const local = () => { const d=ls.get(LKEY) || {cases:[],hearings:[],updates:[],p
 const DB = {
   async session(){ if(LIVE){ const {data}=await sb.auth.getSession(); return data.session?.user||null; } return ls.get("qd_user"); },
   async signIn(e,p){ if(LIVE){ const {data,error}=await sb.auth.signInWithPassword({email:e,password:p,options:{captchaToken:await captcha()}}); if(error) throw error; return data.user; } const u={id:"demo",email:e}; ls.set("qd_user",u); return u; },
-  async signUp(e,p,name){ if(LIVE){ const {data,error}=await sb.auth.signUp({email:e,password:p,options:{captchaToken:await captcha(),data:{full_name:name},emailRedirectTo:location.href.split("#")[0]}}); if(error) throw error; return data; }
+  async signUp(e,p,name,meta){ if(LIVE){ const {data,error}=await sb.auth.signUp({email:e,password:p,options:{captchaToken:await captcha(),data:{full_name:name,...(meta||{})},emailRedirectTo:location.href.split("#")[0]}}); if(error) throw error; return data; }
     const u={id:"demo",email:e}; ls.set("qd_user",u); const d=local(); d.profile={...d.profile,full_name:name}; ls.set(LKEY,d); return {user:u,session:true}; },
   async reset(e){ if(LIVE){ const {error}=await sb.auth.resetPasswordForEmail(e,{captchaToken:await captcha(),redirectTo:location.href.split("#")[0]}); if(error) throw error; } },
   async signOut(){ if(LIVE) await sb.auth.signOut(); else ls.set("qd_user",null); },
@@ -405,7 +408,7 @@ function seed(){
 /* ===== الدخول ===== */
 let mode="in";
 function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور حتى تجرب."; let seenB=false; try{ seenB=localStorage.getItem("qd_seen")==="1"; }catch(e){} if(/[?&]signup=1/.test(location.search)||!seenB) setMode("up"); }
-function setMode(m){ mode=m; document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===m)); $("#nameField").classList.toggle("hidden",m!=="up"); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك أستاذ"; $("#aMsg").classList.add("hidden"); }
+function setMode(m){ mode=m; document.querySelectorAll(".tabs button[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m)); $("#typeField").classList.toggle("hidden",m!=="up"); $("#officeField").classList.toggle("hidden",m!=="up"||ATYPE!=="office"); $("#nameField").classList.toggle("hidden",m!=="up"); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك أستاذ"; $("#aMsg").classList.add("hidden"); }
 const amsg=(t,ok)=>{ const m=$("#aMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); };
 const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) return "البريد أو كلمة المرور غير صحيحة"; if(/already registered/i.test(s)) return "البريد مسجّل، سجّل دخول"; if(/not confirmed/i.test(s)) return "فعّل حسابك من رابط البريد أولاً"; return "صار خطأ: "+s; };
 
@@ -417,13 +420,13 @@ async function boot(){
   if(!S.user) return showAuth();
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+(e.message||e)); }
-  await loadOffice(); try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
+  await loadOffice(); await ensureOffice(); try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
   const h=location.hash.slice(1);
-  if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else go(VIEWS[h]?h:"today");
+  if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
   scheduleAlerts();
   pushSubscribe();
   supportUnread().then(n=>{ if(n) toast("عندك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي: افتحه من «حسابي»"); });
@@ -431,7 +434,7 @@ async function boot(){
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
 function go(v){
-  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
+  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||ORG()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   VIEWS[v](); bar(); badge(); window.scrollTo(0,0);
@@ -439,16 +442,24 @@ function go(v){
 function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
 function bar(){
   const h=subBar(); if(h) $("#view").insertAdjacentHTML("afterbegin",h);
-  if(S.office && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">${S.office.logo_url?`<img class="avsm" src="${esc(S.office.logo_url)}" alt="">`:"🏢 "}${esc(S.office.name)}</button></div>`); }
+  if(false && S.office && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">${S.office.logo_url?`<img class="avsm" src="${esc(S.office.logo_url)}" alt="">`:"🏢 "}${esc(S.office.name)}</button></div>`); }
 }
 function badge(){ const n=pending().length; const d=$("#dotToday"); d.textContent=n; d.classList.toggle("hidden",!n); }
 
 /* ===== المكتب ===== */
+/* فصل الحسابات: حساب المكتب تنظيمي فقط، والمحامي يشتغل بحسابه */
+const ACCT = () => (S.user?.user_metadata?.account_type==="office" || (S.office && S.office.role==="manager" && S.user?.user_metadata?.account_type!=="lawyer")) ? "office" : "lawyer";
+const ORG = () => ACCT()==="office";
+async function ensureOffice(){
+  const m=S.user?.user_metadata||{};
+  if(LIVE && m.account_type==="office" && !S.office && m.office_name){ const {error}=await sb.rpc("create_office",{p_name:m.office_name}); if(!error) await loadOffice(); }
+}
 async function loadOffice(){
   S.office=null;
   if(LIVE){ const {data,error}=await sb.rpc("office_info"); if(!error) S.office=data||null; }
-  if(!S.office) S.ws="personal";
+  S.ws = S.office ? "office" : "personal";
   $("#navOffice").classList.toggle("hidden",!(S.office&&S.office.role==="manager"));
+  const org=ORG(); ["today","cases","agenda"].forEach(v=>document.querySelectorAll(`.nav[data-v="${v}"]`).forEach(b=>b.classList.toggle("hidden",org)));
   whoLabel();
 }
 function whoLabel(){ const n=S.profile.full_name||S.user?.email||""; $("#who").textContent=S.ws==="office"&&S.office?S.office.name+" · "+n:n; }
@@ -602,12 +613,10 @@ function paywall(){
   if(S.ws==="office" && S.office && S.office.role==="manager"){
     modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
     <p style="margin:0">${i.office?"اشتراك «"+esc(S.office.name)+"» فعّال لغاية "+fShort(i.ends)+".":"اشتراك واحد يغطي كل محامين «"+esc(S.office.name)+"»."}</p>
-    <div class="plans"><div class="plan"><span>شهري</span><b>${num(PRICES.office_monthly)} د.ع</b><span>30 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.office_yearly)} د.ع</b><span>توفّر ${num(PRICES.office_monthly*12-PRICES.office_yearly)} د.ع</span></div></div>
     <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل المكتب مباشرة.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك باشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك باشتراك المكتب")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
   modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <p style="margin:0">${i.active?(i.trial?"إنت بالتجربة المجانية، باقي "+i.days+" يوم.":"اشتراكك فعّال لغاية "+fShort(i.ends)+"."):"حتى ترجع تضيف وتعدّل قضاياك ومواعيدك، اشترك بإحدى الباقتين."}</p>
-  <div class="plans"><div class="plan"><span>كل 3 شهور</span><b>${num(PRICES.quarterly)} د.ع</b><span>90 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.yearly)} د.ع</b><span>توفّر ${num(PRICES.quarterly*4-PRICES.yearly)} د.ع</span></div></div>
   <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل حسابك مباشرة. كل قضاياك تبقى محفوظة.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك بقضيتي">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك بتطبيق قضيتي")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`);
 }
@@ -1056,9 +1065,8 @@ async function dirStats(){
 function officeCard(){
   const o=S.office;
   if(!LIVE) return `<div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 4px">مكتب محاماة</h3><p class="sm mute" style="margin:0">ميزة المكاتب تشتغل بعد ربط التطبيق بقاعدة البيانات.</p></div>`;
-  if(!o) return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:12px"><h3 style="margin:0">مكتب محاماة</h3>
-    <p class="sm mute" style="margin:0">إذا عندك مكتب، سوّيه هنا وادعِ محاميك. كل محامي يبقى عنده قضاياه الشخصية، وقضايا المكتب يشوفها المدير. اشتراك المكتب ${num(PRICES.office_monthly)} د.ع بالشهر أو ${num(PRICES.office_yearly)} بالسنة ويغطي كل المحامين.</p>
-    <div class="tools" style="margin:0"><input id="o_name" placeholder="اسم المكتب، مثال: مكتب العدالة للمحاماة"><button class="btn acc" data-oact="create">سوّي مكتب</button></div>
+  if(!o) return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:12px"><h3 style="margin:0">تشتغل ضمن مكتب؟</h3>
+    <p class="sm mute" style="margin:0">إذا مكتبك مسجّل بقضيتي، اكتب رمز الدعوة الي عطاك ياه المدير حتى يتابع قضاياك ومواعيدك. وإذا تريد تسجّل مكتبك، سوّي حساب جديد واختار «مكتب محاماة».</p>
     <div class="tools" style="margin:0"><input id="o_code" dir="ltr" placeholder="رمز دعوة من مكتب"><button class="btn ghost" data-oact="join">انضم لمكتب</button></div></div>`;
   if(o.role==="manager") return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px"><h3 style="margin:0">🏢 ${esc(o.name)} <span class="chip">إنت المدير</span></h3>
     <div class="avrow">${avatarHtml(o.logo_url,o.name,"avbig")}<div style="display:grid;gap:6px"><b>شعار المكتب</b><span class="sm mute">يظهر بالدليل جنب اسم المكتب</span><label class="btn ghost" style="min-height:40px;justify-self:start">${o.logo_url?"تغيير الشعار":"إضافة شعار"}<input type="file" accept="image/*" id="logoIn" hidden></label></div></div>
@@ -1080,17 +1088,19 @@ function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.targe
 
 /* ===== الأحداث ===== */
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+let ATYPE="lawyer";
+document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; document.querySelectorAll("#aType button").forEach(x=>x.classList.toggle("on",x===b)); $("#officeField").classList.toggle("hidden",ATYPE!=="office"); $("#aTypeNote").textContent=ATYPE==="office"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":"حساب شخصي تتابع بيه قضاياك ومواعيدك."; $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; });
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}
 $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b.textContent; b.disabled=true; b.textContent="لحظة…";
   const rem=$("#aRem").checked; REM.set(rem); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
-  try{ if(mode==="up"){ const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim()); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
+  try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }
   catch(err){ amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
 $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) return amsg("اكتب بريدك أولاً"); if(!LIVE) return amsg("بالوضع التجريبي ما تحتاج كلمة مرور",true); try{ await DB.reset(em); amsg("أرسلنا رابط تغيير كلمة المرور لبريدك",true); }catch(err){ amsg(AERR(err)); } };
 document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#outBtn").onclick=async()=>{ await DB.signOut(); S.user=null; showAuth(); };
 $("#fab").onclick=()=>{ if(S.caseId && !mineC(caseOf(S.caseId))) return toast("هذي القضية ويه محامي ثاني، تكدر تنقلها أو تطّلع عليها بس"); if(S.view==="office"&&!S.caseId){ S.ws="office"; whoLabel(); return caseForm(); } if(locked()) return paywall(); if(S.caseId) hearingForm(S.caseId); else caseForm(); };
-window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(h); });
+window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases","agenda"].includes(h)?"office":h); });
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 

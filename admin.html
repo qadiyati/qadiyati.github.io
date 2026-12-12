@@ -150,6 +150,19 @@ const health = l => !Number(l.cases_count) ? "r" : (dAgo(l.last_activity) ?? 99)
 const ERR = e => { const m=e?.message||""; if(/no_user/.test(m)) return "ما لقينا حساب بهذا البريد. خلّيه يسوي حساب بالتطبيق أولاً"; if(/already/.test(m)) return "موجود أصلاً بالفريق"; if(/owner_only/.test(m)) return "هذي للمالك فقط"; if(/no_permission/.test(m)) return "ما عندك صلاحية"; return "صار خطأ: "+m; };
 
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+// التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
+const TURNSTILE_SITE_KEY = "";
+function captcha(){
+  if(!TURNSTILE_SITE_KEY) return Promise.resolve(undefined);
+  return new Promise((res,rej)=>{
+    const go=()=>{ let el=document.getElementById("cf-ts");
+      if(!el){ el=document.createElement("div"); el.id="cf-ts"; el.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999"; document.body.appendChild(el); }
+      if(window.__tsId!==undefined){ try{ turnstile.remove(window.__tsId); }catch(e){} }
+      window.__tsId=turnstile.render(el,{sitekey:TURNSTILE_SITE_KEY,appearance:"interaction-only",language:"ar",
+        callback:t=>res(t),"error-callback":()=>rej(new Error("فشل التحقق، حاول مرة ثانية")),"timeout-callback":()=>rej(new Error("انتهى وقت التحقق، حاول مرة ثانية"))}); };
+    if(window.turnstile) go(); else { const s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async=true; s.onload=go; s.onerror=()=>rej(new Error("ما انفتح التحقق، تأكد من النت")); document.head.appendChild(s); }
+  });
+}
 let O=[], P=[], user=null, role=null, perms=[], L=[], D=[], T=[], detailId=null, period="month", A=null;
 const PNAME={week:"آخر 7 أيام",month:"آخر 30 يوم",quarter:"آخر 3 أشهر (أسبوعياً)",year:"آخر 12 شهر (شهرياً)"};
 const PREV={week:"الأسبوع اللي قبله",month:"الشهر اللي قبله",quarter:"الربع اللي قبله",year:"السنة اللي قبلها"};
@@ -299,7 +312,8 @@ function renderTeam(){
     ${ed?`<button class="btn red sm" data-rm="${esc(t.user_id)}">حذف</button>`:""}</div>`; }).join("");
 }
 
-$("#lf").onsubmit=async e=>{ e.preventDefault(); const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});
+$("#lf").onsubmit=async e=>{ e.preventDefault(); let tok; try{ tok=await captcha(); }catch(er){ const m=$("#lm"); m.textContent=er.message; m.classList.remove("hidden"); return; }
+  const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value,options:{captchaToken:tok}});
   if(error){ const m=$("#lm"); m.textContent=/Invalid login/i.test(error.message)?"البريد أو كلمة المرور غير صحيحة":error.message; m.classList.remove("hidden"); return; } show("loading"); boot(); };
 $("#addF").onsubmit=async e=>{ e.preventDefault(); const ps=[...document.querySelectorAll('input[data-g="new"]:checked')].map(i=>i.value);
   const {error}=await sb.rpc("admin_add",{p_email:$("#ne").value,p_perms:ps}); if(error) return toast(ERR(error)); $("#ne").value=""; toast("تمت الإضافة"); load(); };

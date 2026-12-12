@@ -274,6 +274,19 @@ const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith(
 /* ===== طبقة البيانات ===== */
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
 const sb = LIVE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+// التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
+const TURNSTILE_SITE_KEY = "";
+function captcha(){
+  if(!TURNSTILE_SITE_KEY) return Promise.resolve(undefined);
+  return new Promise((res,rej)=>{
+    const go=()=>{ let el=document.getElementById("cf-ts");
+      if(!el){ el=document.createElement("div"); el.id="cf-ts"; el.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999"; document.body.appendChild(el); }
+      if(window.__tsId!==undefined){ try{ turnstile.remove(window.__tsId); }catch(e){} }
+      window.__tsId=turnstile.render(el,{sitekey:TURNSTILE_SITE_KEY,appearance:"interaction-only",language:"ar",
+        callback:t=>res(t),"error-callback":()=>rej(new Error("فشل التحقق، حاول مرة ثانية")),"timeout-callback":()=>rej(new Error("انتهى وقت التحقق، حاول مرة ثانية"))}); };
+    if(window.turnstile) go(); else { const s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async=true; s.onload=go; s.onerror=()=>rej(new Error("ما انفتح التحقق، تأكد من النت")); document.head.appendChild(s); }
+  });
+}
 const mem = {};
 const ls = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return mem[k] ?? null; } }, set(k,v){ mem[k]=v; try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 const LKEY = "qd_demo_v1";
@@ -281,10 +294,10 @@ const local = () => { const d=ls.get(LKEY) || {cases:[],hearings:[],updates:[],p
 
 const DB = {
   async session(){ if(LIVE){ const {data}=await sb.auth.getSession(); return data.session?.user||null; } return ls.get("qd_user"); },
-  async signIn(e,p){ if(LIVE){ const {data,error}=await sb.auth.signInWithPassword({email:e,password:p}); if(error) throw error; return data.user; } const u={id:"demo",email:e}; ls.set("qd_user",u); return u; },
-  async signUp(e,p,name){ if(LIVE){ const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{full_name:name},emailRedirectTo:location.href.split("#")[0]}}); if(error) throw error; return data; }
+  async signIn(e,p){ if(LIVE){ const {data,error}=await sb.auth.signInWithPassword({email:e,password:p,options:{captchaToken:await captcha()}}); if(error) throw error; return data.user; } const u={id:"demo",email:e}; ls.set("qd_user",u); return u; },
+  async signUp(e,p,name){ if(LIVE){ const {data,error}=await sb.auth.signUp({email:e,password:p,options:{captchaToken:await captcha(),data:{full_name:name},emailRedirectTo:location.href.split("#")[0]}}); if(error) throw error; return data; }
     const u={id:"demo",email:e}; ls.set("qd_user",u); const d=local(); d.profile={...d.profile,full_name:name}; ls.set(LKEY,d); return {user:u,session:true}; },
-  async reset(e){ if(LIVE){ const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split("#")[0]}); if(error) throw error; } },
+  async reset(e){ if(LIVE){ const {error}=await sb.auth.resetPasswordForEmail(e,{captchaToken:await captcha(),redirectTo:location.href.split("#")[0]}); if(error) throw error; } },
   async signOut(){ if(LIVE) await sb.auth.signOut(); else ls.set("qd_user",null); },
   async load(){
     if(LIVE){

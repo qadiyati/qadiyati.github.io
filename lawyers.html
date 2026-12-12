@@ -131,6 +131,19 @@ const local0 = p => "0"+intl(p).slice(3);
 const av = (l,big) => l.avatar_url?`<img class="av${big?" big":""}" src="${esc(l.avatar_url)}" alt="صورة ${esc(l.name)}" loading="lazy">`:`<div class="av${big?" big":""}">${esc(initial(l.name))}</div>`;
 const initial = n => String(n||"؟").replace(/^(المحامي|المحامية|الأستاذ|الأستاذة|المحامي\/ة)\s*/,"").trim().charAt(0) || "؟";
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+// التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
+const TURNSTILE_SITE_KEY = "";
+function captcha(){
+  if(!TURNSTILE_SITE_KEY) return Promise.resolve(undefined);
+  return new Promise((res,rej)=>{
+    const go=()=>{ let el=document.getElementById("cf-ts");
+      if(!el){ el=document.createElement("div"); el.id="cf-ts"; el.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999"; document.body.appendChild(el); }
+      if(window.__tsId!==undefined){ try{ turnstile.remove(window.__tsId); }catch(e){} }
+      window.__tsId=turnstile.render(el,{sitekey:TURNSTILE_SITE_KEY,appearance:"interaction-only",language:"ar",
+        callback:t=>res(t),"error-callback":()=>rej(new Error("فشل التحقق، حاول مرة ثانية")),"timeout-callback":()=>rej(new Error("انتهى وقت التحقق، حاول مرة ثانية"))}); };
+    if(window.turnstile) go(); else { const s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async=true; s.onload=go; s.onerror=()=>rej(new Error("ما انفتح التحقق، تأكد من النت")); document.head.appendChild(s); }
+  });
+}
 let L = [], spec = "";
 const log = (id,k) => { try{ sb && sb.rpc("log_contact",{p_lawyer:id,p_kind:k}); }catch(e){} };
 
@@ -191,7 +204,7 @@ function chatStart(target){
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; b.textContent="لحظة…";
     const n=$("#c_n").value.trim(), p=$("#c_p").value.trim(); ls.set("qd_vname",n); ls.set("qd_vphone",p);
     try{
-      if(!await session()){ const {error}=await sb.auth.signInAnonymously(); if(error) throw error; await session(); }
+      if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
       const {data,error}=await sb.rpc("start_chat",{p_lawyer:target.lawyer||null,p_office:target.office||null,p_name:n,p_phone:p}); if(error) throw error;
       openChat(data,target.title); refreshMine();
     }catch(err){ b.disabled=false; b.textContent="ابدأ المراسلة"; const m=String(err.message||err); $("#c_err").textContent=/anonymous/i.test(m)?"المراسلة بعدها ما تفعّلت من إدارة قضيتي. تكدر تتصل أو تراسل بالواتساب.":"صار خطأ: "+m; $("#c_err").classList.remove("hidden"); } };

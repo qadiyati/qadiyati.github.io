@@ -429,6 +429,7 @@ async function boot(){
   const h=location.hash.slice(1);
   if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
   scheduleAlerts();
+  calAsk();
   pushSubscribe();
   supportUnread().then(n=>{ if(n) toast("عندك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي: افتحه من «حسابي»"); });
   let jc=null; try{ jc=localStorage.getItem("qd_join"); }catch(e){}
@@ -920,6 +921,16 @@ function notifyClient(caseId){
 }
 
 /* ===== اشتراك التقويم ===== */
+function calAsk(){
+  if(!LIVE || ORG()) return; let asked=null; try{ asked=localStorage.getItem("qd_calasked"); }catch(e){}
+  if(asked) return;
+  setTimeout(()=>{ if(!$("#modal").classList.contains("hidden")) return; try{ localStorage.setItem("qd_calasked","1"); }catch(e){}
+    modal(`<h2>📅 اربط جلساتك بتقويم موبايلك<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <p style="margin:0">ضغطة وحدة، وكل جلسة تضيفها بقضيتي تنضاف تلقائياً لتقويم موبايلك ويه تنبيه قبل يوم وقبل ساعة، حتى لو قضيتي مسكور.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="calsubgo">اربط هسه</button><button class="btn line" data-close>بعدين</button></div>
+    <p class="sm mute" style="margin:0">موبايلك راح يسألك «تشترك بالتقويم؟» وافق عليه. وتكدر تربطه بأي وقت من «حسابي».</p>`);
+  },1800);
+}
 async function calSub(copyOnly){
   try{ const {data,error}=await sb.rpc("cal_token"); if(error) throw error;
     const https=SUPABASE_URL+"/functions/v1/cal?t="+data, webcal=https.replace(/^https:/,"webcal:");
@@ -1200,6 +1211,7 @@ document.addEventListener("click",async e=>{
     case "pushtest": return pushTest();
     case "asLawyer": setAcct("lawyer"); return location.reload();
     case "asOffice": setAcct("office"); return location.reload();
+    case "calsubgo": closeM(); return calSub(false);
     case "calsub": case "calcopy": return calSub(d.act==="calcopy");
     case "perm": try{ const r=await Notification.requestPermission(); if(r==="granted"){ const ok=await pushSubscribe(); toast(ok?"تفعّلت التنبيهات على هذا الجهاز ✓":"تفعّلت التنبيهات"); scheduleAlerts(); } else toast("ما انسمح بالتنبيهات"); }catch(err){ toast("المتصفح ما سمح"); } return viewSettings();
     case "reset": if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } ls.set(LKEY,{cases:[],hearings:[],updates:[],fee_payments:[],profile:S.profile}); Object.assign(S,local()); toast("انمسحت بيانات التجربة"); return go("today");

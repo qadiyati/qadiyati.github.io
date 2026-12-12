@@ -85,6 +85,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <button class="btn" id="aBtn">دخول</button>
       <button type="button" class="btn line" id="forgot">نسيت كلمة المرور؟</button>
       <p class="sm mute" id="demoNote" style="margin:0;text-align:center"></p>
+      <p class="sm mute" style="margin:6px 0 0;text-align:center">بالتسجيل توافق على <a href="privacy.html" target="_blank" style="color:inherit">سياسة الخصوصية</a></p>
       <p class="sm" style="margin:0;text-align:center"><a href="join.html" style="color:var(--acc)">شنو قضيتي؟ شوف المزايا والأسعار</a></p>
     </form>
   </div>
@@ -1088,7 +1089,8 @@ function viewSettings(){
   </div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">نصّب «قضيتي» على موبايلك</h3>
     <p class="sm mute" style="margin:0">أندرويد (Chrome): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ويصير عندك أيقونة مثل أي تطبيق.</p></div>
-  <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل خروج</button></div>`;
+  <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل خروج</button></div>
+  <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
   $("#p_specs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
   if(LIVE) dirStats();
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
@@ -1207,6 +1209,25 @@ document.addEventListener("click",async e=>{
     case "csv": return exportCsv();
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");
+    case "delacc": return modal(`<h2>حذف الحساب نهائياً<button class="x" data-close aria-label="إغلاق">×</button></h2>
+      <p>راح تنحذف كل بياناتك: القضايا، الجلسات، الأتعاب، الرسائل، صورتك واشتراكك. <b>ما يمكن ترجيعها.</b></p>
+      <p class="sm mute">إذا متأكد، اكتب كلمة <b>حذف</b> بالمربع:</p>
+      <input id="delConf" autocomplete="off" style="margin-bottom:12px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn danger" data-act="delaccgo">احذف حسابي</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+    case "delaccgo": {
+      if(($("#delConf").value||"").trim()!=="حذف") return toast("اكتب كلمة «حذف» حتى نكمل");
+      try{
+        if(LIVE){
+          try{ const {data:av}=await sb.storage.from("avatars").list(S.user.id); const ps=(av||[]).map(f=>S.user.id+"/"+f.name); if(ps.length) await sb.storage.from("avatars").remove(ps);
+               const {data:vm}=await sb.from("messages").select("audio_path").eq("sender",S.user.id).not("audio_path","is",null); const vp=(vm||[]).map(m=>m.audio_path); if(vp.length) await sb.storage.from("voice").remove(vp); }catch(e){}
+          const {error}=await sb.rpc("delete_my_account"); if(error) throw error;
+          try{ await sb.auth.signOut({scope:"local"}); }catch(e){}
+        }
+        try{ ["qd_user",LKEY,"qd_mode","qd_email","qd_calasked"].forEach(k=>{localStorage.removeItem(k); sessionStorage.removeItem(k);}); }catch(e){}
+        closeM(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); toast("انحذف حسابك وكل بياناته");
+      }catch(err){ toast("ما انحذف: "+(err.message||err)); }
+      return;
+    }
     case "logout": await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); return showAuth();
     case "pushtest": return pushTest();
     case "asLawyer": setAcct("lawyer"); return location.reload();

@@ -77,6 +77,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div id="nameField" class="hidden"><label for="aName">الاسم الكامل</label><input id="aName" autocomplete="name" placeholder="المحامي ..."></div>
       <div><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email"></div>
       <div><label for="aPass">كلمة المرور</label><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password"></div>
+      <label id="remRow" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin:-2px 0"><input type="checkbox" id="aRem" checked style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> تذكّرني على هذا الجهاز</label>
       <div id="aMsg" class="msg hidden"></div>
       <button class="btn" id="aBtn">دخول</button>
       <button type="button" class="btn line" id="forgot">نسيت كلمة المرور؟</button>
@@ -292,7 +293,14 @@ const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith(
 
 /* ===== طبقة البيانات ===== */
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
-const sb = LIVE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+/* تذكرني: إذا مفعّلة الجلسة تنحفظ بالجهاز، وإذا لا تنحفظ لحد ما يتسكّر المتصفح */
+const REM = { on(){ try{ return localStorage.getItem("qd_remember")!=="0"; }catch(e){ return true; } }, set(v){ try{ localStorage.setItem("qd_remember", v?"1":"0"); }catch(e){} } };
+const authStore = {
+  getItem(k){ try{ return sessionStorage.getItem(k) ?? localStorage.getItem(k); }catch(e){ return null; } },
+  setItem(k,v){ try{ if(REM.on()){ localStorage.setItem(k,v); sessionStorage.removeItem(k); } else { sessionStorage.setItem(k,v); localStorage.removeItem(k); } }catch(e){} },
+  removeItem(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch(e){} }
+};
+const sb = LIVE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ storage: authStore, persistSession:true, autoRefreshToken:true } }) : null;
 // التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGry4plCXLl1V5ij";
 function captcha(){
@@ -1072,8 +1080,10 @@ function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.targe
 
 /* ===== الأحداث ===== */
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}
 $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b.textContent; b.disabled=true; b.textContent="لحظة…";
-  try{ if(mode==="up"){ const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim()); if(LIVE&&!r.session){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } else await boot(); }
+  const rem=$("#aRem").checked; REM.set(rem); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
+  try{ if(mode==="up"){ const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim()); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }
   catch(err){ amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
 $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) return amsg("اكتب بريدك أولاً"); if(!LIVE) return amsg("بالوضع التجريبي ما تحتاج كلمة مرور",true); try{ await DB.reset(em); amsg("أرسلنا رابط تغيير كلمة المرور لبريدك",true); }catch(err){ amsg(AERR(err)); } };

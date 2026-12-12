@@ -259,7 +259,6 @@ const ROLES = ["مدعي","مدعى عليه","مشتكي","متهم","مستأ�
 const HKINDS = ["مرافعة","مراجعة","موعد ويه موكل","تبليغ","تنفيذ","أخرى"];
 const RESULTS = ["تأجيل","حجز للحكم","صدور حكم","إحالة لخبير","تبليغ الخصم","أخرى"];
 const PRICES = {monthly:5000, yearly:25000, office_monthly:15000, office_yearly:100000};
-const SUPPORT_PHONE = "07812236822"; // رقم الاشتراك
 const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
 const GOVS = ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور"];
@@ -589,7 +588,7 @@ function subBar(){
   return i.trial?`<div class="subbar info"><span>تجربة مجانية: باقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الأسعار</button></div>`:"";
 }
 function paywall(){
-  const i=subInfo(), tel=SUPPORT_PHONE;
+  const i=subInfo();
   if(S.ws==="office" && S.office && S.office.role!=="manager" && !i.active){ modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">اشتراك «${esc(S.office.name)}» يدفعه مدير المكتب (${esc(S.office.manager||"")}). تواصل وياه حتى يفعّله، وتكدر تبقى تشتغل على قضاياك الشخصية.</p><button class="btn ghost" data-close>تمام</button>`); return; }
   if(S.ws==="office" && S.office && S.office.role==="manager"){
     modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>

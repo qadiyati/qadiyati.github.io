@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قضيتي للمحامين: مواعيدك وقضاياك وموكلينك بمكان واحد</title>
+<meta name="description" content="تطبيق عراقي للمحامين: ملف لكل قضية، تذكير قبل كل جلسة، تبليغ الموكل بواتساب بضغطة، متابعة الأتعاب، وظهور بدليل المحامين حتى يوصلك موكلين جدد. جرّبه 30 يوم مجاناً.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_IQ">
+<meta property="og:site_name" content="قضيتي">
+<meta property="og:title" content="قضيتي للمحامين: لا تفوتك جلسة بعد اليوم">
+<meta property="og:description" content="مواعيدك وقضاياك وأتعابك بمكان واحد، وموكلين جدد من دليل المحامين. 30 يوم مجاناً.">
+<meta property="og:url" content="https://qadiyati.github.io/join.html">
+<meta property="og:image" content="https://qadiyati.github.io/og-join.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2a41">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: زميل يفهم شغل المحاكم، مباشر وبدون مبالغة
+   IDEA: دفتر مواعيد المحامي صار بجيبه ويذكّره
+   PICTURE: بطاقة "الموعد الجاي" بتاريخ معلّق مثل الرزنامة، نفس اللي بالتطبيق
+   COLOUR/TYPE: حبر #1b2a41، ورق #f6f4ef، خمري #8a2a35؛ IBM Plex Sans Arabic
+   LAYOUT: رأس داكن، مشاكل وحلول، المزايا، الأسعار، أسئلة، دعوة أخيرة */
+:root{color-scheme:light;--bg:#f6f4ef;--card:#fff;--ink:#1b2a41;--mute:#66707e;--line:#e4e0d6;--acc:#8a2a35;--acc2:#f6e9ea;--soft:#ece8df;--ok:#2f6b4f;--wa:#1f7a4d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,18px)}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:50px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:17px}
+.btn.acc{background:var(--acc);color:#fff}.btn.ghost{background:#ffffff1a;color:#f6f4ef;border:1px solid #ffffff40}
+.btn.ink{background:var(--ink);color:#f6f4ef}.btn.wa{background:var(--wa);color:#fff}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c9a26a;outline-offset:3px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* الرأس */
+.hero{background:var(--ink);color:#f6f4ef;position:relative;overflow:hidden;padding:18px 0 64px}
+.hero::after{content:"";position:absolute;inset:auto auto -140px -120px;width:420px;height:420px;border-radius:50%;border:2px solid #ffffff12}
+.hero::before{content:"";position:absolute;inset:auto auto -70px -50px;width:280px;height:280px;border-radius:50%;border:1px dashed #ffffff14}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:46px;position:relative;z-index:1}
+.logo{font-size:26px;font-weight:700;text-decoration:none}
+.nav nav{display:flex;gap:18px;align-items:center;font-size:15px}
+.nav nav a{text-decoration:none;opacity:.8}.nav nav a:hover{opacity:1}
+.hgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;position:relative;z-index:1}
+.kick{display:inline-block;background:#ffffff14;border:1px solid #ffffff26;border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:#e8b4ba}
+.hero p.lead{font-size:19px;opacity:.88;margin:0 0 26px;max-width:560px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:14px;opacity:.8}
+.trust span::before{content:"✓ ";color:#e8b4ba;font-weight:700}
+
+/* بطاقة الموعد مثل التطبيق */
+.phone{background:#f6f4ef;color:var(--ink);border-radius:28px;padding:18px;box-shadow:0 30px 60px #0006;max-width:360px;margin-inline-start:auto;transform:rotate(-2deg)}
+.phone .hi{font-size:13px;color:var(--mute)}.phone h4{margin:0 0 12px;font-size:19px}
+.next{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--ink);color:#f6f4ef;border-radius:18px;padding:14px}
+.cal{width:72px;background:#f6f4ef;color:var(--ink);border-radius:12px;text-align:center;overflow:hidden}
+.cal .m{background:var(--acc);color:#fff;font-size:12px;padding:2px 0}.cal .d{font-size:30px;font-weight:700;line-height:1.2}.cal .w{font-size:11px;color:var(--mute);padding-bottom:4px}
+.next .k{font-size:12px;opacity:.75}.next b{display:block;font-size:16px;line-height:1.3}.next .t{font-size:13px;opacity:.8}
+.cd{display:inline-block;margin-top:6px;background:var(--acc);border-radius:99px;font-size:12px;padding:1px 10px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mini div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:11px;color:var(--mute)}
+.mini b{display:block;font-size:20px;color:var(--ink)}
+.toast{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;display:flex;gap:10px;align-items:center}
+.toast i{width:30px;height:30px;border-radius:8px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-style:normal}
+
+/* الأقسام */
+section{padding:72px 0}
+.sh{max-width:680px;margin-bottom:34px}
+.sh small{color:var(--acc);font-weight:700;font-size:14px;letter-spacing:.3px}
+.sh h2{font-size:clamp(28px,3.6vw,40px);line-height:1.2;margin:6px 0 10px;text-wrap:balance}
+.sh p{margin:0;color:var(--mute);font-size:18px}
+
+.pains{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pain{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px}
+.pain .q{color:var(--mute);font-size:15px;text-decoration:line-through;text-decoration-color:#8a2a3566}
+.pain .a{font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.pain .a::before{content:"←";color:var(--acc);font-weight:700}
+
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.feat .ic{width:46px;height:46px;border-radius:12px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;margin-bottom:12px}
+.feat h3{margin:0 0 6px;font-size:19px}.feat p{margin:0;color:var(--mute);font-size:16px}
+
+.dir{background:var(--ink);color:#f6f4ef;border-radius:28px;padding:40px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.dir h2{font-size:clamp(26px,3.2vw,36px);line-height:1.2;margin:0 0 10px}
+.dir p{opacity:.85;margin:0 0 18px}
+.dir ul{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:8px}
+.dir li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:#e8b4ba;margin-inline-end:10px;vertical-align:middle}
+.lcard{background:#f6f4ef;color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px}
+.lcard .top{display:flex;gap:12px;align-items:center}
+.av{width:52px;height:52px;border-radius:14px;background:var(--ink);color:#f6f4ef;display:grid;place-items:center;font-weight:700;font-size:22px}
+.lcard b{font-size:17px}.lcard .sub{font-size:13px;color:var(--mute)}
+.badge{display:inline-block;background:#e3f1ea;color:var(--ok);border-radius:99px;font-size:12px;padding:1px 10px;font-weight:600}
+.lbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lbtns span{border-radius:10px;padding:7px;text-align:center;font-size:13px;font-weight:600;color:#fff}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;margin-bottom:10px}
+.step h3{margin:0 0 4px;font-size:18px}.step p{margin:0;color:var(--mute);font-size:16px}
+
+.prices{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:900px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:12px;align-content:start}
+.plan.hot{border:2px solid var(--acc);position:relative}
+.plan.hot::before{content:"للمكاتب";position:absolute;top:-13px;inset-inline-start:22px;background:var(--acc);color:#fff;border-radius:99px;font-size:13px;padding:2px 12px;font-weight:600}
+.plan h3{margin:0;font-size:21px}.plan .who{color:var(--mute);font-size:15px;margin-top:-6px}
+.amt{font-size:38px;font-weight:700;line-height:1}.amt small{font-size:16px;font-weight:500;color:var(--mute)}
+.yr{font-size:15px;color:var(--ok);font-weight:600}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:16px}
+.plan li::before{content:"✓ ";color:var(--acc);font-weight:700}
+.note{margin-top:16px;color:var(--mute);font-size:15px;max-width:900px}
+
+.faq{display:grid;gap:10px;max-width:820px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--acc);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 14px;color:var(--mute)}
+
+.final{background:var(--acc);color:#fff;border-radius:28px;padding:44px;text-align:center}
+.final h2{font-size:clamp(28px,3.6vw,40px);margin:0 0 10px;line-height:1.2}
+.final p{margin:0 auto 22px;opacity:.92;max-width:560px}
+.final .btn.ink{background:#fff;color:var(--acc)}
+.final .ctas{justify-content:center}
+
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--ink)}
+
+@media(max-width:900px){
+  .hgrid,.dir{grid-template-columns:1fr}.phone{margin:10px auto 0;transform:none}
+  .feats,.steps{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  section{padding:52px 0}.nav nav a:not(.btn){display:none}
+  .pains,.feats,.steps,.prices{grid-template-columns:1fr}
+  .dir,.final{padding:26px;border-radius:22px}
+  .hero{padding-bottom:44px}.nav{margin-bottom:30px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="nav">
+      <a class="logo" href="join.html">قضيتي</a>
+      <nav>
+        <a href="#features">المزايا</a>
+        <a href="#prices">الأسعار</a>
+        <a href="lawyers.html">دليل المحامين</a>
+        <a class="btn ghost" href="index.html" style="min-height:42px;padding:8px 16px;font-size:15px">دخول</a>
+      </nav>
+    </div>
+    <div class="hgrid">
+      <div>
+        <span class="kick">تطبيق عراقي للمحامين ومكاتب المحاماة</span>
+        <h1>لا تفوتك جلسة،<br>ولا يضيع منك <em>موكل</em>.</h1>
+        <p class="lead">بدل دفتر المواعيد والأوراق والرسائل المتفرقة: كل قضاياك وجلساتك وأتعابك بتطبيق واحد بموبايلك، ينبّهك قبل كل جلسة، ويخليك تبلّغ موكلك بضغطة.</p>
+        <div class="ctas">
+          <a class="btn acc" href="index.html?signup=1">جرّبه 30 يوم مجاناً</a>
+          <a class="btn ghost" href="#how">شلون يشتغل؟</a>
+        </div>
+        <div class="trust"><span>بدون بطاقة دفع</span><span>يشتغل على الموبايل والحاسبة</span><span>قضاياك ما يشوفها غيرك</span></div>
+      </div>
+      <div aria-hidden="true">
+        <div class="phone">
+          <div class="hi">السبت، 12 كانون الأول</div>
+          <h4>صباح الخير أستاذ</h4>
+          <div class="next">
+            <div class="cal"><div class="m">كانون الأول</div><div class="d">14</div><div class="w">الاثنين</div></div>
+            <div><div class="k">الموعد الجاي · مرافعة</div><b>دعوى نفقة زوجية</b><div class="t">9:00 ص · محكمة الأحوال الشخصية</div><span class="cd">بعد يومين</span></div>
+          </div>
+          <div class="mini"><div><b>12</b>قضية فعّالة</div><div><b>5</b>موعد بالأسبوع</div><div><b>1</b>تنتظر نتيجة</div></div>
+          <div class="toast"><i>⏰</i><div><b style="font-size:13px">باجر: مرافعة</b><br>دعوى نفقة زوجية · 9:00 ص</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <div class="sh"><small>نعرف شغلك</small><h2>شغل المحاماة مو بس بالمحكمة</h2><p>نص تعب المحامي بالمتابعة: المواعيد، الموكلين، الأتعاب. قضيتي يشيل هذا الحمل عنك.</p></div>
+    <div class="pains">
+      <div class="pain"><div class="q">دفتر مواعيد، وإذا ضاع ضاعت وياه المرافعات</div><div class="a">كل جلساتك بالتطبيق، وكل جلسة تنضاف لتقويم موبايلك ويه تنبيه قبلها بيوم وقبلها بساعة</div></div>
+      <div class="pain"><div class="q">الموكل يتصل كل يوم: «أستاذ شصار بقضيتي؟»</div><div class="a">تبلّغه بآخر تحديث والموعد الجاي برسالة واتساب جاهزة بضغطة</div></div>
+      <div class="pain"><div class="q">الأتعاب بالأقساط، ومنو دفع ومنو باقي عليه؟</div><div class="a">كل دفعة تنسجل، وتشوف المستلم والمتبقي، وتدز وصل للموكل</div></div>
+      <div class="pain"><div class="q">بعد الجلسة تنسى تكتب شصار والموعد الجاي</div><div class="a">التطبيق يذكّرك بالجلسات اللي فاتت حتى تسجل النتيجة والموعد الجاي بخطوة وحدة</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="sh"><small>المزايا</small><h2>كل اللي تحتاجه، وبس اللي تحتاجه</h2></div>
+    <div class="feats">
+      <div class="feat"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h3>ملف لكل قضية</h3><p>رقم الدعوى والمحكمة والموكل والخصم، وكل التحديثات بالتسلسل.</p></div>
+      <div class="feat"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></div><h3>أجندة اليوم وباجر</h3><p>أول ما تفتح التطبيق تشوف مواعيدك، وتضيفها لتقويم موبايلك.</p></div>
+      <div class="feat"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><h3>تذكير قبل كل جلسة</h3><p>تنبيه قبل الجلسة بيوم وقبلها بساعة عن طريق تقويم موبايلك، يوصلك حتى لو التطبيق مسدود.</p></div>
+      <div class="feat"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg></div><h3>تبليغ الموكل بواتساب</h3><p>رسالة مرتبة بآخر تحديث والموعد الجاي، تدزها بضغطة.</p></div>
+      <div class="feat"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><h3>الأتعاب والأقساط</h3><p>سجّل كل دفعة، واعرف المتبقي، ودز وصل استلام للموكل.</p></div>
+      <div class="feat"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg></div><h3>إدارة المكتب</h3><p>مدير المكتب يضيف المحامين، ويشوف قضايا المكتب، وينقل قضية من محامي لمحامي.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="dir">
+      <div>
+        <h2>موكلين جدد يوصلوك من محافظتك</h2>
+        <p>كل محامي مشترك وموثّق يكدر يظهر بـ«دليل المحامين»: صفحة عامة يدوّر بيها الناس على محامي حسب المحافظة والاختصاص.</p>
+        <ul>
+          <li>يتصلون بيك أو يراسلوك واتساب مباشرة</li>
+          <li>أو يراسلوك من داخل التطبيق، وترد عليهم من نفس المكان</li>
+          <li>علامة «محامي موثّق» بعد التأكد من هوية النقابة</li>
+          <li>تشوف كم واحد شاف ملفك واتصل بيك</li>
+        </ul>
+        <a class="btn acc" href="lawyers.html">شوف الدليل</a>
+      </div>
+      <div class="lcard" aria-hidden="true">
+        <div class="top"><div class="av">م</div><div><b>المحامي مثال</b><div class="sub">بغداد · الكرادة</div><span class="badge">✓ محامي موثّق</span></div></div>
+        <div class="sub">أحوال شخصية · مدني · عمل</div>
+        <div class="lbtns"><span style="background:var(--acc)">اتصال</span><span style="background:var(--wa)">واتساب</span><span style="background:var(--ink)">مراسلة</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="sh"><small>شلون تبدأ</small><h2>بخمس دقايق تكون جاهز</h2></div>
+    <div class="steps">
+      <div class="step"><h3>افتح حساب</h3><p>بالبريد الإلكتروني وكلمة مرور. ما نطلب بطاقة دفع.</p></div>
+      <div class="step"><h3>أضف قضاياك</h3><p>ابدأ بالقضايا اللي جلساتها قريبة، والباقي تدريجياً.</p></div>
+      <div class="step"><h3>ثبّته على موبايلك</h3><p>من المتصفح اختار «إضافة للشاشة الرئيسية» ويصير مثل أي تطبيق.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="prices" style="padding-top:0">
+  <div class="wrap">
+    <div class="sh"><small>الأسعار</small><h2>أرخص من كروة تكسي للمحكمة</h2><p>أول 30 يوم مجاناً بكل المزايا. بعدها اختار اللي يناسبك.</p></div>
+    <div class="prices">
+      <div class="plan">
+        <h3>محامي</h3><div class="who">لمحامي يشتغل لحاله</div>
+        <div class="amt">5,000 <small>د.ع / شهر</small></div>
+        <div class="yr">أو 25,000 د.ع بالسنة: توفر 35,000</div>
+        <ul><li>قضايا وجلسات بدون حد</li><li>تذكير قبل كل جلسة</li><li>تبليغ الموكل والأتعاب</li><li>الظهور بدليل المحامين</li></ul>
+        <a class="btn ink" href="index.html?signup=1">ابدأ مجاناً</a>
+      </div>
+      <div class="plan hot">
+        <h3>مكتب محاماة</h3><div class="who">لمدير مكتب وفريق محامين</div>
+        <div class="amt">15,000 <small>د.ع / شهر</small></div>
+        <div class="yr">أو 100,000 د.ع بالسنة: توفر 80,000</div>
+        <ul><li>كل مزايا خطة المحامي</li><li>إضافة محامين المكتب بكود دعوة</li><li>المدير يشوف قضايا المكتب واستلامات كل محامي</li><li>نقل قضية من محامي لمحامي</li><li>شعار المكتب بالدليل</li></ul>
+        <a class="btn acc" href="index.html?signup=1">ابدأ مجاناً</a>
+      </div>
+    </div>
+    <p class="note">الدفع يكون بالتواصل ويانا مباشرة، ونفعّل اشتراكك بنفس اليوم.</p>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sh"><small>أسئلة</small><h2>أسئلة تتكرر</h2></div>
+    <div class="faq">
+      <details><summary>منو يشوف قضاياي؟</summary><p>إنت بس. إذا كنت ضمن مكتب، مدير المكتب يشوف قضايا المكتب فقط، وقضاياك الشخصية تبقى إلك.</p></details>
+      <details><summary>أحتاج أنزّل تطبيق من المتجر؟</summary><p>لا. افتحه من المتصفح واختار «إضافة للشاشة الرئيسية»، ويشتغل مثل التطبيق. والجلسات تضيفها لتقويم موبايلك حتى يجيك التنبيه.</p></details>
+      <details><summary>شنو يصير بعد الـ30 يوم إذا ما اشتركت؟</summary><p>قضاياك تبقى محفوظة وتكدر تشوفها، بس الإضافة والتعديل تتوقف لحد ما تشترك.</p></details>
+      <details><summary>شلون أظهر بدليل المحامين؟</summary><p>من «حسابي» اكتب رقم هوية النقابة ورقم هاتفك، وفعّل «اظهرني بالدليل». فريق قضيتي يتأكد من هويتك ويوثّق حسابك.</p></details>
+      <details><summary>قضيتي يعطي استشارات قانونية؟</summary><p>لا. قضيتي أداة تنظيم للمحامي، ودليل يوصل الناس بالمحامين. الاتفاق والأتعاب تكون بين الموكل والمحامي مباشرة.</p></details>
+      <details><summary>أكدر أطلع قضاياي بملف؟</summary><p>إي، من «حسابي» تكدر تنزّل كل قضاياك بملف جدول.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="final">
+      <h2>جرّب قضيتي على قضاياك الحقيقية</h2>
+      <p>30 يوم مجاناً بكل المزايا. إذا ما فادك، ما خسرت شي.</p>
+      <div class="ctas">
+        <a class="btn ink" href="index.html?signup=1">افتح حسابك هسه</a>
+        <a class="btn wa" href="https://wa.me/9647812236822?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%82%D8%B6%D9%8A%D8%AA%D9%8A" target="_blank" rel="noopener">اسألنا بالواتساب</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <span>© قضيتي · صُنع بالعراق للمحامين العراقيين</span>
+  <span><a href="lawyers.html">دليل المحامين</a> · <a href="index.html">دخول المحامين</a></span>
+</footer>
+
+</body>
+</html>

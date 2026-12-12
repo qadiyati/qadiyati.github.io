@@ -6,6 +6,15 @@
 <title>قضيتي - إدارة القضايا</title>
 <meta name="claude:search" content="تطبيق عربي للمحامين لإدارة القضايا ومواعيد المرافعات. يضيف المحامي قضاياه وجلساتها ويسجل نتيجة كل جلسة وتحديثاتها، ويشوف مواعيد اليوم وباجر، ويضيف الموعد للتقويم مع تنبيه قبل يوم وقبل ساعة. تصميم ورقي هادئ بلون حبر داكن ولمسة خمرية، يشبه أجندة المحامي ودفتر القضايا.">
 <meta name="theme-color" content="#1b2a41">
+<meta name="description" content="قضيتي: تطبيق عراقي للمحامين لإدارة القضايا ومواعيد المرافعات والأتعاب وتبليغ الموكلين.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_IQ">
+<meta property="og:site_name" content="قضيتي">
+<meta property="og:title" content="قضيتي للمحامين: لا تفوتك جلسة بعد اليوم">
+<meta property="og:description" content="مواعيدك وقضاياك وأتعابك بمكان واحد، وموكلين جدد من دليل المحامين. 30 يوم مجاناً.">
+<meta property="og:url" content="https://qadiyati.github.io/join.html">
+<meta property="og:image" content="https://qadiyati.github.io/og-join.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -72,6 +81,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <button class="btn" id="aBtn">دخول</button>
       <button type="button" class="btn line" id="forgot">نسيت كلمة المرور؟</button>
       <p class="sm mute" id="demoNote" style="margin:0;text-align:center"></p>
+      <p class="sm" style="margin:0;text-align:center"><a href="join.html" style="color:var(--acc)">شنو قضيتي؟ شوف المزايا والأسعار</a></p>
     </form>
   </div>
 </section>
@@ -139,6 +149,16 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
 .chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--ink)}
 .chip.acc{background:var(--acc2);color:var(--acc)}.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}
 .empty{text-align:center;padding:34px 16px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.onb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.onb .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.onb h3{margin:0;font-size:18px}.onb .x2{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;min-height:36px}
+.onb .pb{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin:10px 0 12px}.onb .pb i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.onb ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.onb li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);cursor:pointer}
+.onb li.ok{cursor:default;opacity:.6}.onb li.ok b{text-decoration:line-through}
+.onb .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;border:2px solid var(--line);flex:none}
+.onb li.ok .n{background:var(--acc);border-color:var(--acc);color:#fff}
+.onb li span{display:block;font-size:13px;color:var(--mute)}.onb li .go{margin-inline-start:auto;color:var(--acc);font-weight:600;font-size:14px;white-space:nowrap}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .day{margin-top:18px}.day h4{margin:0 0 8px;font-size:15px;color:var(--mute);font-weight:600;display:flex;gap:8px;align-items:center}
 .day h4 .today{color:var(--acc)}
@@ -377,7 +397,7 @@ function seed(){
 
 /* ===== الدخول ===== */
 let mode="in";
-function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور حتى تجرب."; }
+function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور حتى تجرب."; if(/[?&]signup=1/.test(location.search)) setMode("up"); }
 function setMode(m){ mode=m; document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===m)); $("#nameField").classList.toggle("hidden",m!=="up"); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك أستاذ"; $("#aMsg").classList.add("hidden"); }
 const amsg=(t,ok)=>{ const m=$("#aMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); };
 const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) return "البريد أو كلمة المرور غير صحيحة"; if(/already registered/i.test(s)) return "البريد مسجّل، سجّل دخول"; if(/not confirmed/i.test(s)) return "فعّل حسابك من رابط البريد أولاً"; return "صار خطأ: "+s; };
@@ -593,6 +613,29 @@ function hRow(h){
     ${h.done?`<span class="chip ok">تمت</span>`:past?`<span class="chip acc">سجّل النتيجة</span>`:`<span class="chip">${esc(c.case_no||"")}</span>`}
   </div>`;
 }
+function onbSteps(){
+  const p=S.profile||{};
+  return [
+    {k:"profile",t:"أكمل ملفك",d:"اسمك ورقم هاتفك ورقم هوية النقابة",ok:!!(p.full_name&&p.phone&&p.bar_no)},
+    {k:"case",t:"أضف أول قضية",d:"اسم القضية والمحكمة والموكل",ok:S.cases.length>0},
+    {k:"hearing",t:"سجّل أول جلسة",d:"وتضيفها لتقويمك ويه تنبيه قبلها بيوم وبساعة",ok:S.hearings.length>0},
+    {k:"listed",t:"اظهر بدليل المحامين",d:"حتى يوصلك موكلين جدد من المحافظة مالتك",ok:!!(p.listed&&(S.verified||!LIVE))}
+  ];
+}
+function onbCard(){
+  let hide=false; try{ hide=localStorage.getItem("qd_onb_hide")==="1"; }catch(e){}
+  const st=onbSteps(), done=st.filter(x=>x.ok).length;
+  if(hide||done===st.length) return "";
+  return `<div class="onb"><div class="oh"><h3>ابدأ ويا قضيتي بأربع خطوات</h3><button class="x2" onclick="onbHide()">إخفاء</button></div>
+  <div class="sm mute">خلصت ${done} من ${st.length}</div><div class="pb"><i style="width:${Math.round(done/st.length*100)}%"></i></div>
+  <ol>${st.map((x,i)=>`<li class="${x.ok?"ok":""}" ${x.ok?"":`tabindex="0" onclick="onbGo('${x.k}')"`}><div class="n">${x.ok?"✓":i+1}</div><div><b>${x.t}</b><span>${x.d}</span></div>${x.ok?"":`<span class="go">ابدأ ←</span>`}</li>`).join("")}</ol></div>`;
+}
+function onbHide(){ try{ localStorage.setItem("qd_onb_hide","1"); }catch(e){} refresh(); }
+function onbGo(k){
+  if(k==="profile"||k==="listed") return go("settings");
+  if(k==="case") return $("#fab").click();
+  if(k==="hearing"){ const c=WC()[0]||S.cases[0]; return c?openCase(c.id):$("#fab").click(); }
+}
 function viewToday(){
   const now=Date.now(), up=WH().filter(h=>!h.done && new Date(h.starts_at)>now-3*3600000).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
   const nx=up[0], tk=dayKey(now), tmK=dayKey(now+DAY);
@@ -603,6 +646,7 @@ function viewToday(){
   const nc=nx?caseOf(nx.case_id)||{}:null, nd=nx?new Date(nx.starts_at):null;
   $("#view").innerHTML=`
   <div class="head"><div><div class="mute sm">${fDate(now)}</div><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1></div></div>
+  ${onbCard()}
   ${nx?`<div class="next tap" tabindex="0" data-case="${esc(nx.case_id)}">
     <div class="cal"><div class="m">${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><div class="d">${nd.getDate()}</div><div class="w">${nd.toLocaleDateString("ar-IQ",{weekday:"long"})}</div></div>
     <div><div class="k">الموعد الجاي · ${esc(nx.kind)}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>

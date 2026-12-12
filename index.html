@@ -443,7 +443,7 @@ function go(v){
 function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
 function bar(){
   const h=subBar(); if(h) $("#view").insertAdjacentHTML("afterbegin",h);
-  if(S.office && S.office.role==="manager" && !ORG() && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">${S.office.logo_url?`<img class="avsm" src="${esc(S.office.logo_url)}" alt="">`:"🏢 "}${esc(S.office.name)}</button></div>`); }
+  if(false && S.office && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">${S.office.logo_url?`<img class="avsm" src="${esc(S.office.logo_url)}" alt="">`:"🏢 "}${esc(S.office.name)}</button></div>`); }
 }
 function badge(){ const n=pending().length; const d=$("#dotToday"); d.textContent=n; d.classList.toggle("hidden",!n); }
 

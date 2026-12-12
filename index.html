@@ -954,7 +954,7 @@ async function pushSubscribe(){
 async function pushTest(){
   try{ const {data:{session}}=await sb.auth.getSession();
     const r=await fetch(SUPABASE_URL+"/functions/v1/push-reminders",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON_KEY},body:"{}"});
-    const j=await r.json(); toast(j.sent?"انرسل إشعار تجريبي، شوف موبايلك":"ما انرسل. فعّل التنبيهات أولاً"); }catch(e){ toast("ما قدرنا نرسل التجربة"); }
+    const j=await r.json(); toast(j.sent?"انرسل إشعار تجريبي، شوف جهازك":"ما انرسل. فعّل التنبيهات أولاً"); }catch(e){ toast("ما قدرنا نرسل التجربة"); }
 }
 
 /* ===== محادثة فريق قضيتي (ملاحظات ودعم) ===== */

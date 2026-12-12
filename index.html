@@ -417,6 +417,7 @@ async function boot(){
   const h=location.hash.slice(1);
   if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else go(VIEWS[h]?h:"today");
   scheduleAlerts();
+  pushSubscribe();
   supportUnread().then(n=>{ if(n) toast("عندك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي: افتحه من «حسابي»"); });
   let jc=null; try{ jc=localStorage.getItem("qd_join"); }catch(e){}
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
@@ -618,7 +619,7 @@ function onbSteps(){
   return [
     {k:"profile",t:"أكمل ملفك",d:"اسمك ورقم هاتفك ورقم هوية النقابة",ok:!!(p.full_name&&p.phone&&p.bar_no)},
     {k:"case",t:"أضف أول قضية",d:"اسم القضية والمحكمة والموكل",ok:S.cases.length>0},
-    {k:"hearing",t:"سجّل أول جلسة",d:"وتضيفها لتقويمك ويه تنبيه قبلها بيوم وبساعة",ok:S.hearings.length>0},
+    {k:"hearing",t:"سجّل أول جلسة",d:"ويوصلك تنبيه قبلها بيوم وقبلها بساعة",ok:S.hearings.length>0},
     {k:"listed",t:"اظهر بدليل المحامين",d:"حتى يوصلك موكلين جدد من المحافظة مالتك",ok:!!(p.listed&&(S.verified||!LIVE))}
   ];
 }
@@ -936,6 +937,26 @@ async function notify(title,body){
 async function touch(id){ const c=caseOf(id); if(!c) return; try{ const s=await DB.save("cases",{id,updated_at:new Date().toISOString()}); Object.assign(c,s); }catch(e){} }
 
 /* ===== حسابي ===== */
+/* ===== إشعارات الموبايل (توصل حتى لو التطبيق مسدود) ===== */
+const VAPID_PUBLIC = "BBSQyD275-KB4izAezTs-LC1B4NFeRlFH2jRhhdYRloeiZ6qJZbCbe07Gx1_lnKItx2v9j6NdjNFOUW7PoIMm2w";
+const pushOK = () => LIVE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function b64u(s){ const p="=".repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); }
+async function pushSubscribe(){
+  if(!pushOK() || Notification.permission!=="granted") return false;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+    const j=sub.toJSON(); const {error}=await sb.rpc("push_register",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    if(error) throw error; S.pushOn=true; return true;
+  }catch(e){ console.warn("push",e); S.pushOn=false; return false; }
+}
+async function pushTest(){
+  try{ const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(SUPABASE_URL+"/functions/v1/push-reminders",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON_KEY},body:"{}"});
+    const j=await r.json(); toast(j.sent?"انرسل إشعار تجريبي، شوف موبايلك":"ما انرسل. فعّل التنبيهات أولاً"); }catch(e){ toast("ما قدرنا نرسل التجربة"); }
+}
+
 /* ===== محادثة فريق قضيتي (ملاحظات ودعم) ===== */
 const SUPPORT_WA = "9647835372735"; // واتساب فريق قضيتي
 const supWa = msg => "https://wa.me/"+SUPPORT_WA+(msg?"?text="+encodeURIComponent(msg):"");
@@ -996,8 +1017,8 @@ function viewSettings(){
   ${officeCard()}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
-    <p class="sm mute" style="margin:0">التنبيه داخل «قضيتي» يشتغل لما التطبيق مفتوح. وللتنبيه المضمون قبل يوم وقبل ساعة، أضف كل موعد للتقويم من زر «أضف للتقويم».</p>
-    ${perm==="granted"?`<span class="chip ok" style="justify-self:start">التنبيهات مفعّلة ✓</span>`:perm==="unsupported"?`<span class="chip">المتصفح ما يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
+    <p class="sm mute" style="margin:0">فعّل التنبيهات ويوصلك إشعار على هذا الجهاز قبل كل جلسة بيوم وقبلها بساعة، حتى لو «قضيتي» مسدود. على الآيفون لازم تضيف «قضيتي» للشاشة الرئيسية أولاً. وتكدر هم تضيف أي موعد لتقويم موبايلك من زر «أضف للتقويم».</p>
+    ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">جرّب إشعار</button>`:""}</div>`:perm==="unsupported"?`<span class="chip">المتصفح ما يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
   </div>
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px">
     <h3 style="margin:0">ملخص</h3>
@@ -1117,7 +1138,8 @@ document.addEventListener("click",async e=>{
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");
     case "logout": await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); return showAuth();
-    case "perm": try{ const r=await Notification.requestPermission(); if(r==="granted"){ toast("تفعّلت التنبيهات"); scheduleAlerts(); } else toast("ما انسمح بالتنبيهات"); }catch(err){ toast("المتصفح ما سمح"); } return viewSettings();
+    case "pushtest": return pushTest();
+    case "perm": try{ const r=await Notification.requestPermission(); if(r==="granted"){ const ok=await pushSubscribe(); toast(ok?"تفعّلت التنبيهات على هذا الجهاز ✓":"تفعّلت التنبيهات"); scheduleAlerts(); } else toast("ما انسمح بالتنبيهات"); }catch(err){ toast("المتصفح ما سمح"); } return viewSettings();
     case "reset": if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } ls.set(LKEY,{cases:[],hearings:[],updates:[],fee_payments:[],profile:S.profile}); Object.assign(S,local()); toast("انمسحت بيانات التجربة"); return go("today");
   }
 });

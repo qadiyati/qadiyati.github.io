@@ -111,10 +111,11 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
       <div class="pk" id="pk"></div>
       <div class="legend"><span><i class="c1"></i>محامين جدد</span><span><i class="c2"></i>قضايا مضافة</span><span><i class="c3"></i>مواعيد مضافة</span></div>
       <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></div>
+    <div class="seg" id="kind" style="margin:18px 0 4px;max-width:420px"><button data-k="solo" class="on">👤 المحامين الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button></div>
     <div class="tools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
       <select id="f"><option value="all">كل المحامين</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقين</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 ما بدأ</option><option value="trial">بالتجربة</option><option value="paid">مشتركين</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div class="card" id="list"></div>
-    <div class="card" style="margin-top:14px" id="offCard"><h3>مكاتب المحاماة</h3><div class="mute sm" style="margin-bottom:8px">اشتراك المكتب 15,000 د.ع شهري أو 100,000 سنوي، ويغطي كل محامين المكتب</div><div id="offs"></div></div>
+    <div class="card" style="margin-top:14px" id="offCard"><h3>مكاتب المحاماة</h3><div class="mute sm" style="margin-bottom:8px">حسابات المكاتب التنظيمية، واشتراك المكتب يغطي كل محاميه. المحامين التابعين للمكاتب تحت.</div><div id="offs"></div></div>
     <div class="card hidden" style="margin-top:14px" id="payCard"><h3>سجل دفعات الاشتراك</h3><div class="mute sm" id="paySub" style="margin-bottom:8px"></div><div id="pays"></div></div>
     <div class="card" style="margin-top:14px"><h3>فريق الإدارة</h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
       <form id="addF" class="hidden" style="display:grid;gap:10px;margin-bottom:6px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required><button class="btn">إضافة</button></div><div class="perms" id="np"></div></form>
@@ -231,7 +232,7 @@ function render(){
     <div class="card stat"><div class="k">القضايا</div><div class="v">${cases}</div><div class="s">${active} قضية فعّالة</div></div>
     <div class="card stat"><div class="k">مشتركين يدفعون</div><div class="v">${L.filter(l=>{const s=subOf(l);return s.active&&!s.trial&&!s.owner&&l.plan!=="gift";}).length}</div><div class="s">${L.filter(l=>{const s=subOf(l);return s.active&&s.trial;}).length} بالتجربة · ${L.filter(l=>!subOf(l).none&&!subOf(l).active).length} منتهي</div></div>
     <div class="card stat"><div class="k">مواعيد جاية</div><div class="v">${up}</div><div class="s">مسجّلة بالتطبيق</div></div>`;
-  renderPeriod(); renderPays(); renderOffices();
+  renderPeriod(); renderPays(); renderOffices(); renderKind();
   renderList(); renderTeam();
 }
 const bLabel=(d,short)=>{ const x=new Date(d+"T12:00"); if(A.unit==="month") return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{month:"short"}:{month:"long",year:"numeric"}); if(A.unit==="week") return (short?"":"أسبوع ")+x.toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short"}); return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{day:"numeric",month:"short"}:{weekday:"long",day:"numeric",month:"long"}); };
@@ -248,15 +249,19 @@ function renderPeriod(){
   $("#axis").innerHTML=D.length?`<span>${bLabel(D[0].start,1)}</span><span>${bLabel(mid.start,1)}</span><span>${bLabel(D[D.length-1].start,1)}</span>`:"";
   $("#tip").textContent="";
 }
+let KIND="solo";
+document.addEventListener("click",e=>{ const b=e.target.closest("#kind [data-k]"); if(!b) return; KIND=b.dataset.k; document.querySelectorAll("#kind button").forEach(x=>x.classList.toggle("on",x===b)); renderKind(); renderList(); });
+function renderKind(){ $("#offCard").classList.toggle("hidden",KIND!=="office"); const ks=$("#kSolo"),ko=$("#kOff"); if(ks) ks.textContent="("+L.filter(l=>!l.office_name).length+")"; if(ko) ko.textContent="("+(O?O.length:0)+")";
+  const off=$("#offCard"), list=$("#list"); if(KIND==="office" && off.nextElementSibling!==list) list.parentNode.insertBefore(off,list); }
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(), fv=$("#f").value;
   const sm=l=>{ const s=subOf(l); return s.owner?"":!s.active?"expired":s.trial?"trial":"paid"; };
-  return L.filter(l=>(fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||health(l)===fv||sm(l)===fv)
+  return L.filter(l=>(KIND==="office"?!!l.office_name:!l.office_name) && (fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||health(l)===fv||sm(l)===fv)
     && (!q||[l.full_name,l.email,l.bar_no,l.governorate,l.phone].some(v=>String(v??"").toLowerCase().includes(q))));
 }
 function renderList(){
   const list=filtered(), seeP=can("lawyers");
-  if(!list.length){ $("#list").innerHTML=`<div class="empty">${L.length?"ما في نتائج":"ما في محامين بعد"}</div>`; return; }
+  if(!list.length){ $("#list").innerHTML=`<div class="empty">${KIND==="office"?"ما في محامين تابعين لمكاتب بعد":(L.length?"ما في نتائج":"ما في محامين بعد")}</div>`; return; }
   $("#list").innerHTML=`<table class="stack"><thead><tr><th>المحامي</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد جاية</th><th>آخر استخدام</th><th>سجّل</th></tr></thead><tbody>
   ${list.map(l=>{ const h=health(l); return `<tr>
     <td data-l="المحامي">${seeP?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button><div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:""}</td>

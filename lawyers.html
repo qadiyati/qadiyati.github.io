@@ -215,7 +215,7 @@ function chatStart(target){
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
       const {data,error}=await sb.rpc("start_chat",{p_lawyer:target.lawyer||null,p_office:target.office||null,p_name:n,p_phone:p}); if(error) throw error;
       openChat(data,target.title); refreshMine();
-    }catch(err){ b.disabled=false; b.textContent="ابدأ المراسلة"; const m=String(err.message||err); $("#c_err").textContent=/anonymous/i.test(m)?"المراسلة بعدها ما تفعّلت من إدارة قضيتي. تكدر تتصل أو تراسل بالواتساب.":"صار خطأ: "+m; $("#c_err").classList.remove("hidden"); } };
+    }catch(err){ b.disabled=false; b.textContent="ابدأ المراسلة"; const m=String(err.message||err); $("#c_err").textContent=/self_chat/.test(m)?"هذا حسابك إنت 🙂 حتى تجرب المراسلة، افتح الدليل من موبايل أو متصفح ثاني مو مسجّل بحسابك.":/anonymous/i.test(m)?"المراسلة بعدها ما تفعّلت من إدارة قضيتي. تكدر تتصل أو تراسل بالواتساب.":"صار خطأ: "+m; $("#c_err").classList.remove("hidden"); } };
 }
 async function openChat(id,title){
   curConv=id;

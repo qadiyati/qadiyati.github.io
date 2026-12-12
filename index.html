@@ -548,7 +548,7 @@ function viewOffice(){
     return {m,active:mc.filter(c=>!["closed","judged"].includes(c.status)).length,total:mc.length,up:mh.filter(h=>!h.done&&new Date(h.starts_at)>now).length,month:sumM(mp),all:sum(mp),last}; });
   const sel=S.omember, selCases=sel?oc.filter(c=>c.user_id===sel):[];
   $("#view").innerHTML=`<div class="head"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="invite">+ دعوة محامي</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="addlaw">+ إضافة محامي</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
   <div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال لغاية "+fShort(o.paid_until):"المكتب بدون اشتراك. المحامين يشتغلون على تجربتهم الشخصية لحد ما تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>
   <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">
     <div class="stat"><b>${(o.members||[]).length}</b><span>محامي بالمكتب</span></div>
@@ -910,6 +910,23 @@ function notifyClient(caseId){
   <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn acc" href="${esc(wa)}" target="_blank" rel="noopener">إرسال بواتساب</a><button class="btn ghost" data-copy>نسخ</button><button class="btn line" data-close>لاحقاً</button></div>`);
 }
 
+/* ===== اشتراك التقويم ===== */
+async function calSub(copyOnly){
+  try{ const {data,error}=await sb.rpc("cal_token"); if(error) throw error;
+    const https=SUPABASE_URL+"/functions/v1/cal?t="+data, webcal=https.replace(/^https:/,"webcal:");
+    if(copyOnly || !/iphone|ipad|mac|android/i.test(navigator.userAgent)){ try{ await navigator.clipboard.writeText(https); toast("انتسخ الرابط ✓ ضيفه بتقويمك كـ «اشتراك بتقويم»"); }catch(e){ prompt("انسخ الرابط:",https); } return; }
+    if(/android/i.test(navigator.userAgent)){ window.open("https://calendar.google.com/calendar/r?cid="+encodeURIComponent(webcal),"_blank"); return; }
+    location.href=webcal;
+  }catch(e){ toast("ما اشتغل: "+(e.message||e)); }
+}
+function addLawyerForm(){
+  modal(`<h2>إضافة محامي للمكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <p class="sm mute" style="margin:0">تسوي حساب للمحامي هنا، وهو يدخل بيه من موبايله. قضاياه ومواعيده تبين إلك بلوحة المكتب.</p>
+  <div><label for="al_n">اسم المحامي</label><input id="al_n" placeholder="المحامي ..."></div>
+  <div><label for="al_e">إيميل المحامي</label><input id="al_e" type="email" dir="ltr"></div>
+  <div><label for="al_p">كلمة سر مؤقتة (8 أحرف أو أكثر)</label><input id="al_p" type="text" dir="ltr" autocomplete="new-password"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-oact="addlawgo">إنشاء الحساب</button><button class="btn line" data-close>إلغاء</button></div>`);
+}
 /* ===== التقويم ===== */
 const icsDate = d => new Date(d).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
 function calLinks(h){
@@ -1037,6 +1054,11 @@ function viewSettings(){
     <p class="sm mute" style="margin:0">فعّل التنبيهات ويوصلك إشعار على هذا الجهاز قبل كل جلسة بيوم وقبلها بساعة، حتى لو «قضيتي» مسدود. على الآيفون لازم تضيف «قضيتي» للشاشة الرئيسية أولاً. وتكدر هم تضيف أي موعد لتقويم موبايلك من زر «أضف للتقويم».</p>
     ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">جرّب إشعار</button>`:""}</div>`:perm==="unsupported"?`<span class="chip">المتصفح ما يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
   </div>
+  ${LIVE&&!ORG()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
+    <h3 style="margin:0">📅 اربط جلساتك بتقويم موبايلك</h3>
+    <p class="sm mute" style="margin:0">مرة وحدة بس: كل جلسة تضيفها بقضيتي تنضاف بروحها لتقويم الموبايل (آيفون أو أندرويد) ويه تنبيه قبل يوم وقبل ساعة.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-act="calsub">اشترك بالتقويم</button><button class="btn ghost" data-act="calcopy">نسخ الرابط</button></div>
+  </div>`:""}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px">
     <h3 style="margin:0">ملخص</h3>
     <div class="sm">${S.ws==="office"?"بالمكتب: ":""}${WC().length} قضية · ${WH().length} موعد مسجّل · ${WU().length} تحديث</div>
@@ -1120,6 +1142,13 @@ document.addEventListener("click",async e=>{
   if(d.oact){
     if(d.oact==="create"){ const n=$("#o_name").value.trim(); if(!n) return toast("اكتب اسم المكتب"); const {error}=await sb.rpc("create_office",{p_name:n}); if(error) return toast(OERR(error)); toast("تم إنشاء «"+n+"» ✓"); await reloadAll(); return go("office"); }
     if(d.oact==="join"){ const c=$("#o_code").value.trim(); if(!c) return toast("اكتب رمز الدعوة"); return joinPrompt(c); }
+    if(d.oact==="addlaw") return addLawyerForm();
+    if(d.oact==="addlawgo"){ const n=$("#al_n").value.trim(), em=$("#al_e").value.trim(), pw=$("#al_p").value; if(!n||!em||pw.length<8) return toast("اكتب الاسم والإيميل وكلمة سر 8 أحرف أو أكثر");
+      t.disabled=true; t.textContent="لحظة…";
+      try{ const {data:{session}}=await sb.auth.getSession(); const r=await fetch(SUPABASE_URL+"/functions/v1/office-add-lawyer",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON_KEY},body:JSON.stringify({full_name:n,email:em,password:pw})}); const j=await r.json().catch(()=>({}));
+        if(!r.ok){ t.disabled=false; t.textContent="إنشاء الحساب"; return toast({email_exists:"هذا الإيميل عنده حساب بقضيتي، استخدم رابط الدعوة",weak_password:"كلمة السر لازم 8 أحرف أو أكثر",bad_email:"الإيميل مو صحيح",not_manager:"بس مدير المكتب يكدر يضيف محامين"}[j.error]||"ما انضاف، جرّب مرة ثانية"); }
+        closeM(); modal(`<h2>تم إنشاء الحساب ✓<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">دز للمحامي هالمعلومات حتى يدخل:</p><pre class="pre" id="nmsg">${esc("حسابك بقضيتي جاهز ✅\nالرابط: https://qadiyati.github.io\nالإيميل: "+em+"\nكلمة السر: الي اتفقنا عليها\nغيّرها من الإعدادات أول ما تدخل.")}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-copy>نسخ</button><button class="btn line" data-close>تم</button></div>`); await reloadAll(); }
+      catch(err){ t.disabled=false; t.textContent="إنشاء الحساب"; toast("ما انضاف: "+(err.message||err)); } return; }
     if(d.oact==="invite"){ const {data,error}=await sb.rpc("office_invite"); if(error) return toast(OERR(error)); return inviteModal(data); }
     if(d.oact==="rename"){ modal(`<h2>اسم المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><input id="o_rn" value="${esc(S.office.name)}"><div style="display:flex;gap:10px"><button class="btn acc" data-oact="rename2">حفظ</button><button class="btn ghost" data-close>إلغاء</button></div>`); return; }
     if(d.oact==="rename2"){ const {error}=await sb.rpc("office_rename",{p_name:$("#o_rn").value}); if(error) return toast(OERR(error)); closeM(); toast("تم الحفظ"); return reloadAll(); }
@@ -1159,6 +1188,7 @@ document.addEventListener("click",async e=>{
     case "subscribe": return supportChat(t.dataset.msg||"");
     case "logout": await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); return showAuth();
     case "pushtest": return pushTest();
+    case "calsub": case "calcopy": return calSub(d.act==="calcopy");
     case "perm": try{ const r=await Notification.requestPermission(); if(r==="granted"){ const ok=await pushSubscribe(); toast(ok?"تفعّلت التنبيهات على هذا الجهاز ✓":"تفعّلت التنبيهات"); scheduleAlerts(); } else toast("ما انسمح بالتنبيهات"); }catch(err){ toast("المتصفح ما سمح"); } return viewSettings();
     case "reset": if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } ls.set(LKEY,{cases:[],hearings:[],updates:[],fee_payments:[],profile:S.profile}); Object.assign(S,local()); toast("انمسحت بيانات التجربة"); return go("today");
   }

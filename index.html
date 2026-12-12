@@ -409,7 +409,7 @@ function seed(){
 /* ===== الدخول ===== */
 let mode="in";
 function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور حتى تجرب."; let seenB=false; try{ seenB=localStorage.getItem("qd_seen")==="1"; }catch(e){} if(/[?&]signup=1/.test(location.search)||!seenB) setMode("up"); }
-function setMode(m){ mode=m; document.querySelectorAll(".tabs button[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m)); $("#typeField").classList.toggle("hidden",m!=="up"); $("#officeField").classList.toggle("hidden",m!=="up"||ATYPE!=="office"); $("#nameField").classList.toggle("hidden",m!=="up"); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك أستاذ"; $("#aMsg").classList.add("hidden"); }
+function setMode(m){ mode=m; document.querySelectorAll(".tabs button[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m)); $("#typeField").classList.remove("hidden"); $("#aTypeNote").textContent=ATYPE==="office"?(m==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":"تدخل على لوحة المكتب. بنفس الإيميل تكدر تدخل كمحامي أو كمكتب."):(m==="up"?"حساب شخصي تتابع بيه قضاياك ومواعيدك.":"تدخل على قضاياك ومواعيدك. بنفس الإيميل تكدر تدخل كمحامي أو كمكتب."); $("#officeField").classList.toggle("hidden",m!=="up"||ATYPE!=="office"); $("#nameField").classList.toggle("hidden",m!=="up"); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك أستاذ"; $("#aMsg").classList.add("hidden"); }
 const amsg=(t,ok)=>{ const m=$("#aMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); };
 const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) return "البريد أو كلمة المرور غير صحيحة"; if(/already registered/i.test(s)) return "البريد مسجّل، سجّل دخول"; if(/not confirmed/i.test(s)) return "فعّل حسابك من رابط البريد أولاً"; return "صار خطأ: "+s; };
 
@@ -449,17 +449,24 @@ function badge(){ const n=pending().length; const d=$("#dotToday"); d.textConten
 
 /* ===== المكتب ===== */
 /* فصل الحسابات: حساب المكتب تنظيمي فقط، والمحامي يشتغل بحسابه */
-const ACCT = () => S.user?.user_metadata?.account_type==="office" ? "office" : "lawyer";
+const ACCT = () => { let m=null; try{ m=localStorage.getItem("qd_mode"); }catch(e){} return (m||S.user?.user_metadata?.account_type)==="office" ? "office" : "lawyer"; };
+function setAcct(m){ try{ localStorage.setItem("qd_mode",m); }catch(e){} }
 const ORG = () => ACCT()==="office";
 async function ensureOffice(){
   const m=S.user?.user_metadata||{};
-  if(LIVE && m.account_type==="office" && !S.office && m.office_name){ const {error}=await sb.rpc("create_office",{p_name:m.office_name}); if(!error) await loadOffice(); }
+  if(LIVE && ORG() && S.office && S.office.role!=="manager"){ setAcct("lawyer"); toast("إنت محامي ضمن مكتب، فتدخل كمحامي"); return location.reload(); }
+  if(!LIVE || !ORG() || S.office) return;
+  if(m.office_name && m.account_type==="office"){ const {error}=await sb.rpc("create_office",{p_name:m.office_name}); if(!error) return loadOffice(); }
+  setTimeout(()=>modal(`<h2>سجّل مكتبك<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <p style="margin:0">دخلت كمكتب بنفس حسابك. اكتب اسم المكتب حتى نسوي لوحة المكتب، وبعدها تضيف محاميك.</p>
+    <div><label for="o_name">اسم المكتب</label><input id="o_name" placeholder="مثال: مكتب العدالة للمحاماة"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-oact="create">سوّي المكتب</button><button class="btn line" data-act="asLawyer">رجوع لحساب المحامي</button></div>`),300);
 }
 async function loadOffice(){
   S.office=null;
   if(LIVE){ const {data,error}=await sb.rpc("office_info"); if(!error) S.office=data||null; }
-  { let w="office"; try{ w=localStorage.getItem("qd_ws")||"office"; }catch(e){} S.ws = !S.office ? "personal" : (S.office.role==="manager" && !ORG() ? w : "office"); }
-  $("#navOffice").classList.toggle("hidden",!(S.office&&S.office.role==="manager"));
+  { let w="office"; try{ w=localStorage.getItem("qd_ws")||"office"; }catch(e){} S.ws = !S.office ? "personal" : (ORG() ? "office" : (S.office.role==="member" ? "office" : "personal")); }
+  $("#navOffice").classList.toggle("hidden",!(ORG() && S.office && S.office.role==="manager"));
   const org=ORG(); ["today","cases","agenda"].forEach(v=>document.querySelectorAll(`.nav[data-v="${v}"]`).forEach(b=>b.classList.toggle("hidden",org)));
   whoLabel();
 }
@@ -1050,7 +1057,8 @@ function viewSettings(){
     <div><h3 style="margin:0 0 4px">الاشتراك</h3>${si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهي</span>':si.trial?`<span class="chip warn">تجربة مجانية · باقي ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال لغاية ${fShort(si.ends)}</span>`}</div>
     ${si.owner?"":`<button class="btn ghost" data-act="paywall">الأسعار والاشتراك</button>`}</div>`}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px" id="dirCard"><h3 style="margin:0">دليل المحامين</h3><div class="sm mute" id="dirTxt">${LIVE?"جارِ التحقق…":"الدليل يشتغل بعد الربط بقاعدة البيانات."}</div></div>
-  ${officeCard()}
+  ${LIVE?`<div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${ORG()?"إنت داخل كمكتب":"إنت داخل كمحامي"}</b><div class="sm mute">بنفس الإيميل تكدر تتنقل بين حساب المحامي وحساب المكتب</div></div><button class="btn ghost" data-act="${ORG()?"asLawyer":"asOffice"}">${ORG()?"👤 ادخل كمحامي":"🏢 ادخل كمكتب"}</button></div>`:""}
+  ${ORG()?"":officeCard()}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
     <p class="sm mute" style="margin:0">فعّل التنبيهات ويوصلك إشعار على هذا الجهاز قبل كل جلسة بيوم وقبلها بساعة، حتى لو «قضيتي» مسدود. على الآيفون لازم تضيف «قضيتي» للشاشة الرئيسية أولاً. وتكدر هم تضيف أي موعد لتقويم موبايلك من زر «أضف للتقويم».</p>
@@ -1116,7 +1124,7 @@ let ATYPE="lawyer";
 document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; document.querySelectorAll("#aType button").forEach(x=>x.classList.toggle("on",x===b)); $("#officeField").classList.toggle("hidden",ATYPE!=="office"); $("#aTypeNote").textContent=ATYPE==="office"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":"حساب شخصي تتابع بيه قضاياك ومواعيدك."; $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; });
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}
 $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b.textContent; b.disabled=true; b.textContent="لحظة…";
-  const rem=$("#aRem").checked; REM.set(rem); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
+  const rem=$("#aRem").checked; REM.set(rem); setAcct(ATYPE); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
   try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }
   catch(err){ amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
@@ -1142,7 +1150,7 @@ document.addEventListener("click",async e=>{
   if(d.orm){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ قضايا المكتب ويّاه تنتقل إلك"; return; } const {error}=await sb.rpc("office_remove",{p_user:d.orm}); if(error) return toast(OERR(error)); toast("انطلع من المكتب، وقضاياه بالمكتب صارت عندك"); return reloadAll(); }
   if(d.ojoin){ const {data,error}=await sb.rpc("join_office",{p_code:d.ojoin}); try{ localStorage.removeItem("qd_join"); }catch(e){} if(error){ closeM(); return toast(OERR(error)); } closeM(); toast("انضميت لـ «"+data+"» ✓"); await reloadAll(); return setWS("office"); }
   if(d.oact){
-    if(d.oact==="create"){ const n=$("#o_name").value.trim(); if(!n) return toast("اكتب اسم المكتب"); const {error}=await sb.rpc("create_office",{p_name:n}); if(error) return toast(OERR(error)); toast("تم إنشاء «"+n+"» ✓"); await reloadAll(); return go("office"); }
+    if(d.oact==="create"){ const n=$("#o_name").value.trim(); if(!n) return toast("اكتب اسم المكتب"); const {error}=await sb.rpc("create_office",{p_name:n}); if(error) return toast(OERR(error)); closeM(); toast("تم إنشاء «"+n+"» ✓"); await loadOffice(); await reloadAll(); return go("office"); }
     if(d.oact==="join"){ const c=$("#o_code").value.trim(); if(!c) return toast("اكتب رمز الدعوة"); return joinPrompt(c); }
     if(d.oact==="addlaw") return addLawyerForm();
     if(d.oact==="addlawgo"){ const n=$("#al_n").value.trim(), em=$("#al_e").value.trim(), pw=$("#al_p").value; if(!n||!em||pw.length<8) return toast("اكتب الاسم والإيميل وكلمة سر 8 أحرف أو أكثر");
@@ -1190,6 +1198,8 @@ document.addEventListener("click",async e=>{
     case "subscribe": return supportChat(t.dataset.msg||"");
     case "logout": await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); return showAuth();
     case "pushtest": return pushTest();
+    case "asLawyer": setAcct("lawyer"); return location.reload();
+    case "asOffice": setAcct("office"); return location.reload();
     case "calsub": case "calcopy": return calSub(d.act==="calcopy");
     case "perm": try{ const r=await Notification.requestPermission(); if(r==="granted"){ const ok=await pushSubscribe(); toast(ok?"تفعّلت التنبيهات على هذا الجهاز ✓":"تفعّلت التنبيهات"); scheduleAlerts(); } else toast("ما انسمح بالتنبيهات"); }catch(err){ toast("المتصفح ما سمح"); } return viewSettings();
     case "reset": if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } ls.set(LKEY,{cases:[],hearings:[],updates:[],fee_payments:[],profile:S.profile}); Object.assign(S,local()); toast("انمسحت بيانات التجربة"); return go("today");

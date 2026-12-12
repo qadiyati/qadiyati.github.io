@@ -205,12 +205,12 @@ function chatStart(target){
   <h3 style="margin:0;font-size:20px">مراسلة ${esc(target.title)}</h3>
   <p class="note">اكتب اسمك ورقمك حتى المحامي يعرف منو يراسله ويكدر يرجعلك. ما تحتاج تسوي حساب.</p>
   <form id="cs" style="display:grid;gap:10px">
-    <label class="fld">اسمك<input id="c_n" required value="${esc(ls.get("qd_vname")||"")}"></label>
-    <label class="fld">رقم هاتفك<input id="c_p" inputmode="tel" dir="ltr" placeholder="07xxxxxxxxx" value="${esc(ls.get("qd_vphone")||"")}"></label>
+    <label class="fld">اسم يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثلاً: أبو علي، أو اتركه فارغ" value="${esc(ls.get("qd_vname")||"")}"></label>
+    <p class="sm" style="margin:0;color:#4b5563">🔒 مراسلتك سرّية: ما نطلب رقمك ولا نعرض هويتك للمحامي. يشوف بس الاسم الي تكتبه هنا.</p>
     <button class="btn call">ابدأ المراسلة</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
   $("#modal").classList.remove("hidden");
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; b.textContent="لحظة…";
-    const n=$("#c_n").value.trim(), p=$("#c_p").value.trim(); ls.set("qd_vname",n); ls.set("qd_vphone",p);
+    const n=$("#c_n").value.trim()||"زائر", p=""; ls.set("qd_vname",n==="زائر"?"":n); ls.set("qd_vphone","");
     try{
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
       const {data,error}=await sb.rpc("start_chat",{p_lawyer:target.lawyer||null,p_office:target.office||null,p_name:n,p_phone:p}); if(error) throw error;

@@ -514,9 +514,9 @@ function viewMessages(){
 async function openConv(id){
   const c=S.convs.find(x=>x.id===id); if(!c) return;
   S.chatId=id; window.scrollTo(0,0);
-  const tel=c.client_phone?String(c.client_phone).replace(/\D/g,""):"";
+  const tel="";
   $("#view").innerHTML=`<div class="chat"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-    <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2>${c.client_phone?`<div class="sm mute" dir="ltr" style="text-align:right">${esc(c.client_phone)}</div>`:""}</div>
+    <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2><div class="sm mute">🔒 مراسلة سرّية من الدليل</div></div>
     ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}</div>
     <div class="msgs" id="msgs"><div class="mute sm">جارِ التحميل…</div></div>
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;

@@ -595,12 +595,12 @@ function paywall(){
     <p style="margin:0">${i.office?"اشتراك «"+esc(S.office.name)+"» فعّال لغاية "+fShort(i.ends)+".":"اشتراك واحد يغطي كل محامين «"+esc(S.office.name)+"»."}</p>
     <div class="plans"><div class="plan"><span>شهري</span><b>${num(PRICES.office_monthly)} د.ع</b><span>30 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.office_yearly)} د.ع</b><span>توفّر ${num(PRICES.office_monthly*12-PRICES.office_yearly)} د.ع</span></div></div>
     <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل المكتب مباشرة.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك باشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك باشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك باشتراك المكتب")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
   modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <p style="margin:0">${i.active?(i.trial?"إنت بالتجربة المجانية، باقي "+i.days+" يوم.":"اشتراكك فعّال لغاية "+fShort(i.ends)+"."):"حتى ترجع تضيف وتعدّل قضاياك ومواعيدك، اشترك بإحدى الباقتين."}</p>
   <div class="plans"><div class="plan"><span>شهري</span><b>${num(PRICES.monthly)} د.ع</b><span>30 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.yearly)} د.ع</b><span>توفّر ${num(PRICES.monthly*12-PRICES.yearly)} د.ع</span></div></div>
   <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل حسابك مباشرة. كل قضاياك تبقى محفوظة.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك بقضيتي">راسلنا للاشتراك</button><button class="btn ghost" data-close>لاحقاً</button></div>`);
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك بقضيتي">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك بتطبيق قضيتي")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`);
 }
 
 /* ===== اليوم ===== */
@@ -937,6 +937,8 @@ async function touch(id){ const c=caseOf(id); if(!c) return; try{ const s=await 
 
 /* ===== حسابي ===== */
 /* ===== محادثة فريق قضيتي (ملاحظات ودعم) ===== */
+const SUPPORT_WA = "9647835372735"; // واتساب فريق قضيتي
+const supWa = msg => "https://wa.me/"+SUPPORT_WA+(msg?"?text="+encodeURIComponent(msg):"");
 let supChan=null;
 async function supportUnread(){
   if(!LIVE||!S.user) return 0;
@@ -946,7 +948,7 @@ function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${es
 async function supportChat(prefill){
   if(!LIVE) return toast("المحادثة ويا فريق قضيتي تشتغل بالحساب الحقيقي");
   modal(`<h2>راسل فريق قضيتي<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p class="sm mute" style="margin:0">ملاحظة، مشكلة، فكرة، أو تريد تشترك: اكتبلنا هنا ونرد عليك بنفس المكان.</p>
+  <p class="sm mute" style="margin:0">ملاحظة، مشكلة، فكرة، أو تريد تشترك: اكتبلنا هنا ونرد عليك بنفس المكان، أو <a href="${supWa("السلام عليكم، عندي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">راسلنا واتساب</a>.</p>
   <div class="msgs" id="supMsgs" style="height:min(52vh,420px)"><div class="mute sm" style="text-align:center">جارِ التحميل…</div></div>
   <form class="send" id="supF"><textarea id="supT" rows="1" maxlength="4000" placeholder="اكتب رسالتك…" required></textarea><button class="btn acc">إرسال</button></form>`);
   if(prefill) $("#supT").value=prefill;
@@ -1001,7 +1003,7 @@ function viewSettings(){
     <h3 style="margin:0">ملخص</h3>
     <div class="sm">${S.ws==="office"?"بالمكتب: ":""}${WC().length} قضية · ${WH().length} موعد مسجّل · ${WU().length} تحديث</div>
     ${fees||paid?`<div class="sm">الأتعاب: مستلم <b>${num(paid)}</b> من <b>${num(fees)}</b> د.ع · باقي <b style="color:var(--acc)">${num(Math.max(0,fees-paid))}</b> · استلمت هالشهر <b>${num(month)}</b></div>`:""}
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support">💬 راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--acc)">0</b></button><button class="btn ghost" data-act="csv">تصدير القضايا (Excel)</button>${LIVE?"":`<button class="btn danger" data-act="reset">مسح بيانات التجربة</button>`}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support">💬 راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--acc)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، عندي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a><button class="btn ghost" data-act="csv">تصدير القضايا (Excel)</button>${LIVE?"":`<button class="btn danger" data-act="reset">مسح بيانات التجربة</button>`}</div>
   </div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">نصّب «قضيتي» على موبايلك</h3>
     <p class="sm mute" style="margin:0">أندرويد (Chrome): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ويصير عندك أيقونة مثل أي تطبيق.</p></div>

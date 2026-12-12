@@ -275,7 +275,7 @@ const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith(
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
 const sb = LIVE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 // التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
-const TURNSTILE_SITE_KEY = "";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGry4plCXLl1V5ij";
 function captcha(){
   if(!TURNSTILE_SITE_KEY) return Promise.resolve(undefined);
   return new Promise((res,rej)=>{

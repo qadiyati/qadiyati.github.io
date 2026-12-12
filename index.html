@@ -592,12 +592,12 @@ async function uploadImg(path,blob){
 async function onAvatar(file){
   try{ toast("جارِ رفع الصورة…"); const b=await squareJpeg(file); const url=await uploadImg(S.user.id+"/avatar-"+Date.now()+".jpg",b);
     S.profile={...S.profile,avatar_url:url}; await DB.saveProfile(S.profile); toast("تم حفظ الصورة ✓"); viewSettings(); bar(); }
-  catch(e){ toast(/bucket|policy|row-level/i.test(e.message||"")?"ميزة الصور بعدها ما تفعّلت (photos.sql)":"ما انرفعت: "+(e.message||e)); }
+  catch(e){ toast(/bucket|policy|row-level|security/i.test(e.message||"")?"ما انرفعت الصورة، جرّب مرة ثانية. إذا تكررت راسلنا من الدعم.":"ما انرفعت: "+(e.message||e)); }
 }
 async function onLogo(file){
   try{ toast("جارِ رفع الشعار…"); const b=await squareJpeg(file); const url=await uploadImg("offices/"+S.office.id+"/logo-"+Date.now()+".jpg",b);
     const {error}=await sb.rpc("office_set_logo",{p_url:url}); if(error) throw error; toast("تم حفظ الشعار ✓"); await reloadAll(); }
-  catch(e){ toast(/bucket|policy|row-level|office_set_logo/i.test(e.message||"")?"ميزة الصور بعدها ما تفعّلت (photos.sql)":"ما انرفع: "+(e.message||e)); }
+  catch(e){ toast(/bucket|policy|row-level|security|office_set_logo/i.test(e.message||"")?"ما انرفع الشعار، جرّب مرة ثانية. إذا تكرر راسلنا من الدعم.":"ما انرفع: "+(e.message||e)); }
 }
 document.addEventListener("change",e=>{ if(e.target.id==="avIn"&&e.target.files[0]) onAvatar(e.target.files[0]); if(e.target.id==="logoIn"&&e.target.files[0]) onLogo(e.target.files[0]); });
 

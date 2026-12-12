@@ -448,7 +448,7 @@ function badge(){ const n=pending().length; const d=$("#dotToday"); d.textConten
 
 /* ===== المكتب ===== */
 /* فصل الحسابات: حساب المكتب تنظيمي فقط، والمحامي يشتغل بحسابه */
-const ACCT = () => (S.user?.user_metadata?.account_type==="office" || (S.office && S.office.role==="manager" && S.user?.user_metadata?.account_type!=="lawyer")) ? "office" : "lawyer";
+const ACCT = () => S.user?.user_metadata?.account_type==="office" ? "office" : "lawyer";
 const ORG = () => ACCT()==="office";
 async function ensureOffice(){
   const m=S.user?.user_metadata||{};

@@ -258,7 +258,7 @@ const STATUS = [
 const ROLES = ["مدعي","مدعى عليه","مشتكي","متهم","مستأنف","مستأنف عليه","أخرى"];
 const HKINDS = ["مرافعة","مراجعة","موعد ويه موكل","تبليغ","تنفيذ","أخرى"];
 const RESULTS = ["تأجيل","حجز للحكم","صدور حكم","إحالة لخبير","تبليغ الخصم","أخرى"];
-const PRICES = {monthly:5000, yearly:25000, office_monthly:15000, office_yearly:100000};
+const PRICES = {quarterly:10000, yearly:25000, office_monthly:15000, office_yearly:100000};
 const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
 const GOVS = ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور"];
@@ -598,7 +598,7 @@ function paywall(){
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك باشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك باشتراك المكتب")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
   modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <p style="margin:0">${i.active?(i.trial?"إنت بالتجربة المجانية، باقي "+i.days+" يوم.":"اشتراكك فعّال لغاية "+fShort(i.ends)+"."):"حتى ترجع تضيف وتعدّل قضاياك ومواعيدك، اشترك بإحدى الباقتين."}</p>
-  <div class="plans"><div class="plan"><span>شهري</span><b>${num(PRICES.monthly)} د.ع</b><span>30 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.yearly)} د.ع</b><span>توفّر ${num(PRICES.monthly*12-PRICES.yearly)} د.ع</span></div></div>
+  <div class="plans"><div class="plan"><span>كل 3 شهور</span><b>${num(PRICES.quarterly)} د.ع</b><span>90 يوم</span></div><div class="plan best"><span>سنوي</span><b>${num(PRICES.yearly)} د.ع</b><span>توفّر ${num(PRICES.quarterly*4-PRICES.yearly)} د.ع</span></div></div>
   <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل حسابك مباشرة. كل قضاياك تبقى محفوظة.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك بقضيتي">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك بتطبيق قضيتي")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`);
 }

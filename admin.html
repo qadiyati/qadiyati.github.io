@@ -143,9 +143,9 @@ function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.remove("hid
 const show = id => ["loading","loginBox","denied","dash"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
 const PERMS = {lawyers:"يشوف بيانات المحامين",verify:"يوثّق المحامين",subs:"يدير الاشتراكات",team:"يدير الفريق"};
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية"};
-const PRICES = {monthly:5000, yearly:25000};
+const PRICES = {quarterly:10000, yearly:25000};
 const OPRICES = {monthly:15000, yearly:100000};
-const PLAN_T = {trial:"تجربة",founder:"⭐ مؤسس (سنة مجانية)",monthly:"شهري",yearly:"سنوي",custom:"مخصص",gift:"🎁 مجاني",owner:"المالك",office_monthly:"🏢 مكتب شهري",office_yearly:"🏢 مكتب سنوي",office_custom:"🏢 مكتب مخصص",office_gift:"🏢 مكتب مجاني"};
+const PLAN_T = {trial:"تجربة",founder:"⭐ مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 شهور",yearly:"سنوي",custom:"مخصص",gift:"🎁 مجاني",owner:"المالك",office_monthly:"🏢 مكتب شهري",office_yearly:"🏢 مكتب سنوي",office_custom:"🏢 مكتب مخصص",office_gift:"🏢 مكتب مجاني"};
 const num = n => Number(n||0).toLocaleString("en-US");
 function subOf(l){ const t=l.trial_ends?new Date(l.trial_ends).getTime():0, p=l.paid_until?new Date(l.paid_until).getTime():0, e=Math.max(t,p), now=Date.now();
   return {active:e>now,trial:p<=now,days:Math.max(0,Math.ceil((e-now)/DAY)),ends:new Date(e),owner:l.plan==="owner",none:!l.trial_ends}; }
@@ -324,9 +324,9 @@ function openExtend(uid,office){
   const PR=office?OPRICES:PRICES;
   $("#xf").innerHTML=`<h2>${s.active&&!s.trial?"تمديد":"تفعيل"} اشتراك</h2>
     <div><b>${esc(l.full_name||"محامي")}</b> <span class="mute sm" dir="ltr">${esc(l.email||"")}</span><div class="mute sm">${s.active?(s.trial?"بالتجربة، باقي "+s.days+" يوم":"فعّال لغاية "+fDay(s.ends)):"منتهي"}. المدة الجديدة تنضاف ${s.active?"بعد النهاية الحالية":"من اليوم"}.</div></div>
-    <div class="opts"><label><input type="radio" name="pl" value="monthly" checked>شهري<small>30 يوم</small></label><label><input type="radio" name="pl" value="yearly">سنوي<small>365 يوم</small></label><label><input type="radio" name="pl" value="custom">مخصص<small>تحدد الأيام</small></label><label><input type="radio" name="pl" value="gift">🎁 مجاني<small>أيام هدية</small></label></div>
+    <div class="opts">${office?'<label><input type="radio" name="pl" value="monthly" checked>شهري<small>30 يوم</small></label>':'<label><input type="radio" name="pl" value="quarterly" checked>كل 3 شهور<small>90 يوم</small></label>'}<label><input type="radio" name="pl" value="yearly">سنوي<small>365 يوم</small></label><label><input type="radio" name="pl" value="custom">مخصص<small>تحدد الأيام</small></label><label><input type="radio" name="pl" value="gift">🎁 مجاني<small>أيام هدية</small></label></div>
     <div id="xdw" class="hidden"><label class="fl" for="xd">عدد الأيام</label><input id="xd" type="number" min="1" max="3660" value="30"></div>
-    <div id="xaw"><label class="fl" for="xa">المبلغ المستلم (د.ع)</label><input id="xa" type="number" min="0" step="any" value="${PR.monthly}"></div>
+    <div id="xaw"><label class="fl" for="xa">المبلغ المستلم (د.ع)</label><input id="xa" type="number" min="0" step="any" value="${office?PR.monthly:PR.quarterly}"></div>
     <div><label class="fl" for="xn">ملاحظة (اختياري)</label><input id="xn" placeholder="مثال: طريقة الدفع أو رقم الوصل"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="xb">تأكيد التفعيل</button><button type="button" class="btn ghost" data-xclose>إلغاء</button></div>`;
   $("#xf").dataset.uid=uid; $("#xf").dataset.office=office?"1":"";
@@ -348,7 +348,7 @@ $("#lf").onsubmit=async e=>{ e.preventDefault(); let tok; try{ tok=await captcha
   if(error){ const m=$("#lm"); m.textContent=/Invalid login/i.test(error.message)?"البريد أو كلمة المرور غير صحيحة":error.message; m.classList.remove("hidden"); return; } show("loading"); boot(); };
 $("#addF").onsubmit=async e=>{ e.preventDefault(); const ps=[...document.querySelectorAll('input[data-g="new"]:checked')].map(i=>i.value);
   const {error}=await sb.rpc("admin_add",{p_email:$("#ne").value,p_perms:ps}); if(error) return toast(ERR(error)); $("#ne").value=""; toast("تمت الإضافة"); load(); };
-$("#xf").onsubmit=async e=>{ e.preventDefault(); const pl=$("#xf").querySelector("input[name=pl]:checked").value, days=pl==="monthly"?30:pl==="yearly"?365:Number($("#xd").value), b=$("#xb"), lbl=b.textContent; b.disabled=true;
+$("#xf").onsubmit=async e=>{ e.preventDefault(); const pl=$("#xf").querySelector("input[name=pl]:checked").value, days=pl==="monthly"?30:pl==="quarterly"?90:pl==="yearly"?365:Number($("#xd").value), b=$("#xb"), lbl=b.textContent; b.disabled=true;
   const isO=$("#xf").dataset.office==="1", args={p_plan:pl,p_days:days,p_amount:Number($("#xa").value||0),p_note:$("#xn").value};
   const {data,error}=isO?await sb.rpc("admin_extend_office",{p_office:$("#xf").dataset.uid,...args}):await sb.rpc("admin_extend",{p_user:$("#xf").dataset.uid,...args});
   if(error){ b.disabled=false; b.textContent=lbl; return toast(/admin_extend|function/.test(error.message)?"شغّل ملف subs.sql بـ Supabase أولاً":ERR(error)); }

@@ -125,6 +125,7 @@ footer p{margin:0 0 8px;max-width:760px}
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="voice.js?v=1"></script>
 <script>
 {
 const SUPABASE_URL = "https://dxvwfwhoevcasbkeidlk.supabase.co";
@@ -231,11 +232,12 @@ async function openChat(id,title){
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:true,sender:me.id}).select().single();
     if(error){ $("#mt").value=t; alertNote("ما انرسلت: "+error.message); } else addMsg(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#sf").requestSubmit(); } });
+  QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:true,senderId:()=>me.id,onSent:addMsg,onErr:alertNote});
 }
 const seen=new Set();
-function bubble(m){ return `<div class="bub ${m.from_client?"me":"them"}">${esc(m.body)}<small>${fT(m.created_at)}</small></div>`; }
-function renderMsgs(arr){ seen.clear(); arr.forEach(m=>seen.add(m.id)); $("#msgs").innerHTML=arr.length?arr.map(bubble).join(""):`<div class="note">اكتب سؤالك باختصار، والمحامي يرد عليك هنا. ارجع لهالصفحة من «محادثاتي» فوك.</div>`; $("#msgs").scrollTop=1e9; }
-function addMsg(m){ if(seen.has(m.id)||!$("#msgs")) return; seen.add(m.id); if($("#msgs .note")) $("#msgs").innerHTML=""; $("#msgs").insertAdjacentHTML("beforeend",bubble(m)); $("#msgs").scrollTop=1e9; }
+function bubble(m){ return `<div class="bub ${m.from_client?"me":"them"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`; }
+function renderMsgs(arr){ seen.clear(); arr.forEach(m=>seen.add(m.id)); $("#msgs").innerHTML=arr.length?arr.map(bubble).join(""):`<div class="note">اكتب سؤالك باختصار أو سجّل رسالة صوتية 🎤، والمحامي يرد عليك هنا. ارجع لهالصفحة من «محادثاتي» فوك.</div>`; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
+function addMsg(m){ if(seen.has(m.id)||!$("#msgs")) return; seen.add(m.id); if($("#msgs .note")) $("#msgs").innerHTML=""; $("#msgs").insertAdjacentHTML("beforeend",bubble(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
 function alertNote(t){ $("#msgs")?.insertAdjacentHTML("beforeend",`<div class="note" style="color:var(--acc)">${esc(t)}</div>`); }
 async function refreshMine(){
   try{ if(!sb || !await session()) return; }catch(e){ return; }

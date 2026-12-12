@@ -248,6 +248,7 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
 <div id="loading">جارِ التحميل…</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="voice.js?v=1"></script>
 <script>
 {
 /* ===== الإعداد: بيانات Supabase (اتركها فارغة = وضع تجريبي) ===== */
@@ -522,7 +523,7 @@ async function openConv(id){
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;
   const {data}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
   seenM.clear(); (data||[]).forEach(m=>seenM.add(m.id));
-  $("#msgs").innerHTML=(data||[]).map(bub).join("")||'<div class="mute sm">ماكو رسائل</div>'; $("#msgs").scrollTop=1e9;
+  $("#msgs").innerHTML=(data||[]).map(bub).join("")||'<div class="mute sm">ماكو رسائل</div>'; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs"));
   sb.rpc("mark_read",{p_conv:id}).then(()=>{ c.lawyer_unread=0; msgBadge(); });
   if(chChan) sb.removeChannel(chChan);
   chChan=sb.channel("m-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(S.chatId!==id) return; addM(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
@@ -530,10 +531,11 @@ async function openConv(id){
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:false,sender:S.user.id}).select().single();
     if(error){ $("#mt").value=t; toast("ما انرسلت: "+error.message); } else addM(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
+  QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:false,senderId:()=>S.user.id,onSent:addM,onErr:toast});
 }
 const seenM=new Set();
-const bub=m=>`<div class="bub ${m.from_client?"them":"me"}">${esc(m.body)}<small>${fT(m.created_at)}</small></div>`;
-function addM(m){ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bub(m)); $("#msgs").scrollTop=1e9; }
+const bub=m=>`<div class="bub ${m.from_client?"them":"me"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`;
+function addM(m){ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bub(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
 
 /* ===== صفحة المكتب (للمدير) ===== */
 function viewOffice(){

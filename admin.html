@@ -28,6 +28,10 @@ main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
 .avbig2{width:96px;height:96px;border-radius:14px;object-fit:cover;cursor:zoom-in}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:999;cursor:zoom-out}
 #zoom img{max-width:92vw;max-height:88vh;border-radius:12px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.hgrid figure{margin:0;display:grid;gap:4px;text-align:center}
+.hgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:zoom-in;background:#eee}
+.chip.red{background:#fde8e8;color:#b42318}
 </style>
 </head>
 <body>
@@ -306,8 +310,17 @@ async function openDetail(id){
     <div class="chart" id="dc" style="margin-top:10px">${(d.daily||[]).map((x,i)=>`<div class="day" data-di="${i}"><span class="${i>=todayIdx?"c2":"c1"}" style="height:${x.n/max*100}%"></span></div>`).join("")}</div>
     <div class="axis" style="position:relative"><span>قبل 30 يوم</span><span style="position:absolute;left:${(todayIdx+.5)/((d.daily||[]).length||1)*100}%;transform:translateX(-50%);color:var(--acc);font-weight:600">اليوم ▲</span><span>بعد أسبوعين</span></div><div class="tip" id="dtip"></div></div>
   <div class="g2"><div class="card"><h3>القضايا حسب الحالة</h3>${bars(d.by_status||[],ST)}</div><div class="card"><h3>القضايا حسب النوع</h3>${bars(d.by_type||[],{})}</div></div>
+  <div class="card" style="margin-top:14px" id="phist"></div>
   <p class="sm mute">🔒 أرقام فقط. محتوى القضايا والموكلين سري.</p>`;
+  loadPhotoHist(id);
   $("#dc").onmouseover=e=>{ const x=d.daily[e.target.closest(".day")?.dataset.di]; if(x) $("#dtip").textContent=new Date(x.day+"T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})+": "+x.n+" موعد"; };
+}
+async function loadPhotoHist(id){
+  const el=$("#phist"); if(!el) return; if(!can("lawyers")){ el.remove(); return; }
+  const {data,error}=await sb.rpc("admin_photo_history",{p_user:id}); if(detailId!==id||!$("#phist")) return;
+  const AL={upload:["ok","رفعها"],delete:["warn","حذفها المحامي"],admin_delete:["red","حذفتها الإدارة"]};
+  const rows=error?[]:(data||[]), dt=t=>new Date(t).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+  el.innerHTML=`<h3>📷 سجل صور المحامي</h3>`+(error?`<div class="mute sm">${esc(ERR(error))}</div>`:rows.length?`<div class="mute sm" style="margin-bottom:8px">كل صورة رفعها أو حذفها، الأحدث فوق.</div><div class="hgrid">${rows.map(r=>`<figure><img src="${esc(r.url)}" data-zoom="${esc(r.url)}" alt="" loading="lazy"><figcaption><span class="chip ${(AL[r.action]||["",""])[0]}">${(AL[r.action]||["",r.action])[1]}</span><div class="mute sm">${dt(r.created_at)}</div></figcaption></figure>`).join("")}</div>`:'<div class="mute sm">ما رفع أي صورة بعد.</div>');
 }
 function offSub(o){ const p=o.paid_until&&new Date(o.paid_until)>Date.now(); return p?`<span class="chip ok">${PLAN_T[o.plan]||"مشترك"} · لغاية ${fDay(o.paid_until)}</span>`:`<span class="chip ${o.paid_until?"acc":"warn"}">${o.paid_until?"منتهي":"بدون اشتراك"}</span>`; }
 function renderOffices(){

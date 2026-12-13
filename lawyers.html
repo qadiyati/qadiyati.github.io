@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دليل المحامين - قضيتي</title>
-<meta name="description" content="دوّر على محامي موثّق بالعراق حسب المحافظة والاختصاص، وتواصل وياه مباشرة بالاتصال أو الواتساب.">
+<meta name="description" content="دوّر على محامي موثّق بالعراق حسب المحافظة والاختصاص، وابحث بكل القوانين العراقية النافذة وقرارات مجلس قيادة الثورة والمحكمة الاتحادية.">
 <meta name="claude:search" content="دليل عام لمحامين موثّقين في العراق ضمن تطبيق قضيتي. يبحث الزائر حسب المحافظة والاختصاص والاسم، ويفتح بطاقة المحامي ويتصل به أو يراسله بالواتساب مباشرة. تصميم ورقي هادئ بلون حبر داكن ولمسة خمرية، يشبه دليل الهاتف المهني ونقابات المحامين.">
 <meta name="theme-color" content="#1b2a41">
 <meta property="og:type" content="website">
@@ -54,11 +54,22 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .chip{flex:none;border:1px solid #ffffff33;background:transparent;color:#f6f4ef;border-radius:99px;padding:7px 14px;cursor:pointer;font-size:14px;min-height:38px;white-space:nowrap}
 .chip.on{background:#f6f4ef;color:#1b2a41;border-color:#f6f4ef;font-weight:600}
 @media(max-width:760px){.search{grid-template-columns:1fr 1fr}.search .q{grid-column:1/-1}}
+.modes{display:inline-flex;gap:4px;background:#ffffff14;border-radius:99px;padding:4px;margin:0 0 18px;position:relative;z-index:1}
+.mode{border:0;background:transparent;color:#f6f4ef;border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer;font-size:15px;font-weight:600;opacity:.8}
+.mode.on{background:#f6f4ef;color:#1b2a41;opacity:1}
+.lsearch{grid-template-columns:1fr!important}
+.art{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.art .lt{font-size:13px;color:var(--mute)}.art h3{margin:2px 0 0;font-size:18px}.art .hd{font-size:13px;color:var(--mute)}
+.art .bd{white-space:pre-wrap;margin:10px 0;line-height:1.8;overflow-wrap:anywhere}.art .bd.clip{max-height:170px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.art mark{background:#f3dfa8;color:inherit;border-radius:3px}
+.art .ax{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:420px){.search{grid-template-columns:1fr}}
 </style>
 <header class="top">
   <div class="wrap">
     <div class="bar"><div class="logo">قضيتي <span style="font-weight:400;opacity:.7;font-size:16px">· دليل المحامين</span></div><div style="display:flex;gap:14px;align-items:center"><button class="mychats hidden" id="myChatsBtn">💬 محادثاتي <b id="myUnread" class="hidden"></b></button><a href="index.html">إنت محامي؟ ادخل لحسابك</a></div></div>
+    <div class="modes"><button class="mode on" data-mode="lawyers">المحامين</button><button class="mode" data-mode="laws">القوانين والقرارات</button></div>
+    <div id="lyTop">
     <h1>محتاج محامي؟ لكى محامي موثّق قريب منك</h1>
     <p>كل المحامين بالدليل متأكدين من عضويتهم بنقابة المحامين. اختار محافظتك ونوع قضيتك، وتواصل ويه المحامي مباشرة.</p>
     <div class="search">
@@ -67,6 +78,13 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       <label class="q">اسم المحامي أو المنطقة<input id="q" placeholder="مثال: الكرادة، أو اسم محامي"></label>
     </div>
     <div class="chips" id="chips"></div>
+    </div>
+    <div id="lwTop" class="hidden">
+      <h1>اعرف حقك بالقانون</h1>
+      <p>كل القوانين العراقية النافذة، وقرارات مجلس قيادة الثورة السارية، وقرارات المحكمة الاتحادية العليا. اكتب مشكلتك بكلمتين وشوف شنو يكول القانون.</p>
+      <div class="search lsearch"><label class="q">ابحث بالقانون<input id="lq" type="search" placeholder="مثال: نفقة الزوجة، الحضانة، إيجار المحل"></label></div>
+      <div class="chips" id="lchips"></div>
+    </div>
   </div>
 </header>
 
@@ -102,7 +120,12 @@ main{padding:22px 0 50px}
 .skel{height:190px;border-radius:18px;background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 </style>
-<main class="wrap">
+<main class="wrap hidden" id="lwMain">
+  <div class="meta"><span id="lcount"></span><span class="sm">النصوص من قاعدة التشريعات العراقية الرسمية</span></div>
+  <div id="lres"></div>
+  <p class="note" style="margin-top:14px">النصوص للاطلاع فقط ومو استشارة قانونية. القانون يتعدل، وكل قضية إلها ظروفها، فراجع محامي قبل ما تتصرف.</p>
+</main>
+<main class="wrap" id="lyMain">
   <div class="meta"><span id="count">جارِ التحميل…</span><span class="sm">الترتيب يتغير كل يوم حتى يكون عادل بين المحامين</span></div>
   <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </main>
@@ -264,6 +287,36 @@ document.addEventListener("click",e=>{
   const k=e.target.closest(".lcard"); if(k) openLawyer(k.dataset.id);
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeM(); if(e.key==="Enter"&&e.target.classList?.contains("lcard")) openLawyer(e.target.dataset.id); });
+/* ===== القوانين والقرارات للعامة ===== */
+const LSUG=["نفقة الزوجة","الحضانة","الطلاق","الميراث","إيجار العقار","حادث مرور","الفصل من العمل","الكفالة","التقاعد"];
+let lkind="law", lt=null, lseq=0;
+const lchips=()=>{ $("#lchips").innerHTML=[["law","القوانين"],["decision","القرارات"]].map(([k,t])=>`<button class="chip ${lkind===k?"on":""}" data-lkind="${k}">${t}</button>`).join("")+`<span style="border-inline-start:1px solid #ffffff33;margin:0 4px"></span>`+LSUG.map(x=>`<button class="chip" data-lsug="${esc(x)}">${esc(x)}</button>`).join(""); };
+const arN=t=>String(t||"").replace(/[ً-ْـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+function hi(text,q){ const b=esc(text); const ws=arN(q).split(/\s+/).filter(w=>w.length>2); if(!ws.length) return b; const map=[];let n="";for(let i=0;i<b.length;i++){const c=arN(b[i]);if(c){n+=c;map.push(i);}} const mk=[]; ws.forEach(w=>{ const w2=w.replace(/^ال/,""); let i=n.indexOf(w2); while(i>-1){ mk.push([map[i],map[i+w2.length-1]+1]); i=n.indexOf(w2,i+w2.length);} }); if(!mk.length) return b; mk.sort((a,c)=>a[0]-c[0]); let o="",pos=0; mk.forEach(([a,e])=>{ if(a<pos) return; o+=b.slice(pos,a)+"<mark>"+b.slice(a,e)+"</mark>"; pos=e; }); return o+b.slice(pos); }
+function specFor(t){ t=arN(t); const R=[[/احوال|جعفري|قاصرين|نفقه|حضان|طلاق|زواج|ميراث|وصيه/,"أحوال شخصية"],[/مرور|سياره|سياق/,"مرور"],[/عقوبات|جزائي|مخدرات|ارهاب|احداث|اسلحه|اتجار|غسل|جريم/,"جنائي"],[/ايجار|عقار|تسجيل العقاري|استملاك|اراضي/,"عقارات"],[/العمل|تقاعد|ضمان|عمال/,"عمل"],[/تجار|شركات|مصارف|استثمار|علامات|كمارك|ضريب/,"تجاري"],[/انضباط|خدمه|موظف|ملاك|رواتب|اداري/,"إداري"],[/مدني|مرافعات|اثبات|تنفيذ|تضمين/,"مدني"]]; for(const [re,s] of R) if(re.test(t)) return s; return ""; }
+function lcard(a,q){ const long=(a.body||"").length>420; const sp=specFor(a.law_title+" "+(a.heading||"")+" "+(a.body||"").slice(0,200));
+  return `<div class="art"><div class="lt">${esc(a.law_title||"")}</div><h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}<div class="bd ${long?"clip":""}">${hi(a.body,q)}</div>
+  <div class="ax">${long?`<button class="btn" data-lmore>اقرأ النص كامل</button>`:""}<button class="btn call" data-needlawyer="${esc(sp)}">تحتاج محامي بهالموضوع؟</button></div></div>`; }
+async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
+  if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختار من الأمثلة فوك"; $("#lres").innerHTML=""; return; }
+  $("#lcount").textContent="جارِ البحث…";
+  const {data,error}=await sb.rpc("law_search",{q,max_results:20,only_kind:lkind});
+  if(my!==lseq) return;
+  if(error){ $("#lcount").textContent="تعذّر البحث، جرّب مرة ثانية"; return; }
+  $("#lcount").textContent=data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"ما لكينا نتائج، جرّب كلمة ثانية";
+  $("#lres").innerHTML=data.map(a=>lcard(a,q)).join(""); }
+function setMode(m){ const laws=m==="laws"; document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
+  $("#lyTop").classList.toggle("hidden",laws); $("#lyMain").classList.toggle("hidden",laws); $("#lwTop").classList.toggle("hidden",!laws); $("#lwMain").classList.toggle("hidden",!laws);
+  if(laws){ lchips(); if(!$("#lq").value) lsearch(); if(location.hash!=="#laws") history.replaceState(null,"","#laws"); } else if(location.hash==="#laws") history.replaceState(null,"",location.pathname); }
+document.addEventListener("click",e=>{
+  const md=e.target.closest("[data-mode]"); if(md) return setMode(md.dataset.mode);
+  const lk=e.target.closest("[data-lkind]"); if(lk){ lkind=lk.dataset.lkind; lchips(); return lsearch(); }
+  const sg=e.target.closest("[data-lsug]"); if(sg){ $("#lq").value=sg.dataset.lsug; return lsearch(); }
+  const lm=e.target.closest("[data-lmore]"); if(lm){ lm.closest(".art").querySelector(".bd").classList.remove("clip"); lm.remove(); return; }
+  const nl=e.target.closest("[data-needlawyer]"); if(nl){ spec=nl.dataset.needlawyer||""; $("#spec").value=spec; chips(); setMode("lawyers"); render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+});
+$("#lq").oninput=()=>{ clearTimeout(lt); lt=setTimeout(lsearch,400); };
+if(location.hash==="#laws") setMode("laws");
 $("#gov").onchange=render; $("#q").oninput=render; $("#spec").onchange=()=>{ spec=$("#spec").value; chips(); render(); };
 try{ const g=localStorage.getItem("qd_gov"); if(g) $("#gov").value=g; }catch(e){}
 $("#gov").addEventListener("change",()=>{ try{ localStorage.setItem("qd_gov",$("#gov").value); }catch(e){} });

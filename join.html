@@ -23,7 +23,7 @@
    PICTURE: بطاقة "الموعد الجاي" بتاريخ معلّق مثل الرزنامة، نفس اللي بالتطبيق
    COLOUR/TYPE: حبر #1b2a41، ورق #f6f4ef، خمري #8a2a35؛ IBM Plex Sans Arabic
    LAYOUT: رأس داكن، مشاكل وحلول، المزايا، الأسعار، أسئلة، دعوة أخيرة */
-:root{color-scheme:light;--bg:#f6f4ef;--card:#fff;--ink:#1b2a41;--mute:#5f6876;--line:#e8e3d9;--acc:#8a2a35;--acc2:#f7eaeb;--soft:#eceff3;--ok:#2f6b4f;--wa:#1f7a4d}
+:root{color-scheme:light;--bg:#f6f4ef;--card:#fff;--ink:#1b2a41;--mute:#5f6876;--line:#e8e3d9;--acc:#8a2a35;--acc2:#f7eaeb;--soft:#eceff3;--ok:#7a5a1f;--wa:#1b2a41}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
@@ -46,11 +46,11 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .hgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;position:relative;z-index:1}
 .kick{display:inline-block;background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:4px 14px;font-size:14px;margin-bottom:16px}
 .hero h1{font-size:clamp(34px,5.4vw,58px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
-.hero h1 em{font-style:normal;color:#e8b4ba}
+.hero h1 em{font-style:normal;color:#c9a26a}
 .hero p.lead{font-size:19px;opacity:.88;margin:0 0 26px;max-width:560px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
 .trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:14px;opacity:.8}
-.trust span::before{content:"✓ ";color:#e8b4ba;font-weight:700}
+.trust span::before{content:"✓ ";color:#c9a26a;font-weight:700}
 
 /* بطاقة الموعد مثل التطبيق */
 .phone{background:#f6f4ef;color:var(--ink);border-radius:28px;padding:18px;box-shadow:0 30px 60px #0006;max-width:360px;margin-inline-start:auto;transform:rotate(-2deg)}
@@ -88,12 +88,12 @@ section{padding:72px 0}
 .dir h2{font-size:clamp(26px,3.2vw,36px);line-height:1.2;margin:0 0 10px}
 .dir p{opacity:.85;margin:0 0 18px}
 .dir ul{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:8px}
-.dir li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:#e8b4ba;margin-inline-end:10px;vertical-align:middle}
+.dir li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:#c9a26a;margin-inline-end:10px;vertical-align:middle}
 .lcard{background:#f6f4ef;color:var(--ink);border-radius:20px;padding:16px;display:grid;gap:10px}
 .lcard .top{display:flex;gap:12px;align-items:center}
 .av{width:52px;height:52px;border-radius:14px;background:var(--ink);color:#f6f4ef;display:grid;place-items:center;font-weight:700;font-size:22px}
 .lcard b{font-size:17px}.lcard .sub{font-size:13px;color:var(--mute)}
-.badge{display:inline-block;background:#e3f1ea;color:var(--ok);border-radius:999px;font-size:12px;padding:1px 10px;font-weight:600}
+.badge{display:inline-block;background:#f6edda;color:var(--ok);border-radius:999px;font-size:12px;padding:1px 10px;font-weight:600}
 .lbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .lbtns span{border-radius:10px;padding:7px;text-align:center;font-size:13px;font-weight:600;color:#fff}
 
@@ -127,7 +127,7 @@ details p{margin:0 0 14px;color:var(--mute)}
 .final .btn.ink{background:#fff;color:var(--acc)}
 .final .ctas{justify-content:center}
 
-.soon{display:inline-block;background:#e8b4ba;color:var(--ink);border-radius:999px;font-size:13px;font-weight:700;padding:2px 12px;margin-bottom:8px}
+.soon{display:inline-block;background:#c9a26a;color:var(--ink);border-radius:999px;font-size:13px;font-weight:700;padding:2px 12px;margin-bottom:8px}
 footer{padding:28px 0 40px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--ink)}
 

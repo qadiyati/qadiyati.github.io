@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#66707e,#98a2b0);--line:light-dark(#e4e0d6,#26303d);--acc:#8a2a35;--acc2:light-dark(#f6e9ea,#3a1e23);--soft:light-dark(#eef1f5,#1d2632);--ok:#2f7a55;--ok2:light-dark(#e5f2ea,#173327);--warn:#a8641a;--warn2:light-dark(#fbefdf,#3a2a16)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#66707e,#98a2b0);--line:light-dark(#e4e0d6,#26303d);--acc:#8a2a35;--acc2:light-dark(#f6e9ea,#3a1e23);--soft:light-dark(#eef1f5,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--warn:light-dark(#8a2a35,#e6a1a9);--warn2:light-dark(#fff,#171e28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
@@ -22,7 +22,7 @@ input,select{border:1px solid var(--line);border-radius:11px;padding:10px 12px;m
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
 .chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft)}
-.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}.chip.acc{background:var(--acc2);color:var(--acc)}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn);box-shadow:inset 0 0 0 1px currentColor}.chip.acc{background:var(--acc2);color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .avt{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#eee;cursor:zoom-in;vertical-align:middle;margin-inline-end:8px}
 .avbig2{width:96px;height:96px;border-radius:14px;object-fit:cover;cursor:zoom-in}
@@ -31,7 +31,7 @@ main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .hgrid figure{margin:0;display:grid;gap:4px;text-align:center}
 .hgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:zoom-in;background:#eee}
-.chip.red{background:#fde8e8;color:#b42318}
+.chip.red{background:var(--acc);color:#fff}
 </style>
 </head>
 <body>

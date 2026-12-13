@@ -27,7 +27,7 @@
    PICTURE: بطاقة الجلسة القادمة بتاريخ كبير معلّق مثل رزنامة
    COLOUR/TYPE: ورق فاتح، حبر #1b2a41، خمري #8a2a35 للمواعيد؛ IBM Plex Sans Arabic
    LAYOUT: شريط سفلي على الموبايل، جانبي على الحاسبة */
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e8e3d9,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#2f6b4f,#6fc49a);--ok2:light-dark(#e8f1ec,#173327);--warn:light-dark(#94571a,#e3a35a);--warn2:light-dark(#f8eedd,#3a2a16);--cl:light-dark(#0000,#26303d);--shc:light-dark(#1b2a4112,#0000);--sh:0 1px 2px var(--shc),0 4px 14px var(--shc)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e8e3d9,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--warn:light-dark(#8a2a35,#e6a1a9);--warn2:light-dark(#fff,#171e28);--cl:light-dark(#0000,#26303d);--shc:light-dark(#1b2a4112,#0000);--sh:0 1px 2px var(--shc),0 4px 14px var(--shc)}
 svg.i.ii{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -110,7 +110,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .art{background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 .art .lt{font-size:12px;color:var(--mute)}.art h3{margin:2px 0 4px;font-size:16px}.art .hd{font-size:12px;color:var(--mute);margin-bottom:6px}
 .art .bd{white-space:pre-wrap;line-height:1.9}.art .bd.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
-.art mark{background:#f6e3a8;color:inherit;border-radius:3px;padding:0 2px}.art .ax{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.art mark{background:#f1e2bf;color:inherit;border-radius:3px;padding:0 2px}.art .ax{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .lawlist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.lawlist button{text-align:start;background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
 .lawlist b{display:block;font-size:15px;line-height:1.5}.lawlist span{font-size:12px;color:var(--mute)}
 .head h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.15}
@@ -165,7 +165,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .hrow .tm small{display:block;font-size:12px;color:var(--mute);font-weight:500}
 .hrow b{display:block;line-height:1.35}.hrow .sub{font-size:13px;color:var(--mute)}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--ink)}
-.chip.acc{background:var(--acc2);color:var(--acc)}.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}
+.chip.acc{background:var(--acc2);color:var(--acc)}.chip.warn{box-shadow:inset 0 0 0 1px currentColor}.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}
 .empty{text-align:center;padding:34px 16px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
 .onb{background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:20px;padding:18px;margin-bottom:16px}
 .onb .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}

@@ -24,7 +24,7 @@
    PICTURE: لوحة البحث بالمحافظة والاختصاص نفسها، ثم البطاقات
    COLOUR/TYPE: حبر #1b2a41 كحقل علوي، ورق فاتح، خمري للأزرار؛ IBM Plex Sans Arabic
    LAYOUT: رأس داكن بعرض الشاشة بيه البحث، شبكة بطاقات، تذييل بالتنبيه */
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--deep:#1b2a41;--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e8e3d9,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#2f6b4f,#6fc49a);--ok2:light-dark(#e8f1ec,#173327);--wa:#1f8f4e}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--deep:#1b2a41;--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e8e3d9,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--wa:#1b2a41}
 :root[data-theme=light]{color-scheme:light}svg.i.ii{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
@@ -61,7 +61,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .art{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
 .art .lt{font-size:13px;color:var(--mute)}.art h3{margin:2px 0 0;font-size:18px}.art .hd{font-size:13px;color:var(--mute)}
 .art .bd{white-space:pre-wrap;margin:10px 0;line-height:1.8;overflow-wrap:anywhere}.art .bd.clip{max-height:170px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
-.art mark{background:#f3dfa8;color:inherit;border-radius:3px}
+.art mark{background:#f1e2bf;color:inherit;border-radius:3px}
 .art .ax{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:420px){.search{grid-template-columns:1fr}}
 </style>
@@ -231,7 +231,7 @@ function chatStart(target){
   <p class="note">تراسل المحامي من هنا مباشرة، وما تحتاج تسوي حساب.</p>
   <form id="cs" style="display:grid;gap:10px">
     <label class="fld">اسم يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثلاً: أبو علي، أو اتركه فارغ" value="${esc(ls.get("qd_vname")||"")}"></label>
-    <p class="sm" style="margin:0;color:#4b5563"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مراسلتك سرّية: ما نطلب رقمك ولا نعرض هويتك للمحامي. يشوف بس الاسم اللي تكتبه هنا.</p>
+    <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مراسلتك سرّية: ما نطلب رقمك ولا نعرض هويتك للمحامي. يشوف بس الاسم اللي تكتبه هنا.</p>
     <button class="btn call">ابدأ المراسلة</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
   $("#modal").classList.remove("hidden");
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; b.textContent="لحظة…";

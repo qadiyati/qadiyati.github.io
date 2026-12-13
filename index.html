@@ -62,6 +62,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .tabs{display:flex;background:var(--soft);border-radius:14px;padding:4px}
 .tabs button{flex:1;border:0;background:none;padding:10px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--mute);min-height:44px}
 .tabs button.on{background:var(--card);color:var(--ink)}
+.offPrice{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}.offPrice b{color:var(--ink)}
 .msg{font-size:14px;padding:10px 12px;border-radius:10px}.msg.err{background:var(--acc2);color:var(--acc)}.msg.ok{background:var(--ok2);color:var(--ok)}
 @media(max-width:820px){#auth{grid-template-columns:1fr}.aside{padding:36px 22px}.aside h1{font-size:36px}.seal{display:none}.aside ul{gap:6px;margin-top:4px;font-size:15px}.aside li:nth-child(n+4){display:none}}
 </style>
@@ -77,7 +78,9 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div class="tabs"><button type="button" class="on" data-m="in">تسجيل الدخول</button><button type="button" data-m="up">حساب جديد</button></div>
       <div id="typeField" class="hidden"><label>نوع الحساب</label><div class="tabs" id="aType" style="margin:0"><button type="button" class="on" data-t="lawyer">محامي</button><button type="button" data-t="office">مكتب محاماة</button></div>
         <p class="sm mute" id="aTypeNote" style="margin:6px 0 0">حساب شخصي تتابع بيه قضاياك ومواعيدك.</p></div>
-      <div id="officeField" class="hidden"><label for="aOffice">اسم المكتب</label><input id="aOffice" placeholder="مثال: مكتب العدالة للمحاماة"></div>
+      <div id="officeField" class="hidden" style="display:grid;gap:10px"><div><label for="aOffice">اسم المكتب</label><input id="aOffice" placeholder="مثال: مكتب العدالة للمحاماة"></div>
+        <div><label for="aOffN">كم محامي يشتغل بمكتبك؟</label><input id="aOffN" class="offN" type="number" inputmode="numeric" min="1" max="500" placeholder="مثال: 5" dir="ltr"></div>
+        <div class="offPrice" id="aOffPrice"></div></div>
       <div id="nameField" class="hidden"><label for="aName">الاسم الكامل</label><input id="aName" autocomplete="name" placeholder="المحامي ..."></div>
       <div><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email"></div>
       <div><label for="aPass">كلمة المرور</label><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password"></div>
@@ -517,10 +520,12 @@ async function ensureOffice(){
   const m=S.user?.user_metadata||{};
   if(LIVE && ORG() && S.office && S.office.role!=="manager"){ setAcct("lawyer"); toast("إنت محامي ضمن مكتب، فتدخل كمحامي"); return location.reload(); }
   if(!LIVE || !ORG() || S.office) return;
-  if(m.office_name && m.account_type==="office"){ const {error}=await sb.rpc("create_office",{p_name:m.office_name}); if(!error) return loadOffice(); }
+  if(m.office_name && m.account_type==="office"){ const {error}=await sb.rpc("create_office",{p_name:m.office_name}); if(!error){ if(m.office_lawyers) await sb.rpc("office_set_planned",{p_n:+m.office_lawyers}); return loadOffice(); } }
   setTimeout(()=>modal(`<h2>سجّل مكتبك<button class="x" data-close aria-label="إغلاق">×</button></h2>
     <p style="margin:0">دخلت كمكتب بنفس حسابك. اكتب اسم المكتب حتى نسوي لوحة المكتب، وبعدها تضيف محاميك.</p>
     <div><label for="o_name">اسم المكتب</label><input id="o_name" placeholder="مثال: مكتب العدالة للمحاماة"></div>
+    <div><label for="o_n">كم محامي يشتغل بمكتبك؟</label><input id="o_n" class="offN" type="number" inputmode="numeric" min="1" max="500" placeholder="مثال: 5" dir="ltr"></div>
+    <div class="offPrice">${offPriceHtml("")}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-oact="create">سوّي المكتب</button><button class="btn line" data-act="asLawyer">رجوع لحساب المحامي</button></div>`),300);
 }
 async function loadOffice(){
@@ -683,6 +688,7 @@ function paywall(){
   if(S.ws==="office" && S.office && S.office.role==="manager"){
     modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
     <p style="margin:0">${i.office?"اشتراك «"+esc(S.office.name)+"» فعّال لغاية "+fShort(i.ends)+".":"اشتراك واحد يغطي كل محامين «"+esc(S.office.name)+"»."}</p>
+    ${(()=>{ const n=Math.max((S.office.members||[]).filter(m=>m.role!=="manager").length, S.office.lawyers_planned||0); return n?`<div class="offPrice">${offPriceHtml(n)}</div>`:""; })()}
     <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل المكتب مباشرة.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك باشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك باشتراك المكتب")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
   modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
@@ -1089,6 +1095,11 @@ async function pushTest(){
 
 /* ===== محادثة فريق قضيتي (ملاحظات ودعم) ===== */
 const SUPPORT_WA = "9647835372735"; // واتساب فريق قضيتي
+/* سعر المكتب السنوي: 60,000 مقطوع + سعر لكل محامي (20,000 لحد 5، ينزل 1,000 لكل محامي لحد 15,000 عند 10، و15,000 فوق 10). نفس office_price بقاعدة البيانات */
+const lawRate = n => n<=5 ? 20000 : n<=10 ? 20000-(n-5)*1000 : 15000;
+const officePrice = n => 60000 + Math.max(0,n|0)*lawRate(n|0);
+function offPriceHtml(n){ n=parseInt(n,10); if(!(n>=1&&n<=500)) return `<span class="sm mute">اكتب عدد المحامين حتى يطلعلك سعر اشتراك المكتب.</span>`;
+  return `<b>اشتراك مكتبك السنوي: ${num(officePrice(n))} دينار</b><span class="sm mute">60,000 للمكتب، و${num(lawRate(n))} لكل محامي × ${n}</span><span class="sm mute">بعد التسجيل يتواصل وياك فريق قضيتي حتى نكمل الدفع ونفعّل المكتب.</span>`; }
 const supWa = msg => "https://wa.me/"+SUPPORT_WA+(msg?"?text="+encodeURIComponent(msg):"");
 let supChan=null;
 async function supportUnread(){
@@ -1324,11 +1335,13 @@ function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.targe
 /* ===== الأحداث ===== */
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 let ATYPE="lawyer";
+$("#aOffPrice").innerHTML=offPriceHtml("");
+document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("offN")){ const box=e.target.closest("div").parentElement.querySelector(".offPrice"); if(box) box.innerHTML=offPriceHtml(e.target.value); } });
 document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; document.querySelectorAll("#aType button").forEach(x=>x.classList.toggle("on",x===b)); $("#officeField").classList.toggle("hidden",ATYPE!=="office"); $("#aTypeNote").textContent=ATYPE==="office"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":"حساب شخصي تتابع بيه قضاياك ومواعيدك."; $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; });
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}
 $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b.textContent; b.disabled=true; b.textContent="لحظة…";
   const rem=$("#aRem").checked; REM.set(rem); setAcct(ATYPE); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
-  try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
+  try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const offN=parseInt($("#aOffN").value,10); if(ATYPE==="office" && !(offN>=1&&offN<=500)){ b.disabled=false; b.textContent=old; return amsg("اكتب كم محامي يشتغل بمكتبك"); } const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }
   catch(err){ amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
 $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) return amsg("اكتب بريدك أولاً"); if(!LIVE) return amsg("بالوضع التجريبي ما تحتاج كلمة مرور",true); try{ await DB.reset(em); amsg("أرسلنا رابط تغيير كلمة المرور لبريدك",true); }catch(err){ amsg(AERR(err)); } };
@@ -1359,7 +1372,7 @@ document.addEventListener("click",async e=>{
   if(d.orm){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ قضايا المكتب ويّاه تنتقل إلك"; return; } const {error}=await sb.rpc("office_remove",{p_user:d.orm}); if(error) return toast(OERR(error)); toast("انطلع من المكتب، وقضاياه بالمكتب صارت عندك"); return reloadAll(); }
   if(d.ojoin){ const {data,error}=await sb.rpc("join_office",{p_code:d.ojoin}); try{ localStorage.removeItem("qd_join"); }catch(e){} if(error){ closeM(); return toast(OERR(error)); } closeM(); toast("انضميت لـ «"+data+"» ✓"); await reloadAll(); return setWS("office"); }
   if(d.oact){
-    if(d.oact==="create"){ const n=$("#o_name").value.trim(); if(!n) return toast("اكتب اسم المكتب"); const {error}=await sb.rpc("create_office",{p_name:n}); if(error) return toast(OERR(error)); closeM(); toast("تم إنشاء «"+n+"» ✓"); await loadOffice(); await reloadAll(); return go("office"); }
+    if(d.oact==="create"){ const n=$("#o_name").value.trim(); if(!n) return toast("اكتب اسم المكتب"); const on=parseInt(($("#o_n")||{}).value,10); if(!(on>=1&&on<=500)) return toast("اكتب كم محامي يشتغل بمكتبك"); const {error}=await sb.rpc("create_office",{p_name:n}); if(error) return toast(OERR(error)); await sb.rpc("office_set_planned",{p_n:on}); closeM(); toast("تم إنشاء «"+n+"» ✓"); await loadOffice(); await reloadAll(); return go("office"); }
     if(d.oact==="join"){ const c=$("#o_code").value.trim(); if(!c) return toast("اكتب رمز الدعوة"); return joinPrompt(c); }
     if(d.oact==="addlaw") return addLawyerForm();
     if(d.oact==="addlawgo"){ const n=$("#al_n").value.trim(), em=$("#al_e").value.trim(), pw=$("#al_p").value; if(!n||!em||pw.length<8) return toast("اكتب الاسم والإيميل وكلمة سر 8 أحرف أو أكثر");

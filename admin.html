@@ -325,9 +325,9 @@ async function loadPhotoHist(id){
 function offSub(o){ const p=o.paid_until&&new Date(o.paid_until)>Date.now(); return p?`<span class="chip ok">${PLAN_T[o.plan]||"مشترك"} · لغاية ${fDay(o.paid_until)}</span>`:`<span class="chip ${o.paid_until?"acc":"warn"}">${o.paid_until?"منتهي":"بدون اشتراك"}</span>`; }
 function renderOffices(){
   if(O===null){ $("#offs").innerHTML='<div class="mute sm">شغّل ملف office.sql بـ Supabase حتى تشتغل المكاتب.</div>'; return; }
-  $("#offs").innerHTML=O.length?`<table class="stack"><thead><tr><th>المكتب</th><th>المدير</th><th>المحامين</th><th>قضايا المكتب</th><th>الاشتراك</th><th>أُنشئ</th></tr></thead><tbody>${O.map(o=>`<tr>
+  $("#offs").innerHTML=O.length?`<table class="stack"><thead><tr><th>المكتب</th><th>المدير</th><th>المحامين</th><th>المبلغ السنوي</th><th>قضايا المكتب</th><th>الاشتراك</th><th>أُنشئ</th></tr></thead><tbody>${O.map(o=>`<tr>
     <td data-l="المكتب">${o.logo_url?`<img class="avt" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="" loading="lazy">`:"🏢 "}<b>${esc(o.name)}</b>${o.logo_url&&can("lawyers")?`<div style="margin-top:4px"><button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button></div>`:""}</td><td data-l="المدير">${o.manager_email?`${esc(o.manager_name||"")}<div class="mute sm" dir="ltr" style="text-align:right">${esc(o.manager_email)}</div>`:'<span class="hidden-v">مخفي</span>'}</td>
-    <td data-l="المحامين" class="num">${o.members}</td><td data-l="قضايا المكتب" class="num">${o.cases}</td>
+    <td data-l="المحامين" class="num">${o.lawyers??Math.max(0,o.members-1)}${o.lawyers_planned!=null?`<div class="mute sm">ذكر ${o.lawyers_planned} عند التسجيل</div>`:""}</td><td data-l="المبلغ السنوي" class="num">${o.amount_due!=null?num(o.amount_due)+" د.ع":"—"}</td><td data-l="قضايا المكتب" class="num">${o.cases}</td>
     <td data-l="الاشتراك">${offSub(o)}${can("subs")?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"><button class="btn acc sm" data-oext="${esc(o.id)}">${o.paid_until&&new Date(o.paid_until)>Date.now()?"تمديد":"تفعيل"}</button>${o.paid_until&&new Date(o.paid_until)>Date.now()?`<button class="btn red sm" data-ostop="${esc(o.id)}">إيقاف</button>`:""}</div>`:""}</td>
     <td data-l="أُنشئ" class="mute sm">${ago(o.created_at)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">ما في مكاتب بعد</div>';
 }

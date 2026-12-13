@@ -1182,18 +1182,18 @@ function exportCsv(){
 
 
 /* ===== القوانين ===== */
-const LW={laws:null,law:"",q:"",res:null,arts:[],off:0,more:false,busy:false,t:null,kind:"law",lists:{law:{items:[],off:0,more:false,q:""},decision:{items:[],off:0,more:false,q:""}},cnt:null,hist:[]};
+const LW={laws:null,law:"",q:"",res:null,arts:[],off:0,more:false,busy:false,t:null,kind:"law",lists:{law:{items:[],off:0,more:false,q:""},decision:{items:[],off:0,more:false,q:""},regulation:{items:[],off:0,more:false,q:""}},cnt:null,hist:[]};
 const arNorm=t=>String(t||"").replace(/[ً-ْـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
 function lawHi(text,q){ const b=esc(text); const ws=arNorm(q).split(/\s+/).filter(w=>w.length>2); if(!ws.length) return b;
   const map=[];let n="";for(let i=0;i<b.length;i++){const c=arNorm(b[i]);if(c){n+=c;map.push(i);}} const marks=[];
   ws.forEach(w=>{let i=n.indexOf(w);while(i>-1){marks.push([map[i],map[i+w.length-1]+1]);i=n.indexOf(w,i+w.length);}});
   if(!marks.length) return b; marks.sort((a,c)=>a[0]-c[0]); let out="",pos=0; marks.forEach(([a,e])=>{ if(a<pos) return; out+=b.slice(pos,a)+"<mark>"+b.slice(a,e)+"</mark>"; pos=e; }); return out+b.slice(pos); }
-function lawName(id){ const l=LW.lists.law.items.concat(LW.lists.decision.items,LW.extra||[]).find(x=>String(x.id)===String(id)); return l?l.title:""; }
+function lawName(id){ const l=LW.lists.law.items.concat(LW.lists.decision.items,LW.lists.regulation.items,LW.extra||[]).find(x=>String(x.id)===String(id)); return l?l.title:""; }
 function artCard(a,q){ const long=(a.body||"").length>420; const ref=`${a.article_label||""} من ${a.law_title||lawName(a.law_id)}`;
   return `<div class="art">${a.law_title&&!LW.law?`<div class="lt">${esc(a.law_title)}</div>`:""}<h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}
   <div class="bd ${long?"clip":""}">${lawHi(a.body,q)}</div>
   <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}<button class="btn ghost sm" data-copytxt="${esc(ref+":\n"+(a.body||""))}">نسخ المادة</button>${!LW.law?`<button class="btn ghost sm" data-lawopen="${a.law_id}">افتح القانون</button>`:""}</div></div>`; }
-async function lawsLoad(){ if(LW.cnt||!LIVE||!navigator.onLine) return; try{ const [a,b]=await Promise.all(["law","decision"].map(k=>sb.from("laws").select("id",{count:"exact",head:true}).eq("kind",k))); if(!a.error) LW.cnt={law:a.count||0,decision:b.count||0}; }catch(e){} }
+async function lawsLoad(){ if(LW.cnt||!LIVE||!navigator.onLine) return; try{ const [a,b,c]=await Promise.all(["law","decision","regulation"].map(k=>sb.from("laws").select("id",{count:"exact",head:true}).eq("kind",k))); if(!a.error) LW.cnt={law:a.count||0,decision:b.count||0,regulation:(c&&c.count)||0}; }catch(e){} }
 async function listMore(reset){ const k=LW.kind, L=LW.lists[k]; if(reset){ L.items=[]; L.off=0; } const q=L.q, n=parseInt(String(q).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10);
   let r=sb.from("laws").select("id,title,law_year,category,articles_count,source_url").eq("kind",k);
   if(q){ const c=q.replace(/[%_,()]/g," ").trim(); r=n>1800&&n<2100&&/^[\d٠-٩]+$/.test(q)?r.eq("law_year",n):r.ilike("title","%"+c.replace(/\s+/g,"%")+"%"); }
@@ -1203,13 +1203,13 @@ async function listMore(reset){ const k=LW.kind, L=LW.lists[k]; if(reset){ L.ite
   L.items=L.items.concat(data||[]); L.off+=50; L.more=(data||[]).length===50; L.loaded=true; lawsRender(); }
 async function viewLaws(){
   $("#view").innerHTML=`<div class="head"><h1>القوانين العراقية</h1><span class="mute sm" id="lawCount"></span></div>
-  <div class="chips" id="lawKind" style="margin-bottom:10px"><button class="fchip ${LW.kind==="law"?"on":""}" data-k="law">القوانين</button><button class="fchip ${LW.kind==="decision"?"on":""}" data-k="decision">القرارات</button></div>
+  <div class="chips" id="lawKind" style="margin-bottom:10px"><button class="fchip ${LW.kind==="law"?"on":""}" data-k="law">القوانين</button><button class="fchip ${LW.kind==="decision"?"on":""}" data-k="decision">القرارات</button><button class="fchip ${LW.kind==="regulation"?"on":""}" data-k="regulation">الأنظمة والتعليمات</button></div>
   <div class="lawbar"><input id="lawQ" type="search" value="${esc(LW.q)}"></div><div id="lawBody"><div class="empty">جارِ التحميل…</div></div>
   <p class="sm mute" style="margin-top:18px">النصوص منقولة من قاعدة التشريعات العراقية الرسمية للاطلاع. تأكد من آخر تعديل بالمصدر قبل الاعتماد عليها بالمحكمة.</p>`;
-  const kindUI=()=>{ $("#lawQ").placeholder=LW.law?"ابحث بنص هذا التشريع…":LW.kind==="law"?"ابحث بنص القوانين… مثل: النفقة، التبليغ، مدة الطعن":"ابحث بنص القرارات… مثل: الخدمة الجهادية، احتساب، عقار"; }; LW.kindUI=kindUI; kindUI();
+  const kindUI=()=>{ $("#lawQ").placeholder=LW.law?"ابحث بنص هذا التشريع…":LW.kind==="law"?"ابحث بنص القوانين… مثل: النفقة، التبليغ، مدة الطعن":LW.kind==="regulation"?"ابحث بنص الأنظمة والتعليمات… مثل: الإجازة، الترفيع، الاستيراد":"ابحث بنص القرارات… مثل: الخدمة الجهادية، احتساب، عقار"; }; LW.kindUI=kindUI; kindUI();
   if(!LIVE){ $("#lawBody").innerHTML=`<div class="empty"><b>القوانين متاحة بالحساب الحقيقي</b>سجّل دخول حتى تبحث بكل القوانين العراقية النافذة والقرارات</div>`; return; }
   await lawsLoad(); if(S.view!=="laws") return;
-  if(LW.cnt) $("#lawCount").textContent=LW.cnt.law.toLocaleString("en")+" قانون · "+LW.cnt.decision.toLocaleString("en")+" قرار";
+  if(LW.cnt) $("#lawCount").textContent=LW.cnt.law.toLocaleString("en")+" قانون · "+LW.cnt.decision.toLocaleString("en")+" قرار"+(LW.cnt.regulation?" · "+LW.cnt.regulation.toLocaleString("en")+" نظام وتعليمات":"");
   $("#lawKind").onclick=e=>{ const b=e.target.closest("button"); if(!b||b.dataset.k===LW.kind) return; LW.kind=b.dataset.k; LW.law=""; LW.q=""; $("#lawQ").value=""; LW.hist=[]; LW.arts=[]; LW.off=0; $("#lawKind").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); kindUI(); if(!LW.lists[LW.kind].loaded) listMore(true); else lawsRender(); };
   $("#lawQ").oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ LW.q=e.target.value.trim(); lawsRender(); },350); };
   if(!LW.lists[LW.kind].loaded) listMore(true); else lawsRender();
@@ -1228,8 +1228,8 @@ async function lawsRender(){
       :`<div class="empty"><b>ما لكينا مواد</b>جرّب كلمة ثانية أو اختار «كل القوانين»</div>`);
     return;
   }
-  if(!LW.law){ const L=LW.lists[LW.kind], dec=LW.kind==="decision"; const hadF=document.activeElement&&document.activeElement.id==="lawT";
-    box.innerHTML=`<input id="lawT" type="search" placeholder="${dec?"فلتر بعنوان القرار أو سنته…":"فلتر باسم القانون أو سنته…"}" value="${esc(L.q)}" style="width:100%;margin-bottom:10px">`+(L.items.length?`<div class="lawlist">${L.items.map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${dec?esc(l.category||""):(l.articles_count||"")+" مادة"}${l.law_year?" · "+l.law_year:""}</span></button>`).join("")}</div>`+(L.more?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-decmore>${dec?"عرض قرارات أكثر":"عرض قوانين أكثر"}</button></div>`:""):`<div class="empty">${L.loaded?(dec?"ما لكينا قرار بهالعنوان":"ما لكينا قانون بهالاسم"):"جارِ التحميل…"}</div>`);
+  if(!LW.law){ const L=LW.lists[LW.kind], dec=LW.kind==="decision", reg=LW.kind==="regulation"; const hadF=document.activeElement&&document.activeElement.id==="lawT";
+    box.innerHTML=`<input id="lawT" type="search" placeholder="${dec?"فلتر بعنوان القرار أو سنته…":reg?"فلتر باسم النظام أو التعليمات أو سنتها…":"فلتر باسم القانون أو سنته…"}" value="${esc(L.q)}" style="width:100%;margin-bottom:10px">`+(L.items.length?`<div class="lawlist">${L.items.map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${dec?esc(l.category||""):(l.articles_count||"")+" مادة"}${l.law_year?" · "+l.law_year:""}</span></button>`).join("")}</div>`+(L.more?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-decmore>${dec?"عرض قرارات أكثر":reg?"عرض أنظمة وتعليمات أكثر":"عرض قوانين أكثر"}</button></div>`:""):`<div class="empty">${L.loaded?(dec?"ما لكينا قرار بهالعنوان":reg?"ما لكينا نظام أو تعليمات بهالاسم":"ما لكينا قانون بهالاسم"):"جارِ التحميل…"}</div>`);
     const lt=$("#lawT"); if(hadF){ lt.focus(); lt.setSelectionRange(lt.value.length,lt.value.length); }
     lt.oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ L.q=e.target.value.trim(); listMore(true); },350); };
     return;
@@ -1244,14 +1244,14 @@ async function lawsMore(){
   if(error){ if(!OFF.net(error)){ toast("تعذّر التحميل"); return; } let arts=[]; try{ arts=await LOFF.artsOf(LW.law); if(!lawName(LW.law)){ const m=(await LOFF.all("laws")).find(x=>String(x.id)===String(LW.law)); if(m) (LW.extra=LW.extra||[]).push(m); } }catch(e){}
     if(!arts.length){ $("#lawBody").innerHTML=`<button class="btn ghost sm" data-lawback style="margin-bottom:10px">→ رجوع</button><div class="empty"><b>هذا القانون مو محفوظ بجهازك</b>افتحه مرة وحدة وإنت عندك نت حتى ينحفظ ويشتغل بعدين بدون نت</div>`; return; }
     LW.arts=arts; LW.off=arts.length; LW.more=false; lawsPaint(); return; }
-  if(LW.off===0&&(data||[]).length){ sb.from("law_articles").select("law_id,seq,article_label,article_no,heading,body").eq("law_id",Number(LW.law)).order("seq").then(r=>{ if(!r.error){ const m=LW.lists.law.items.concat(LW.lists.decision.items,LW.extra||[]).find(x=>String(x.id)===String(LW.law)); LOFF.saveLaw(m?{...m,kind:m.kind||LW.kind,featured:!!m.featured}:null,r.data||[]); } }); }
+  if(LW.off===0&&(data||[]).length){ sb.from("law_articles").select("law_id,seq,article_label,article_no,heading,body").eq("law_id",Number(LW.law)).order("seq").then(r=>{ if(!r.error){ const m=LW.lists.law.items.concat(LW.lists.decision.items,LW.lists.regulation.items,LW.extra||[]).find(x=>String(x.id)===String(LW.law)); LOFF.saveLaw(m?{...m,kind:m.kind||LW.kind,featured:!!m.featured}:null,r.data||[]); } }); }
   if(!lawName(LW.law)){ const r=await sb.from("laws").select("id,title,law_year,category,articles_count,source_url,kind").eq("id",Number(LW.law)).maybeSingle(); if(r.data){ (LW.extra=LW.extra||[]).push(r.data); if(r.data.kind!==LW.kind){ LW.kind=r.data.kind; const k=$("#lawKind"); if(k) k.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.k===LW.kind)); } } }
   LW.arts=LW.arts.concat(data||[]); LW.off+=60; LW.more=(data||[]).length===60; lawsPaint();
 }
 function lawsPaint(){
-  const box=$("#lawBody"); if(!box||LW.q.length>=2) return; const l=LW.lists.law.items.concat(LW.lists.decision.items,LW.extra||[]).find(x=>String(x.id)===LW.law)||{};
+  const box=$("#lawBody"); if(!box||LW.q.length>=2) return; const l=LW.lists.law.items.concat(LW.lists.decision.items,LW.lists.regulation.items,LW.extra||[]).find(x=>String(x.id)===LW.law)||{};
   box.innerHTML=`<button class="btn ghost sm" data-lawback style="margin-bottom:10px">→ رجوع</button><div class="card" style="margin-bottom:12px"><b>${esc(l.title||"")}</b><div class="sm mute">${l.articles_count||""} مادة${l.source_url?` · <a href="${esc(l.source_url)}" target="_blank" rel="noopener">المصدر الرسمي</a>`:""}</div>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="lawNo" inputmode="numeric" placeholder="روح لمادة رقم…" style="flex:1 1 160px"><button class="btn ghost" data-lawgo>روح</button><button class="btn ghost" data-lawopen="">${LW.kind==="decision"?"كل القرارات":"كل القوانين"}</button></div></div>`
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="lawNo" inputmode="numeric" placeholder="روح لمادة رقم…" style="flex:1 1 160px"><button class="btn ghost" data-lawgo>روح</button><button class="btn ghost" data-lawopen="">${LW.kind==="decision"?"كل القرارات":LW.kind==="regulation"?"كل الأنظمة والتعليمات":"كل القوانين"}</button></div></div>`
     +LW.arts.map(a=>artCard(a,"")).join("")+(LW.more?`<div style="text-align:center"><button class="btn ghost" data-lawload>عرض مواد أكثر</button></div>`:"");
 }
 async function lawsGoNo(){

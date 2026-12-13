@@ -49,15 +49,15 @@ for l in laws:
 def listing(items,fname,title,intro):
     links="".join(f'<li><a href="{i["id"]}.html">{e(i["title"])}</a> <span class="m">{i["law_year"] or ""}</span></li>' for i in items)
     page(f"{OUT}/{fname}",title,intro,f"<h1>{e(title)}</h1><p>{e(intro)}</p>{CTA}<ul>{links}</ul>",f"{SITE}law/{fname}"); urls.append(f"{SITE}law/{fname}")
-L=[l for l in laws if l["kind"]=="law" and arts.get(l["id"])]; D=[l for l in laws if l["kind"]=="decision" and arts.get(l["id"])]
-L.sort(key=lambda x:(not x.get("featured"),-(x.get("law_year") or 0))); D.sort(key=lambda x:-(x.get("law_year") or 0))
+L=[l for l in laws if l["kind"]=="law" and arts.get(l["id"])]; D=[l for l in laws if l["kind"]=="decision" and arts.get(l["id"])]; RG=[l for l in laws if l["kind"]=="regulation" and arts.get(l["id"])]
+L.sort(key=lambda x:(not x.get("featured"),-(x.get("law_year") or 0))); D.sort(key=lambda x:-(x.get("law_year") or 0)); RG.sort(key=lambda x:-(x.get("law_year") or 0))
 pages=[]
-for name,items,label in (("laws",L,"القوانين العراقية النافذة"),("decisions",D,"القرارات النافذة")):
+for name,items,label in (("laws",L,"القوانين العراقية النافذة"),("decisions",D,"القرارات النافذة"),("regulations",RG,"الأنظمة والتعليمات النافذة")):
     for i in range(0,len(items),500):
         n=i//500+1; fn=f"{name}-{n}.html"; listing(items[i:i+500],fn,f"{label} ({n})",f"{label} بنصها الكامل ويه آخر التعديلات.")
         pages.append((fn,f"{label} ({n})"))
 feat="".join(f'<li><a href="{l["id"]}.html">{e(l["title"])}</a></li>' for l in L if l.get("featured"))
-idx=f'<h1>القوانين العراقية وقرارات مجلس قيادة الثورة والمحكمة الاتحادية</h1><p>{len(L):,} قانون نافذ و{len(D):,} قرار، بنصها الكامل ويه آخر التعديلات، من قاعدة التشريعات العراقية الرسمية.</p>{CTA}<h2>أهم القوانين</h2><ul>{feat}</ul><h2>كل التشريعات</h2><ul>'+"".join(f'<li><a href="{fn}">{e(t)}</a></li>' for fn,t in pages)+"</ul>"
+idx=f'<h1>القوانين العراقية والأنظمة والتعليمات وقرارات مجلس قيادة الثورة والمحكمة الاتحادية</h1><p>{len(L):,} قانون نافذ و{len(D):,} قرار و{len(RG):,} نظام وتعليمات، بنصها الكامل ويه آخر التعديلات، من قاعدة التشريعات العراقية الرسمية.</p>{CTA}<h2>أهم القوانين</h2><ul>{feat}</ul><h2>كل التشريعات</h2><ul>'+"".join(f'<li><a href="{fn}">{e(t)}</a></li>' for fn,t in pages)+"</ul>"
 page(f"{OUT}/index.html","القوانين العراقية بنصها الكامل | قضيتي","كل القوانين العراقية النافذة وقرارات مجلس قيادة الثورة والمحكمة الاتحادية العليا بنصها الكامل ويه آخر التعديلات، مع بحث سريع.",idx,f"{SITE}law/")
 urls.insert(0,f"{SITE}law/")
 today=datetime.date.today().isoformat()

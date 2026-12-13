@@ -86,7 +86,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <button type="button" class="btn line" id="forgot">نسيت كلمة المرور؟</button>
       <p class="sm mute" id="demoNote" style="margin:0;text-align:center"></p>
       <p class="sm mute" style="margin:6px 0 0;text-align:center">بالتسجيل توافق على <a href="privacy.html" target="_blank" style="color:inherit">سياسة الخصوصية</a></p>
-      <p class="sm" style="margin:0;text-align:center"><a href="join.html" style="color:var(--acc)">شنو قضيتي؟ شوف المزايا والأسعار</a></p>
+      <p class="sm" style="margin:0;text-align:center"><a href="join.html" style="color:var(--acc)">شنو قضيتي؟ شوف المزايا</a></p>
     </form>
   </div>
 </section>
@@ -152,6 +152,7 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
 .next .cd{display:inline-block;margin-top:8px;background:#ffffff1c;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.stat b{display:block;font-size:26px;line-height:1.2}.stat span{font-size:13px;color:var(--mute)}
+.stats.s4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){.stats.s4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat.alert{border-color:var(--acc);background:var(--acc2)}.stat.alert b,.stat.alert span{color:var(--acc)}
 .sec{margin:20px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}.sec h3{margin:0;font-size:18px}
 .hl{display:grid;gap:8px}
@@ -529,7 +530,7 @@ async function loadOffice(){
 function whoLabel(){ const n=S.profile.full_name||S.user?.email||""; $("#who").textContent=S.ws==="office"&&S.office?S.office.name+" · "+n:n; }
 function setWS(w){ S.ws=w; try{ localStorage.setItem("qd_ws",w); }catch(e){} whoLabel(); if(S.caseId && !inWS(caseOf(S.caseId))) go("cases"); else refresh(); toast(w==="office"?"وضع المكتب: "+S.office.name:"قضاياي الشخصية"); }
 async function reloadAll(){ try{ Object.assign(S, await DB.load()); }catch(e){} try{ await loadOffice(); }catch(e){} refresh(); scheduleAlerts(); }
-const OERR = e => { const m=e?.message||""; if(/already_in_office/.test(m)) return "إنت أصلاً ضمن مكتب"; if(/bad_code/.test(m)) return "رمز الدعوة غير صحيح"; if(/code_used/.test(m)) return "رمز الدعوة مستخدم"; if(/code_expired/.test(m)) return "انتهت صلاحية رمز الدعوة، اطلب رمز جديد"; if(/manager_has_members/.test(m)) return "انقل أو احذف محامين المكتب أولاً"; if(/not_manager/.test(m)) return "هذي لمدير المكتب فقط"; if(/office_info|function/.test(m)) return "ميزة المكاتب بعدها ما تفعّلت (office.sql)"; return "صار خطأ: "+m; };
+const OERR = e => { const m=e?.message||""; if(/already_in_office/.test(m)) return "إنت أصلاً ضمن مكتب"; if(/bad_code/.test(m)) return "رمز الدعوة غير صحيح"; if(/code_used/.test(m)) return "رمز الدعوة مستخدم"; if(/code_expired/.test(m)) return "انتهت صلاحية رمز الدعوة، اطلب رمز جديد"; if(/manager_has_members/.test(m)) return "انقل أو احذف محامين المكتب أولاً"; if(/not_manager/.test(m)) return "هذي لمدير المكتب فقط"; if(/office_info|function/.test(m)) return "ميزة المكاتب مو متاحة هسه، جرّب بعدين أو راسلنا من الدعم"; return "صار خطأ: "+m; };
 function inviteModal(code){
   const link=location.origin+location.pathname+"#join-"+code;
   const msg=`أستاذ، أدعوك تنضم لمكتب «${S.office.name}» على تطبيق قضيتي لإدارة القضايا.\nافتح الرابط وسوّي حسابك أو سجّل دخول:\n${link}\n\nرمز الدعوة: ${code} (صالح 7 أيام، ولشخص واحد)`;
@@ -572,7 +573,7 @@ function viewMessages(){
   if(!LIVE){ $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1></div><div class="empty"><b>المراسلة تشتغل بعد الربط</b>الناس يراسلونك من دليل المحامين</div>`; return; }
   const list=S.convs;
   $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1><span class="sm mute">من دليل المحامين</span></div>
-  ${S.convErr&&!list.length?`<div class="empty"><b>المراسلة بعدها ما تفعّلت</b>شغّل chat.sql بـ Supabase</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.office_id&&S.office?` <span class="chip" style="font-weight:500">🏢 للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
+  ${S.convErr&&!list.length?`<div class="empty"><b>ما قدرنا نحمّل الرسائل</b>تأكد من النت وارجع افتحها بعد شوية</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.office_id&&S.office?` <span class="chip" style="font-weight:500">🏢 للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
   :`<div class="empty"><b>ما عندك رسائل بعد</b>لما تظهر بدليل المحامين، الناس يكدرون يراسلونك من هناك</div>`}`;
 }
 async function openConv(id){
@@ -615,7 +616,7 @@ function viewOffice(){
   $("#view").innerHTML=`<div class="head"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="addlaw">+ إضافة محامي</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
   <div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال لغاية "+fShort(o.paid_until):"المكتب بدون اشتراك. المحامين يشتغلون على تجربتهم الشخصية لحد ما تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>
-  <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+  <div class="stats s4">
     <div class="stat"><b>${(o.members||[]).length}</b><span>محامي بالمكتب</span></div>
     <div class="stat"><b>${oc.filter(c=>!["closed","judged"].includes(c.status)).length}</b><span>قضية فعّالة</span></div>
     <div class="stat"><b>${wk.length}</b><span>موعد خلال 7 أيام</span></div>
@@ -670,7 +671,7 @@ function subBar(){
   if(!i.active) return `<div class="subbar end"><span>انتهى ${i.trial?"وقت التجربة المجانية":"اشتراكك"}. قضاياك ومواعيدك محفوظة وتكدر تشوفها، بس الإضافة والتعديل يحتاجن اشتراك.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
   if(i.days<=5) return `<div class="subbar warn"><span>${i.trial?"التجربة المجانية":"اشتراكك"} ينتهي ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span><button class="btn acc" data-act="paywall">${i.trial?"اشترك":"جدّد"}</button></div>`;
   if(i.trial && i.plan==="founder") return `<div class="subbar info"><span>⭐ إنت من أول 50 محامي: سنة مجانية، باقي ${i.days} يوم</span></div>`;
-  return i.trial?`<div class="subbar info"><span>تجربة مجانية: باقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الأسعار</button></div>`:"";
+  return i.trial?`<div class="subbar info"><span>تجربة مجانية: باقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الاشتراك</button></div>`:"";
 }
 function paywall(){
   const i=subInfo();
@@ -681,7 +682,7 @@ function paywall(){
     <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل المكتب مباشرة.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك باشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك باشتراك المكتب")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
   modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p style="margin:0">${i.active?(i.trial?"إنت بالتجربة المجانية، باقي "+i.days+" يوم.":"اشتراكك فعّال لغاية "+fShort(i.ends)+"."):"حتى ترجع تضيف وتعدّل قضاياك ومواعيدك، اشترك بإحدى الباقتين."}</p>
+  <p style="margin:0">${i.active?(i.trial?"إنت بالتجربة المجانية، باقي "+i.days+" يوم.":"اشتراكك فعّال لغاية "+fShort(i.ends)+"."):"حتى ترجع تضيف وتعدّل قضاياك ومواعيدك، اشترك."}</p>
   <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل حسابك مباشرة. كل قضاياك تبقى محفوظة.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك بقضيتي">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك بتطبيق قضيتي")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`);
 }
@@ -1123,7 +1124,7 @@ function viewSettings(){
   </form>
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <div><h3 style="margin:0 0 4px">الاشتراك</h3>${si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهي</span>':si.trial?`<span class="chip warn">تجربة مجانية · باقي ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال لغاية ${fShort(si.ends)}</span>`}</div>
-    ${si.owner?"":`<button class="btn ghost" data-act="paywall">الأسعار والاشتراك</button>`}</div>`}
+    ${si.owner?"":`<button class="btn ghost" data-act="paywall">الاشتراك</button>`}</div>`}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px" id="dirCard"><h3 style="margin:0">دليل المحامين</h3><div class="sm mute" id="dirTxt">${LIVE?"جارِ التحقق…":"الدليل يشتغل بعد الربط بقاعدة البيانات."}</div></div>
   ${LIVE?`<div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${ORG()?"إنت داخل كمكتب":"إنت داخل كمحامي"}</b><div class="sm mute">بنفس الإيميل تكدر تتنقل بين حساب المحامي وحساب المكتب</div></div><button class="btn ghost" data-act="${ORG()?"asLawyer":"asOffice"}">${ORG()?"👤 ادخل كمحامي":"🏢 ادخل كمكتب"}</button></div>`:""}
   ${ORG()?"":officeCard()}
@@ -1154,7 +1155,7 @@ function viewSettings(){
 }
 async function dirStats(){
   const {data,error}=await sb.rpc("my_contact_stats"); const el=$("#dirTxt"); if(!el) return;
-  if(error){ el.textContent="الدليل بعده ما تفعّل (directory.sql)."; return; }
+  if(error){ el.textContent="ما قدرنا نحمّل معلومات الدليل هسه، جرّب بعد شوية."; return; }
   const p=S.profile, link=location.origin+location.pathname.replace(/index\.html$/,"")+"lawyers.html#l-"+S.user.id;
   const why=[]; if(!p.listed) why.push("فعّل «اظهرني بدليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); if(!subInfo().active) why.push("اشتراكك منتهي");
   el.innerHTML=data.listed?`<span class="chip ok">ظاهر بالدليل ✓</span>
@@ -1167,7 +1168,7 @@ function officeCard(){
   const o=S.office;
   if(!LIVE) return `<div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 4px">مكتب محاماة</h3><p class="sm mute" style="margin:0">ميزة المكاتب تشتغل بعد ربط التطبيق بقاعدة البيانات.</p></div>`;
   if(!o) return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:12px"><h3 style="margin:0">تشتغل ضمن مكتب؟</h3>
-    <p class="sm mute" style="margin:0">إذا مكتبك مسجّل بقضيتي، اكتب رمز الدعوة الي عطاك ياه المدير حتى يتابع قضاياك ومواعيدك. وإذا تريد تسجّل مكتبك، سوّي حساب جديد واختار «مكتب محاماة».</p>
+    <p class="sm mute" style="margin:0">إذا مكتبك مسجّل بقضيتي، اكتب رمز الدعوة اللي عطاك ياه المدير حتى يتابع قضاياك ومواعيدك. وإذا تريد تسجّل مكتبك، اضغط «ادخل كمكتب» فوك.</p>
     <div class="tools" style="margin:0"><input id="o_code" dir="ltr" placeholder="رمز دعوة من مكتب"><button class="btn ghost" data-oact="join">انضم لمكتب</button></div></div>`;
   if(o.role==="manager") return `<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px"><h3 style="margin:0">🏢 ${esc(o.name)} <span class="chip">إنت المدير</span></h3>
     <div class="avrow">${avatarHtml(o.logo_url,o.name,"avbig")}<div style="display:grid;gap:6px"><b>شعار المكتب</b><span class="sm mute">يظهر بالدليل جنب اسم المكتب</span><label class="btn ghost" style="min-height:40px;justify-self:start">${o.logo_url?"تغيير الشعار":"إضافة شعار"}<input type="file" accept="image/*" id="logoIn" hidden></label></div></div>
@@ -1347,7 +1348,7 @@ document.addEventListener("click",async e=>{
       t.disabled=true; t.textContent="لحظة…";
       try{ const {data:{session}}=await sb.auth.getSession(); const r=await fetch(SUPABASE_URL+"/functions/v1/office-add-lawyer",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON_KEY},body:JSON.stringify({full_name:n,email:em,password:pw})}); const j=await r.json().catch(()=>({}));
         if(!r.ok){ t.disabled=false; t.textContent="إنشاء الحساب"; return toast({email_exists:"هذا الإيميل عنده حساب بقضيتي، استخدم رابط الدعوة",weak_password:"كلمة السر لازم 8 أحرف أو أكثر",bad_email:"الإيميل مو صحيح",not_manager:"بس مدير المكتب يكدر يضيف محامين"}[j.error]||"ما انضاف، جرّب مرة ثانية"); }
-        closeM(); modal(`<h2>تم إنشاء الحساب ✓<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">دز للمحامي هالمعلومات حتى يدخل:</p><pre class="pre" id="nmsg">${esc("حسابك بقضيتي جاهز ✅\nالرابط: https://qadiyati.github.io\nالإيميل: "+em+"\nكلمة السر: الي اتفقنا عليها\nغيّرها من الإعدادات أول ما تدخل.")}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-copy>نسخ</button><button class="btn line" data-close>تم</button></div>`); await reloadAll(); }
+        closeM(); modal(`<h2>تم إنشاء الحساب ✓<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">دز للمحامي هالمعلومات حتى يدخل:</p><pre class="pre" id="nmsg">${esc("حسابك بقضيتي جاهز ✅\nالرابط: https://qadiyati.github.io\nالإيميل: "+em+"\nكلمة السر: اللي اتفقنا عليها\nإذا تريد تغيّرها: من شاشة الدخول اضغط «نسيت كلمة المرور».")}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-copy>نسخ</button><button class="btn line" data-close>تم</button></div>`); await reloadAll(); }
       catch(err){ t.disabled=false; t.textContent="إنشاء الحساب"; toast("ما انضاف: "+(err.message||err)); } return; }
     if(d.oact==="invite"){ const {data,error}=await sb.rpc("office_invite"); if(error) return toast(OERR(error)); return inviteModal(data); }
     if(d.oact==="rename"){ modal(`<h2>اسم المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><input id="o_rn" value="${esc(S.office.name)}"><div style="display:flex;gap:10px"><button class="btn acc" data-oact="rename2">حفظ</button><button class="btn ghost" data-close>إلغاء</button></div>`); return; }
@@ -1420,7 +1421,12 @@ document.addEventListener("change",e=>{ if(e.target.id==="ft"){ S.ftype=e.target
 setInterval(()=>{ if(S.user && !S.caseId && S.view==="today" && $("#modal").classList.contains("hidden")) viewToday(); },60000);
 
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
-if(LIVE) sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){ S.user=null; showAuth(); } });
+if(LIVE) sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){ S.user=null; showAuth(); } if(ev==="PASSWORD_RECOVERY") setTimeout(newPassForm,600); });
+/* رابط «نسيت كلمة المرور»: يفتح نافذة كلمة مرور جديدة مباشرة */
+function newPassForm(){ modal(`<h2>كلمة مرور جديدة<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <form id="npf" style="display:grid;gap:12px"><div><label for="np1">اكتب كلمة المرور الجديدة (6 أحرف أو أكثر)</label><input id="np1" type="password" required minlength="6" dir="ltr" autocomplete="new-password"></div>
+  <button class="btn acc">حفظ كلمة المرور</button></form>`);
+  $("#npf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; const {error}=await sb.auth.updateUser({password:$("#np1").value}); b.disabled=false; if(error) return toast("ما انحفظت: "+error.message); closeM(); toast("تغيّرت كلمة المرور ✓"); }; }
 boot().catch(e=>{ console.error(e); showAuth(); });
 }
 </script>

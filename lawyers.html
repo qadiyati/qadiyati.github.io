@@ -70,8 +70,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     <div class="bar"><div class="logo">قضيتي <span style="font-weight:400;opacity:.7;font-size:16px">· دليل المحامين</span></div><div style="display:flex;gap:14px;align-items:center"><button class="mychats hidden" id="myChatsBtn">💬 محادثاتي <b id="myUnread" class="hidden"></b></button><a href="index.html">إنت محامي؟ ادخل لحسابك</a></div></div>
     <div class="modes"><button class="mode on" data-mode="lawyers">المحامين</button><button class="mode" data-mode="laws">القوانين والقرارات</button></div>
     <div id="lyTop">
-    <h1>محتاج محامي؟ لكى محامي موثّق قريب منك</h1>
-    <p>كل المحامين بالدليل متأكدين من عضويتهم بنقابة المحامين. اختار محافظتك ونوع قضيتك، وتواصل ويه المحامي مباشرة.</p>
+    <h1>محتاج محامي؟ لكه محامي موثّق قريب منك</h1>
+    <p>تأكدنا من عضوية كل محامي بالدليل بنقابة المحامين. اختار محافظتك ونوع قضيتك، وتواصل ويه المحامي مباشرة.</p>
     <div class="search">
       <label class="gov">المحافظة<select id="gov"><option value="">كل المحافظات</option></select></label>
       <label>نوع القضية<select id="spec"><option value="">كل الاختصاصات</option></select></label>
@@ -144,7 +144,7 @@ footer p{margin:0 0 8px;max-width:760px}
 <footer><div class="wrap">
   <p><b style="color:var(--ink)">تنبيه:</b> «قضيتي» دليل يساعدك توصل للمحامي، وما يقدم استشارات قانونية، وما ياخذ أي عمولة. الاتفاق على الأتعاب والعمل يكون مباشرة بينك وبين المحامي.</p>
   <p><a href="law/" style="color:var(--acc)">تصفح القوانين العراقية وقرارات مجلس قيادة الثورة بنصها الكامل</a></p>
-  <p>المحامين الظاهرين هنا متأكدين من رقم هوية نقابتهم من فريق «قضيتي».</p>
+  <p>فريق «قضيتي» يتأكد من رقم هوية النقابة لكل محامي يظهر هنا.</p>
   <p>إنت محامي وتريد تظهر بالدليل؟ <a href="join.html" style="color:var(--acc)">تعرّف على تطبيق قضيتي للمحامين</a>، وفعّل «اظهرني بالدليل» من حسابك.</p>
 </div></footer>
 
@@ -228,10 +228,10 @@ async function session(){ const {data}=await sb.auth.getSession(); me=data.sessi
 function chatStart(target){
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
   <h3 style="margin:0;font-size:20px">مراسلة ${esc(target.title)}</h3>
-  <p class="note">اكتب اسمك ورقمك حتى المحامي يعرف منو يراسله ويكدر يرجعلك. ما تحتاج تسوي حساب.</p>
+  <p class="note">تراسل المحامي من هنا مباشرة، وما تحتاج تسوي حساب.</p>
   <form id="cs" style="display:grid;gap:10px">
     <label class="fld">اسم يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثلاً: أبو علي، أو اتركه فارغ" value="${esc(ls.get("qd_vname")||"")}"></label>
-    <p class="sm" style="margin:0;color:#4b5563">🔒 مراسلتك سرّية: ما نطلب رقمك ولا نعرض هويتك للمحامي. يشوف بس الاسم الي تكتبه هنا.</p>
+    <p class="sm" style="margin:0;color:#4b5563">🔒 مراسلتك سرّية: ما نطلب رقمك ولا نعرض هويتك للمحامي. يشوف بس الاسم اللي تكتبه هنا.</p>
     <button class="btn call">ابدأ المراسلة</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
   $("#modal").classList.remove("hidden");
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; b.textContent="لحظة…";

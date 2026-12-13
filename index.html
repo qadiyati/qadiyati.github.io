@@ -460,7 +460,7 @@ function seed(){
 
 /* ===== الدخول ===== */
 let mode="in";
-function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور حتى تجرب."; let seenB=false; try{ seenB=localStorage.getItem("qd_seen")==="1"; }catch(e){} if(/[?&]signup=1/.test(location.search)||!seenB) setMode("up"); }
+function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور حتى تجرب."; let seenB=false; try{ seenB=localStorage.getItem("qd_seen")==="1"; }catch(e){} if(/[?&]signup=1/.test(location.search)||(!seenB&&location.hash!=="#profile")) setMode("up"); }
 function setMode(m){ mode=m; document.querySelectorAll(".tabs button[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m)); $("#typeField").classList.remove("hidden"); $("#aTypeNote").textContent=ATYPE==="office"?(m==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":"تدخل على لوحة المكتب. بنفس الإيميل تكدر تدخل كمحامي أو كمكتب."):(m==="up"?"حساب شخصي تتابع بيه قضاياك ومواعيدك.":"تدخل على قضاياك ومواعيدك. بنفس الإيميل تكدر تدخل كمحامي أو كمكتب."); $("#officeField").classList.toggle("hidden",m!=="up"||ATYPE!=="office"); $("#nameField").classList.toggle("hidden",m!=="up"); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك أستاذ"; $("#aMsg").classList.add("hidden"); }
 const amsg=(t,ok)=>{ const m=$("#aMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); };
 const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) return "البريد أو كلمة المرور غير صحيحة"; if(/already registered/i.test(s)) return "البريد مسجّل، سجّل دخول"; if(/not confirmed/i.test(s)) return "فعّل حسابك من رابط البريد أولاً"; return "صار خطأ: "+s; };
@@ -478,8 +478,9 @@ async function boot(){
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
-  const h=location.hash.slice(1);
+  let h=location.hash.slice(1); const wantProfile=h==="profile"; if(wantProfile) h="settings";
   if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
+  if(wantProfile) focusProfile();
   scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000);
   calAsk();
   pushSubscribe();
@@ -493,6 +494,8 @@ function go(v){
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   VIEWS[v](); bar(); badge(); window.scrollTo(0,0);
 }
+/* لينك #profile: يفتح «حسابي» على أول حقل ناقص (رقم النقابة أو الهاتف) */
+function focusProfile(){ const f=["#p_bar","#p_phone"].map(x=>$(x)).find(x=>x&&!x.value.trim())||$("#p_bar"); if(!f) return; f.scrollIntoView({block:"center"}); try{ f.focus({preventScroll:true}); }catch(e){} }
 function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
 function bar(){
   const h=subBar(); if(h) $("#view").insertAdjacentHTML("afterbegin",h);
@@ -1313,7 +1316,7 @@ $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) retu
 document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#outBtn").onclick=async()=>{ await DB.signOut(); S.user=null; showAuth(); };
 $("#fab").onclick=()=>{ if(S.caseId && !mineC(caseOf(S.caseId))) return toast("هذي القضية ويه محامي ثاني، تكدر تنقلها أو تطّلع عليها بس"); if(S.view==="office"&&!S.caseId){ S.ws="office"; whoLabel(); return caseForm(); } if(locked()) return paywall(); if(S.caseId) hearingForm(S.caseId); else caseForm(); };
-window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases","agenda"].includes(h)?"office":h); });
+window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h==="profile"){ go("settings"); return focusProfile(); } if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases","agenda"].includes(h)?"office":h); });
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 

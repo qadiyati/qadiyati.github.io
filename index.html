@@ -1153,7 +1153,7 @@ async function lawsLoad(){ if(LW.cnt||!LIVE) return; const [a,b]=await Promise.a
 async function listMore(reset){ const k=LW.kind, L=LW.lists[k]; if(reset){ L.items=[]; L.off=0; } const q=L.q, n=parseInt(String(q).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10);
   let r=sb.from("laws").select("id,title,law_year,category,articles_count,source_url").eq("kind",k);
   if(q){ const c=q.replace(/[%_,()]/g," ").trim(); r=n>1800&&n<2100&&/^[\d٠-٩]+$/.test(q)?r.eq("law_year",n):r.ilike("title","%"+c.replace(/\s+/g,"%")+"%"); }
-  r=k==="law"?r.order("articles_count",{ascending:false}).order("id"):r.order("law_year",{ascending:false}).order("id",{ascending:false});
+  r=k==="law"?r.order("featured",{ascending:false}).order("articles_count",{ascending:false}).order("id"):r.order("law_year",{ascending:false}).order("id",{ascending:false});
   const {data,error}=await r.range(L.off,L.off+49); if(q!==L.q||k!==LW.kind) return; if(error){ toast("تعذّر التحميل"); return; }
   L.items=L.items.concat(data||[]); L.off+=50; L.more=(data||[]).length===50; L.loaded=true; lawsRender(); }
 async function viewLaws(){

@@ -545,6 +545,7 @@ function inviteModal(code){
   const msg=`أستاذ، أدعوك تنضم لمكتب «${S.office.name}» على تطبيق قضيتي لإدارة القضايا.\nافتح الرابط وسوّي حسابك أو سجّل دخول:\n${link}\n\nرمز الدعوة: ${code} (صالح 7 أيام، ولشخص واحد)`;
   modal(`<h2>دعوة محامي للمكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <p style="margin:0">دز هذا الرابط للمحامي. يفتحه، يسجّل، وينضم لمكتبك تلقائياً.</p>
+  ${offUpgradeHtml()}
   <div style="text-align:center;font-size:28px;font-weight:700;letter-spacing:3px" dir="ltr">${esc(code)}</div>
   <pre class="pre" id="nmsg">${esc(msg)}</pre>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn acc" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">إرسال بواتساب</a><button class="btn ghost" data-copy>نسخ</button></div>`);
@@ -688,7 +689,7 @@ function paywall(){
   if(S.ws==="office" && S.office && S.office.role==="manager"){
     modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
     <p style="margin:0">${i.office?"اشتراك «"+esc(S.office.name)+"» فعّال لغاية "+fShort(i.ends)+".":"اشتراك واحد يغطي كل محامين «"+esc(S.office.name)+"»."}</p>
-    ${(()=>{ const n=Math.max((S.office.members||[]).filter(m=>m.role!=="manager").length, S.office.lawyers_planned||0); return n?`<div class="offPrice">${offPriceHtml(n)}</div>`:""; })()}
+    ${(()=>{ const n=Math.max((S.office.members||[]).filter(m=>m.role!=="manager").length, S.office.lawyers_planned||0); return n?`<div class="offPrice">${offPriceHtml(n,true)}</div>`:""; })()}
     <p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، ونرتب وياك الدفع ونفعّل المكتب مباشرة.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أريد أشترك باشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أريد أشترك باشتراك المكتب")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
   modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
@@ -1023,6 +1024,7 @@ async function calSub(copyOnly){
 function addLawyerForm(){
   modal(`<h2>إضافة محامي للمكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <p class="sm mute" style="margin:0">تسوي حساب للمحامي هنا، وهو يدخل بيه من موبايله. قضاياه ومواعيده تبين إلك بلوحة المكتب.</p>
+  ${offUpgradeHtml()}
   <div><label for="al_n">اسم المحامي</label><input id="al_n" placeholder="المحامي ..."></div>
   <div><label for="al_e">إيميل المحامي</label><input id="al_e" type="email" dir="ltr"></div>
   <div><label for="al_p">كلمة سر مؤقتة (8 أحرف أو أكثر)</label><input id="al_p" type="text" dir="ltr" autocomplete="new-password"></div>
@@ -1098,8 +1100,13 @@ const SUPPORT_WA = "9647835372735"; // واتساب فريق قضيتي
 /* سعر المكتب السنوي: 60,000 مقطوع + سعر لكل محامي (20,000 لحد 5، ينزل 1,000 لكل محامي لحد 15,000 عند 10، و15,000 فوق 10). نفس office_price بقاعدة البيانات */
 const lawRate = n => n<=5 ? 20000 : n<=10 ? 20000-(n-5)*1000 : 15000;
 const officePrice = n => 60000 + Math.max(0,n|0)*lawRate(n|0);
-function offPriceHtml(n){ n=parseInt(n,10); if(!(n>=1&&n<=500)) return `<span class="sm mute">اكتب عدد المحامين حتى يطلعلك سعر اشتراك المكتب.</span>`;
-  return `<b>اشتراك مكتبك السنوي: ${num(officePrice(n))} دينار</b><span class="sm mute">60,000 للمكتب، و${num(lawRate(n))} لكل محامي × ${n}</span><span class="sm mute">بعد التسجيل يتواصل وياك فريق قضيتي حتى نكمل الدفع ونفعّل المكتب.</span>`; }
+const OFF_NOTE = `<span class="sm mute">الاشتراك ينحسب على عدد المحامين اللي تكتبه هنا، فنرجو تكتب عدد محاميك الفعلي. وإذا أضفت محامي بعدين، تتحدث باقة مكتبك وقتها.</span>`;
+function offPriceHtml(n,paywall){ n=parseInt(n,10); if(!(n>=1&&n<=500)) return `<span class="sm mute">اكتب عدد المحامين حتى يطلعلك سعر اشتراك المكتب.</span>${OFF_NOTE}`;
+  return `<b>اشتراك مكتبك السنوي: ${num(officePrice(n))} دينار</b><span class="sm mute">60,000 للمكتب، و${num(lawRate(n))} لكل محامي × ${n}</span>${paywall?"":`<span class="sm mute">بعد التسجيل يتواصل وياك فريق قضيتي حتى نكمل الدفع ونفعّل المكتب.</span>${OFF_NOTE}`}`; }
+/* لما المدير يضيف محامي زيادة على باقته: يشوف السعر الجديد قبل ما يضيف */
+function offUpgradeHtml(){ const o=S.office; if(!o) return ""; const now=(o.members||[]).filter(m=>m.role!=="manager").length, pkg=Math.max(now,o.lawyers_planned||0), next=now+1;
+  if(next<=pkg) return `<div class="offPrice"><span class="sm mute">هذا المحامي ضمن باقة مكتبك (${pkg} محامي).</span></div>`;
+  return `<div class="offPrice"><b>باقة مكتبك تصير ${next} محامي: ${num(officePrice(next))} دينار بالسنة</b><span class="sm mute">بدل ${num(officePrice(pkg))} دينار لـ${pkg} محامي. تتحدث الباقة تلقائياً أول ما ينضم المحامي، ويتواصل وياك فريق قضيتي على الفرق.</span></div>`; }
 const supWa = msg => "https://wa.me/"+SUPPORT_WA+(msg?"?text="+encodeURIComponent(msg):"");
 let supChan=null;
 async function supportUnread(){

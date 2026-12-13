@@ -105,6 +105,13 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
 .fab{position:fixed;inset-inline-start:auto;inset-inline-end:24px;bottom:24px;width:60px;height:60px;border-radius:18px;background:var(--acc);color:#fff;border:0;box-shadow:0 10px 24px #8a2a3555;cursor:pointer;display:grid;place-items:center;z-index:30}
 .fab svg{width:28px;height:28px}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.lawbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.lawbar input{flex:1 1 240px}.lawbar select{flex:0 1 260px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.art .lt{font-size:12px;color:var(--mute)}.art h3{margin:2px 0 4px;font-size:16px}.art .hd{font-size:12px;color:var(--mute);margin-bottom:6px}
+.art .bd{white-space:pre-wrap;line-height:1.9}.art .bd.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.art mark{background:#f6e3a8;color:inherit;border-radius:3px;padding:0 2px}.art .ax{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.lawlist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.lawlist button{text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.lawlist b{display:block;font-size:15px;line-height:1.5}.lawlist span{font-size:12px;color:var(--mute)}
 .head h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.15}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 @media(max-width:860px){
@@ -124,6 +131,7 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
     <button class="nav" data-v="cases"><svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>القضايا</span></button>
     <button class="nav" data-v="agenda"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>المواعيد</span></button>
     <button class="nav" data-v="messages"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>الرسائل</span><b class="dot hidden" id="dotMsg"></b></button>
+    <button class="nav" data-v="laws"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg><span>القوانين</span></button>
     <button class="nav hidden" data-v="office" id="navOffice"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg><span>المكتب</span></button>
     <button class="nav" data-v="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button>
     <div class="sp"></div>
@@ -437,7 +445,7 @@ async function boot(){
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
 function go(v){
-  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||ORG()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
+  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||ORG()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   VIEWS[v](); bar(); badge(); window.scrollTo(0,0);
@@ -1128,7 +1136,70 @@ function exportCsv(){
   try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="qadiyati-"+dayKey(Date.now())+".csv"; document.body.appendChild(a); a.click(); a.remove(); toast("تم التنزيل"); }catch(e){ copy(csv); }
 }
 
-const VIEWS={today:viewToday,cases:viewCases,agenda:viewAgenda,messages:viewMessages,office:viewOffice,settings:viewSettings};
+
+/* ===== القوانين ===== */
+const LW={laws:null,law:"",q:"",res:null,arts:[],off:0,more:false,busy:false,t:null};
+const arNorm=t=>String(t||"").replace(/[ً-ْـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+function lawHi(text,q){ const b=esc(text); const ws=arNorm(q).split(/\s+/).filter(w=>w.length>2); if(!ws.length) return b;
+  const map=[];let n="";for(let i=0;i<b.length;i++){const c=arNorm(b[i]);if(c){n+=c;map.push(i);}} const marks=[];
+  ws.forEach(w=>{let i=n.indexOf(w);while(i>-1){marks.push([map[i],map[i+w.length-1]+1]);i=n.indexOf(w,i+w.length);}});
+  if(!marks.length) return b; marks.sort((a,c)=>a[0]-c[0]); let out="",pos=0; marks.forEach(([a,e])=>{ if(a<pos) return; out+=b.slice(pos,a)+"<mark>"+b.slice(a,e)+"</mark>"; pos=e; }); return out+b.slice(pos); }
+function lawName(id){ const l=(LW.laws||[]).find(x=>String(x.id)===String(id)); return l?l.title:""; }
+function artCard(a,q){ const long=(a.body||"").length>420; const ref=`${a.article_label||""} من ${a.law_title||lawName(a.law_id)}`;
+  return `<div class="art">${a.law_title&&!LW.law?`<div class="lt">${esc(a.law_title)}</div>`:""}<h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}
+  <div class="bd ${long?"clip":""}">${lawHi(a.body,q)}</div>
+  <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}<button class="btn ghost sm" data-copytxt="${esc(ref+":\n"+(a.body||""))}">نسخ المادة</button>${!LW.law?`<button class="btn ghost sm" data-lawopen="${a.law_id}">افتح القانون</button>`:""}</div></div>`; }
+async function lawsLoad(){ if(LW.laws||!LIVE) return; const {data,error}=await sb.from("laws").select("id,title,law_year,category,articles_count,source_url,fetched_at").order("law_year"); if(!error) LW.laws=data||[]; }
+async function viewLaws(){
+  $("#view").innerHTML=`<div class="head"><h1>القوانين العراقية</h1><span class="mute sm" id="lawCount"></span></div>
+  <div class="lawbar"><input id="lawQ" type="search" placeholder="ابحث بكلمة أو موضوع… مثل: النفقة، التبليغ، مدة الطعن" value="${esc(LW.q)}">
+  <select id="lawSel"><option value="">كل القوانين</option></select></div><div id="lawBody"><div class="empty">جارِ التحميل…</div></div>
+  <p class="sm mute" style="margin-top:18px">النصوص منقولة من قاعدة التشريعات العراقية الرسمية للاطلاع. تأكد من آخر تعديل بالمصدر قبل الاعتماد عليها بالمحكمة.</p>`;
+  if(!LIVE){ $("#lawBody").innerHTML=`<div class="empty"><b>القوانين متاحة بالحساب الحقيقي</b>سجّل دخول حتى تبحث بـ 17 قانون وأكثر من 4,000 مادة</div>`; return; }
+  await lawsLoad(); if(S.view!=="laws") return;
+  const sel=$("#lawSel"); sel.innerHTML=`<option value="">كل القوانين</option>`+(LW.laws||[]).map(l=>`<option value="${l.id}" ${String(l.id)===LW.law?"selected":""}>${esc(l.title)}</option>`).join("");
+  $("#lawCount").textContent=(LW.laws||[]).length+" قانون";
+  sel.onchange=()=>{ LW.law=sel.value; LW.arts=[]; LW.off=0; lawsRender(); };
+  $("#lawQ").oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ LW.q=e.target.value.trim(); lawsRender(); },350); };
+  lawsRender();
+}
+async function lawsRender(){
+  const box=$("#lawBody"); if(!box) return; const q=LW.q;
+  if(q.length>=2){
+    box.innerHTML=`<div class="empty">جارِ البحث…</div>`;
+    const {data,error}=await sb.rpc("search_law_articles",{q,max_results:30,only_law:LW.law?Number(LW.law):null});
+    if(q!==LW.q||!$("#lawBody")) return;
+    if(error) { box.innerHTML=`<div class="empty"><b>تعذّر البحث</b>${esc(error.message)}</div>`; return; }
+    box.innerHTML=data&&data.length?`<p class="sm mute" style="margin:0 0 8px">${data.length===30?"أقرب 30 مادة":data.length+" مادة"} للبحث «${esc(q)}»${LW.law?" بـ "+esc(lawName(LW.law)):""}</p>`+data.map(a=>artCard(a,q)).join("")
+      :`<div class="empty"><b>ما لكينا مواد</b>جرّب كلمة ثانية أو اختار «كل القوانين»</div>`;
+    return;
+  }
+  if(!LW.law){
+    box.innerHTML=`<div class="lawlist">${(LW.laws||[]).map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${l.articles_count||""} مادة${l.law_year?" · "+l.law_year:""}</span></button>`).join("")}</div>`;
+    return;
+  }
+  if(!LW.arts.length){ box.innerHTML=`<div class="empty">جارِ التحميل…</div>`; await lawsMore(); return; }
+  lawsPaint();
+}
+async function lawsMore(){
+  if(LW.busy) return; LW.busy=true;
+  const {data,error}=await sb.from("law_articles").select("id,law_id,article_label,heading,body,seq").eq("law_id",Number(LW.law)).order("seq").range(LW.off,LW.off+59);
+  LW.busy=false; if(error){ toast("تعذّر التحميل"); return; }
+  LW.arts=LW.arts.concat(data||[]); LW.off+=60; LW.more=(data||[]).length===60; lawsPaint();
+}
+function lawsPaint(){
+  const box=$("#lawBody"); if(!box||LW.q.length>=2) return; const l=(LW.laws||[]).find(x=>String(x.id)===LW.law)||{};
+  box.innerHTML=`<div class="card" style="margin-bottom:12px"><b>${esc(l.title||"")}</b><div class="sm mute">${l.articles_count||""} مادة${l.source_url?` · <a href="${esc(l.source_url)}" target="_blank" rel="noopener">المصدر الرسمي</a>`:""}</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="lawNo" inputmode="numeric" placeholder="روح لمادة رقم…" style="flex:1 1 160px"><button class="btn ghost" data-lawgo>روح</button><button class="btn ghost" data-lawopen="">كل القوانين</button></div></div>`
+    +LW.arts.map(a=>artCard(a,"")).join("")+(LW.more?`<div style="text-align:center"><button class="btn ghost" data-lawload>عرض مواد أكثر</button></div>`:"");
+}
+async function lawsGoNo(){
+  const n=parseInt(String($("#lawNo").value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10); if(!n) return;
+  const {data}=await sb.from("law_articles").select("id,law_id,article_label,heading,body,seq").eq("law_id",Number(LW.law)).eq("article_no",n).order("seq").limit(3);
+  if(!data||!data.length) return toast("ما لكينا هالمادة");
+  $("#lawBody").insertAdjacentHTML("afterbegin",`<div style="margin-bottom:6px" class="sm mute">المادة ${n}:</div>`+data.map(a=>artCard(a,"")).join("")); window.scrollTo({top:0,behavior:"smooth"});
+}
+const VIEWS={today:viewToday,cases:viewCases,agenda:viewAgenda,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }
 
 /* ===== الأحداث ===== */
@@ -1150,11 +1221,15 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); })
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-conv],[data-avdel]"); if(!t) return;
+  const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-past],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-conv],[data-avdel],[data-lawopen],[data-lawmore],[data-lawload],[data-lawgo]"); if(!t) return;
   const d=t.dataset;
   if(t.dataset.copytxt) return copy(t.dataset.copytxt);
   if(t.dataset.avdel!==undefined){ S.profile={...S.profile,avatar_url:null}; try{ await DB.saveProfile(S.profile); toast("انحذفت الصورة"); }catch(err){ toast("ما انحفظ"); } return viewSettings(); }
   if(t.dataset.conv) return openConv(t.dataset.conv);
+  if(t.dataset.lawopen!==undefined){ LW.law=t.dataset.lawopen; LW.q=""; LW.arts=[]; LW.off=0; if(S.view!=="laws") go("laws"); else { const sel=$("#lawSel"); if(sel) sel.value=LW.law; const qi=$("#lawQ"); if(qi) qi.value=""; lawsRender(); } window.scrollTo(0,0); return; }
+  if(t.dataset.lawmore!==undefined){ const bd=t.closest(".art").querySelector(".bd"); bd.classList.remove("clip"); t.remove(); return; }
+  if(t.dataset.lawload!==undefined) return lawsMore();
+  if(t.dataset.lawgo!==undefined) return lawsGoNo();
   if(d.ws){ if(d.ws!==S.ws) setWS(d.ws); return; }
   if(d.v2) return go(d.v2);
   if(d.omem!==undefined){ S.omember=d.omem||null; return viewOffice(); }

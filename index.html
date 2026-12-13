@@ -135,6 +135,7 @@ main{padding:24px clamp(14px,3vw,40px) 120px;max-width:1100px;width:100%}
     <button class="nav hidden" data-v="office" id="navOffice"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg><span>المكتب</span></button>
     <button class="nav" data-v="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button>
     <div class="sp"></div>
+    <div class="demo hidden" id="offBadge"></div>
     <div class="demo hidden" id="demoBadge">وضع تجريبي: البيانات محفوظة بهذا الجهاز فقط.</div>
     <button class="nav" id="outBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>خروج</span></button>
   </aside>
@@ -332,8 +333,38 @@ const ls = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){
 const LKEY = "qd_demo_v1";
 const local = () => { const d=ls.get(LKEY) || {cases:[],hearings:[],updates:[],profile:{}}; d.fee_payments ||= []; return d; };
 
+/* ===== العمل بدون إنترنت: نسخة محلية + طابور مزامنة ===== */
+const OFF = {
+  ck:()=>"qd_cache_"+(S.user?.id||""), ok:()=>"qd_outbox_"+(S.user?.id||""),
+  net:e=>!navigator.onLine || /Failed to fetch|NetworkError|Load failed|network|fetch/i.test(String(e?.message||e)),
+  q(){ return ls.get(OFF.ok())||[]; }, setQ(q){ ls.set(OFF.ok(),q); OFF.badge(); },
+  push(op){ const q=OFF.q(); q.push(op); OFF.setQ(q); },
+  badge(){ const b=document.getElementById("offBadge"); if(!b||!LIVE) return; const n=OFF.q().length; b.classList.toggle("hidden",navigator.onLine&&!n);
+    b.textContent=!navigator.onLine?(n?`بدون إنترنت · ${n} تغيير محفوظ بالجهاز ويتزامن أول ما يرجع النت`:"بدون إنترنت · تشتغل على النسخة المحفوظة بالجهاز"):`جارِ مزامنة ${n} تغيير…`; },
+  apply(d){ for(const op of OFF.q()){ const a=d[op.table]||(d[op.table]=[]);
+      if(op.k==="ins"){ if(!a.some(x=>x.id===op.row.id)) a.unshift({...op.row}); }
+      else if(op.k==="upd"){ const i=a.findIndex(x=>x.id===op.row.id); if(i>=0) a[i]={...a[i],...op.row}; }
+      else if(op.k==="del"){ d[op.table]=a.filter(x=>x.id!==op.id); if(op.table==="cases") ["hearings","updates","fee_payments"].forEach(t=>{ d[t]=(d[t]||[]).filter(x=>x.case_id!==op.id); }); } }
+    return d; },
+  async flush(){ if(OFF.busy||!navigator.onLine||!LIVE||!S.user) return; const q=OFF.q(); if(!q.length) return; OFF.busy=true; OFF.badge(); let done=0;
+    try{ for(const op of q){ let r;
+        if(op.k==="ins") r=await sb.from(op.table).upsert(op.row,{onConflict:"id"});
+        else if(op.k==="upd"){ const {id,...rest}=op.row; r=await sb.from(op.table).update(rest).eq("id",id); }
+        else r=await sb.from(op.table).delete().eq("id",op.id);
+        if(r.error){ if(OFF.net(r.error)) break; console.warn("sync skip",r.error); }
+        done++; } }
+    catch(e){ console.warn(e); }
+    OFF.setQ(OFF.q().slice(done)); OFF.busy=false; OFF.badge();
+    if(done){ toast("تمت مزامنة التغييرات اللي سويتها بدون إنترنت ✓"); try{ await reloadAll(); }catch(e){} } }
+};
+window.addEventListener("online",()=>{ OFF.badge(); OFF.flush(); });
+window.addEventListener("offline",()=>OFF.badge());
+setInterval(()=>OFF.flush(),30000);
+
 const DB = {
-  async session(){ if(LIVE){ const {data}=await sb.auth.getSession(); return data.session?.user||null; } return ls.get("qd_user"); },
+  async session(){ if(LIVE){ let u=null; try{ const {data}=await sb.auth.getSession(); u=data.session?.user||null; }catch(e){}
+      if(u){ ls.set("qd_last_user",{id:u.id,email:u.email,user_metadata:u.user_metadata||{}}); return u; }
+      return navigator.onLine?null:ls.get("qd_last_user"); } return ls.get("qd_user"); },
   async signIn(e,p){ if(LIVE){ const {data,error}=await sb.auth.signInWithPassword({email:e,password:p,options:{captchaToken:await captcha()}}); if(error) throw error; return data.user; } const u={id:"demo",email:e}; ls.set("qd_user",u); return u; },
   async signUp(e,p,name,meta){ if(LIVE){ const {data,error}=await sb.auth.signUp({email:e,password:p,options:{captchaToken:await captcha(),data:{full_name:name,...(meta||{})},emailRedirectTo:location.href.split("#")[0]}}); if(error) throw error; return data; }
     const u={id:"demo",email:e}; ls.set("qd_user",u); const d=local(); d.profile={...d.profile,full_name:name}; ls.set(LKEY,d); return {user:u,session:true}; },
@@ -349,8 +380,10 @@ const DB = {
         sb.from("lawyer_status").select("verified").maybeSingle(),
         sb.from("fee_payments").select("*").order("paid_at",{ascending:false}),
         sb.from("subscriptions").select("*").maybeSingle()]);
-      const err=c.error||h.error||u.error; if(err) throw err;
-      return {cases:c.data,hearings:h.data,updates:u.data,profile:p.data||{},verified:!!v.data?.verified,fee_payments:f.error?[]:(f.data||[]),sub:sub.data||null,subReady:!sub.error};
+      const err=c.error||h.error||u.error;
+      if(err){ const cache=ls.get(OFF.ck()); if(cache && OFF.net(err)) return OFF.apply(cache); throw err; }
+      const res={cases:c.data,hearings:h.data,updates:u.data,profile:p.data||{},verified:!!v.data?.verified,fee_payments:f.error?[]:(f.data||[]),sub:sub.data||null,subReady:!sub.error};
+      ls.set(OFF.ck(),res); return OFF.apply(JSON.parse(JSON.stringify(res)));
     }
     return local();
   },
@@ -358,15 +391,25 @@ const DB = {
     const now=new Date().toISOString();
     if(table==="cases") row.updated_at=now;
     if(LIVE){
-      if(row.id && S[table].some(x=>x.id===row.id)){ const {id,...rest}=row; const {data,error}=await sb.from(table).update(rest).eq("id",id).select().single(); if(error) throw error; return data; }
-      const {data,error}=await sb.from(table).insert(row).select().single(); if(error) throw error; return data;
+      const exists=row.id && S[table].some(x=>x.id===row.id);
+      try{
+        if(!navigator.onLine) throw new Error("offline");
+        if(exists){ const {id,...rest}=row; const {data,error}=await sb.from(table).update(rest).eq("id",id).select().single(); if(error) throw error; return data; }
+        const {data,error}=await sb.from(table).insert(row).select().single(); if(error) throw error; return data;
+      }catch(e){
+        if(!OFF.net(e)) throw e;
+        if(exists){ const q=OFF.q(), pend=q.find(o=>o.k==="ins"&&o.row.id===row.id); if(pend){ Object.assign(pend.row,row); OFF.setQ(q); } else OFF.push({k:"upd",table,row:{...row}}); return {...S[table].find(x=>x.id===row.id),...row}; }
+        const n={...row,id:row.id||(crypto.randomUUID?crypto.randomUUID():uid()),created_at:now,user_id:S.user.id}; if(table==="cases") n.updated_at=now;
+        OFF.push({k:"ins",table,row:n}); return n;
+      }
     }
     const d=local(), arr=d[table];
     if(row.id){ const i=arr.findIndex(x=>x.id===row.id); if(i>=0){ arr[i]={...arr[i],...row}; ls.set(LKEY,d); return arr[i]; } }
     const n={...row,id:row.id||uid(),created_at:now}; arr.push(n); ls.set(LKEY,d); return n;
   },
   async del(table,id){
-    if(LIVE){ const {error}=await sb.from(table).delete().eq("id",id); if(error) throw error; return; }
+    if(LIVE){ try{ if(!navigator.onLine) throw new Error("offline"); const {error}=await sb.from(table).delete().eq("id",id); if(error) throw error; return; }
+      catch(e){ if(!OFF.net(e)) throw e; const q=OFF.q(), i=q.findIndex(o=>o.k==="ins"&&o.row.id===id); if(i>=0){ q.splice(i,1); OFF.setQ(q.filter(o=>!(o.row&&o.row.case_id===id&&o.k==="ins"))); } else OFF.push({k:"del",table,id}); return; } }
     const d=local(); d[table]=d[table].filter(x=>x.id!==id);
     if(table==="cases"){ d.hearings=d.hearings.filter(x=>x.case_id!==id); d.updates=d.updates.filter(x=>x.case_id!==id); d.fee_payments=d.fee_payments.filter(x=>x.case_id!==id); }
     ls.set(LKEY,d);
@@ -430,14 +473,14 @@ async function boot(){
   if(!S.user) return showAuth();
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+(e.message||e)); }
-  await loadOffice(); await ensureOffice(); try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
+  try{ await loadOffice(); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
   const h=location.hash.slice(1);
   if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
-  scheduleAlerts();
+  scheduleAlerts(); OFF.badge(); OFF.flush();
   calAsk();
   pushSubscribe();
   supportUnread().then(n=>{ if(n) toast("عندك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي: افتحه من «حسابي»"); });
@@ -482,7 +525,7 @@ async function loadOffice(){
 }
 function whoLabel(){ const n=S.profile.full_name||S.user?.email||""; $("#who").textContent=S.ws==="office"&&S.office?S.office.name+" · "+n:n; }
 function setWS(w){ S.ws=w; try{ localStorage.setItem("qd_ws",w); }catch(e){} whoLabel(); if(S.caseId && !inWS(caseOf(S.caseId))) go("cases"); else refresh(); toast(w==="office"?"وضع المكتب: "+S.office.name:"قضاياي الشخصية"); }
-async function reloadAll(){ try{ Object.assign(S, await DB.load()); }catch(e){} await loadOffice(); refresh(); }
+async function reloadAll(){ try{ Object.assign(S, await DB.load()); }catch(e){} try{ await loadOffice(); }catch(e){} refresh(); scheduleAlerts(); }
 const OERR = e => { const m=e?.message||""; if(/already_in_office/.test(m)) return "إنت أصلاً ضمن مكتب"; if(/bad_code/.test(m)) return "رمز الدعوة غير صحيح"; if(/code_used/.test(m)) return "رمز الدعوة مستخدم"; if(/code_expired/.test(m)) return "انتهت صلاحية رمز الدعوة، اطلب رمز جديد"; if(/manager_has_members/.test(m)) return "انقل أو احذف محامين المكتب أولاً"; if(/not_manager/.test(m)) return "هذي لمدير المكتب فقط"; if(/office_info|function/.test(m)) return "ميزة المكاتب بعدها ما تفعّلت (office.sql)"; return "صار خطأ: "+m; };
 function inviteModal(code){
   const link=location.origin+location.pathname+"#join-"+code;

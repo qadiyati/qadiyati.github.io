@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dxvwfwhoevcasbkeidlk.supabase.co; media-src 'self' blob: https://dxvwfwhoevcasbkeidlk.supabase.co; connect-src 'self' https://dxvwfwhoevcasbkeidlk.supabase.co wss://dxvwfwhoevcasbkeidlk.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قضيتي - إدارة القضايا</title>
 <meta name="claude:search" content="تطبيق عربي للمحامين لإدارة القضايا ومواعيد المرافعات. يضيف المحامي قضاياه وجلساتها ويسجل نتيجة كل جلسة وتحديثاتها، ويشوف مواعيد اليوم وباجر، ويضيف الموعد للتقويم مع تنبيه قبل يوم وقبل ساعة. تصميم ورقي هادئ بلون حبر داكن ولمسة خمرية، يشبه أجندة المحامي ودفتر القضايا.">
@@ -264,7 +264,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="toast" class="toast hidden"></div>
 <div id="loading">جارِ التحميل…</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=1"></script>
 <script>
 {
@@ -1144,6 +1144,7 @@ function viewSettings(){
   const si=subInfo();
   $("#view").innerHTML=`<div class="head"><h1>حسابي</h1>${LIVE?(S.verified?'<span class="chip ok">محامي موثّق ✓</span>':'<span class="chip warn">بانتظار التوثيق</span>'):""}</div>
   ${LIVE&&!S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">اكتب رقم هوية النقابة واحفظ، وفريق «قضيتي» يتأكد منه ويوثّق حسابك.</p>':""}
+  ${LIVE&&S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">إذا غيّرت اسمك أو رقم هوية النقابة، يرجع حسابك «بانتظار التوثيق» لحد ما فريق «قضيتي» يتأكد من المعلومات الجديدة.</p>':""}
   <form class="card fg" id="pf" style="max-width:760px">
     <div class="full avrow">${avatarHtml(p.avatar_url,p.full_name,"avbig")}<div style="display:grid;gap:6px"><b>صورتك الشخصية</b><span class="sm mute">تظهر بدليل المحامين. صورة واضحة ورسمية تزيد ثقة الناس.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="min-height:40px">${p.avatar_url?"تغيير الصورة":"إضافة صورة"}<input type="file" accept="image/*" id="avIn" hidden></label>${p.avatar_url?'<button type="button" class="btn line" data-avdel style="min-height:40px">حذف</button>':""}</div></div></div>

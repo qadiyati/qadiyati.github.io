@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
 """يولّد صفحات ثابتة لكل قانون وقرار (للظهور بمحركات البحث) + فهارس + sitemap."""
-import json, os, re, html, urllib.request, datetime
+import json, os, re, html, time, urllib.request, urllib.error, datetime
 URL="https://dxvwfwhoevcasbkeidlk.supabase.co/rest/v1/"
 KEY="sb_publishable_O0MC7wv_-BGsrc-NaoAOqA_c4tCma8Y"
 SITE="https://qadiyati.github.io/"
 OUT="law"
+def fetch(url):
+    # إعادة المحاولة عند أخطاء الخادم المؤقتة
+    for t in range(5):
+        try:
+            req=urllib.request.Request(url,headers={"apikey":KEY,"Authorization":"Bearer "+KEY})
+            with urllib.request.urlopen(req,timeout=120) as r: return json.load(r)
+        except (urllib.error.HTTPError,urllib.error.URLError,TimeoutError) as x:
+            if t==4 or (isinstance(x,urllib.error.HTTPError) and x.code<500): raise
+            time.sleep(5*(t+1))
 def get(path):
-    out=[]; off=0
+    # ترقيم بالمفتاح (id) بدل offset: كل صفحة سريعة مهما بعدت، فما تتجاوز مهلة 3 ثواني
+    out=[]; last=0
     while True:
-        req=urllib.request.Request(URL+path+("&" if "?" in path else "?")+f"offset={off}&limit=1000",headers={"apikey":KEY,"Authorization":"Bearer "+KEY})
-        with urllib.request.urlopen(req,timeout=120) as r: d=json.load(r)
-        out+=d; off+=1000
+        d=fetch(URL+path+f"&id=gt.{last}&order=id&limit=1000")
+        out+=d
         if len(d)<1000: return out
+        last=d[-1]["id"]
 e=html.escape
-laws=get("laws?select=id,title,law_number,law_year,law_date,category,status,gazette,source_url,articles_count,kind,featured&order=id")
+laws=get("laws?select=id,title,law_number,law_year,law_date,category,status,gazette,source_url,articles_count,kind,featured")
 arts={}
-for a in get("law_articles?select=law_id,seq,article_label,article_no,heading,body&order=law_id,seq"):
+for a in get("law_articles?select=id,law_id,seq,article_label,article_no,heading,body"):
     arts.setdefault(a["law_id"],[]).append(a)
+for A in arts.values(): A.sort(key=lambda a:a["seq"])
 os.makedirs(OUT,exist_ok=True)
 for f in os.listdir(OUT):
     if f.endswith(".html"): os.remove(os.path.join(OUT,f))

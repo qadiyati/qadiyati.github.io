@@ -838,8 +838,9 @@ const opts=(arr,sel)=>arr.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</op
 
 function caseForm(c={}){
   const ed=!!c.id;
-  modal(`<h2>${ed?"تعديل القضية":(S.ws==="office"&&S.office?"قضية جديدة للمكتب":"قضية جديدة")}<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  modal(`<h2>${ed?"تعديل القضية":"قضية جديدة"}<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="cf" class="fg">
+    ${!ed&&S.office?`<div class="full"><label for="c_owner">القضية تابعة لـ</label><select id="c_owner"><option value="office" selected>المكتب: ${esc(S.office.name)}</option><option value="personal">قضية شخصية</option></select></div>`:""}
     <div class="full"><label for="c_title">موضوع الدعوى *</label><input id="c_title" required value="${esc(c.title)}" placeholder="مثال: دعوى نفقة، مطالبة بمبلغ…"></div>
     <div><label for="c_no">رقم الدعوى</label><input id="c_no" value="${esc(c.case_no)}" placeholder="1245/ش/2026"></div>
     <div><label for="c_type">نوع القضية</label><select id="c_type">${opts(TYPES,c.case_type||"أحوال شخصية")}</select></div>
@@ -858,7 +859,7 @@ function caseForm(c={}){
   </form>`);
   $("#cf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true;
     const row={title:$("#c_title").value.trim(),case_no:$("#c_no").value.trim(),case_type:$("#c_type").value,court:$("#c_court").value.trim(),client_name:$("#c_client").value.trim(),client_phone:$("#c_phone").value.trim(),role:$("#c_role").value,opponent:$("#c_opp").value.trim(),status:$("#c_status").value,fee_total:Number($("#c_fee").value||0),notes:$("#c_notes").value.trim()};
-    if(ed) row.id=c.id; else row.office_id=(S.ws==="office"&&S.office)?S.office.id:null;
+    let own=null; if(ed) row.id=c.id; else { own=$("#c_owner")?$("#c_owner").value:(S.ws==="office"&&S.office?"office":"personal"); row.office_id=(own==="office"&&S.office)?S.office.id:null; }
     try{
       const saved=await DB.save("cases",row);
       if(ed) Object.assign(caseOf(c.id),saved); else S.cases.unshift(saved);
@@ -866,7 +867,7 @@ function caseForm(c={}){
       if(first){ const h=await DB.save("hearings",{case_id:saved.id,starts_at:new Date(first).toISOString(),kind:"مرافعة",place:saved.court,notes:"",done:false,result:""}); S.hearings.push(h); }
       if(!ed){ const u=await DB.save("updates",{case_id:saved.id,body:"تم فتح ملف القضية"}); S.updates.unshift(u);
         const first=Number($("#c_paid").value||0); if(first>0){ const fp=await DB.save("fee_payments",{case_id:saved.id,amount:first,paid_at:new Date().toISOString(),method:"نقد",note:"دفعة عند فتح القضية"}); S.fee_payments.unshift(fp); } }
-      closeM(); toast(ed?"تم الحفظ":"تمت إضافة القضية"); openCase(saved.id);
+      closeM(); if(own&&own!==S.ws){ S.ws=own; try{ localStorage.setItem("qd_ws",own); }catch(e){} whoLabel(); } toast(ed?"تم الحفظ":(own==="office"?"تمت إضافة القضية للمكتب":"تمت إضافة القضية")); openCase(saved.id);
     }catch(err){ toast("ما انحفظ: "+(err.message||err)); b.disabled=false; }
   };
 }

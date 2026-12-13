@@ -698,7 +698,7 @@ function onbSteps(){
   return [
     {k:"profile",t:"أكمل ملفك",d:"اسمك ورقم هاتفك ورقم هوية النقابة",ok:!!(p.full_name&&p.phone&&p.bar_no)},
     {k:"case",t:"أضف أول قضية",d:"اسم القضية والمحكمة والموكل",ok:S.cases.length>0},
-    {k:"hearing",t:"سجّل أول جلسة",d:"ويوصلك تنبيه قبلها بيوم وقبلها بساعة",ok:S.hearings.length>0},
+    {k:"hearing",t:"سجّل أول جلسة",d:"ويوصلك تنبيه الساعة 9 بالليل قبلها، وقبلها بساعة",ok:S.hearings.length>0},
     {k:"listed",t:"اظهر بدليل المحامين",d:"حتى يوصلك موكلين جدد من المحافظة مالتك",ok:!!(p.listed&&(S.verified||!LIVE))}
   ];
 }
@@ -1034,7 +1034,8 @@ function scheduleAlerts(){
   const now=Date.now();
   MH().filter(h=>!h.done).forEach(h=>{
     const t=new Date(h.starts_at).getTime(), c=caseOf(h.case_id)||{};
-    [[DAY,"باجر"],[3600000,"بعد ساعة"]].forEach(([b,lbl])=>{ const at=t-b-now; if(at>0 && at<2147483000) timers.push(setTimeout(()=>notify(lbl+": "+h.kind,(c.title||"")+" · "+fTime(h.starts_at)+" · "+(c.court||"")),at)); });
+    const ev=new Date(t); ev.setDate(ev.getDate()-1); ev.setHours(21,0,0,0);
+    [[t-ev.getTime(),"باجر"],[3600000,"بعد ساعة"]].forEach(([b,lbl])=>{ const at=t-b-now; if(at>0 && at<2147483000) timers.push(setTimeout(()=>notify(lbl+": "+h.kind,(c.title||"")+" · "+fTime(h.starts_at)+" · "+(c.court||"")),at)); });
   });
 }
 async function notify(title,body){
@@ -1124,7 +1125,7 @@ function viewSettings(){
   ${ORG()?"":officeCard()}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
-    <p class="sm mute" style="margin:0">فعّل التنبيهات ويوصلك إشعار على هذا الجهاز قبل كل جلسة بيوم وقبلها بساعة، حتى لو «قضيتي» مسدود. على الآيفون لازم تضيف «قضيتي» للشاشة الرئيسية أولاً. وتكدر هم تضيف أي موعد لتقويم موبايلك من زر «أضف للتقويم».</p>
+    <p class="sm mute" style="margin:0">فعّل التنبيهات ويوصلك إشعار على هذا الجهاز الساعة 9 بالليل قبل كل جلسة، وقبلها بساعة، حتى لو «قضيتي» مسدود. على الآيفون لازم تضيف «قضيتي» للشاشة الرئيسية أولاً. وتكدر هم تضيف أي موعد لتقويم موبايلك من زر «أضف للتقويم».</p>
     ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">جرّب إشعار</button>`:""}</div>`:perm==="unsupported"?`<span class="chip">المتصفح ما يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
   </div>
   ${LIVE&&!ORG()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">

@@ -1167,7 +1167,7 @@ async function lawsRender(){
   const box=$("#lawBody"); if(!box) return; const q=LW.q;
   if(q.length>=2){
     box.innerHTML=`<div class="empty">جارِ البحث…</div>`;
-    const {data,error}=await sb.rpc("search_law_articles",{q,max_results:30,only_law:LW.law?Number(LW.law):null});
+    const {data,error}=await sb.rpc("law_search",{q,max_results:30,only_law:LW.law?Number(LW.law):null});
     if(q!==LW.q||!$("#lawBody")) return;
     if(error) { box.innerHTML=`<div class="empty"><b>تعذّر البحث</b>${esc(error.message)}</div>`; return; }
     box.innerHTML=data&&data.length?`<p class="sm mute" style="margin:0 0 8px">${data.length===30?"أقرب 30 مادة":data.length+" مادة"} للبحث «${esc(q)}»${LW.law?" بـ "+esc(lawName(LW.law)):""}</p>`+data.map(a=>artCard(a,q)).join("")

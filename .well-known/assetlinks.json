@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "io.github.qadiyati.twa",
-    "sha256_cert_fingerprints": ["3C:B7:49:9E:EB:FD:9F:6A:09:AD:43:39:B0:1F:29:56:B4:2B:7C:5C:D6:A5:D6:69:6E:D2:8E:B3:1B:41:15:D7"]
+    "sha256_cert_fingerprints": ["EC:93:C6:90:2E:E7:15:75:77:2D:1B:1F:AE:4F:CB:F3:8C:8A:1A:7A:D2:3C:F5:3C:70:C9:B7:A6:C8:82:B8:DB"]
   }
 }]

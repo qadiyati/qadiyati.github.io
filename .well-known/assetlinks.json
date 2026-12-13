@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.qadiyati.twa",
+    "sha256_cert_fingerprints": ["3C:B7:49:9E:EB:FD:9F:6A:09:AD:43:39:B0:1F:29:56:B4:2B:7C:5C:D6:A5:D6:69:6E:D2:8E:B3:1B:41:15:D7"]
+  }
+}]

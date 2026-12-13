@@ -1,0 +1,23 @@
+name: laws-pages
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * *"
+  push:
+    paths: ["scripts/build_laws.py", ".github/workflows/laws-pages.yml"]
+permissions:
+  contents: write
+concurrency: laws-pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/build_laws.py
+      - run: |
+          git config user.name qadiyati
+          git config user.email qadiyati@users.noreply.github.com
+          git add -A law sitemap.xml robots.txt
+          git diff --cached --quiet || (git commit -qm "Update static law pages" && git push)

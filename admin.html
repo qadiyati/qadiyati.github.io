@@ -105,6 +105,11 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 @media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;z-index:60}
 @media(max-width:760px){.g2{grid-template-columns:1fr}}
+.rep summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.rep summary::-webkit-details-marker{display:none}.rep summary h3{margin:0}
+.rsum{font-size:14px;color:var(--mute);margin-top:2px}.rsum b{color:var(--ink);font-size:16px}
+.rmore{white-space:nowrap;color:var(--acc);font-weight:600}.rmore::after{content:" ▾"}.rep[open] .rmore::after{content:" ▴"}
+@media(max-width:520px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats .stat{padding:10px}.stats .stat .v{font-size:22px}.stats .stat .k{font-size:12px}.stats .stat .s{font-size:11px}.pk{gap:6px}.pk b{font-size:20px}}
 .sth{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center}
 .sth:hover{background:var(--soft)}.sth .lb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch}
 .smsgs{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:14px;max-height:380px;overflow-y:auto;margin:8px 0}
@@ -118,19 +123,19 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div class="stats" id="stats"></div>
     <div class="card" style="margin-bottom:14px" id="supCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">💬 رسائل المحامين</h3><span class="chip" id="supN">0 جديدة</span></div>
       <div class="mute sm" style="margin:4px 0 8px">ملاحظات واستفسارات وطلبات اشتراك يرسلها المحامين من داخل التطبيق.</div><div id="sups"></div></div>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="pTitle">النشاط</h3>
+    <details class="card rep" id="actCard"><summary><div><h3>📈 النشاط</h3><div class="rsum" id="actSum">…</div></div><span class="mute sm rmore">التفاصيل</span></summary>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px"><div class="mute sm" id="pTitle">النشاط</div>
         <div class="seg" id="seg"><button data-p="week">أسبوعي</button><button data-p="month" class="on">شهري</button><button data-p="quarter">ربع سنوي</button><button data-p="year">سنوي</button></div></div>
       <div class="pk" id="pk"></div>
       <div class="legend"><span><i class="c1"></i>محامين جدد</span><span><i class="c2"></i>قضايا مضافة</span><span><i class="c3"></i>مواعيد مضافة</span></div>
-      <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></div>
-    <div class="card" style="margin-top:14px" id="pubCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>👥 زوار تطبيق قضيتي للناس</h3>
+      <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></details>
+    <details class="card rep" style="margin-top:14px" id="pubCard"><summary><div><h3>👥 ظهورك عند الناس</h3><div class="rsum" id="pubSum">…</div></div><span class="mute sm rmore">التفاصيل</span></summary>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px">
         <div class="seg" id="pubSeg"><button data-d="1">اليوم</button><button data-d="7" class="on">7 أيام</button><button data-d="30">30 يوم</button><button data-d="90">90 يوم</button></div></div>
       <div class="mute sm">أرقام مجمّعة بدون هوية: ما نحفظ IP أو جهاز أو نص بحث. تنفع للتسويق.</div>
-      <div id="pub"></div></div>
+      <div id="pub"></div></details>
     <div class="seg" id="kind" style="margin:18px 0 4px;max-width:420px"><button data-k="solo" class="on">👤 المحامين الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button></div>
-    <div class="tools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
+    <div class="tools" id="lawTools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
       <select id="f"><option value="all">كل المحامين</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقين</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 ما بدأ</option><option value="trial">بالتجربة</option><option value="paid">مشتركين</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div class="card" id="list"></div>
     <div class="card" style="margin-top:14px" id="offCard"><h3>مكاتب المحاماة</h3><div class="mute sm" style="margin-bottom:8px">حسابات المكاتب التنظيمية، واشتراك المكتب يغطي كل محاميه. المحامين التابعين للمكاتب تحت.</div><div id="offs"></div></div>
@@ -160,7 +165,7 @@ const fDay = d => new Date(d).toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric
 const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.remove("hidden"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.add("hidden"),2500); }
 const show = id => ["loading","loginBox","denied","dash"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
-const PERMS = {lawyers:"يشوف بيانات المحامين",verify:"يوثّق المحامين",subs:"يدير الاشتراكات",team:"يدير الفريق"};
+const PERMS = {lawyers:"يشوف بيانات المحامين",verify:"يوثّق المحامين",subs:"يدير الاشتراكات",support:"يرد على رسائل المحامين",stats:"يشوف الإحصائيات",laws:"يستورد القوانين",team:"يدير الفريق"};
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية",t_open:"معاملة قيد الإنجاز",t_wait:"معاملة تنتظر نواقص",t_done:"معاملة منجزة",t_stopped:"معاملة متوقفة"};
 const PRICES = {monthly:5000, yearly:30000};
 const OPRICES = {monthly:15000, yearly:100000}; // يتبدل بمبلغ المكتب الفعلي من office_price
@@ -203,24 +208,27 @@ async function boot(){
   $("#who").textContent = user.email+" · "+(role==="owner"?"المالك":"موظف");
   $("#addF").classList.toggle("hidden",!can("team"));
   $("#np").innerHTML = boxes([],"new");
-  $("#teamSub").textContent = can("team") ? "الموظف يسوي حساب بالتطبيق أولاً، بعدها تضيفه ببريده وتختار صلاحياته. أي موظف يشوف الأرقام العامة." : "إدارة الفريق حسب الصلاحية.";
+  $("#teamSub").textContent = can("team") ? "الموظف يسوي حساب بالتطبيق أولاً، بعدها تضيفه ببريده وتختار صلاحياته. كل موظف يشوف بس الأقسام اللي عنده صلاحيتها." : "إدارة الفريق حسب الصلاحية.";
   await load(); show("dash");
 }
 async function load(){
-  const [a,b,c] = await Promise.all([sb.rpc("admin_lawyers"), sb.rpc("admin_activity",{p_period:period}), sb.rpc("admin_team")]);
+  const none={data:null,error:null};
+  const [a,b,c] = await Promise.all([can("lawyers")?sb.rpc("admin_lawyers"):none, can("stats")?sb.rpc("admin_activity",{p_period:period}):none, sb.rpc("admin_team")]);
   if(a.error){ toast("خطأ: "+a.error.message); return; }
-  if(b.error){ toast(/admin_activity/.test(b.error.message)?"شغّل ملف stats.sql بـ Supabase أولاً":"خطأ: "+b.error.message); A={buckets:[],cur:{},prev:{},unit:"day"}; } else A=b.data;
+  if(!can("stats")) A={buckets:[],cur:{},prev:{},unit:"day"}; else if(b.error){ toast(/admin_activity/.test(b.error.message)?"شغّل ملف stats.sql بـ Supabase أولاً":"خطأ: "+b.error.message); A={buckets:[],cur:{},prev:{},unit:"day"}; } else A=b.data;
   D=A.buckets||[]; L=a.data||[]; T=c.data||[];
   if(can("subs")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; }
-  { const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); }
-  render(); loadSup(); loadPub();
+  if(can("lawyers")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
+  gate(); render(); if(can("support")) loadSup(); if(can("stats")) loadPub();
 }
 let pubDays=7;
 async function loadPub(){
   const {data:x,error}=await sb.rpc("admin_public_stats",{p_days:pubDays});
-  if(error){ $("#pub").innerHTML=`<div class="mute sm">ما انقرأت الأرقام: ${esc(error.message)}</div>`; return; }
+  if(error){ $("#pubSum").textContent="ما انقرأت الأرقام"; $("#pub").innerHTML=`<div class="mute sm">ما انقرأت الأرقام: ${esc(error.message)}</div>`; return; }
   const box=(k,v,s)=>`<div class="card stat"><div class="k">${k}</div><div class="v">${num(v)}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
-  const lst=(t,a,f)=>`<div><h4>${t}</h4>${(a||[]).length?`<ol>${a.map(r=>`<li>${f(r)}</li>`).join("")}</ol>`:'<div class="mute sm">بعد ماكو أرقام</div>'}</div>`;
+  const DN={1:"اليوم",7:"آخر 7 أيام",30:"آخر 30 يوم",90:"آخر 90 يوم"};
+  $("#pubSum").innerHTML=`${DN[pubDays]||""}: <b>${num(x.visits)}</b> زيارة · <b>${num(x.profile_views)}</b> مشاهدة ملف · <b>${num(Number(x.calls)+Number(x.whatsapp))}</b> تواصل`;
+  const lst=(t,a,f)=>`<div><h4>${t}</h4>${(a||[]).length?`<ol>${a.slice(0,5).map(r=>`<li>${f(r)}</li>`).join("")}</ol>`:'<div class="mute sm">بعد ماكو أرقام</div>'}</div>`;
   $("#pub").innerHTML=`<div class="pubg">
     ${box("زيارات",x.visits,`${num(x.visits_app)} من التطبيق المضاف للشاشة`)}
     ${box("مشاهدات ملفات المحامين",x.profile_views)}
@@ -259,8 +267,14 @@ async function openSup(uid,keep){
   const su=SUP.find(x=>x.user_id===uid); if(su && Number(su.unread)){ su.unread=0; const n=SUP.reduce((t,x)=>t+Number(x.unread||0),0); $("#supN").textContent=n+" جديدة"; }
 }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-sup]"); if(t) openSup(t.dataset.sup); });
-setInterval(()=>{ if(!document.hidden && user && !$("#supRT")?.value) loadSup(); },30000);
+setInterval(()=>{ if(!document.hidden && user && can("support") && !$("#supRT")?.value) loadSup(); },30000);
 
+// كل قسم يظهر بس لصاحب صلاحيته
+function gate(){
+  const sh=(sel,on)=>document.querySelectorAll(sel).forEach(e=>e.classList.toggle("hidden",!on));
+  sh("#supCard",can("support")); sh("#actCard,#pubCard",can("stats"));
+  sh("#stats,#kind,#lawTools,#list",can("lawyers")); if(!can("lawyers")) $("#offCard").classList.add("hidden");
+}
 function render(){
   const ver=L.filter(l=>l.verified).length, act=L.filter(l=>health(l)==="g").length, new7=L.filter(l=>dAgo(l.signed_up)<7).length;
   const cases=L.reduce((t,l)=>t+Number(l.cases_count),0), active=L.reduce((t,l)=>t+Number(l.active_cases),0), up=L.reduce((t,l)=>t+Number(l.upcoming),0);
@@ -271,16 +285,17 @@ function render(){
     <div class="card stat"><div class="k">القضايا</div><div class="v">${cases}</div><div class="s">${active} قضية فعّالة</div></div>
     <div class="card stat"><div class="k">مشتركين يدفعون</div><div class="v">${L.filter(l=>{const s=subOf(l);return s.active&&!s.trial&&!s.owner&&l.plan!=="gift";}).length}</div><div class="s">${L.filter(l=>{const s=subOf(l);return s.active&&s.trial;}).length} بالتجربة · ${L.filter(l=>!subOf(l).none&&!subOf(l).active).length} منتهي</div></div>
     <div class="card stat"><div class="k">مواعيد جاية</div><div class="v">${up}</div><div class="s">مسجّلة بالتطبيق</div></div>`;
-  renderPeriod(); renderPays(); renderOffices(); renderKind();
+  renderPeriod(); renderPays(); if(can("lawyers")){ renderOffices(); renderKind(); }
   renderList(); renderTeam();
 }
 const bLabel=(d,short)=>{ const x=new Date(d+"T12:00"); if(A.unit==="month") return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{month:"short"}:{month:"long",year:"numeric"}); if(A.unit==="week") return (short?"":"أسبوع ")+x.toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short"}); return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{day:"numeric",month:"short"}:{weekday:"long",day:"numeric",month:"long"}); };
 function renderPeriod(){
   document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.p===period));
-  $("#pTitle").textContent="النشاط: "+PNAME[period];
+  $("#pTitle").textContent=PNAME[period]+" مقارنة بـ"+PREV[period];
   const cur=A.cur||{}, prev=A.prev||{};
   const k=(key,label)=>{ const c=+cur[key]||0, p=+prev[key]||0, ch=p?Math.round((c-p)/p*100):null;
     return `<div><span>${label}</span><b>${c}</b><span>${PREV[period]}: ${p}${ch===null?"":`<em class="${ch>=0?"up":"dn"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}%</em>`}</span></div>`; };
+  { const c=A.cur||{}, sm=(v,t)=>`<b>${num(v)}</b> ${t}`; $("#actSum").innerHTML=`${PNAME[period]}: ${sm(c.active,"نشطين")} · ${sm(c.signups,"جدد")} · ${sm(c.cases,"قضية")}`; }
   $("#pk").innerHTML=k("active","محامين نشطين")+k("signups","محامين جدد")+k("cases","قضايا مضافة")+k("hearings","مواعيد مضافة")+k("updates","تحديثات");
   const max=Math.max(1,...D.map(d=>Math.max(+d.signups,+d.cases,+d.hearings)));
   $("#chart").innerHTML=D.map((d,i)=>`<div class="day" data-i="${i}"><span class="c1" style="height:${d.signups/max*100}%"></span><span class="c2" style="height:${d.cases/max*100}%"></span><span class="c3" style="height:${d.hearings/max*100}%"></span></div>`).join("");
@@ -392,7 +407,7 @@ const boxes=(sel,g)=>Object.entries(PERMS).map(([k,t])=>{ const off=k==="team"&&
 function renderTeam(){
   $("#team").innerHTML=T.map(t=>{ const own=t.role==="owner", ed=can("team")&&!own&&t.user_id!==user.id&&(role==="owner"||!(t.perms||[]).includes("team"));
     return `<div class="trow"><div style="display:grid;gap:6px"><div><b dir="ltr">${esc(t.email)}</b> <span class="chip ${own?"ok":"warn"}">${own?"المالك":"موظف"}</span> <span class="mute sm">أُضيف ${ago(t.added_at)}</span></div>
-    ${own?'<span class="mute sm">كل الصلاحيات</span>':ed?`<div class="perms">${boxes(t.perms||[],t.user_id)}</div>`:`<div class="perms">${(t.perms||[]).map(p=>`<span class="chip">${PERMS[p]||p}</span>`).join("")||'<span class="mute sm">الأرقام العامة فقط</span>'}</div>`}</div>
+    ${own?'<span class="mute sm">كل الصلاحيات</span>':ed?`<div class="perms">${boxes(t.perms||[],t.user_id)}</div>`:`<div class="perms">${(t.perms||[]).map(p=>`<span class="chip">${PERMS[p]||p}</span>`).join("")||'<span class="mute sm">بدون صلاحيات</span>'}</div>`}</div>
     ${ed?`<button class="btn red sm" data-rm="${esc(t.user_id)}">حذف</button>`:""}</div>`; }).join("");
 }
 

@@ -1466,7 +1466,7 @@ const stageName = k => (STAGES.find(s=>s[0]===k)||[,""])[1];
 const TRST={sent:["تم التقديم",""],accepted:["مقبول","ok"],declined:["ما انقبل","warn"],withdrawn:["انسحبت",""]};
 async function viewTraining(){
   $("#view").innerHTML=`<div class="head"><h1>فرص التدريب</h1><select id="trGov" aria-label="المحافظة" style="max-width:220px"><option value="*">كل المحافظات</option>${GOVS.map(g=>`<option ${TR.gov===g?"selected":""}>${g}</option>`).join("")}</select></div>
-    <p class="sm mute" style="max-width:760px;margin:-8px 0 14px">فرص تدريب تنشرها مكاتب المحاماة، وفريق «قضيتي» يراجعها قبل النشر. التقديم مجاني.</p>
+    <p class="sm mute" style="max-width:760px;margin:-8px 0 14px">فرص تدريب تنشرها مكاتب المحاماة، وفريق «قضيتي» يراجعها قبل النشر. التقديم مجاني، والتدريب اتفاق بينك وبين المكتب. «قضيتي» غير تابع لنقابة المحامين وما يمنح شهادات تدريب.</p>
     <div id="trList"><div class="empty">جارِ التحميل…</div></div>`;
   $("#trGov").onchange=e=>{ TR.gov=e.target.value; trRender(); };
   if(!LIVE){ TR.list=[]; return trRender(); }
@@ -1514,7 +1514,7 @@ function trPostForm(id){
     <div><label for="tp_d">المدة</label><input id="tp_d" maxlength="60" value="${esc(x.duration)}" placeholder="مثال: 3 أشهر، 3 أيام بالأسبوع"></div>
     <div><label for="tp_s">عدد المقاعد</label><input id="tp_s" type="number" inputmode="numeric" min="1" max="50" dir="ltr" value="${x.seats||""}"></div>
     <div><label for="tp_x">التفاصيل والشروط</label><textarea id="tp_x" rows="5" maxlength="1500" placeholder="شنو يتعلم الطالب، وأي مرحلة تقبلون">${esc(x.details)}</textarea></div>
-    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب. لا تطلب أي مبلغ بالفرصة. ${id?"بعد التعديل ترجع الفرصة للمراجعة.":"فريق «قضيتي» يراجع الفرصة قبل النشر."}</p>
+    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. المتدرب يشتغل تحت إشرافك، وما يبدي مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. ${id?"بعد التعديل ترجع الفرصة للمراجعة.":"فريق «قضيتي» يراجع الفرصة قبل النشر."}</p>
     <button class="btn acc" data-tr="post" data-id="${esc(id||"")}">${id?"حفظ":"أرسل للمراجعة"}</button>`);
 }
 function trAppsView(id){

@@ -253,7 +253,7 @@ async function loadTrain(){
   const box=$("#trainCard"); if(!box) return; const r=await sb.rpc("admin_training"); if(r.error){ box.classList.add("hidden"); return; }
   TRN=r.data||[]; box.classList.toggle("hidden",!TRN.length); const pend=TRN.filter(x=>x.status==="pending").length;
   const SN={pending:["بانتظار المراجعة","warn"],live:["منشورة","ok"],closed:["مسدودة",""]};
-  box.innerHTML=`<h3 style="margin:0 0 8px">فرص التدريب <span class="chip ${pend?"warn":""}">${pend} بانتظار المراجعة</span></h3>`+TRN.map(x=>{ const s=SN[x.status]||["",""]; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:4px">
+  box.innerHTML=`<h3 style="margin:0 0 8px">فرص التدريب <span class="chip ${pend?"warn":""}">${pend} بانتظار المراجعة</span></h3><div class="mute sm" style="margin-bottom:6px">قبل النشر: الفرصة مجانية وما بيها طلب مبلغ، وما بيها دعاية للمكتب لجلب موكلين، ولا تفاصيل قضايا أو موكلين، ولا تقول إن المتدرب يترافع أو يعطي استشارة.</div>`+TRN.map(x=>{ const s=SN[x.status]||["",""]; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:4px">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(x.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
     <div class="mute sm">${esc(x.office||"")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""}${x.seats?" · "+x.seats+" مقعد":""} · ${x.apps} متقدم</div>
     ${x.details?`<div class="sm" style="white-space:pre-wrap">${esc(x.details)}</div>`:""}

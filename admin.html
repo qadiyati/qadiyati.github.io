@@ -57,7 +57,7 @@ main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
 .chart{display:flex;align-items:flex-end;gap:3px;height:170px;direction:ltr;border-bottom:1px solid var(--line)}
 .day{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}.day span{flex:1;border-radius:3px 3px 0 0}.day:hover{background:var(--soft)}
-.pubg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.pubg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0}
 .pubg .stat{padding:12px}.publ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .publ h4{margin:6px 0 4px;font-size:15px}.publ ol{margin:0;padding-inline-start:20px}.publ li{padding:3px 0;font-size:14px}.publ li b{float:left;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.pubg,.publ{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -134,14 +134,14 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
       <div class="pk" id="pk"></div>
       <div class="legend"><span><i class="c1"></i>محامون جدد</span><span><i class="c2"></i>قضايا مضافة</span><span><i class="c3"></i>مواعيد مضافة</span></div>
       <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></details>
-    <details class="card rep" style="margin-top:14px" id="pubCard"><summary><div><h3>👥 الظهور للجمهور</h3><div class="rsum" id="pubSum">…</div></div><span class="mute sm rmore">التفاصيل</span></summary>
+    <details class="card rep" style="margin-top:14px" id="pubCard"><summary><div><h3>👥 الزيارات والظهور للجمهور</h3><div class="rsum" id="pubSum">…</div></div><span class="mute sm rmore">التفاصيل</span></summary>
       <div style="display:flex;justify-content:flex-end;margin-top:10px">
         <div class="seg" id="pubSeg"><button data-d="1">اليوم</button><button data-d="7" class="on">7 أيام</button><button data-d="30">30 يوم</button><button data-d="90">90 يوم</button></div></div>
-      <div class="mute sm">أرقام مجمّعة دون هوية: لا نحفظ IP ولا الجهاز ولا نص البحث. مفيدة للتسويق.</div>
+      <div class="mute sm">تطبيق الناس: أرقام مجمّعة دون هوية، لا نحفظ IP ولا الجهاز ولا نص البحث. تطبيق المحامين: عدد الحسابات المسجّلة التي فتحت التطبيق خلال المدة، دون حسابات فريق الإدارة.</div>
       <div id="pub"></div></details>
-    <div class="seg" id="kind" style="margin:18px 0 4px;max-width:420px"><button data-k="solo" class="on">👤 المحامون الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button></div>
+    <div class="seg" id="kind" style="margin:18px 0 4px;max-width:640px"><button data-k="all" class="on">كل الحسابات <span id="kAll"></span></button><button data-k="solo">👤 المحامون الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button><button data-k="student">🎓 الطلاب <span id="kStu"></span></button></div>
     <div class="tools" id="lawTools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
-      <select id="f"><option value="all">كل المحامين</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
+      <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div class="card" id="list"></div>
     <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
     <div class="card" style="margin-top:14px" id="offCard"><h3>مكاتب المحاماة</h3><div class="mute sm" style="margin-bottom:8px">حسابات مكاتب المحاماة، واشتراك المكتب يشمل جميع محاميه. المحامون التابعون للمكاتب في الأسفل.</div><div id="offs"></div></div>
@@ -236,10 +236,11 @@ async function loadPub(){
   if(error){ $("#pubSum").textContent="تعذّرت قراءة الأرقام"; $("#pub").innerHTML=`<div class="mute sm">تعذّرت قراءة الأرقام: ${esc(error.message)}</div>`; return; }
   const box=(k,v,s)=>`<div class="card stat"><div class="k">${k}</div><div class="v">${num(v)}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
   const DN={1:"اليوم",7:"آخر 7 أيام",30:"آخر 30 يوماً",90:"آخر 90 يوماً"};
-  $("#pubSum").innerHTML=`${DN[pubDays]||""}: <b>${num(x.visits)}</b> زيارة · <b>${num(x.profile_views)}</b> مشاهدة ملف · <b>${num(Number(x.calls)+Number(x.whatsapp))}</b> تواصل`;
+  $("#pubSum").innerHTML=`${DN[pubDays]||""}: <b>${num(x.visits)}</b> زيارة لتطبيق الناس · <b>${num(x.lawyer_app_users)}</b> حساب فتح تطبيق المحامين · <b>${num(Number(x.calls)+Number(x.whatsapp))}</b> تواصل`;
   const lst=(t,a,f)=>`<div><h4>${t}</h4>${(a||[]).length?`<ol>${a.slice(0,5).map(r=>`<li>${f(r)}</li>`).join("")}</ol>`:'<div class="mute sm">لا توجد أرقام بعد</div>'}</div>`;
   $("#pub").innerHTML=`<div class="pubg">
-    ${box("زيارات",x.visits,`${num(x.visits_app)} من التطبيق المضاف إلى الشاشة`)}
+    ${box("زيارات تطبيق الناس",x.visits,`${num(x.visits_app)} من التطبيق المضاف إلى الشاشة`)}
+    ${box("تطبيق المحامين: حسابات فتحت التطبيق",x.lawyer_app_users,`${num(x.lawyer_app_lawyers)} محامٍ · ${num(x.lawyer_app_offices)} مكتب · ${num(x.lawyer_app_students)} طالب`)}
     ${box("مشاهدات ملفات المحامين",x.profile_views)}
     ${box("اتصال وواتساب",Number(x.calls)+Number(x.whatsapp),`${num(x.calls)} اتصال · ${num(x.whatsapp)} واتساب`)}
     ${box("البحث في القوانين",x.law_searches,`${num(x.need_lawyer_clicks)} نقرة على «تحتاج محامياً؟»`)}</div>
@@ -360,22 +361,25 @@ function renderPeriod(){
   $("#axis").innerHTML=D.length?`<span>${bLabel(D[0].start,1)}</span><span>${bLabel(mid.start,1)}</span><span>${bLabel(D[D.length-1].start,1)}</span>`:"";
   $("#tip").textContent="";
 }
-let KIND="solo";
+let KIND="all";
 document.addEventListener("click",e=>{ const b=e.target.closest("#kind [data-k]"); if(!b) return; KIND=b.dataset.k; document.querySelectorAll("#kind button").forEach(x=>x.classList.toggle("on",x===b)); renderKind(); renderList(); });
-function renderKind(){ $("#offCard").classList.toggle("hidden",KIND!=="office"); const ks=$("#kSolo"),ko=$("#kOff"); if(ks) ks.textContent="("+L.filter(l=>!l.office_name).length+")"; if(ko) ko.textContent="("+(O?O.length:0)+")";
-  const off=$("#offCard"), list=$("#list"); if(KIND==="office" && off.nextElementSibling!==list) list.parentNode.insertBefore(off,list); }
+function renderKind(){ $("#offCard").classList.toggle("hidden",KIND!=="office"&&KIND!=="all"); const ks=$("#kSolo"),ko=$("#kOff"),ka=$("#kAll"),kt=$("#kStu"); if(ks) ks.textContent="("+L.filter(l=>!l.office_name).length+")"; if(ko) ko.textContent="("+(O?O.length:0)+")"; if(kt) kt.textContent="("+STUD.length+")"; if(ka) ka.textContent="("+(L.length+STUD.length)+")";
+  const off=$("#offCard"), list=$("#list"); if((KIND==="office"||KIND==="all") && off.nextElementSibling!==list) list.parentNode.insertBefore(off,list); }
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(), fv=$("#f").value;
   const sm=l=>{ const s=subOf(l); return s.owner?"":!s.active?"expired":s.trial?"trial":"paid"; };
-  return L.filter(l=>(KIND==="office"?!!l.office_name:!l.office_name) && (fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||health(l)===fv||sm(l)===fv)
-    && (!q||[l.full_name,l.email,l.bar_no,l.governorate,l.phone].some(v=>String(v??"").toLowerCase().includes(q))));
+  const stuQ=s=>!q||[s.full_name,s.email,s.university,s.governorate].some(v=>String(v??"").toLowerCase().includes(q));
+  const stu=(KIND==="student"||(KIND==="all"&&fv==="all"))?STUD.filter(stuQ).map(s=>({...s,_stu:true})):[];
+  if(KIND==="student") return stu;
+  return L.filter(l=>(KIND==="all"?true:KIND==="office"?!!l.office_name:!l.office_name) && (fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||health(l)===fv||sm(l)===fv)
+    && (!q||[l.full_name,l.email,l.bar_no,l.governorate,l.phone].some(v=>String(v??"").toLowerCase().includes(q)))).concat(stu);
 }
 function renderList(){
   const list=filtered(), seeP=can("lawyers");
-  if(!list.length){ $("#list").innerHTML=`<div class="empty">${KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":(L.length?"لا توجد نتائج":"لا يوجد محامون بعد")}</div>`; return; }
-  $("#list").innerHTML=`<table class="stack"><thead><tr><th>المحامي</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر استخدام</th><th>التسجيل</th></tr></thead><tbody>
-  ${list.map(l=>{ const h=health(l); return `<tr>
-    <td data-l="المحامي">${seeP?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button><div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:""}</td>
+  if(!list.length){ $("#list").innerHTML=`<div class="empty">${KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?(STUD.length?"لا توجد نتائج":"لا يوجد طلاب بعد"):(L.length?"لا توجد نتائج":"لا يوجد محامون بعد")}</div>`; return; }
+  $("#list").innerHTML=`<table class="stack"><thead><tr><th>الحساب</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر استخدام</th><th>التسجيل</th></tr></thead><tbody>
+  ${list.map(l=>{ if(l._stu) return stuRow(l,seeP); const h=health(l); return `<tr>
+    <td data-l="الحساب">${seeP?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button><div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:`<div class="sm" style="margin-top:2px">👤 محامٍ فرد</div>`}</td>
     <td data-l="رقم النقابة">${seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
     <td data-l="المحافظة">${esc(l.governorate||"—")}</td>
     <td data-l="التوثيق">${l.verified?`<span class="chip ok">موثّق ✓</span>`:`<span class="chip warn">بانتظار</span>`}${can("verify")?`<div style="margin-top:6px"><button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button></div>`:""}</td>
@@ -387,6 +391,17 @@ function renderList(){
     <td data-l="التسجيل" class="mute sm">${ago(l.signed_up)}</td></tr>`; }).join("")}</tbody></table>`;
 }
 
+function stuRow(s,seeP){ return `<tr>
+    <td data-l="الحساب">${seeP?`<b>${esc(s.full_name||"بدون اسم")}</b><div class="mute sm" dir="ltr" style="text-align:right">${esc(s.email)}</div>`:'<span class="hidden-v">مخفي</span>'}<div class="sm" style="margin-top:2px">🎓 طالب قانون${s.university?" · "+esc(s.university):""}${s.stage?" · "+esc(s.stage):""}</div></td>
+    <td data-l="رقم النقابة" class="mute">—</td>
+    <td data-l="المحافظة">${esc(s.governorate||"—")}</td>
+    <td data-l="التوثيق"><span class="chip">لا يُوثّق</span></td>
+    <td data-l="النشاط" class="mute">—</td>
+    <td data-l="الاشتراك"><span class="chip">مجاني</span></td>
+    <td data-l="القضايا" class="mute">—</td>
+    <td data-l="مواعيد قادمة" class="mute">—</td>
+    <td data-l="آخر استخدام" class="mute sm">${ago(s.last_sign_in)}</td>
+    <td data-l="التسجيل" class="mute sm">${ago(s.signed_up)}</td></tr>`; }
 const bars=(rows,names)=>{ const tot=rows.reduce((t,r)=>t+Number(r.n),0); if(!tot) return '<div class="mute sm">لا توجد بيانات بعد</div>';
   return rows.map(r=>`<div class="brow"><span>${esc(names[r.k]||r.k)}</span><div class="tr"><i style="width:${pct(r.n,tot)}%"></i></div><b>${r.n} <span class="mute sm">${pct(r.n,tot)}%</span></b></div>`).join(""); };
 async function openDetail(id){

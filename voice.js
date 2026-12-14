@@ -39,10 +39,10 @@
     mic.onclick=async()=>{
       if (rec) { rec.stop(); return; }
       try { stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
-      catch(e){ o.onErr("اسمح باستعمال المايكروفون حتى تسجّل رسالة صوتية"); return; }
+      catch(e){ o.onErr("اسمح باستخدام الميكروفون لتسجيل رسالة صوتية"); return; }
       chunks=[]; cancelled=false;
       try { rec = mime ? new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:32000}) : new MediaRecorder(stream); }
-      catch(e){ reset(); o.onErr("التسجيل ما يشتغل على هذا المتصفح"); return; }
+      catch(e){ reset(); o.onErr("التسجيل لا يعمل على هذا المتصفح"); return; }
       rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
       rec.onstop=async()=>{
         const secs=Math.round((Date.now()-t0)/1000), type=(rec&&rec.mimeType)||mime||"audio/webm";
@@ -56,7 +56,7 @@
           const {data:m,error}=await o.sb.from("messages").insert({conv_id:o.convId, body:"🎤 رسالة صوتية ("+secs+" ث)", from_client:o.fromClient, sender:o.senderId(), audio_path:path, audio_secs:Math.min(secs,MAX)}).select().single();
           if (error) throw error;
           o.onSent(m);
-        } catch(e){ console.warn(e); o.onErr("ما انرسلت الرسالة الصوتية. تأكد من الإنترنت وجرّب مرة ثانية"); }
+        } catch(e){ console.warn(e); o.onErr("لم تُرسل الرسالة الصوتية. تأكد من الاتصال بالإنترنت وحاول مرة أخرى"); }
         mic.disabled=false; mic.innerHTML=micSvg;
       };
       rec.start(); t0=Date.now(); mic.innerHTML=stopSvg; mic.setAttribute("aria-label","إيقاف وإرسال");
@@ -86,7 +86,7 @@
     btn.title="اكتب بصوتك"; btn.setAttribute("aria-label","اكتب الملاحظة بصوتك"); wrap.appendChild(btn);
     const err = m => { if (o.onErr) o.onErr(m); };
     function hintEl(){ const n=wrap.nextElementSibling; return n && n.classList.contains("qd-hint") ? n : null; }
-    const KBMSG = "اضغط 🎤 بأسفل الكيبورد واحچي، والكلام ينكتب هنا";
+    const KBMSG = "اضغط 🎤 أسفل لوحة المفاتيح وتحدّث، وسيُكتب الكلام هنا";
     // طريق الكيبورد: بالآيفون (خصوصاً التطبيق من الشاشة الرئيسية) تسجيل المتصفح ما يشتغل، بس مايك الكيبورد يكتب عربي بنفس الخانة
     const kbHint = (msg, focusNow) => {
       const old=hintEl(); if (old) old.remove();
@@ -111,11 +111,11 @@
     // انتهى التسجيل بدون ولا كلمة وبدون ما يوكفه المحامي: نوضّح ونحوّله لمايك الكيبورد
     const failed = () => {
       if (userStop || tapHeard || !ta.isConnected) return;
-      if (lastErr==="network") { err("تحويل الصوت لكتابة يحتاج إنترنت"); return; }
-      if (lastErr==="audio-capture") { err("ما لكينا مايك على هذا الجهاز"); return; }
+      if (lastErr==="network") { err("تحويل الصوت إلى نص يحتاج إلى إنترنت"); return; }
+      if (lastErr==="audio-capture") { err("لم يُعثر على ميكروفون في هذا الجهاز"); return; }
       const broken = lastErr==="service-not-allowed" || (!audio && Date.now()-t0 < 2500);
       if (broken) { try{ localStorage.setItem("qd_kb","1"); }catch(e){} } // هذا الجهاز ما يدعمه فعلياً: المرة الجاية مباشرة الكيبورد
-      kbHint(lastErr==="not-allowed" ? "المايك مو مسموح للتطبيق. اضغط بالخانة، وبعدها مايك الكيبورد 🎤 واحچي" : "ما وصلني صوت. اضغط بالخانة، وبعدها مايك الكيبورد 🎤 واحچي", false);
+      kbHint(lastErr==="not-allowed" ? "الميكروفون غير مسموح للتطبيق. اضغط على الخانة، ثم ميكروفون لوحة المفاتيح 🎤 وتحدّث" : "لم يصل أي صوت. اضغط على الخانة، ثم ميكروفون لوحة المفاتيح 🎤 وتحدّث", false);
     };
     const run = () => {
       rec = new SR(); rec.lang=lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
@@ -148,7 +148,7 @@
       on=true; dActive=stop; lang="ar-IQ"; langRetry=false; tapHeard=false; userStop=false; audio=false; lastErr=""; t0=Date.now();
       btn.classList.add("on"); btn.setAttribute("aria-pressed","true");
       const old=hintEl(); if (old) old.remove();
-      hint=document.createElement("div"); hint.className="qd-hint"; hint.innerHTML='<i></i>احچي وآني أكتب… اضغط المايك حتى توقف'; wrap.after(hint);
+      hint=document.createElement("div"); hint.className="qd-hint"; hint.innerHTML='<i></i>تحدّث وسأكتب… اضغط الميكروفون للإيقاف'; wrap.after(hint);
       watch=setInterval(()=>{ if (!ta.isConnected || !ta.offsetParent) { userStop=true; stop(); } }, 500); // انسدت النافذة
       run();
     };

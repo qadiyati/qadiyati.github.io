@@ -8,12 +8,12 @@
   function db() {
     if (dbp) return dbp;
     dbp = new Promise((res, rej) => {
-      if (!("indexedDB" in window)) return rej(new Error("المتصفح ما يدعم حفظ الملفات"));
+      if (!("indexedDB" in window)) return rej(new Error("المتصفح لا يدعم حفظ الملفات"));
       const r = indexedDB.open(DBN, 1);
       r.onupgradeneeded = () => { const s = r.result.createObjectStore(ST, { keyPath: "id" }); s.createIndex("uc", ["uid", "case_id"]); s.createIndex("u", "uid"); };
       r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbp = null; }; res(d); };
-      r.onerror = () => rej(r.error || new Error("ما انفتح مخزن الملفات"));
-      r.onblocked = () => rej(new Error("سكّر نوافذ قضيتي الثانية وجرّب"));
+      r.onerror = () => rej(r.error || new Error("تعذّر فتح مخزن الملفات"));
+      r.onblocked = () => rej(new Error("أغلق نوافذ قضيتي الأخرى وحاول مجدداً"));
     });
     dbp.catch(() => { dbp = null; });
     return dbp;
@@ -22,7 +22,7 @@
   async function tx(mode, fn) {
     const d = await db(); const t = d.transaction(ST, mode); const s = t.objectStore(ST);
     const out = await fn(s);
-    await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("انلغت العملية")); });
+    await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("أُلغيت العملية")); });
     return out;
   }
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -68,13 +68,13 @@
     async add(u, caseId, files) {
       const out = { added: [], failed: [] };
       for (const f of files) {
-        if (f.size > MAX) { out.failed.push(f.name + " (أكبر من 40 ميغا)"); continue; }
+        if (f.size > MAX) { out.failed.push(f.name + " (أكبر من 40 ميغابايت)"); continue; }
         try {
           const p = await prepImage(f);
           const rec = { id: uid(), uid: u, case_id: caseId, name: p.name || "مستند", type: p.type, size: p.blob.size, added: Date.now(), blob: p.blob, thumb: p.thumb };
           await tx("readwrite", s => req(s.put(rec)));
           out.added.push(rec);
-        } catch (e) { out.failed.push(f.name + (e && e.name === "QuotaExceededError" ? " (ذاكرة الجهاز ممتلية)" : "")); }
+        } catch (e) { out.failed.push(f.name + (e && e.name === "QuotaExceededError" ? " (ذاكرة الجهاز ممتلئة)" : "")); }
       }
       if (out.added.length) persist();
       return out;
@@ -104,9 +104,9 @@
     },
     async restore(u, file, hasCase) {
       const buf = await file.arrayBuffer(); const ents = unzip(buf);
-      const mf = ents.find(e => e.name === "manifest.json"); if (!mf) throw new Error("هذا الملف مو نسخة مستندات من قضيتي");
+      const mf = ents.find(e => e.name === "manifest.json"); if (!mf) throw new Error("هذا الملف ليس نسخة مستندات من قضيتي");
       let man; try { man = JSON.parse(new TextDecoder().decode(mf.data)); } catch (e) { throw new Error("ملف النسخة تالف"); }
-      if (!man || man.app !== "qadiyati-docs" || !Array.isArray(man.docs)) throw new Error("هذا الملف مو نسخة مستندات من قضيتي");
+      if (!man || man.app !== "qadiyati-docs" || !Array.isArray(man.docs)) throw new Error("هذا الملف ليس نسخة مستندات من قضيتي");
       const byPath = new Map(ents.map(e => [e.name, e]));
       let added = 0, same = 0, orphan = 0;
       for (const d of man.docs) {
@@ -149,13 +149,13 @@
   function unzip(buf) {
     const v = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
     let p = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { p = i; break; }
-    if (p < 0) throw new Error("هذا الملف مو نسخة مستندات من قضيتي");
+    if (p < 0) throw new Error("هذا الملف ليس نسخة مستندات من قضيتي");
     const n = v.getUint16(p + 10, true); let c = v.getUint32(p + 16, true); const out = [];
     for (let k = 0; k < n; k++) {
       if (v.getUint32(c, true) !== 0x02014b50) throw new Error("ملف النسخة تالف");
       const method = v.getUint16(c + 10, true), size = v.getUint32(c + 20, true), nl = v.getUint16(c + 28, true), xl = v.getUint16(c + 30, true), cl = v.getUint16(c + 32, true), lo = v.getUint32(c + 42, true);
       const name = dec.decode(u8.subarray(c + 46, c + 46 + nl));
-      if (method !== 0) throw new Error("ملف النسخة انضغط ببرنامج ثاني، استخدم الملف الأصلي اللي حفظته من قضيتي");
+      if (method !== 0) throw new Error("ملف النسخة مضغوط ببرنامج آخر، استخدم الملف الأصلي الذي حفظته من قضيتي");
       const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
       out.push({ name, data: u8.slice(ds, ds + size) });
       c += 46 + nl + xl + cl;

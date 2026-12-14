@@ -776,9 +776,22 @@ async function uploadImg(path,blob){
   const {error}=await sb.storage.from("avatars").upload(path,blob,{upsert:false,contentType:"image/jpeg",cacheControl:"86400"});
   if(error) throw error; return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
 }
+/* حذف ملف الصورة القديم من التخزين (ملفات المستخدم نفسه فقط) */
+async function delAvatarFile(url){
+  if(!LIVE||!url) return; const m=String(url).split("/object/public/avatars/")[1]; if(!m) return;
+  const path=decodeURIComponent(m.split("?")[0]); if(!path.startsWith(S.user.id+"/")) return;
+  try{ await sb.storage.from("avatars").remove([path]); }catch(e){}
+}
+/* نفس الصورة باسم عشوائي جديد، والقديم ينحذف، حتى الرابط القديم ما يعود يشتغل */
+async function rotateAvatar(){
+  const old=S.profile?.avatar_url; if(!LIVE||!old) return;
+  const r=await fetch(old,{cache:"no-store"}); if(!r.ok) throw new Error("تعذّر قراءة الصورة");
+  const url=await uploadImg(S.user.id+"/"+rndName()+".jpg",await r.blob());
+  const n={...S.profile,avatar_url:url}; await DB.saveProfile(n); S.profile=n; await delAvatarFile(old);
+}
 async function onAvatar(file){
-  try{ toast("جارِ رفع الصورة…"); const b=await squareJpeg(file); const url=await uploadImg(S.user.id+"/"+rndName()+".jpg",b);
-    S.profile={...S.profile,avatar_url:url}; await DB.saveProfile(S.profile); toast("تم حفظ الصورة ✓"); viewSettings(); bar(); }
+  try{ toast("جارِ رفع الصورة…"); const old=S.profile?.avatar_url; const b=await squareJpeg(file); const url=await uploadImg(S.user.id+"/"+rndName()+".jpg",b);
+    S.profile={...S.profile,avatar_url:url}; await DB.saveProfile(S.profile); await delAvatarFile(old); toast("تم حفظ الصورة ✓"); viewSettings(); bar(); }
   catch(e){ toast(/bucket|policy|row-level|security/i.test(e.message||"")?"لم تُرفع الصورة، حاول مرة أخرى. إذا تكرر الخطأ راسلنا عبر الدعم.":"لم تُرفع: "+ERR(e)); }
 }
 async function onLogo(file){
@@ -1742,7 +1755,9 @@ function viewStudentSettings(){
     const ph=$("#s_ph").value.replace(/[^\d+]/g,"");
     try{ if(nm!==(S.profile.full_name||"")||ph!==(S.profile.phone||"")){ const n={...S.profile,full_name:nm,phone:ph||null}; await DB.saveProfile(n); S.profile=n; whoLabel(); }
       if(LIVE){ const {error}=await sb.from("students").update(row).eq("user_id",S.user.id); if(error) throw error; }
-      S.student={...S.student,...row}; toast("تم الحفظ"); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
+      const hid=S.student?.show_photo&&!row.show_photo; S.student={...S.student,...row};
+      if(hid){ try{ await rotateAvatar(); }catch(e2){ toast("حُفظت البيانات، لكن تعذّر تجديد رابط الصورة: "+ERR(e2)); return; } }
+      toast("تم الحفظ"); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
 }
 function stuUpgrade(){
   modal(`<h2>حوّل حسابك إلى محامٍ<button class="x" data-close aria-label="إغلاق">×</button></h2>

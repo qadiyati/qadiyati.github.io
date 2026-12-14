@@ -185,7 +185,13 @@ function captcha(){
   });
 }
 let L = [], spec = "";
-const log = (id,k) => { try{ sb && sb.rpc("log_contact",{p_lawyer:id,p_kind:k}); }catch(e){} };
+const log = (id,k) => { try{ sb && sb.rpc("log_contact",{p_lawyer:id,p_kind:k}).then(()=>{},()=>{}); }catch(e){} };
+// إحصائيات عامة مجمّعة: نرسل نوع الحدث والمحافظة/الاختصاص المختار فقط، بلا أي معرّف للزائر
+const statSeen = new Set();
+const stat = (k,d="") => { const key=k+":"+d; if(statSeen.has(key)) return; statSeen.add(key); try{ sb && sb.rpc("log_stat",{p_kind:k,p_dim:d}).then(()=>{},()=>{}); }catch(e){} };
+window.__qdStat = stat;
+let ft=null;
+const logFilter = () => { clearTimeout(ft); ft=setTimeout(()=>{ const g=$("#gov").value; if(g) stat("gov",g); if(spec) stat("spec",spec); if(g&&spec) stat("combo",g+"|"+spec); },2000); };
 
 $("#gov").innerHTML += GOVS.map(g=>`<option>${g}</option>`).join("");
 $("#spec").innerHTML += SPECS.map(s=>`<option>${s}</option>`).join("");
@@ -290,7 +296,7 @@ document.addEventListener("click",e=>{
   const co=e.target.closest("[data-chatoff]"); if(co) return chatStart({office:co.dataset.chatoff,title:co.dataset.oname});
   const op=e.target.closest("[data-open]"); if(op) return openChat(op.dataset.open,op.dataset.title);
   if(e.target.closest("#myChatsBtn")) return showMine();
-  const c=e.target.closest("[data-spec]"); if(c){ spec=c.dataset.spec; $("#spec").value=spec; chips(); return render(); }
+  const c=e.target.closest("[data-spec]"); if(c){ spec=c.dataset.spec; $("#spec").value=spec; chips(); logFilter(); return render(); }
   if(e.target.closest("[data-close]")||(e.target.id==="modal"&&!curConv)) return closeM();
   const k=e.target.closest(".lcard"); if(k) openLawyer(k.dataset.id);
 });
@@ -312,7 +318,9 @@ async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
   if(my!==lseq) return;
   if(error){ $("#lcount").textContent="تعذّر البحث، جرّب مرة ثانية"; return; }
   $("#lcount").textContent=data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"ما لكينا نتائج، جرّب كلمة ثانية";
-  $("#lres").innerHTML=data.map(a=>lcard(a,q)).join(""); }
+  $("#lres").innerHTML=data.map(a=>lcard(a,q)).join("");
+  clearTimeout(lsT); lsT=setTimeout(()=>{ if($("#lq").value.trim()===q) stat("law_search",specFor(q)||"أخرى"); },2500); }
+let lsT=null;
 function setMode(m){ const laws=m==="laws"; document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
   $("#lyTop").classList.toggle("hidden",laws); $("#lyMain").classList.toggle("hidden",laws); $("#lwTop").classList.toggle("hidden",!laws); $("#lwMain").classList.toggle("hidden",!laws);
   if(laws){ lchips(); if(!$("#lq").value) lsearch(); if(location.hash!=="#laws") history.replaceState(null,"","#laws"); } else if(location.hash==="#laws") history.replaceState(null,"",location.pathname); }
@@ -321,11 +329,11 @@ document.addEventListener("click",e=>{
   const lk=e.target.closest("[data-lkind]"); if(lk){ lkind=lk.dataset.lkind; lchips(); return lsearch(); }
   const sg=e.target.closest("[data-lsug]"); if(sg){ $("#lq").value=sg.dataset.lsug; return lsearch(); }
   const lm=e.target.closest("[data-lmore]"); if(lm){ lm.closest(".art").querySelector(".bd").classList.remove("clip"); lm.remove(); return; }
-  const nl=e.target.closest("[data-needlawyer]"); if(nl){ spec=nl.dataset.needlawyer||""; $("#spec").value=spec; chips(); setMode("lawyers"); render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  const nl=e.target.closest("[data-needlawyer]"); if(nl){ spec=nl.dataset.needlawyer||""; if(spec) stat("need_lawyer",spec); $("#spec").value=spec; chips(); setMode("lawyers"); render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
 });
 $("#lq").oninput=()=>{ clearTimeout(lt); lt=setTimeout(lsearch,400); };
 if(location.hash==="#laws") setMode("laws");
-$("#gov").onchange=render; $("#q").oninput=render; $("#spec").onchange=()=>{ spec=$("#spec").value; chips(); render(); };
+$("#gov").onchange=()=>{ render(); logFilter(); }; $("#q").oninput=render; $("#spec").onchange=()=>{ spec=$("#spec").value; chips(); render(); logFilter(); };
 try{ const g=localStorage.getItem("qd_gov"); if(g) $("#gov").value=g; }catch(e){}
 $("#gov").addEventListener("change",()=>{ try{ localStorage.setItem("qd_gov",$("#gov").value); }catch(e){} });
 
@@ -334,6 +342,7 @@ $("#gov").addEventListener("change",()=>{ try{ localStorage.setItem("qd_gov",$("
   const {data,error}=await sb.rpc("public_lawyers");
   if(error){ $("#count").textContent=""; $("#grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><b>الدليل بعده ما تفعّل</b>${esc(error.message)}</div>`; return; }
   L=data||[]; render(); refreshMine();
+  try{ if(!sessionStorage.getItem("qd_v")){ sessionStorage.setItem("qd_v","1"); stat("visit",(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?"app":"web"); if($("#gov").value) logFilter(); } }catch(e){}
   const h=location.hash.match(/^#l-([0-9a-f-]{36})$/); if(h) openLawyer(h[1]);
 })();
 }
@@ -374,7 +383,7 @@ document.getElementById("instNo").onclick=hide;
 let ev=null;
 addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowed) return; go.classList.remove("hidden"); setTimeout(()=>box.classList.remove("hidden"),3500); });
 go.onclick=async()=>{ if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(e){} ev=null; hide(); };
-addEventListener("appinstalled",()=>box.classList.add("hidden"));
+addEventListener("appinstalled",()=>{ box.classList.add("hidden"); try{ window.__qdStat && window.__qdStat("install"); }catch(e){} });
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة تحت، واختار «إضافة إلى الشاشة الرئيسية»."; setTimeout(()=>box.classList.remove("hidden"),3500); }
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});

@@ -57,6 +57,11 @@ main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
 .chart{display:flex;align-items:flex-end;gap:3px;height:170px;direction:ltr;border-bottom:1px solid var(--line)}
 .day{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}.day span{flex:1;border-radius:3px 3px 0 0}.day:hover{background:var(--soft)}
+.pubg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.pubg .stat{padding:12px}.publ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.publ h4{margin:6px 0 4px;font-size:15px}.publ ol{margin:0;padding-inline-start:20px}.publ li{padding:3px 0;font-size:14px}.publ li b{float:left;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.pubg,.publ{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.publ{grid-template-columns:1fr}}
 .c1{background:var(--ink)}.c2{background:var(--acc)}.c3{background:#c9a26a}
 .axis{display:flex;justify-content:space-between;direction:ltr;font-size:12px;color:var(--mute);margin-top:6px}
 .tip{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
@@ -119,6 +124,11 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
       <div class="pk" id="pk"></div>
       <div class="legend"><span><i class="c1"></i>محامين جدد</span><span><i class="c2"></i>قضايا مضافة</span><span><i class="c3"></i>مواعيد مضافة</span></div>
       <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></div>
+    <div class="card" style="margin-top:14px" id="pubCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>👥 زوار تطبيق قضيتي للناس</h3>
+        <div class="seg" id="pubSeg"><button data-d="1">اليوم</button><button data-d="7" class="on">7 أيام</button><button data-d="30">30 يوم</button><button data-d="90">90 يوم</button></div></div>
+      <div class="mute sm">أرقام مجمّعة بدون هوية: ما نحفظ IP أو جهاز أو نص بحث. تنفع للتسويق.</div>
+      <div id="pub"></div></div>
     <div class="seg" id="kind" style="margin:18px 0 4px;max-width:420px"><button data-k="solo" class="on">👤 المحامين الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button></div>
     <div class="tools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
       <select id="f"><option value="all">كل المحامين</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقين</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 ما بدأ</option><option value="trial">بالتجربة</option><option value="paid">مشتركين</option><option value="expired">منتهي الاشتراك</option></select></div>
@@ -203,8 +213,29 @@ async function load(){
   D=A.buckets||[]; L=a.data||[]; T=c.data||[];
   if(can("subs")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; }
   { const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); }
-  render(); loadSup();
+  render(); loadSup(); loadPub();
 }
+let pubDays=7;
+async function loadPub(){
+  const {data:x,error}=await sb.rpc("admin_public_stats",{p_days:pubDays});
+  if(error){ $("#pub").innerHTML=`<div class="mute sm">ما انقرأت الأرقام: ${esc(error.message)}</div>`; return; }
+  const box=(k,v,s)=>`<div class="card stat"><div class="k">${k}</div><div class="v">${num(v)}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
+  const lst=(t,a,f)=>`<div><h4>${t}</h4>${(a||[]).length?`<ol>${a.map(r=>`<li>${f(r)}</li>`).join("")}</ol>`:'<div class="mute sm">بعد ماكو أرقام</div>'}</div>`;
+  $("#pub").innerHTML=`<div class="pubg">
+    ${box("زيارات",x.visits,`${num(x.visits_app)} من التطبيق المضاف للشاشة`)}
+    ${box("مشاهدات ملفات المحامين",x.profile_views)}
+    ${box("اتصال وواتساب",Number(x.calls)+Number(x.whatsapp),`${num(x.calls)} اتصال · ${num(x.whatsapp)} واتساب`)}
+    ${box("بحث بالقوانين",x.law_searches,`${num(x.need_lawyer_clicks)} ضغطوا «تحتاج محامي»`)}</div>
+    <div class="publ">
+    ${lst("أكثر المحافظات",x.top_govs,r=>`${esc(r.name)} <b>${num(r.n)}</b>`)}
+    ${lst("أكثر الاختصاصات",x.top_specs,r=>`${esc(r.name)} <b>${num(r.n)}</b>`)}
+    ${lst("محافظة + اختصاص",x.top_combos,r=>`${esc(r.spec)} ب${esc(r.gov)} <b>${num(r.n)}</b>`)}
+    ${lst("مواضيع البحث بالقوانين",x.law_topics,r=>`${esc(r.name)} <b>${num(r.n)}</b>`)}
+    ${lst("أكثر المحامين مشاهدة",x.top_lawyers,r=>`${esc(r.name)}${r.gov?` · ${esc(r.gov)}`:""} <b>${num(r.views)} · ${num(r.contacts)} تواصل</b>`)}
+    ${x.installs?lst("إضافة التطبيق للشاشة",[{n:x.installs}],r=>`مرات الإضافة <b>${num(r.n)}</b>`):""}
+    </div>`;
+}
+$("#pubSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pubDays=+b.dataset.d; $("#pubSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); loadPub(); });
 let SUP=[], supOpen=null;
 const fdt=d=>new Date(d).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 async function loadSup(){

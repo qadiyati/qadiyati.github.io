@@ -30,6 +30,7 @@
    LAYOUT: شريط سفلي على الموبايل، جانبي على الحاسبة */
 :root{color-scheme:light dark;--bg:#f6f4ef;--card:#fff;--ink:#1b2a41;--mute:#5f6876;--line:#e8e3d9;--acc:#8a2a35;--acc2:#f7eaeb;--soft:#eceff3;--ok:#7a5a1f;--ok2:#f6edda;--warn:#8a2a35;--warn2:#fff;--cl:#0000;--shc:#1b2a4112;--sh:0 1px 2px var(--shc),0 4px 14px var(--shc)}@supports not (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7ebf1;--mute:#98a2b0;--line:#26303d;--acc2:#3a1e23;--soft:#1d2632;--ok:#e0c48a;--ok2:#33291a;--warn:#e6a1a9;--warn2:#171e28;--cl:#26303d;--shc:#0000}}}@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e8e3d9,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--warn:light-dark(#8a2a35,#e6a1a9);--warn2:light-dark(#fff,#171e28);--cl:light-dark(#0000,#26303d);--shc:light-dark(#1b2a4112,#0000);--sh:0 1px 2px var(--shc),0 4px 14px var(--shc)}}
 svg.i.ii{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px}
+.trnote{max-width:760px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#f7f1e3;border-inline-start:4px solid #c9a227;color:#1b2a41;font-size:14px;line-height:1.7}.trnote.off{background:#f6e9ec;border-color:#7a2335}
 .aisoon{position:relative;overflow:hidden;max-width:760px;margin:0 0 16px;padding:18px 18px 16px;border-radius:18px;border:1.5px solid #c9a227;background:linear-gradient(135deg,#1b2a41 0%,#243a5c 55%,#5a2230 100%);color:#fff;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:start;width:100%;font:inherit;box-shadow:0 6px 22px #1b2a4133}.aisoon:before{content:"";position:absolute;inset:-40% -10% auto auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#c9a22755,#0000 70%)}.aisoon .ai-ic{flex:none;width:52px;height:52px;border-radius:14px;background:#c9a22722;border:1px solid #c9a22788;display:grid;place-items:center}.aisoon .ai-ic svg{width:28px;height:28px;fill:none;stroke:#e6c35c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.aisoon b{display:block;font-size:17px;line-height:1.5}.aisoon .ai-s{font-size:13.5px;opacity:.85;line-height:1.6}.aisoon .ai-tag{position:absolute;top:10px;left:10px;background:#c9a227;color:#1b2a41;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px;letter-spacing:.3px}.aisoon:focus-visible{outline:3px solid #e6c35c;outline-offset:2px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -674,6 +675,7 @@ async function openConv(id){
   $("#view").innerHTML=`<div class="chat"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2><div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.kind==="training"?"مراسلة تدريب"+(c.opp_title?": "+esc(c.opp_title):"")+". رقم الطالب لا يظهر":"مراسلة سرّية عبر الدليل"}</div></div>
     ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}</div>
+    ${c.kind==="training"?`<div class="trnote">لا يُطلب من الطالب أي مبلغ، ولا تُشارَك معه أسماء الموكلين أو تفاصيل قضاياهم.</div>${c.student_blocked?`<div class="trnote off">أوقف الطالب هذه المراسلة، فلا يمكنك الرد عليه.</div>`:""}`:""}
     <div class="msgs" id="msgs"><div class="mute sm">جارِ التحميل…</div></div>
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;
   const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
@@ -685,7 +687,7 @@ async function openConv(id){
   chChan=sb.channel("m-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(S.chatId!==id) return; addM(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:false,sender:S.user.id}).select().single();
-    if(error){ $("#mt").value=t; toast(/student_first/.test(error.message)?"تبدأ المراسلة من الطالب، وتردّ عليه بعد رسالته":"لم تُرسل: "+ERR(error)); } else addM(m); };
+    if(error){ $("#mt").value=t; toast(/student_blocked/.test(error.message)?"أوقف الطالب هذه المراسلة":/student_first/.test(error.message)?"تبدأ المراسلة من الطالب، وتردّ عليه بعد رسالته":"لم تُرسل: "+ERR(error)); } else addM(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
   QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:false,senderId:()=>S.user.id,onSent:addM,onErr:toast});
 }
@@ -701,7 +703,9 @@ async function openTChat(cid){
   if(error||!c) return toast("تعذّر فتح المراسلة");
   S.chatId=cid; window.scrollTo(0,0);
   $("#view").innerHTML=`<div class="chat"><div><button class="back" data-v2="training">→ فرص التدريب</button><h2 style="margin:0;font-size:22px">${esc((TR.list||[]).find(x=>x.office&&x.title===c.opp_title)?.office||"المكتب")}</h2>
-    <div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.opp_title?"بخصوص: "+esc(c.opp_title)+". ":""}رقم هاتفك لا يظهر للمكتب</div></div>
+    <div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.opp_title?"بخصوص: "+esc(c.opp_title)+". ":""}رقم هاتفك لا يظهر للمكتب</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn ghost sm" id="tcBlock">${c.student_blocked?"السماح للمكتب بالرد":"إيقاف مراسلة المكتب"}</button><button type="button" class="btn ghost sm" id="tcReport">إبلاغ عن المكتب</button></div></div>
+    ${c.student_blocked?`<div class="trnote off">أوقفت مراسلة هذا المكتب، فلا يستطيع الرد عليك.</div>`:""}
     <div class="msgs" id="msgs"><div class="mute sm">جارِ التحميل…</div></div>
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب رسالتك للمكتب…"></textarea><button class="btn acc">إرسال</button></form></div>`;
   const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",cid).order("created_at");
@@ -717,6 +721,12 @@ async function openTChat(cid){
     if(se){ $("#mt").value=t; toast("لم تُرسل: "+ERR(se)); } else addS(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
   QVoice.attach({sb,form:$("#sf"),convId:cid,fromClient:true,senderId:()=>S.user.id,onSent:addS,onErr:toast});
+  $("#tcBlock").onclick=async()=>{ const on=!c.student_blocked; const {error:be}=await sb.rpc("training_chat_block",{p_conv:cid,p_on:on}); if(be) return toast("تعذّر الحفظ: "+ERR(be)); toast(on?"أوقفت مراسلة هذا المكتب":"يمكن للمكتب الرد عليك الآن"); openTChat(cid); };
+  $("#tcReport").onclick=()=>{ modal(`<h2>إبلاغ عن المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <p class="sm mute" style="margin:0">يصل البلاغ إلى فريق «قضيتي» مع اسم المكتب وعنوان الفرصة فقط، ويمكنك أيضاً إيقاف مراسلة المكتب.</p>
+    <div><label for="rpT">ما الذي حدث؟</label><textarea id="rpT" rows="4" maxlength="1000" placeholder="مثال: طلب مني مبلغاً"></textarea></div>
+    <button class="btn acc" id="rpSend">إرسال البلاغ</button>`);
+    $("#rpSend").onclick=async()=>{ const {error:re}=await sb.rpc("training_chat_report",{p_conv:cid,p_reason:$("#rpT").value.trim()}); if(re) return toast("لم يُرسل: "+ERR(re)); closeM(); toast("وصل بلاغك إلى فريق «قضيتي»، وسنتواصل معك"); }; };
 }
 
 /* ===== صفحة المكتب (للمدير) ===== */
@@ -760,13 +770,14 @@ function squareJpeg(file,size=400){ return new Promise((ok,no)=>{ const img=new 
   img.onload=()=>{ const m=Math.min(img.width,img.height), c=document.createElement("canvas"); c.width=c.height=size; const x=c.getContext("2d");
     x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size); URL.revokeObjectURL(u); c.toBlob(b=>b?ok(b):no(new Error("تعذر قراءة الصورة")),"image/jpeg",.85); };
   img.onerror=()=>no(new Error("الملف ليس صورة")); img.src=u; }); }
+function rndName(){ const a=new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 async function uploadImg(path,blob){
   if(!LIVE) return await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(blob); });
   const {error}=await sb.storage.from("avatars").upload(path,blob,{upsert:false,contentType:"image/jpeg",cacheControl:"86400"});
   if(error) throw error; return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
 }
 async function onAvatar(file){
-  try{ toast("جارِ رفع الصورة…"); const b=await squareJpeg(file); const url=await uploadImg(S.user.id+"/avatar-"+Date.now()+".jpg",b);
+  try{ toast("جارِ رفع الصورة…"); const b=await squareJpeg(file); const url=await uploadImg(S.user.id+"/"+rndName()+".jpg",b);
     S.profile={...S.profile,avatar_url:url}; await DB.saveProfile(S.profile); toast("تم حفظ الصورة ✓"); viewSettings(); bar(); }
   catch(e){ toast(/bucket|policy|row-level|security/i.test(e.message||"")?"لم تُرفع الصورة، حاول مرة أخرى. إذا تكرر الخطأ راسلنا عبر الدعم.":"لم تُرفع: "+ERR(e)); }
 }
@@ -1585,7 +1596,7 @@ function viewSettings(){
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
     <p class="sm mute" style="margin:0">فعّل التنبيهات لتصلك إشعارات على هذا الجهاز الساعة 9 مساءً قبل كل جلسة، والساعة 9 صباح يوم الجلسة، وقبلها بساعة، حتى لو كان «قضيتي» مغلقاً. على الآيفون يجب أولاً إضافة «قضيتي» إلى الشاشة الرئيسية. ويمكنك أيضاً إضافة أي موعد إلى تقويم هاتفك من زر «أضف للتقويم».</p>
-    ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">إشعار تجريبي</button>`:""}</div>${LIVE?`<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin-top:10px"><input type="checkbox" id="p_hidecl" ${p.hide_client_in_push?"checked":""} style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> إخفاء اسم الموكل من الإشعار</label>`:""}`:perm==="unsupported"?`<span class="chip">المتصفح لا يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
+    ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">إشعار تجريبي</button>`:""}</div>${LIVE?`<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:14px;margin-top:10px"><input type="checkbox" id="p_hidecl" ${p.hide_client_in_push!==false?"checked":""} style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> <span>إخفاء اسم الموكل من الإشعار<br><span class="sm mute">يفيد إذا كان غيرك يرى شاشة هاتفك</span></span></label>`:""}`:perm==="unsupported"?`<span class="chip">المتصفح لا يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
   </div>
   ${LIVE&&!ORG()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>اربط جلساتك بتقويم هاتفك</h3>
@@ -1669,7 +1680,7 @@ function trPostForm(id){
     <div><label for="tp_d">المدة</label><input id="tp_d" maxlength="60" value="${esc(x.duration)}" placeholder="مثال: 3 أشهر، 3 أيام بالأسبوع"></div>
     <div><label for="tp_s">عدد المقاعد</label><input id="tp_s" type="number" inputmode="numeric" min="1" max="50" dir="ltr" value="${x.seats||""}"></div>
     <div><label for="tp_x">التفاصيل والشروط</label><textarea id="tp_x" rows="5" maxlength="1500" placeholder="ماذا سيتعلم الطالب، وأي مرحلة تقبلون">${esc(x.details)}</textarea></div>
-    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. يعمل المتدرب تحت إشرافك، ولا يقدّم مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. يظهر رقم هاتف مدير المكتب للطلاب على الفرصة. رقم الطالب لا يظهر لك؛ يبدأ الطالب المراسلة من التطبيق وتردّ عليه في «الرسائل». ${id?"بعد التعديل تعود الفرصة إلى المراجعة.":"يراجع فريق «قضيتي» الفرصة قبل النشر."}</p>
+    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. يعمل المتدرب تحت إشرافك، ولا يقدّم مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. رقم هاتف مدير المكتب يظهر لكل الطلاب مع الفرصة. رقم الطالب لا يظهر لك؛ يبدأ الطالب المراسلة من التطبيق وتردّ عليه في «الرسائل». ${id?"بعد التعديل تعود الفرصة إلى المراجعة.":"يراجع فريق «قضيتي» الفرصة قبل النشر."}</p>
     <button class="btn acc" data-tr="post" data-id="${esc(id||"")}">${id?"حفظ":"أرسل للمراجعة"}</button>`);
 }
 function trAppsView(id){
@@ -2079,7 +2090,7 @@ document.addEventListener("click",async e=>{
     case "addPay": return payForm(S.caseId);
     case "paywall": closeM(); return paywall();
     case "csv": return exportCsv();
-    case "aisoon": return modal(`<h2>قريباً في «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="line-height:1.9">نعمل على مساعد بالذكاء الاصطناعي يساعدك في إعداد البحوث القانونية: اختيار الموضوع، وتنظيم الخطة، والوصول إلى النصوص القانونية ذات الصلة.</p><p class="sm mute">الميزة غير متاحة بعد، وسنخبرك فور إطلاقها.</p><button class="btn acc" data-close>حسناً</button>`);
+    case "aisoon": return modal(`<h2>قريباً في «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="line-height:1.9">مساعد بالذكاء الاصطناعي يساعدك في إعداد البحوث القانونية: اختيار الموضوع، وتنظيم الخطة، والوصول إلى النصوص القانونية ذات الصلة.</p><p class="sm mute">الميزة غير متاحة بعد، ونعمل عليها حالياً. المساعد لا يقدّم استشارة قانونية ولا يغني عن المحامي.</p><button class="btn acc" data-close>حسناً</button>`);
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");
     case "delacc": return modal(`<h2>حذف الحساب نهائياً<button class="x" data-close aria-label="إغلاق">×</button></h2>

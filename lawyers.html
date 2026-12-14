@@ -4,14 +4,14 @@
 <meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dxvwfwhoevcasbkeidlk.supabase.co; media-src 'self' blob: https://dxvwfwhoevcasbkeidlk.supabase.co; connect-src 'self' https://dxvwfwhoevcasbkeidlk.supabase.co wss://dxvwfwhoevcasbkeidlk.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تطبيق قضيتي: دليل المحامين</title>
-<meta name="description" content="دوّر على محامي موثّق بالعراق حسب المحافظة والاختصاص، وابحث بكل القوانين العراقية النافذة وقرارات مجلس قيادة الثورة والمحكمة الاتحادية.">
+<meta name="description" content="ابحث عن محامٍ موثّق في العراق حسب المحافظة والاختصاص، واطّلع على نصوص القوانين العراقية النافذة وقرارات مجلس قيادة الثورة والمحكمة الاتحادية العليا.">
 <meta name="claude:search" content="دليل عام لمحامين موثّقين في العراق ضمن تطبيق قضيتي. يبحث الزائر حسب المحافظة والاختصاص والاسم، ويفتح بطاقة المحامي ويتصل به أو يراسله بالواتساب مباشرة. تصميم ورقي هادئ بلون حبر داكن ولمسة خمرية، يشبه دليل الهاتف المهني ونقابات المحامين.">
 <meta name="theme-color" content="#1b2a41">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_IQ">
 <meta property="og:site_name" content="قضيتي">
-<meta property="og:title" content="دليل المحامين: محامي موثّق وقريب منك">
-<meta property="og:description" content="دوّر على محامي موثّق بالعراق حسب المحافظة والاختصاص، واتصل بيه مباشرة أو راسله واتساب. مجاني.">
+<meta property="og:title" content="دليل المحامين: محامٍ موثّق في محافظتك">
+<meta property="og:description" content="ابحث عن محامٍ موثّق في العراق حسب المحافظة والاختصاص، وتواصل معه مباشرة بالاتصال أو بالواتساب أو بالمراسلة. الخدمة مجانية.">
 <meta property="og:url" content="https://qadiyati.github.io/lawyers.html">
 <meta property="og:image" content="https://qadiyati.github.io/og-lawyers.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -74,22 +74,22 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="bar"><div class="logo">قضيتي <span style="font-weight:400;opacity:.7;font-size:16px">· دليل المحامين</span></div><div style="display:flex;gap:14px;align-items:center"><button class="mychats hidden" id="myChatsBtn">💬 محادثاتي <b id="myUnread" class="hidden"></b></button><a href="index.html">إنت محامي؟ ادخل لحسابك</a></div></div>
-    <div class="modes"><button class="mode on" data-mode="lawyers">المحامين</button><button class="mode" data-mode="laws">القوانين والقرارات</button></div>
+    <div class="bar"><div class="logo">قضيتي <span style="font-weight:400;opacity:.7;font-size:16px">· دليل المحامين</span></div><div style="display:flex;gap:14px;align-items:center"><button class="mychats hidden" id="myChatsBtn">💬 محادثاتي <b id="myUnread" class="hidden"></b></button><a href="index.html">أنت محامٍ؟ ادخل إلى حسابك</a></div></div>
+    <div class="modes"><button class="mode on" data-mode="lawyers">المحامون</button><button class="mode" data-mode="laws">القوانين والقرارات</button></div>
     <div id="lyTop">
-    <h1>محتاج محامي؟ لكه محامي موثّق قريب منك</h1>
-    <p>تأكدنا من عضوية كل محامي بالدليل بنقابة المحامين. اختار محافظتك ونوع قضيتك، وتواصل ويه المحامي مباشرة.</p>
+    <h1>تحتاج محامياً؟ ابحث عن محامٍ موثّق في محافظتك</h1>
+    <p>تحقّقنا من رقم هوية النقابة لكل محامٍ في الدليل. اختر محافظتك ونوع قضيتك، وتواصل مع المحامي مباشرة.</p>
     <div class="search">
       <label class="gov">المحافظة<select id="gov"><option value="">كل المحافظات</option></select></label>
       <label>نوع القضية<select id="spec"><option value="">كل الاختصاصات</option></select></label>
-      <label class="q">اسم المحامي أو المنطقة<input id="q" placeholder="مثال: الكرادة، أو اسم محامي"></label>
+      <label class="q">اسم المحامي أو المنطقة<input id="q" placeholder="مثال: الكرادة، أو اسم المحامي"></label>
     </div>
     <div class="chips" id="chips"></div>
     </div>
     <div id="lwTop" class="hidden">
       <h1>اعرف حقك بالقانون</h1>
-      <p>كل القوانين العراقية النافذة، وقرارات مجلس قيادة الثورة السارية، وقرارات المحكمة الاتحادية العليا. اكتب مشكلتك بكلمتين وشوف شنو يكول القانون.</p>
-      <div class="search lsearch"><label class="q">ابحث بالقانون<input id="lq" type="search" placeholder="مثال: نفقة الزوجة، الحضانة، إيجار المحل"></label></div>
+      <p>القوانين العراقية النافذة، وقرارات مجلس قيادة الثورة السارية، وقرارات المحكمة الاتحادية العليا. اكتب موضوعك بكلمتين واطّلع على ما ينص عليه القانون.</p>
+      <div class="search lsearch"><label class="q">ابحث في القوانين<input id="lq" type="search" placeholder="مثال: نفقة الزوجة، الحضانة، إيجار المحل"></label></div>
       <div class="chips" id="lchips"></div>
     </div>
   </div>
@@ -130,10 +130,10 @@ main{padding:22px 0 50px}
 <main class="wrap hidden" id="lwMain">
   <div class="meta"><span id="lcount"></span><span class="sm">النصوص من قاعدة التشريعات العراقية الرسمية</span></div>
   <div id="lres"></div>
-  <p class="note" style="margin-top:14px">النصوص للاطلاع فقط ومو استشارة قانونية. القانون يتعدل، وكل قضية إلها ظروفها، فراجع محامي قبل ما تتصرف.</p>
+  <p class="note" style="margin-top:14px">النصوص للاطّلاع فقط، ولا تُعدّ استشارة قانونية. القوانين قد تُعدَّل، ولكل قضية ظروفها، لذا راجع محامياً قبل أن تتخذ أي إجراء.</p>
 </main>
 <main class="wrap" id="lyMain">
-  <div class="meta"><span id="count">جارِ التحميل…</span><span class="sm">الترتيب يتغير كل يوم حتى يكون عادل بين المحامين</span></div>
+  <div class="meta"><span id="count">جارِ التحميل…</span><span class="sm">يتغيّر ترتيب المحامين يومياً إنصافاً للجميع</span></div>
   <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </main>
 
@@ -149,11 +149,11 @@ footer p{margin:0 0 8px;max-width:760px}
 </style>
 <div id="modal" class="modal hidden"><div class="box" id="mbox"></div></div>
 <footer><div class="wrap">
-  <p><b style="color:var(--ink)">تنبيه:</b> «قضيتي» دليل يساعدك توصل للمحامي، وما يقدم استشارات قانونية، وما ياخذ أي عمولة. الاتفاق على الأتعاب والعمل يكون مباشرة بينك وبين المحامي.</p>
+  <p><b style="color:var(--ink)">تنبيه:</b> «قضيتي» دليل يساعدك على الوصول إلى المحامي، وليس وسيطاً بينك وبينه. لا يقدّم استشارات قانونية، ولا يتقاضى أي عمولة، ويكون الاتفاق على الأتعاب والعمل مباشرة بينك وبين المحامي.</p>
   <p><a href="law/" style="color:var(--acc)">تصفح القوانين العراقية وقرارات مجلس قيادة الثورة بنصها الكامل</a></p>
-  <p>فريق «قضيتي» يتأكد من رقم هوية النقابة لكل محامي يظهر هنا.</p>
+  <p>يتحقّق فريق «قضيتي» من رقم هوية النقابة لكل محامٍ يظهر في الدليل.</p>
   <p>«قضيتي» غير تابع لنقابة المحامين. <a href="privacy.html" style="color:var(--acc)">سياسة الخصوصية</a></p>
-  <p>إنت محامي وتريد تظهر بالدليل؟ <a href="join.html" style="color:var(--acc)">تعرّف على تطبيق قضيتي للمحامين</a>، وفعّل «اظهرني بالدليل» من حسابك.</p>
+  <p>أنت محامٍ وتريد الظهور في الدليل؟ <a href="join.html" style="color:var(--acc)">تعرّف على تطبيق قضيتي للمحامين</a>، ثم فعّل خيار «اظهرني بالدليل» من حسابك.</p>
 </div></footer>
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
@@ -177,15 +177,17 @@ const TURNSTILE_SITE_KEY = "0x4AAAAAAGry4plCXLl1V5ij";
 function captcha(){
   if(!TURNSTILE_SITE_KEY) return Promise.resolve(undefined);
   return new Promise((res,rej)=>{
+    setTimeout(()=>rej(new Error("لم يكتمل التحقق. حاول مرة أخرى، أو تواصل مع المحامي بالاتصال أو عبر الواتساب.")),45000);
     const go=()=>{ let el=document.getElementById("cf-ts");
       if(!el){ el=document.createElement("div"); el.id="cf-ts"; el.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999"; document.body.appendChild(el); }
       if(window.__tsId!==undefined){ try{ turnstile.remove(window.__tsId); }catch(e){} }
       window.__tsId=turnstile.render(el,{sitekey:TURNSTILE_SITE_KEY,appearance:"interaction-only",language:"ar",
-        callback:t=>res(t),"error-callback":()=>rej(new Error("فشل التحقق، حاول مرة ثانية")),"timeout-callback":()=>rej(new Error("انتهى وقت التحقق، حاول مرة ثانية"))}); };
-    if(window.turnstile) go(); else { const s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async=true; s.onload=go; s.onerror=()=>rej(new Error("ما انفتح التحقق، تأكد من النت")); document.head.appendChild(s); }
+        callback:t=>res(t),"error-callback":()=>rej(new Error("تعذّر التحقق، حاول مرة أخرى.")),"timeout-callback":()=>rej(new Error("انتهت مهلة التحقق، حاول مرة أخرى."))}); };
+    if(window.turnstile) go(); else { const s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async=true; s.onload=go; s.onerror=()=>rej(new Error("تعذّر تحميل التحقق. تأكد من الاتصال بالإنترنت.")); document.head.appendChild(s); }
   });
 }
 let L = [], spec = "";
+const nLaw = n => { const m=n%100; return n===1?"محامٍ واحد":n===2?"محاميان":(m>=3&&m<=10)?n+" محامين":(m<=2)?n+" محامٍ":n+" محامياً"; };
 const log = (id,k) => { try{ sb && sb.rpc("log_contact",{p_lawyer:id,p_kind:k}).then(()=>{},()=>{}); }catch(e){} };
 // إحصائيات عامة مجمّعة: نرسل نوع الحدث والمحافظة/الاختصاص المختار فقط، بلا أي معرّف للزائر
 const statSeen = new Set();
@@ -201,7 +203,7 @@ chips();
 
 function card(l){
   return `<article class="lcard" tabindex="0" data-id="${esc(l.id)}">
-    <div class="who">${av(l)}<div><h3>${esc(l.name)}</h3><div class="sub">${esc(l.governorate||"")}${l.area?" · "+esc(l.area):""}</div><span class="ver">✓ محامي موثّق</span></div></div>
+    <div class="who">${av(l)}<div><h3>${esc(l.name)}</h3><div class="sub">${esc(l.governorate||"")}${l.area?" · "+esc(l.area):""}</div><span class="ver">✓ محامٍ موثّق</span></div></div>
     ${(l.specialties||[]).length?`<div class="tags">${l.specialties.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`:""}
     ${l.bio?`<p class="bio">${esc(l.bio)}</p>`:""}
     <div class="acts"><a class="btn call" href="tel:+${intl(l.phone)}" data-log="call" data-lid="${esc(l.id)}"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>اتصال</a>
@@ -209,20 +211,20 @@ function card(l){
     <button class="btn msg" data-chat="${esc(l.id)}">مراسلة</button></div>
   </article>`;
 }
-const waLink = l => "https://wa.me/"+intl(l.phone)+"?text="+encodeURIComponent("السلام عليكم أستاذ "+(l.name||"")+"، لكيتك بدليل المحامين على تطبيق قضيتي، وأحتاج أستشيرك بخصوص قضية.");
+const waLink = l => "https://wa.me/"+intl(l.phone)+"?text="+encodeURIComponent("السلام عليكم، وجدتكم عبر دليل المحامين في تطبيق قضيتي، وأودّ استشارتكم بخصوص قضية.");
 
 function render(){
   const g=$("#gov").value, q=$("#q").value.trim().toLowerCase();
   const list=L.filter(l=>(!g||l.governorate===g)&&(!spec||(l.specialties||[]).includes(spec))&&(!q||[l.name,l.area,l.office,l.office_name,l.bio].some(v=>String(v||"").toLowerCase().includes(q))));
-  $("#count").textContent = list.length ? `${list.length} محامي${g?" ب"+g:""}${spec?" · "+spec:""}` : "ما لكينا نتائج";
-  $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><b>${L.length?"ما لكينا محامي بهالبحث":"الدليل بعده بالبداية"}</b>${L.length?"جرّب محافظة ثانية أو «كل الاختصاصات»":"المحامين ينضافون بعد ما نتأكد من عضويتهم بالنقابة. ارجع قريباً."}</div>`;
+  $("#count").textContent = list.length ? `${nLaw(list.length)}${g?" في "+g:""}${spec?" · "+spec:""}` : "لا توجد نتائج";
+  $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><b>${L.length?"لم نجد محامياً يطابق بحثك":"الدليل في بدايته"}</b>${L.length?"جرّب محافظة أخرى أو اختر «كل الاختصاصات».":"نضيف المحامين بعد التحقق من رقم هوية النقابة. عُد إلينا قريباً."}</div>`;
 }
 function openLawyer(id){
   const l=L.find(x=>x.id===id); if(!l) return;
   log(id,"view");
   if(location.hash!=="#l-"+id) history.replaceState(null,"","#l-"+id);
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
-    <div class="who" style="grid-template-columns:76px 1fr">${av(l,1)}<div><h3 style="font-size:22px">${esc(l.name)}</h3><span class="ver">✓ محامي موثّق برقم النقابة</span></div></div>
+    <div class="who" style="grid-template-columns:76px 1fr">${av(l,1)}<div><h3 style="font-size:22px">${esc(l.name)}</h3><span class="ver">✓ محامٍ موثّق برقم هوية النقابة</span></div></div>
     ${(l.specialties||[]).length?`<div class="tags">${l.specialties.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`:""}
     ${l.bio?`<p style="margin:0;white-space:pre-wrap">${esc(l.bio)}</p>`:""}
     <dl class="dl"><dt>المحافظة</dt><dd>${esc(l.governorate||"—")}${l.area?" · "+esc(l.area):""}</dd>
@@ -231,7 +233,7 @@ function openLawyer(id){
       <dt>الهاتف</dt><dd dir="ltr" style="text-align:right">${esc(local0(l.phone))}</dd></dl>
     <div class="acts"><a class="btn call" href="tel:+${intl(l.phone)}" data-log="call" data-lid="${esc(l.id)}">اتصال</a><a class="btn wa" href="${esc(waLink(l))}" target="_blank" rel="noopener" data-log="whatsapp" data-lid="${esc(l.id)}">واتساب</a><button class="btn msg" data-chat="${esc(l.id)}">مراسلة المحامي</button></div>
     ${l.office_id?`<button class="btn" data-chatoff="${esc(l.office_id)}" data-oname="${esc(l.office_name)}" style="width:100%">${l.office_logo?`<img class="ologo" src="${esc(l.office_logo)}" alt="">`:`<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>`}مراسلة ${esc(l.office_name)}</button>`:""}
-    <p class="note">لما تتصل، عرّف عن نفسك واشرح مشكلتك باختصار. الاتفاق على الأتعاب يكون بينك وبين المحامي مباشرة.</p>`;
+    <p class="note">عند التواصل، عرّف بنفسك واشرح مشكلتك باختصار. يكون الاتفاق على الأتعاب بينك وبين المحامي مباشرة.</p>`;
   $("#modal").classList.remove("hidden");
 }
 /* ===== المراسلة ===== */
@@ -242,10 +244,10 @@ async function session(){ const {data}=await sb.auth.getSession(); me=data.sessi
 function chatStart(target){
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
   <h3 style="margin:0;font-size:20px">مراسلة ${esc(target.title)}</h3>
-  <p class="note">تراسل المحامي من هنا مباشرة، وما تحتاج تسوي حساب.</p>
+  <p class="note">راسل المحامي من هنا مباشرة، دون الحاجة إلى إنشاء حساب.</p>
   <form id="cs" style="display:grid;gap:10px">
-    <label class="fld">اسم يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثلاً: أبو علي، أو اتركه فارغ" value="${esc(ls.get("qd_vname")||"")}"></label>
-    <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مراسلتك سرّية: ما نطلب رقمك ولا نعرض هويتك للمحامي. يشوف بس الاسم اللي تكتبه هنا.</p>
+    <label class="fld">الاسم الذي يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثال: أبو علي، أو اتركه فارغاً" value="${esc(ls.get("qd_vname")||"")}"></label>
+    <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>لا نطلب رقم هاتفك، ولا يظهر للمحامي سوى الاسم الذي تكتبه هنا.</p>
     <button class="btn call">ابدأ المراسلة</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
   $("#modal").classList.remove("hidden");
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; b.textContent="لحظة…";
@@ -254,7 +256,7 @@ function chatStart(target){
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
       const {data,error}=await sb.rpc("start_chat",{p_lawyer:target.lawyer||null,p_office:target.office||null,p_name:n,p_phone:p}); if(error) throw error;
       openChat(data,target.title); refreshMine();
-    }catch(err){ b.disabled=false; b.textContent="ابدأ المراسلة"; const m=String(err.message||err); $("#c_err").textContent=/self_chat/.test(m)?"هذا حسابك إنت 🙂 حتى تجرب المراسلة، افتح الدليل من موبايل أو متصفح ثاني مو مسجّل بحسابك.":/anonymous/i.test(m)?"المراسلة بعدها ما تفعّلت من إدارة قضيتي. تكدر تتصل أو تراسل بالواتساب.":"صار خطأ: "+m; $("#c_err").classList.remove("hidden"); } };
+    }catch(err){ b.disabled=false; b.textContent="ابدأ المراسلة"; const m=String(err.message||err); $("#c_err").textContent=/self_chat/.test(m)?"هذا حسابك أنت. لتجربة المراسلة، افتح الدليل من هاتف آخر أو من متصفح لم تسجّل الدخول فيه.":/anonymous/i.test(m)?"المراسلة غير مفعّلة حالياً. يمكنك الاتصال بالمحامي أو مراسلته عبر الواتساب.":"تعذّر بدء المراسلة. "+(/[ء-ي]/.test(m)?m:"تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(m); $("#c_err").classList.remove("hidden"); } };
 }
 async function openChat(id,title){
   curConv=id;
@@ -268,13 +270,13 @@ async function openChat(id,title){
   chan=sb.channel("c-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(curConv!==id) return; addMsg(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:true,sender:me.id}).select().single();
-    if(error){ $("#mt").value=t; alertNote("ما انرسلت: "+error.message); } else addMsg(m); };
+    if(error){ $("#mt").value=t; alertNote("لم تُرسَل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(error.message); } else addMsg(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#sf").requestSubmit(); } });
   QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:true,senderId:()=>me.id,onSent:addMsg,onErr:alertNote});
 }
 const seen=new Set();
 function bubble(m){ return `<div class="bub ${m.from_client?"me":"them"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`; }
-function renderMsgs(arr){ seen.clear(); arr.forEach(m=>seen.add(m.id)); $("#msgs").innerHTML=arr.length?arr.map(bubble).join(""):`<div class="note">اكتب سؤالك باختصار أو سجّل رسالة صوتية، والمحامي يرد عليك هنا. ارجع لهالصفحة من «محادثاتي» فوك.</div>`; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
+function renderMsgs(arr){ seen.clear(); arr.forEach(m=>seen.add(m.id)); $("#msgs").innerHTML=arr.length?arr.map(bubble).join(""):`<div class="note">اكتب سؤالك باختصار أو سجّل رسالة صوتية، وسيظهر ردّ المحامي هنا عند وصوله. يمكنك العودة إلى المحادثة لاحقاً من زر «محادثاتي» أعلى الصفحة.</div>`; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
 function addMsg(m){ if(seen.has(m.id)||!$("#msgs")) return; seen.add(m.id); if($("#msgs .note")) $("#msgs").innerHTML=""; $("#msgs").insertAdjacentHTML("beforeend",bubble(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
 function alertNote(t){ $("#msgs")?.insertAdjacentHTML("beforeend",`<div class="note" style="color:var(--acc)">${esc(t)}</div>`); }
 async function refreshMine(){
@@ -286,7 +288,7 @@ async function refreshMine(){
 async function showMine(){
   const list=await refreshMine()||[];
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button><h3 style="margin:0;font-size:20px">محادثاتي</h3>
-  <div class="clist2">${list.map(c=>`<button class="citem" data-open="${esc(c.id)}" data-title="${esc(c.title)}"><b>${esc(c.title)}</b>${+c.unread?`<b class="n">${c.unread}</b>`:`<span class="sm" style="font-size:12px;color:var(--mute)">${fT(c.last_at)}</span>`}<span class="t" style="grid-column:1/-1">${esc(c.last_text||"")}</span></button>`).join("")||'<div class="note">ما عندك محادثات</div>'}</div>`;
+  <div class="clist2">${list.map(c=>`<button class="citem" data-open="${esc(c.id)}" data-title="${esc(c.title)}"><b>${esc(c.title)}</b>${+c.unread?`<b class="n">${c.unread}</b>`:`<span class="sm" style="font-size:12px;color:var(--mute)">${fT(c.last_at)}</span>`}<span class="t" style="grid-column:1/-1">${esc(c.last_text||"")}</span></button>`).join("")||'<div class="note">لا توجد محادثات بعد.</div>'}</div>`;
   $("#modal").classList.remove("hidden");
 }
 const closeM=()=>{ curConv=null; if(chan){ sb.removeChannel(chan); chan=null; } refreshMine(); $("#modal").classList.add("hidden"); if(location.hash.startsWith("#l-")) history.replaceState(null,"",location.pathname); };
@@ -311,14 +313,14 @@ function hi(text,q){ const b=esc(text); const ws=arN(q).split(/\s+/).filter(w=>w
 function specFor(t){ t=arN(t); const R=[[/احوال|جعفري|قاصرين|نفقه|حضان|طلاق|زواج|ميراث|وصيه/,"أحوال شخصية"],[/مرور|سياره|سياق/,"مرور"],[/عقوبات|جزائي|مخدرات|ارهاب|احداث|اسلحه|اتجار|غسل|جريم/,"جنائي"],[/ايجار|عقار|تسجيل العقاري|استملاك|اراضي/,"عقارات"],[/العمل|تقاعد|ضمان|عمال/,"عمل"],[/تجار|شركات|مصارف|استثمار|علامات|كمارك|ضريب/,"تجاري"],[/انضباط|خدمه|موظف|ملاك|رواتب|اداري/,"إداري"],[/مدني|مرافعات|اثبات|تنفيذ|تضمين/,"مدني"]]; for(const [re,s] of R) if(re.test(t)) return s; return ""; }
 function lcard(a,q){ const long=(a.body||"").length>420; const sp=specFor(a.law_title+" "+(a.heading||"")+" "+(a.body||"").slice(0,200));
   return `<div class="art"><div class="lt">${esc(a.law_title||"")}</div><h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}<div class="bd ${long?"clip":""}">${hi(a.body,q)}</div>
-  <div class="ax">${long?`<button class="btn" data-lmore>اقرأ النص كامل</button>`:""}<button class="btn call" data-needlawyer="${esc(sp)}">تحتاج محامي بهالموضوع؟</button></div></div>`; }
+  <div class="ax">${long?`<button class="btn" data-lmore>اقرأ النص كاملاً</button>`:""}<button class="btn call" data-needlawyer="${esc(sp)}">تحتاج محامياً في هذا الموضوع؟</button></div></div>`; }
 async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
-  if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختار من الأمثلة فوك"; $("#lres").innerHTML=""; return; }
+  if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; $("#lres").innerHTML=""; return; }
   $("#lcount").textContent="جارِ البحث…";
   const {data,error}=await sb.rpc("law_search",{q,max_results:20,only_kind:lkind});
   if(my!==lseq) return;
-  if(error){ $("#lcount").textContent="تعذّر البحث، جرّب مرة ثانية"; return; }
-  $("#lcount").textContent=data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"ما لكينا نتائج، جرّب كلمة ثانية";
+  if(error){ $("#lcount").textContent="تعذّر البحث، حاول مرة أخرى."; return; }
+  $("#lcount").textContent=data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.";
   $("#lres").innerHTML=data.map(a=>lcard(a,q)).join("");
   clearTimeout(lsT); lsT=setTimeout(()=>{ if($("#lq").value.trim()===q) stat("law_search",specFor(q)||"أخرى"); },2500); }
 let lsT=null;
@@ -339,9 +341,9 @@ try{ const g=localStorage.getItem("qd_gov"); if(g) $("#gov").value=g; }catch(e){
 $("#gov").addEventListener("change",()=>{ try{ localStorage.setItem("qd_gov",$("#gov").value); }catch(e){} });
 
 (async()=>{
-  if(!sb){ $("#count").textContent="تعذر التحميل، تأكد من الإنترنت"; $("#grid").innerHTML=""; return; }
+  if(!sb){ $("#count").textContent="تعذّر التحميل. تأكد من الاتصال بالإنترنت."; $("#grid").innerHTML=""; return; }
   const {data,error}=await sb.rpc("public_lawyers");
-  if(error){ $("#count").textContent=""; $("#grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><b>الدليل بعده ما تفعّل</b>${esc(error.message)}</div>`; return; }
+  if(error){ $("#count").textContent=""; $("#grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><b>تعذّر تحميل الدليل</b>تأكد من الاتصال بالإنترنت، ثم أعد فتح الصفحة.</div>`; console.warn(error.message); return; }
   L=data||[]; render(); refreshMine();
   try{ if(!sessionStorage.getItem("qd_v")){ sessionStorage.setItem("qd_v","1"); stat("visit",(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?"app":"web"); if($("#gov").value) logFilter(); } }catch(e){}
   const h=location.hash.match(/^#l-([0-9a-f-]{36})$/); if(h) openLawyer(h[1]);
@@ -367,10 +369,10 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .inst .go{border:0;border-radius:14px;background:#c9a26a;color:#1b2a41;font-weight:700;padding:8px 14px;min-height:42px;cursor:pointer;flex:none}
 .inst .no{border:0;background:transparent;color:#f6f4ef;opacity:.7;font-size:22px;width:36px;height:36px;cursor:pointer;flex:none}
 </style>
-<div class="inst hidden" id="inst" role="dialog" aria-label="ضيف تطبيق قضيتي">
+<div class="inst hidden" id="inst" role="dialog" aria-label="أضف تطبيق قضيتي">
   <img src="dir-icon-192.png" alt="">
-  <div class="tx"><b>ضيف «تطبيق قضيتي» لشاشتك</b><span id="instTx">حتى تلكه المحامين والقوانين بضغطة وحدة.</span></div>
-  <button class="go hidden" id="instGo">ضيفه</button>
+  <div class="tx"><b>أضِف «تطبيق قضيتي» إلى الشاشة الرئيسية</b><span id="instTx">لتصل إلى المحامين والقوانين بضغطة واحدة.</span></div>
+  <button class="go hidden" id="instGo">أضِفه</button>
   <button class="no" id="instNo" aria-label="إغلاق">×</button>
 </div>
 <script>
@@ -386,7 +388,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowe
 go.onclick=async()=>{ if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(e){} ev=null; hide(); };
 addEventListener("appinstalled",()=>{ box.classList.add("hidden"); try{ window.__qdStat && window.__qdStat("install"); }catch(e){} });
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة تحت، واختار «إضافة إلى الشاشة الرئيسية»."; setTimeout(()=>box.classList.remove("hidden"),3500); }
+if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة في الأسفل، ثم اختر «إضافة إلى الشاشة الرئيسية»."; setTimeout(()=>box.classList.remove("hidden"),3500); }
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>

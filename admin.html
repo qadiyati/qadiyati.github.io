@@ -426,7 +426,7 @@ document.addEventListener("click",async e=>{
   if(d.refresh!==undefined){ await load(); return toast("تم التحديث"); }
   if(d.open) return openDetail(d.open);
   if(d.back!==undefined) return closeDetail();
-  if(d.ver){ const {error}=await sb.rpc("admin_verify",{p_user:d.ver,p_verified:d.to==="1"}); if(error) return toast(ERR(error)); toast(d.to==="1"?"تم التوثيق ✓":"انلغى التوثيق"); await load(); if(detailId) openDetail(detailId); return; }
+  if(d.ver){ const {data:vr,error}=await sb.rpc("admin_verify",{p_user:d.ver,p_verified:d.to==="1"}); if(error) return toast(ERR(error)); toast(d.to==="1"?(vr==="ok_founder"?"تم التوثيق ✓ وانضاف لأول 50 محامي: سنة مجانية من اليوم":"تم التوثيق ✓"):"انلغى التوثيق"); await load(); if(detailId) openDetail(detailId); return; }
   if(d.rm){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_remove",{p_user:d.rm}); if(error) return toast(ERR(error)); toast("انحذف"); load(); }
 });
 document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(!$("#modal").classList.contains("hidden")) $("#modal").classList.add("hidden"); else if(detailId) closeDetail(); });

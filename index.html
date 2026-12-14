@@ -1139,12 +1139,12 @@ async function gFolder(tok,make){
 }
 async function driveBackup(){
   const tok=gTok(); if(!tok) return gAuth("bak");
-  toast("جارِ تجهيز النسخة ورفعها لـ Google Drive مالتك…");
+  toast("جارِ تجهيز النسخة ورفعها لحسابك في Google Drive…");
   try{ const z=await bakZip(); if(!z) return; const folder=await gFolder(tok,true);
     const ses=await gFetch(`${GAPI}/upload/drive/v3/files?uploadType=resumable&fields=id`,{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":"application/zip","X-Upload-Content-Length":String(z.file.size)},body:JSON.stringify({name:z.file.name,parents:[folder],mimeType:"application/zip"})},tok);
     const loc=ses.headers.get("Location"); if(!loc) throw new Error("Google Drive ما رجّع رابط الرفع");
     await gFetch(loc,{method:"PUT",headers:{"Content-Type":"application/zip"},body:z.file},tok);
-    bakDone(z.n,"drive"); toast("انحفظت نسخة بيها "+nD(z.n)+" بـ Google Drive مالتك، بمجلد «"+GFOLDER+"» ✓");
+    bakDone(z.n,"drive"); toast("انحفظت نسخة بيها "+nD(z.n)+" بحسابك في Google Drive، بمجلد «"+GFOLDER+"» ✓");
   }catch(e){ toast("ما انحفظت النسخة: "+(e.message||e)); }
 }
 async function driveRestore(){

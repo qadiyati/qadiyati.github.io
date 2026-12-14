@@ -19,6 +19,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قضيتي">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1467,6 +1468,35 @@ function newPassForm(){ modal(`<h2>كلمة مرور جديدة<button class="x"
   <button class="btn acc">حفظ كلمة المرور</button></form>`);
   $("#npf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; const {error}=await sb.auth.updateUser({password:$("#np1").value}); b.disabled=false; if(error) return toast("ما انحفظت: "+error.message); closeM(); toast("تغيّرت كلمة المرور ✓"); }; }
 boot().catch(e=>{ console.error(e); showAuth(); });
+}
+</script>
+<style>
+.inst{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 10px auto 10px;z-index:45;max-width:520px;margin:0 auto;background:#1b2a41;color:#f6f4ef;border-radius:20px;padding:12px 12px 12px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0006}
+.inst img{width:44px;height:44px;border-radius:12px;flex:none}
+.inst .tx{flex:1;font-size:14px;line-height:1.5}.inst .tx b{display:block;font-size:15px}
+.inst .go{border:0;border-radius:14px;background:#c9a26a;color:#1b2a41;font-weight:700;padding:8px 14px;min-height:42px;cursor:pointer;flex:none;font:inherit;font-weight:700}
+.inst .no{border:0;background:transparent;color:#f6f4ef;opacity:.7;font-size:22px;width:36px;height:36px;cursor:pointer;flex:none}
+</style>
+<div class="inst hidden" id="inst" role="dialog" aria-label="ضيف قضيتي لشاشتك">
+  <img src="icon-192.png" alt="">
+  <div class="tx"><b>ضيف «قضيتي» لشاشتك</b><span id="instTx">حتى توصل لقضاياك وجلساتك بضغطة وحدة.</span></div>
+  <button class="go hidden" id="instGo">ضيفه</button>
+  <button class="no" id="instNo" aria-label="إغلاق">×</button>
+</div>
+<script>
+{
+const box=document.getElementById("inst"), go=document.getElementById("instGo");
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||document.referrer.startsWith("android-app://");
+const KEY="qd_inst_hide_app"; let hid=0; try{ hid=+localStorage.getItem(KEY)||0; }catch(e){}
+const allowed=!standalone && Date.now()-hid>14*864e5 && matchMedia("(max-width: 820px)").matches;
+const hide=()=>{ box.classList.add("hidden"); try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} };
+document.getElementById("instNo").onclick=hide;
+let ev=null;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowed) return; go.classList.remove("hidden"); setTimeout(()=>box.classList.remove("hidden"),3500); });
+go.onclick=async()=>{ if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(e){} ev=null; hide(); };
+addEventListener("appinstalled",()=>box.classList.add("hidden"));
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة تحت، واختار «إضافة إلى الشاشة الرئيسية»."; setTimeout(()=>box.classList.remove("hidden"),3500); }
 }
 </script>
 </body>

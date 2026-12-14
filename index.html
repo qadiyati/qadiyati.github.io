@@ -122,7 +122,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .art .bd{white-space:pre-wrap;line-height:1.9}.art .bd.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
 .art mark{background:#f1e2bf;color:inherit;border-radius:3px;padding:0 2px}.art .ax{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .lawlist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.lawlist button{text-align:start;background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
-.lawlist b{display:block;font-size:15px;line-height:1.5}.lawlist span{font-size:12px;color:var(--mute)}
+.lawlist b{display:block;font-size:15px;line-height:1.5}.rg{font-style:normal;color:var(--acc);font-weight:600}.lawlist span{font-size:12px;color:var(--mute)}
 .head h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.15}
 .card{background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:14px;padding:16px}
 @media(max-width:860px){
@@ -1252,11 +1252,11 @@ function artCard(a,q){ const long=(a.body||"").length>420; const ref=`${a.articl
   <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}<button class="btn ghost sm" data-copytxt="${esc(ref+":\n"+(a.body||""))}">نسخ المادة</button>${!LW.law?`<button class="btn ghost sm" data-lawopen="${a.law_id}">افتح القانون</button>`:""}</div></div>`; }
 async function lawsLoad(){ if(LW.cnt||!LIVE||!navigator.onLine) return; try{ const [a,b,c]=await Promise.all(["law","decision","regulation"].map(k=>sb.from("laws").select("id",{count:"exact",head:true}).eq("kind",k))); if(!a.error) LW.cnt={law:a.count||0,decision:b.count||0,regulation:(c&&c.count)||0}; }catch(e){} }
 async function listMore(reset){ const k=LW.kind, L=LW.lists[k]; if(reset){ L.items=[]; L.off=0; } const q=L.q, n=parseInt(String(q).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10);
-  let r=sb.from("laws").select("id,title,law_year,category,articles_count,source_url").eq("kind",k);
+  let r=sb.from("laws").select("id,title,law_year,category,articles_count,source_url,region").eq("kind",k);
   if(q){ const c=q.replace(/[%_,()]/g," ").trim(); r=n>1800&&n<2100&&/^[\d٠-٩]+$/.test(q)?r.eq("law_year",n):r.ilike("title","%"+c.replace(/\s+/g,"%")+"%"); }
-  r=k==="law"?r.order("featured",{ascending:false}).order("articles_count",{ascending:false}).order("id"):r.order("law_year",{ascending:false}).order("id",{ascending:false});
+  r=r.order("region",{ascending:true,nullsFirst:true}); r=k==="law"?r.order("featured",{ascending:false}).order("articles_count",{ascending:false}).order("id"):r.order("law_year",{ascending:false}).order("id",{ascending:false});
   let {data,error}=navigator.onLine?await r.range(L.off,L.off+49):{data:null,error:{message:"offline"}}; if(q!==L.q||k!==LW.kind) return;
-  if(error){ if(!OFF.net(error)){ toast("تعذّر التحميل"); return; } try{ const nq=LOFF.norm(q); let all=(await LOFF.all("laws")).filter(l=>l.kind===k&&(!q||LOFF.norm(l.title).includes(nq)||String(l.law_year)===String(n))); all.sort((a,b)=>k==="law"?(b.featured-a.featured)||(b.articles_count-a.articles_count):(b.law_year||0)-(a.law_year||0)); data=all.slice(L.off,L.off+50); }catch(e){ data=[]; } L.offline=true; }
+  if(error){ if(!OFF.net(error)){ toast("تعذّر التحميل"); return; } try{ const nq=LOFF.norm(q); let all=(await LOFF.all("laws")).filter(l=>l.kind===k&&(!q||LOFF.norm(l.title).includes(nq)||String(l.law_year)===String(n))); all.sort((a,b)=>(!!a.region-!!b.region)||(k==="law"?(b.featured-a.featured)||(b.articles_count-a.articles_count):(b.law_year||0)-(a.law_year||0))); data=all.slice(L.off,L.off+50); }catch(e){ data=[]; } L.offline=true; }
   L.items=L.items.concat(data||[]); L.off+=50; L.more=(data||[]).length===50; L.loaded=true; lawsRender(); }
 async function viewLaws(){
   $("#view").innerHTML=`<div class="head"><h1>القوانين العراقية</h1><span class="mute sm" id="lawCount"></span></div>
@@ -1286,7 +1286,7 @@ async function lawsRender(){
     return;
   }
   if(!LW.law){ const L=LW.lists[LW.kind], dec=LW.kind==="decision", reg=LW.kind==="regulation"; const hadF=document.activeElement&&document.activeElement.id==="lawT";
-    box.innerHTML=`<input id="lawT" type="search" placeholder="${dec?"فلتر بعنوان القرار أو سنته…":reg?"فلتر باسم النظام أو التعليمات أو سنتها…":"فلتر باسم القانون أو سنته…"}" value="${esc(L.q)}" style="width:100%;margin-bottom:10px">`+(L.items.length?`<div class="lawlist">${L.items.map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${dec?esc(l.category||""):(l.articles_count||"")+" مادة"}${l.law_year?" · "+l.law_year:""}</span></button>`).join("")}</div>`+(L.more?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-decmore>${dec?"عرض قرارات أكثر":reg?"عرض أنظمة وتعليمات أكثر":"عرض قوانين أكثر"}</button></div>`:""):`<div class="empty">${L.loaded?(dec?"ما لكينا قرار بهالعنوان":reg?"ما لكينا نظام أو تعليمات بهالاسم":"ما لكينا قانون بهالاسم"):"جارِ التحميل…"}</div>`);
+    box.innerHTML=`<input id="lawT" type="search" placeholder="${dec?"فلتر بعنوان القرار أو سنته…":reg?"فلتر باسم النظام أو التعليمات أو سنتها…":"فلتر باسم القانون أو سنته…"}" value="${esc(L.q)}" style="width:100%;margin-bottom:10px">`+(L.items.length?`<div class="lawlist">${L.items.map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${dec?esc(l.category||""):(l.articles_count||"")+" مادة"}${l.law_year?" · "+l.law_year:""}${l.region?" · <em class=\"rg\">"+esc(l.region)+"</em>":""}</span></button>`).join("")}</div>`+(L.more?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-decmore>${dec?"عرض قرارات أكثر":reg?"عرض أنظمة وتعليمات أكثر":"عرض قوانين أكثر"}</button></div>`:""):`<div class="empty">${L.loaded?(dec?"ما لكينا قرار بهالعنوان":reg?"ما لكينا نظام أو تعليمات بهالاسم":"ما لكينا قانون بهالاسم"):"جارِ التحميل…"}</div>`);
     const lt=$("#lawT"); if(hadF){ lt.focus(); lt.setSelectionRange(lt.value.length,lt.value.length); }
     lt.oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ L.q=e.target.value.trim(); listMore(true); },350); };
     return;
@@ -1302,12 +1302,12 @@ async function lawsMore(){
     if(!arts.length){ $("#lawBody").innerHTML=`<button class="btn ghost sm" data-lawback style="margin-bottom:10px">→ رجوع</button><div class="empty"><b>هذا القانون مو محفوظ بجهازك</b>افتحه مرة وحدة وإنت عندك نت حتى ينحفظ ويشتغل بعدين بدون نت</div>`; return; }
     LW.arts=arts; LW.off=arts.length; LW.more=false; lawsPaint(); return; }
   if(LW.off===0&&(data||[]).length){ sb.from("law_articles").select("law_id,seq,article_label,article_no,heading,body").eq("law_id",Number(LW.law)).order("seq").then(r=>{ if(!r.error){ const m=LW.lists.law.items.concat(LW.lists.decision.items,LW.lists.regulation.items,LW.extra||[]).find(x=>String(x.id)===String(LW.law)); LOFF.saveLaw(m?{...m,kind:m.kind||LW.kind,featured:!!m.featured}:null,r.data||[]); } }); }
-  if(!lawName(LW.law)){ const r=await sb.from("laws").select("id,title,law_year,category,articles_count,source_url,kind").eq("id",Number(LW.law)).maybeSingle(); if(r.data){ (LW.extra=LW.extra||[]).push(r.data); if(r.data.kind!==LW.kind){ LW.kind=r.data.kind; const k=$("#lawKind"); if(k) k.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.k===LW.kind)); } } }
+  if(!lawName(LW.law)){ const r=await sb.from("laws").select("id,title,law_year,category,articles_count,source_url,kind,region").eq("id",Number(LW.law)).maybeSingle(); if(r.data){ (LW.extra=LW.extra||[]).push(r.data); if(r.data.kind!==LW.kind){ LW.kind=r.data.kind; const k=$("#lawKind"); if(k) k.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.k===LW.kind)); } } }
   LW.arts=LW.arts.concat(data||[]); LW.off+=60; LW.more=(data||[]).length===60; lawsPaint();
 }
 function lawsPaint(){
   const box=$("#lawBody"); if(!box||LW.q.length>=2) return; const l=LW.lists.law.items.concat(LW.lists.decision.items,LW.lists.regulation.items,LW.extra||[]).find(x=>String(x.id)===LW.law)||{};
-  box.innerHTML=`<button class="btn ghost sm" data-lawback style="margin-bottom:10px">→ رجوع</button><div class="card" style="margin-bottom:12px"><b>${esc(l.title||"")}</b><div class="sm mute">${l.articles_count||""} مادة${l.source_url?` · <a href="${esc(l.source_url)}" target="_blank" rel="noopener">المصدر الرسمي</a>`:""}</div>
+  box.innerHTML=`<button class="btn ghost sm" data-lawback style="margin-bottom:10px">→ رجوع</button><div class="card" style="margin-bottom:12px"><b>${esc(l.title||"")}</b><div class="sm mute">${l.region?`<em class="rg">${esc(l.region)}: يسري في الإقليم فقط</em> · `:""}${l.articles_count||""} مادة${l.source_url?` · <a href="${esc(l.source_url)}" target="_blank" rel="noopener">المصدر الرسمي</a>`:""}</div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="lawNo" inputmode="numeric" placeholder="روح لمادة رقم…" style="flex:1 1 160px"><button class="btn ghost" data-lawgo>روح</button><button class="btn ghost" data-lawopen="">${LW.kind==="decision"?"كل القرارات":LW.kind==="regulation"?"كل الأنظمة والتعليمات":"كل القوانين"}</button></div></div>`
     +LW.arts.map(a=>artCard(a,"")).join("")+(LW.more?`<div style="text-align:center"><button class="btn ghost" data-lawload>عرض مواد أكثر</button></div>`:"");
 }
@@ -1326,7 +1326,7 @@ const LOFF = {
   async put(store,rows){ if(!rows.length) return; const d=await LOFF.open(); await new Promise((res,rej)=>{ const t=d.transaction(store,"readwrite"), o=t.objectStore(store); rows.forEach(x=>o.put(x)); t.oncomplete=res; t.onerror=()=>rej(t.error); }); },
   async all(store){ const d=await LOFF.open(); return new Promise((res,rej)=>{ const r=d.transaction(store).objectStore(store).getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error); }); },
   async artsOf(id){ const d=await LOFF.open(); return new Promise((res,rej)=>{ const r=d.transaction("arts").objectStore("arts").index("law").getAll(Number(id)); r.onsuccess=()=>res((r.result||[]).sort((a,b)=>a.seq-b.seq)); r.onerror=()=>rej(r.error); }); },
-  cols:"id,title,law_year,category,articles_count,source_url,kind,featured",
+  cols:"id,title,law_year,category,articles_count,source_url,kind,featured,region",
   async saveLaw(meta,arts){ try{ if(meta) await LOFF.put("laws",[meta]); await LOFF.put("arts",arts.map(a=>({law_id:a.law_id,seq:a.seq,article_label:a.article_label,article_no:a.article_no??null,heading:a.heading||"",body:a.body||""}))); }catch(e){} },
   // تنزيل تلقائي بالخلفية: القوانين الأساسية + كل القرارات النافذة (مرة وحدة، وتتحدث كل أسبوع)
   async sync(){ if(!LIVE||!navigator.onLine||LOFF.busy) return; if(navigator.connection&&navigator.connection.saveData) return;

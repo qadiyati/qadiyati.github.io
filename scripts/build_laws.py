@@ -23,7 +23,7 @@ def get(path):
         if len(d)<1000: return out
         last=d[-1]["id"]
 e=html.escape
-laws=get("laws?select=id,title,law_number,law_year,law_date,category,status,gazette,source_url,articles_count,kind,featured")
+laws=get("laws?select=id,title,law_number,law_year,law_date,category,status,gazette,source_url,articles_count,kind,featured,region")
 arts={}
 for a in get("law_articles?select=id,law_id,seq,article_label,article_no,heading,body"):
     arts.setdefault(a["law_id"],[]).append(a)
@@ -43,7 +43,7 @@ for l in laws:
     main=[a for a in A if a["heading"]!="الهوامش والتعديلات"]
     first=next((a["body"] for a in main if a.get("article_no") not in (None,)),A[0]["body"]) or ""
     desc=re.sub(r"\s+"," ",first)[:155]
-    meta=" · ".join(x for x in [l.get("category") or "", str(l["law_year"] or ""), l.get("status") or "", l.get("gazette") or ""] if x)
+    meta=" · ".join(x for x in [(l["region"]+": يسري في الإقليم فقط") if l.get("region") else "", l.get("category") or "", str(l["law_year"] or ""), l.get("status") or "", l.get("gazette") or ""] if x)
     toc=" ".join(f'<a href="#a{a["article_no"]}">{e(a["article_label"])}</a>' for a in A if a.get("article_no")) if len(A)>12 else ""
     body=f'<h1>{e(l["title"])}</h1><div class="m">{e(meta)}{f" · <a href=\"{e(l["source_url"])}\" rel=\"nofollow\">المصدر الرسمي</a>" if l.get("source_url") else ""}</div>{CTA}'
     if toc: body+=f'<nav class="toc">{toc}</nav>'
@@ -58,10 +58,10 @@ for l in laws:
     urls.append(canon)
 # فهارس
 def listing(items,fname,title,intro):
-    links="".join(f'<li><a href="{i["id"]}.html">{e(i["title"])}</a> <span class="m">{i["law_year"] or ""}</span></li>' for i in items)
+    links="".join(f'<li><a href="{i["id"]}.html">{e(i["title"])}</a> <span class="m">{i["law_year"] or ""}{(" · "+e(i["region"])) if i.get("region") else ""}</span></li>' for i in items)
     page(f"{OUT}/{fname}",title,intro,f"<h1>{e(title)}</h1><p>{e(intro)}</p>{CTA}<ul>{links}</ul>",f"{SITE}law/{fname}"); urls.append(f"{SITE}law/{fname}")
 L=[l for l in laws if l["kind"]=="law" and arts.get(l["id"])]; D=[l for l in laws if l["kind"]=="decision" and arts.get(l["id"])]; RG=[l for l in laws if l["kind"]=="regulation" and arts.get(l["id"])]
-L.sort(key=lambda x:(not x.get("featured"),-(x.get("law_year") or 0))); D.sort(key=lambda x:-(x.get("law_year") or 0)); RG.sort(key=lambda x:-(x.get("law_year") or 0))
+L.sort(key=lambda x:(bool(x.get("region")),not x.get("featured"),-(x.get("law_year") or 0))); D.sort(key=lambda x:-(x.get("law_year") or 0)); RG.sort(key=lambda x:(bool(x.get("region")),-(x.get("law_year") or 0)))
 pages=[]
 for name,items,label in (("laws",L,"القوانين العراقية النافذة"),("decisions",D,"القرارات النافذة"),("regulations",RG,"الأنظمة والتعليمات النافذة")):
     for i in range(0,len(items),500):

@@ -65,5 +65,69 @@
       timer=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); box.querySelector(".qv-t").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); if(s>=MAX && rec) rec.stop(); },250);
     };
   }
-  window.QVoice={attach, hydrate, html};
+  /* الكتابة بالصوت: زر مايك داخل خانة نص يحوّل كلام المحامي لكتابة عربية (التعرّف على الصوت اللي بالمتصفح، مجاني) */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const dcss = `.qd-wrap{position:relative}.qd-wrap textarea{padding-inline-end:54px}
+.qd-mic{position:absolute;inset-inline-end:7px;bottom:7px;width:40px;height:40px;border-radius:999px;border:0;background:var(--soft,#eceff3);color:var(--acc,#8a2a35);display:grid;place-items:center;cursor:pointer;padding:0}
+.qd-mic svg{width:20px;height:20px}.qd-mic.on{background:var(--acc,#8a2a35);color:#fff;animation:qdp 1.4s infinite}
+@keyframes qdp{0%{box-shadow:0 0 0 0 #8a2a3566}70%{box-shadow:0 0 0 10px #8a2a3500}100%{box-shadow:0 0 0 0 #8a2a3500}}
+.qd-hint{font-size:13px;color:var(--acc,#8a2a35);margin-top:6px;display:flex;align-items:center;gap:6px}.qd-hint i{width:8px;height:8px;border-radius:50%;background:#c0392b;animation:qvb 1s infinite}@keyframes qvb{50%{opacity:.2}}`;
+  const micSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+  let dActive = null; // جلسة واحدة بالوقت
+  function dictate(ta, o){
+    o = o || {};
+    if (!SR || !ta || ta.dataset.qd) return false; // المتصفح ما يدعم: ما نطلع الزر أصلاً
+    ta.dataset.qd = "1";
+    if (!document.getElementById("qd-css")) { const s=document.createElement("style"); s.id="qd-css"; s.textContent=dcss; document.head.appendChild(s); }
+    const wrap=document.createElement("div"); wrap.className="qd-wrap"; ta.parentNode.insertBefore(wrap, ta); wrap.appendChild(ta);
+    const btn=document.createElement("button"); btn.type="button"; btn.className="qd-mic"; btn.innerHTML=micSvg;
+    btn.title="اكتب بصوتك"; btn.setAttribute("aria-label","اكتب الملاحظة بصوتك"); wrap.appendChild(btn);
+    const err = m => { if (o.onErr) o.onErr(m); };
+    let rec=null, on=false, base="", heard=false, lang="ar-IQ", langRetry=false, watch=null, hint=null;
+    const grow = () => { ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight+2, 320)+"px"; };
+    const join = (a,b) => !b ? a : !a ? b : (/\s$/.test(a) ? a+b : a+" "+b);
+    const stop = () => {
+      on=false; clearInterval(watch); watch=null; btn.classList.remove("on"); btn.setAttribute("aria-pressed","false");
+      if (hint) { hint.remove(); hint=null; }
+      if (rec) { try{ rec.stop(); }catch(e){} }
+      if (dActive===stop) dActive=null;
+    };
+    const run = () => {
+      rec = new SR(); rec.lang=lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+      base = ta.value; heard=false;
+      rec.onresult = e => {
+        // نبني نص الجلسة من البداية؛ كروم الأندرويد أحياناً يرجّع كل نتيجة متراكمة فوق اللي قبلها، فنستبدل بدل ما نكرر
+        const parts=[];
+        for (let i=0;i<e.results.length;i++){ const t=(e.results[i][0].transcript||"").trim(); if(!t) continue;
+          const last=parts[parts.length-1]; if (last && t.startsWith(last)) parts[parts.length-1]=t; else parts.push(t); }
+        const txt=parts.join(" "); if (txt) heard=true;
+        ta.value = join(base, txt); grow(); ta.scrollTop=ta.scrollHeight;
+        ta.dispatchEvent(new Event("input",{bubbles:true}));
+      };
+      rec.onerror = e => {
+        if (e.error==="language-not-supported" && lang!=="ar") { lang="ar"; langRetry=true; return; } // يعيد بالعربي العام من onend
+        if (e.error==="no-speech" || e.error==="aborted") return;
+        const m = e.error==="not-allowed"||e.error==="service-not-allowed" ? "لازم تسمح للمايك حتى تكتب بصوتك"
+          : e.error==="network" ? "تحويل الصوت لكتابة يحتاج إنترنت" : e.error==="audio-capture" ? "ما لكينا مايك على هذا الجهاز" : "ما اشتغل تحويل الصوت، جرّب مرة ثانية";
+        err(m); on=false;
+      };
+      rec.onend = () => {
+        // الأندرويد يوقف بعد سكتة قصيرة: إذا بعده شغّال وسمعنا كلام نكمل، وإذا سكت نوقف
+        if (on && ta.isConnected && (heard || langRetry)) { langRetry=false; try{ run(); return; }catch(e){} }
+        stop();
+      };
+      try { rec.start(); } catch(e){ stop(); err("ما اشتغل تحويل الصوت، جرّب مرة ثانية"); }
+    };
+    btn.onclick = () => {
+      if (on) { stop(); return; }
+      if (dActive) dActive();
+      on=true; dActive=stop; lang="ar-IQ"; langRetry=false; btn.classList.add("on"); btn.setAttribute("aria-pressed","true");
+      hint=document.createElement("div"); hint.className="qd-hint"; hint.innerHTML='<i></i>احچي وآني أكتب… اضغط المايك حتى توقف'; wrap.after(hint);
+      watch=setInterval(()=>{ if (!ta.isConnected || !ta.offsetParent) stop(); }, 500); // انسدت النافذة
+      run();
+    };
+    if (ta.form) ta.form.addEventListener("submit", ()=>{ if (on) stop(); }, true);
+    return true;
+  }
+  window.QVoice={attach, hydrate, html, dictate};
 })();

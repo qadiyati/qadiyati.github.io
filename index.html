@@ -266,7 +266,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="loading">جارِ التحميل…</div>
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
-<script src="voice.js?v=1"></script>
+<script src="voice.js?v=2"></script>
 <script>
 {
 /* ===== الإعداد: بيانات Supabase (اتركها فارغة = وضع تجريبي) ===== */
@@ -873,6 +873,7 @@ function caseForm(c={}){
     ${ed?"":`<div class="full card" style="background:var(--soft);border:0"><label for="c_first">موعد الجلسة الجاية (اختياري)</label><input id="c_first" type="datetime-local"></div>`}
     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">${ed?"حفظ التعديلات":"حفظ القضية"}</button><button type="button" class="btn ghost" data-close>إلغاء</button>${ed?`<button type="button" class="btn danger" data-delc="${esc(c.id)}" style="margin-inline-start:auto">حذف القضية</button>`:""}</div>
   </form>`);
+  if(window.QVoice&&QVoice.dictate) QVoice.dictate($("#c_notes"),{onErr:toast});
   $("#cf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter; b.disabled=true; if(!ed && $("#c_first").value) askNotify();
     const row={title:$("#c_title").value.trim(),case_no:$("#c_no").value.trim(),case_type:$("#c_type").value,court:$("#c_court").value.trim(),client_name:$("#c_client").value.trim(),client_phone:$("#c_phone").value.trim(),role:$("#c_role").value,opponent:$("#c_opp").value.trim(),status:$("#c_status").value,fee_total:Number($("#c_fee").value||0),notes:$("#c_notes").value.trim()};
     let own=null; if(ed) row.id=c.id; else { own=$("#c_owner")?$("#c_owner").value:(S.ws==="office"&&S.office?"office":"personal"); row.office_id=(own==="office"&&S.office)?S.office.id:null; }

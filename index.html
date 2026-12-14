@@ -1171,7 +1171,7 @@ function viewSettings(){
     <div class="full"><label for="p_office">عنوان المكتب</label><input id="p_office" value="${esc(p.office)}"></div>
     <div class="full"><label>اختصاصاتك</label><div class="qchips" id="p_specs">${SPECS.map(x=>`<button type="button" class="${(p.specialties||[]).includes(x)?"on":""}">${x}</button>`).join("")}</div></div>
     <div class="full"><label for="p_bio">نبذة عنك (تظهر بالدليل)</label><textarea id="p_bio" rows="3" maxlength="400" placeholder="مثال: محامي منذ 2012، متخصص بقضايا الأحوال الشخصية والعقارات…">${esc(p.bio)}</textarea></div>
-    <label class="full" style="display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--ink);font-size:16px;background:var(--soft);padding:12px;border-radius:14px;margin:0"><input type="checkbox" id="p_listed" ${p.listed?"checked":""} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> <span><b>اظهرني بدليل المحامين</b><br><span class="sm mute">الناس يلكوك حسب محافظتك واختصاصك ويتصلون بيك مباشرة</span></span></label>
+    <label class="full" style="display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--ink);font-size:16px;background:var(--soft);padding:12px;border-radius:14px;margin:0"><input type="checkbox" id="p_listed" ${p.listed?"checked":""} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> <span><b>أظهِرني في دليل المحامين</b><br><span class="sm mute">الناس يلكوك حسب محافظتك واختصاصك ويتصلون بيك مباشرة</span></span></label>
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1209,7 +1209,7 @@ async function dirStats(){
   const {data,error}=await sb.rpc("my_contact_stats"); const el=$("#dirTxt"); if(!el) return;
   if(error){ el.textContent="ما قدرنا نحمّل معلومات الدليل هسه، جرّب بعد شوية."; return; }
   const p=S.profile, link=location.origin+location.pathname.replace(/index\.html$/,"")+"lawyers.html#l-"+S.user.id;
-  const why=[]; if(!p.listed) why.push("فعّل «اظهرني بدليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); if(!subInfo().active) why.push("اشتراكك منتهي");
+  const why=[]; if(!p.listed) why.push("فعّل «أظهِرني في دليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); if(!subInfo().active) why.push("اشتراكك منتهي");
   el.innerHTML=data.listed?`<span class="chip ok">ظاهر بالدليل ✓</span>
     <div class="stats" style="margin:10px 0 4px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${data.calls_30d}</b><span>اتصال</span></div><div class="stat"><b>${data.whatsapp_30d}</b><span>رسالة واتساب</span></div><div class="stat"><b>${data.views_30d}</b><span>شاف ملفك</span></div></div>
     <div class="sm mute">خلال آخر 30 يوم · المجموع الكلي ${data.total} تواصل</div>

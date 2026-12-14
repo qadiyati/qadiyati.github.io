@@ -83,52 +83,69 @@
     const btn=document.createElement("button"); btn.type="button"; btn.className="qd-mic"; btn.innerHTML=micSvg;
     btn.title="اكتب بصوتك"; btn.setAttribute("aria-label","اكتب الملاحظة بصوتك"); wrap.appendChild(btn);
     const err = m => { if (o.onErr) o.onErr(m); };
-    if (!SR) { // متصفح ما يدعم (مثل تطبيق الآيفون من الشاشة الرئيسية): نفتح الكيبورد ونوجهه لمايك الكيبورد، يكتب عربي بنفس الخانة
-      btn.onclick = () => { ta.focus(); if (hintEl()) return; const h=document.createElement("div"); h.className="qd-hint"; h.textContent="اضغط مايك الكيبورد 🎤 واحچي، والكلام ينكتب هنا"; wrap.after(h); setTimeout(()=>h.remove(), 6000); };
-      return true;
-    }
     function hintEl(){ const n=wrap.nextElementSibling; return n && n.classList.contains("qd-hint") ? n : null; }
+    const KBMSG = "اضغط مايك الكيبورد 🎤 واحچي، والكلام ينكتب هنا";
+    // طريق الكيبورد: بالآيفون (خصوصاً التطبيق من الشاشة الرئيسية) تسجيل المتصفح ما يشتغل، بس مايك الكيبورد يكتب عربي بنفس الخانة
+    const kbHint = (msg, focusNow) => {
+      const old=hintEl(); if (old) old.remove();
+      if (focusNow) { try{ ta.focus(); }catch(e){} }
+      const h=document.createElement("div"); h.className="qd-hint"; h.textContent=msg; wrap.after(h);
+      setTimeout(()=>{ if (h.isConnected) h.remove(); }, 9000);
+    };
+    const kbMode = () => { if (!SR) return true; try{ return localStorage.getItem("qd_kb")==="1"; }catch(e){ return false; } };
     let rec=null, on=false, base="", heard=false, lang="ar-IQ", langRetry=false, watch=null, hint=null;
+    let tapHeard=false, userStop=false, audio=false, t0=0, lastErr="";
     const grow = () => { ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight+2, 320)+"px"; };
     const join = (a,b) => !b ? a : !a ? b : (/\s$/.test(a) ? a+b : a+" "+b);
     const stop = () => {
-      on=false; clearInterval(watch); watch=null; btn.classList.remove("on"); btn.setAttribute("aria-pressed","false");
+      const was=on; on=false; clearInterval(watch); watch=null; btn.classList.remove("on"); btn.setAttribute("aria-pressed","false");
       if (hint) { hint.remove(); hint=null; }
       if (rec) { try{ rec.stop(); }catch(e){} }
       if (dActive===stop) dActive=null;
+      return was;
+    };
+    // انتهى التسجيل بدون ولا كلمة وبدون ما يوكفه المحامي: نوضّح ونحوّله لمايك الكيبورد
+    const failed = () => {
+      if (userStop || tapHeard || !ta.isConnected) return;
+      if (lastErr==="network") { err("تحويل الصوت لكتابة يحتاج إنترنت"); return; }
+      if (lastErr==="audio-capture") { err("ما لكينا مايك على هذا الجهاز"); return; }
+      const broken = lastErr==="service-not-allowed" || (!audio && Date.now()-t0 < 2500);
+      if (broken) { try{ localStorage.setItem("qd_kb","1"); }catch(e){} } // هذا الجهاز ما يدعمه فعلياً: المرة الجاية مباشرة الكيبورد
+      kbHint(lastErr==="not-allowed" ? "المايك مو مسموح للتطبيق. اضغط بالخانة، وبعدها مايك الكيبورد 🎤 واحچي" : "ما وصلني صوت. اضغط بالخانة، وبعدها مايك الكيبورد 🎤 واحچي", false);
     };
     const run = () => {
       rec = new SR(); rec.lang=lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
       base = ta.value; heard=false;
+      rec.onaudiostart = () => { audio=true; };
       rec.onresult = e => {
         // نبني نص الجلسة من البداية؛ كروم الأندرويد أحياناً يرجّع كل نتيجة متراكمة فوق اللي قبلها، فنستبدل بدل ما نكرر
         const parts=[];
         for (let i=0;i<e.results.length;i++){ const t=(e.results[i][0].transcript||"").trim(); if(!t) continue;
           const last=parts[parts.length-1]; if (last && t.startsWith(last)) parts[parts.length-1]=t; else parts.push(t); }
-        const txt=parts.join(" "); if (txt) heard=true;
+        const txt=parts.join(" "); if (txt) { heard=true; tapHeard=true; audio=true; }
         ta.value = join(base, txt); grow(); ta.scrollTop=ta.scrollHeight;
         ta.dispatchEvent(new Event("input",{bubbles:true}));
       };
       rec.onerror = e => {
         if (e.error==="language-not-supported" && lang!=="ar") { lang="ar"; langRetry=true; return; } // يعيد بالعربي العام من onend
-        if (e.error==="no-speech" || e.error==="aborted") return;
-        const m = e.error==="not-allowed"||e.error==="service-not-allowed" ? "لازم تسمح للمايك حتى تكتب بصوتك"
-          : e.error==="network" ? "تحويل الصوت لكتابة يحتاج إنترنت" : e.error==="audio-capture" ? "ما لكينا مايك على هذا الجهاز" : "ما اشتغل تحويل الصوت، جرّب مرة ثانية";
-        err(m); on=false;
+        lastErr = e.error || "";
       };
       rec.onend = () => {
         // الأندرويد يوقف بعد سكتة قصيرة: إذا بعده شغّال وسمعنا كلام نكمل، وإذا سكت نوقف
         if (on && ta.isConnected && (heard || langRetry)) { langRetry=false; try{ run(); return; }catch(e){} }
-        stop();
+        if (stop()) failed();
       };
-      try { rec.start(); } catch(e){ stop(); err("ما اشتغل تحويل الصوت، جرّب مرة ثانية"); }
+      try { rec.start(); } catch(e){ stop(); lastErr="service-not-allowed"; failed(); }
     };
     btn.onclick = () => {
-      if (on) { stop(); return; }
+      if (on) { userStop=true; stop(); return; }
+      if (kbMode()) { kbHint(KBMSG, true); return; }
       if (dActive) dActive();
-      on=true; dActive=stop; lang="ar-IQ"; langRetry=false; btn.classList.add("on"); btn.setAttribute("aria-pressed","true");
+      on=true; dActive=stop; lang="ar-IQ"; langRetry=false; tapHeard=false; userStop=false; audio=false; lastErr=""; t0=Date.now();
+      btn.classList.add("on"); btn.setAttribute("aria-pressed","true");
+      const old=hintEl(); if (old) old.remove();
       hint=document.createElement("div"); hint.className="qd-hint"; hint.innerHTML='<i></i>احچي وآني أكتب… اضغط المايك حتى توقف'; wrap.after(hint);
-      watch=setInterval(()=>{ if (!ta.isConnected || !ta.offsetParent) stop(); }, 500); // انسدت النافذة
+      watch=setInterval(()=>{ if (!ta.isConnected || !ta.offsetParent) { userStop=true; stop(); } }, 500); // انسدت النافذة
       run();
     };
     if (ta.form) ta.form.addEventListener("submit", ()=>{ if (on) stop(); }, true);

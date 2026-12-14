@@ -109,6 +109,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div id="stuField" class="hidden" style="display:grid;gap:10px"><div><label for="aUni">الجامعة</label><input id="aUni" list="uniList" maxlength="120" autocomplete="off" placeholder="مثال: جامعة بغداد"></div>
         <div><label for="aStage">المرحلة</label><select id="aStage"></select></div>
         <div><label for="aGov">المحافظة</label><select id="aGov"></select></div>
+        <div><label for="aStuPh">رقم الهاتف (اختياري)</label><input id="aStuPh" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" placeholder="07xxxxxxxxx"><span class="sm mute">يظهر لفريق «قضيتي» فقط، ولا يظهر لأي مكتب أو محامٍ.</span></div>
         <label for="aAdult" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px"><input type="checkbox" id="aAdult" style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> عمري 18 سنة أو أكثر</label></div>
       <div><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email" inputmode="email"></div>
       <div><label for="aPass">كلمة المرور</label><div class="pw"><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password" aria-describedby="pwRules"><button type="button" class="pwEye" data-pw="aPass" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div>
@@ -557,11 +558,12 @@ async function boot(){
   if(STU()) setAcct("lawyer");
   try{ await loadOffice(); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
+  if(STU() && !S.profile.phone && S.user.user_metadata?.phone){ S.profile.phone=String(S.user.user_metadata.phone).slice(0,20); DB.saveProfile(S.profile).catch(()=>{}); }
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
   let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support"; if(wantProfile||wantSup) h="settings";
-  if(STU()) go(["training","laws","settings"].includes(h)?h:"training"); else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
+  if(STU()){ go(["training","laws","settings"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000); docCounts(); gResume();
@@ -648,7 +650,7 @@ async function loadConvs(){
   if(!LIVE) return;
   const {data,error}=await sb.from("conversations").select("*").order("last_at",{ascending:false});
   if(error){ S.convErr=error.message; return; }
-  S.convs=(data||[]).filter(c=>c.client_id!==S.user.id); msgBadge();
+  S.convs=(data||[]).filter(c=>c.client_id!==S.user.id&&!(c.kind==="training"&&!c.last_text)); msgBadge();
 }
 function msgBadge(){ const n=S.convs.reduce((t,c)=>t+(+c.lawyer_unread||0),0), d=$("#dotMsg"); d.textContent=n; d.classList.toggle("hidden",!n); }
 function listenConvs(){
@@ -660,8 +662,8 @@ function viewMessages(){
   S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; }
   if(!LIVE){ $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1></div><div class="empty"><b>تعمل المراسلة بعد الربط</b>يراسلك الناس عبر دليل المحامين</div>`; return; }
   const list=S.convs;
-  $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1><span class="sm mute">من دليل المحامين</span></div>
-  ${S.convErr&&!list.length?`<div class="empty"><b>تعذّر تحميل الرسائل</b>تحقق من الإنترنت وأعد المحاولة بعد قليل</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.office_id&&S.office?` <span class="chip" style="font-weight:500">للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
+  $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1><span class="sm mute">من دليل المحامين وطلاب التدريب</span></div>
+  ${S.convErr&&!list.length?`<div class="empty"><b>تعذّر تحميل الرسائل</b>تحقق من الإنترنت وأعد المحاولة بعد قليل</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.kind==="training"?` <span class="chip" style="font-weight:500">طالب قانون · تدريب</span>`:c.office_id&&S.office?` <span class="chip" style="font-weight:500">للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
   :`<div class="empty"><b>لا توجد رسائل بعد</b>عند ظهورك في دليل المحامين، يمكن للناس مراسلتك من هناك</div>`}`;
 }
 async function openConv(id){
@@ -669,7 +671,7 @@ async function openConv(id){
   S.chatId=id; window.scrollTo(0,0);
   const tel="";
   $("#view").innerHTML=`<div class="chat"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-    <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2><div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مراسلة سرّية عبر الدليل</div></div>
+    <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2><div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.kind==="training"?"مراسلة تدريب"+(c.opp_title?": "+esc(c.opp_title):"")+". رقم الطالب لا يظهر":"مراسلة سرّية عبر الدليل"}</div></div>
     ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}</div>
     <div class="msgs" id="msgs"><div class="mute sm">جارِ التحميل…</div></div>
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;
@@ -682,13 +684,39 @@ async function openConv(id){
   chChan=sb.channel("m-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(S.chatId!==id) return; addM(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:false,sender:S.user.id}).select().single();
-    if(error){ $("#mt").value=t; toast("لم تُرسل: "+ERR(error)); } else addM(m); };
+    if(error){ $("#mt").value=t; toast(/student_first/.test(error.message)?"تبدأ المراسلة من الطالب، وتردّ عليه بعد رسالته":"لم تُرسل: "+ERR(error)); } else addM(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
   QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:false,senderId:()=>S.user.id,onSent:addM,onErr:toast});
 }
 const seenM=new Set();
 const bub=m=>`<div class="bub ${m.from_client?"them":"me"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`;
 function addM(m){ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bub(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
+
+/* ===== مراسلة الطالب للمكتب (الطالب يبدأ دائماً) ===== */
+const bubS=m=>`<div class="bub ${m.from_client?"me":"them"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`;
+async function openTChat(cid){
+  if(!LIVE) return;
+  const {data:c,error}=await sb.from("conversations").select("*").eq("id",cid).eq("client_id",S.user.id).maybeSingle();
+  if(error||!c) return toast("تعذّر فتح المراسلة");
+  S.chatId=cid; window.scrollTo(0,0);
+  $("#view").innerHTML=`<div class="chat"><div><button class="back" data-v2="training">→ فرص التدريب</button><h2 style="margin:0;font-size:22px">${esc((TR.list||[]).find(x=>x.office&&x.title===c.opp_title)?.office||"المكتب")}</h2>
+    <div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.opp_title?"بخصوص: "+esc(c.opp_title)+". ":""}رقم هاتفك لا يظهر للمكتب</div></div>
+    <div class="msgs" id="msgs"><div class="mute sm">جارِ التحميل…</div></div>
+    <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب رسالتك للمكتب…"></textarea><button class="btn acc">إرسال</button></form></div>`;
+  const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",cid).order("created_at");
+  if(lerr){ $("#msgs").innerHTML='<div class="mute sm">تعذّر تحميل الرسائل، تحقق من الإنترنت وأعد المحاولة</div>'; return; }
+  seenM.clear(); (data||[]).forEach(m=>seenM.add(m.id));
+  $("#msgs").innerHTML=(data||[]).map(bubS).join("")||'<div class="mute sm">ابدأ بالتعريف بنفسك وبسؤالك عن التدريب. يردّ المكتب عليك هنا.</div>'; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs"));
+  sb.rpc("mark_read",{p_conv:cid});
+  const addS=m=>{ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bubS(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); };
+  if(chChan) sb.removeChannel(chChan);
+  chChan=sb.channel("m-"+cid).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+cid},p=>{ if(S.chatId!==cid) return; addS(p.new); sb.rpc("mark_read",{p_conv:cid}); }).subscribe();
+  $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
+    const {data:m,error:se}=await sb.from("messages").insert({conv_id:cid,body:t,from_client:true,sender:S.user.id}).select().single();
+    if(se){ $("#mt").value=t; toast("لم تُرسل: "+ERR(se)); } else addS(m); };
+  $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
+  QVoice.attach({sb,form:$("#sf"),convId:cid,fromClient:true,senderId:()=>S.user.id,onSent:addS,onErr:toast});
+}
 
 /* ===== صفحة المكتب (للمدير) ===== */
 function viewOffice(){
@@ -1603,8 +1631,8 @@ function trRender(){
     <div style="display:flex;gap:10px;align-items:center">${x.logo?`<img class="avsm" src="${esc(x.logo)}" alt="">`:""}<div style="min-width:0"><h3 style="margin:0">${esc(x.title)}</h3><div class="sm mute">${esc(x.office||"فريق قضيتي")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}</div></div></div>
     <div class="sm">${x.duration?`المدة: <b>${esc(x.duration)}</b>`:""}${x.seats?`${x.duration?" · ":""}المقاعد: <b>${x.seats}</b>`:""}</div>
     ${x.details?`<div style="white-space:pre-wrap;line-height:1.8">${esc(x.details)}</div>`:""}
-    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">أغلق المكتب الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}${x.my_status==="accepted"&&x.office_phone?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sm">رقم المكتب: <b dir="ltr">${esc(x.office_phone)}</b></span><a class="btn ghost" href="tel:${esc(x.office_phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(x.office_phone))}" target="_blank" rel="noopener">واتساب</a></div>`:""}`
-      :`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}" style="justify-self:start">قدّم</button>`}
+    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">أغلق المكتب الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`:`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}" style="justify-self:start">قدّم</button>`}
+    ${!x.closed||(st&&x.my_status!=="withdrawn")?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${x.office_phone?`<span class="sm">رقم المكتب: <b dir="ltr">${esc(x.office_phone)}</b></span><a class="btn ghost" href="tel:${esc(x.office_phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(x.office_phone))}" target="_blank" rel="noopener">واتساب</a>`:""}<button class="btn ghost" data-tr="chat" data-id="${esc(x.id)}">راسل المكتب${+x.chat_unread?` <b class="chip" style="background:var(--acc);color:#fff">${x.chat_unread}</b>`:""}</button></div>`:""}
   </div>`; };
   box.innerHTML=(L.length?L.map(card).join(""):`<div class="empty">${g?"لا توجد فرص تدريب منشورة بـ"+esc(g)+" حالياً. اختر «كل المحافظات».":"لا توجد فرص تدريب منشورة حالياً. ستظهر هنا أي فرصة فور نشرها."}</div>`)
     +(mine.length&&g?`<div class="sec"><h3>طلباتي</h3></div>${mine.filter(x=>x.governorate!==g).map(card).join("")}`:"");
@@ -1613,8 +1641,7 @@ function trApplyForm(id){
   const x=(TR.list||[]).find(o=>o.id===id); if(!x) return;
   modal(`<h2>التقديم على «${esc(x.title)}»<button class="x" data-close aria-label="إغلاق">×</button></h2>
     <div><label for="tr_note">عرّف بنفسك في سطرين</label><textarea id="tr_note" rows="4" maxlength="600" placeholder="مثال: طالب في المرحلة الثالثة، أرغب في التدرب على قضايا الأحوال الشخصية."></textarea></div>
-    <div><label for="tr_ph">رقم هاتفك *</label><input id="tr_ph" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" value="${esc(S.profile?.phone||"")}" placeholder="07xxxxxxxxx"></div>
-    <p class="sm mute" style="margin:0">عند التقديم نرسل إلى المكتب اسمك وجامعتك ومرحلتك ومحافظتك ونص تعريفك فقط. إذا قبلك المكتب، يظهر رقم هاتفك لمدير المكتب فقط، ويظهر لك رقم المكتب.</p>
+    <p class="sm mute" style="margin:0">عند التقديم نرسل إلى المكتب اسمك وجامعتك ومرحلتك ومحافظتك ونص تعريفك فقط. رقم هاتفك لا يظهر لأي مكتب. يمكنك مراسلة المكتب من التطبيق، أو الاتصال برقمه الظاهر على الفرصة.</p>
     <button class="btn acc" data-tr="send" data-id="${esc(id)}">أرسل الطلب</button>`);
 }
 async function trOffice(){
@@ -1639,17 +1666,17 @@ function trPostForm(id){
     <div><label for="tp_d">المدة</label><input id="tp_d" maxlength="60" value="${esc(x.duration)}" placeholder="مثال: 3 أشهر، 3 أيام بالأسبوع"></div>
     <div><label for="tp_s">عدد المقاعد</label><input id="tp_s" type="number" inputmode="numeric" min="1" max="50" dir="ltr" value="${x.seats||""}"></div>
     <div><label for="tp_x">التفاصيل والشروط</label><textarea id="tp_x" rows="5" maxlength="1500" placeholder="ماذا سيتعلم الطالب، وأي مرحلة تقبلون">${esc(x.details)}</textarea></div>
-    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. يعمل المتدرب تحت إشرافك، ولا يقدّم مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. إذا قبلت طالباً، يظهر رقم هاتفك له ويظهر رقمه لك. ${id?"بعد التعديل تعود الفرصة إلى المراجعة.":"يراجع فريق «قضيتي» الفرصة قبل النشر."}</p>
+    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. يعمل المتدرب تحت إشرافك، ولا يقدّم مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. يظهر رقم هاتف مدير المكتب للطلاب على الفرصة. رقم الطالب لا يظهر لك؛ يبدأ الطالب المراسلة من التطبيق وتردّ عليه في «الرسائل». ${id?"بعد التعديل تعود الفرصة إلى المراجعة.":"يراجع فريق «قضيتي» الفرصة قبل النشر."}</p>
     <button class="btn acc" data-tr="post" data-id="${esc(id||"")}">${id?"حفظ":"أرسل للمراجعة"}</button>`);
 }
 function trAppsView(id){
   const x=(TR.office||[]).find(o=>o.id===id); if(!x) return;
   modal(`<h2>المتقدمون: ${esc(x.title)}<button class="x" data-close aria-label="إغلاق">×</button></h2>
     ${x.apps.map(a=>{ const st=TRST[a.status]||["",""]; return `<div class="card" style="display:grid;gap:6px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(a.name||"طالب")}</b><span class="chip ${st[1]}">${a.status==="sent"?"جديد":st[0]}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="display:flex;gap:8px;align-items:center">${a.photo?`<img class="avsm" src="${esc(a.photo)}" alt="">`:""}<b>${esc(a.name||"طالب")}</b></span><span class="chip ${st[1]}">${a.status==="sent"?"جديد":st[0]}</span></div>
       <div class="sm mute">${esc(a.university||"")}${a.stage?" · "+esc(stageName(a.stage)):""}${a.governorate?" · "+esc(a.governorate):""}</div>
       ${a.note?`<div style="white-space:pre-wrap">${esc(a.note)}</div>`:""}
-      ${a.status==="accepted"?(a.phone?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sm">رقم الطالب: <b dir="ltr">${esc(a.phone)}</b></span><a class="btn ghost" href="tel:${esc(a.phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(a.phone))}" target="_blank" rel="noopener">واتساب</a></div>`:`<div class="sm mute">لم يُضف الطالب رقم هاتف بعد.</div>`):""}
+      ${a.status==="accepted"?`<div class="sm mute">يتواصل معك الطالب من التطبيق أو على رقم المكتب، وتردّ على رسائله في «الرسائل».</div>`:""}
       <textarea id="tra_${esc(a.id)}" rows="2" maxlength="600" placeholder="ردك على الطالب (يظهر في حسابه)">${esc(a.reply)}</textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-tr="ans" data-ans="accepted" data-id="${esc(a.id)}">قبول</button><button class="btn ghost" data-tr="ans" data-ans="declined" data-id="${esc(a.id)}">اعتذار</button></div></div>`; }).join("")}`);
 }
@@ -1657,8 +1684,8 @@ const TRERR = e => { const m=e?.message||""; if(/students_only/.test(m)) return 
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-tr]"); if(!t||!LIVE) return; const d=t.dataset, id=d.id||null;
   if(d.tr==="apply") return trApplyForm(id);
-  if(d.tr==="send"){ const ph=($("#tr_ph")?.value||"").replace(/[^\d+]/g,""); if(ph.replace(/\D/g,"").length<10){ $("#tr_ph")?.focus(); return toast("اكتب رقم هاتفك ليتواصل معك المكتب إذا قبلك"); }
-    t.disabled=true; if(ph!==(S.profile?.phone||"")){ try{ const n={...S.profile,phone:ph}; await DB.saveProfile(n); S.profile=n; }catch(err){ t.disabled=false; return toast("لم يُحفظ رقمك: "+ERR(err)); } }
+  if(d.tr==="chat"){ t.disabled=true; const {data:cid,error}=await sb.rpc("training_chat",{p_opp:id}); t.disabled=false; if(error) return toast(TRERR(error)); return openTChat(cid); }
+  if(d.tr==="send"){ t.disabled=true;
     const {error}=await sb.rpc("training_apply",{p_opp:id,p_note:$("#tr_note").value}); if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("أُرسل طلبك ✓ وسيصلك رد المكتب هنا"); return viewTraining(); }
   if(d.tr==="withdraw"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("training_withdraw",{p_opp:id}); if(error) return toast(TRERR(error)); toast("تم سحب طلبك"); return viewTraining(); }
   if(d.tr==="new") return trPostForm(null);
@@ -1676,9 +1703,12 @@ function viewStudentSettings(){
   const p=S.profile||{}, st=S.student||{};
   $("#view").innerHTML=`<div class="head"><h1>حسابي</h1><span class="chip">طالب قانون</span></div>
   <form class="card fg" id="sf" style="max-width:760px">
+    <div class="full avrow">${avatarHtml(p.avatar_url,p.full_name,"avbig")}<div style="display:grid;gap:6px"><b>صورتك الشخصية</b><span class="sm mute">لا تظهر لأي مكتب إلا إذا اخترت ذلك.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="min-height:40px">${p.avatar_url?"تغيير الصورة":"إضافة صورة"}<input type="file" accept="image/*" id="avIn" hidden></label>${p.avatar_url?'<button type="button" class="btn line" data-avdel style="min-height:40px">حذف</button>':""}</div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px"><input type="checkbox" id="s_showph" ${st.show_photo?"checked":""} style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> أظهر صورتي للمكاتب التي أقدّم على فرصها</label></div></div>
     <div class="full"><label for="s_name">الاسم الكامل</label><input id="s_name" autocomplete="name" value="${esc(p.full_name)}"></div>
     <div><label for="s_uni">الجامعة</label><input id="s_uni" list="uniList" maxlength="120" autocomplete="off" value="${esc(st.university)}"></div>
-    <div><label for="s_ph">رقم الهاتف</label><input id="s_ph" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" value="${esc(p.phone)}" placeholder="07xxxxxxxxx"></div>
+    <div><label for="s_ph">رقم الهاتف</label><input id="s_ph" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" value="${esc(p.phone)}" placeholder="07xxxxxxxxx"><span class="sm mute">يظهر لفريق «قضيتي» فقط، ولا يظهر لأي مكتب أو محامٍ.</span></div>
     <div><label for="s_stage">المرحلة</label><select id="s_stage">${stageOpts(st.stage||"")}</select></div>
     <div><label for="s_gov">المحافظة</label><select id="s_gov">${govOpts(st.governorate||"")}</select></div>
     <div class="full"><label>المجالات التي تهمك (اختياري)</label><div class="qchips" id="s_int">${SPECS.map(x=>`<button type="button" class="${(st.interests||[]).includes(x)?"on":""}">${x}</button>`).join("")}</div></div>
@@ -1694,7 +1724,7 @@ function viewStudentSettings(){
   <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
   $("#s_int").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const nm=$("#s_name").value.trim();
-    const row={university:$("#s_uni").value.trim()||null,stage:$("#s_stage").value||null,governorate:$("#s_gov").value||null,interests:[...document.querySelectorAll("#s_int .on")].map(b=>b.textContent),updated_at:new Date().toISOString()};
+    const row={university:$("#s_uni").value.trim()||null,stage:$("#s_stage").value||null,governorate:$("#s_gov").value||null,interests:[...document.querySelectorAll("#s_int .on")].map(b=>b.textContent),show_photo:!!$("#s_showph")?.checked,updated_at:new Date().toISOString()};
     const ph=$("#s_ph").value.replace(/[^\d+]/g,"");
     try{ if(nm!==(S.profile.full_name||"")||ph!==(S.profile.phone||"")){ const n={...S.profile,full_name:nm,phone:ph||null}; await DB.saveProfile(n); S.profile=n; whoLabel(); }
       if(LIVE){ const {error}=await sb.from("students").update(row).eq("user_id",S.user.id); if(error) throw error; }
@@ -1964,7 +1994,7 @@ $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b
   const rem=$("#aRem").checked; REM.set(rem); setAcct(ATYPE); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
   try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const offN=parseInt($("#aOffN").value,10); if(ATYPE==="office" && !(offN>=1&&offN<=500)){ b.disabled=false; b.textContent=old; return amsg("اكتب عدد المحامين في مكتبك"); }
        if(ATYPE==="student"){ const miss=!$("#aName").value.trim()?["#aName","اكتب اسمك الكامل"]:!$("#aUni").value.trim()?["#aUni","اكتب اسم جامعتك"]:!$("#aStage").value?["#aStage","اختر مرحلتك"]:!$("#aGov").value?["#aGov","اختر محافظتك"]:!$("#aAdult").checked?["#aAdult","التسجيل متاح لمن بلغ 18 سنة فأكثر، أكّد عمرك"]:null; if(miss){ b.disabled=false; b.textContent=old; $(miss[0]).focus(); return amsg(miss[1]); } }
-       const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value}:{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، ثم سجّل الدخول.",true); } } else await boot(); }
+       const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:($("#aStuPh").value||"").replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، ثم سجّل الدخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }
   catch(err){ amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
 $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) return amsg("اكتب بريدك أولاً"); if(!LIVE) return amsg("في الوضع التجريبي لا تحتاج إلى كلمة مرور",true); try{ await DB.reset(em); amsg("أرسلنا رابط تغيير كلمة المرور إلى بريدك",true); }catch(err){ amsg(AERR(err)); } };

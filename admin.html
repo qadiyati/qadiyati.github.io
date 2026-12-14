@@ -144,9 +144,9 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div class="seg" id="kind" style="margin:18px 0 4px;max-width:640px"><button data-k="all" class="on">كل الحسابات <span id="kAll"></span></button><button data-k="solo">👤 المحامون الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button><button data-k="student">🎓 الطلاب <span id="kStu"></span></button></div>
     <div class="tools" id="lawTools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
       <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
-    <div class="card" id="list"></div>
+    <div id="list"></div>
     <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
-    <div class="card" style="margin-top:14px" id="offCard"><h3>مكاتب المحاماة</h3><div class="mute sm" style="margin-bottom:8px">حسابات مكاتب المحاماة، واشتراك المكتب يشمل جميع محاميه. المحامون التابعون للمكاتب في الأسفل.</div><div id="offs"></div></div>
+    <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="payCard"><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div><span class="mute sm rmore">السجل</span></summary><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة"></div><div id="pays"></div><div class="lmore" id="payMore"></div></details>
     <div class="card hidden" style="margin-top:14px" id="teamCard"><h3>فريق الإدارة <span class="chip">تظهر لك وحدك</span></h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
       <form id="addF" class="hidden" style="display:grid;gap:10px;margin-bottom:6px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required><button class="btn">إضافة</button></div><div class="pgs" id="np"></div></form>
@@ -379,7 +379,7 @@ function renderPeriod(){
 }
 let KIND="all";
 document.addEventListener("click",e=>{ const b=e.target.closest("#kind [data-k]"); if(!b) return; KIND=b.dataset.k; document.querySelectorAll("#kind button").forEach(x=>x.classList.toggle("on",x===b)); renderKind(); renderList(); });
-function renderKind(){ $("#offCard").classList.toggle("hidden",!can("lawyers_view")||(KIND!=="office"&&KIND!=="all")); const ks=$("#kSolo"),ko=$("#kOff"),ka=$("#kAll"),kt=$("#kStu"); if(ks) ks.textContent="("+L.filter(l=>!l.office_name).length+")"; if(ko) ko.textContent="("+(O?O.length:0)+")"; if(kt) kt.textContent="("+STUD.length+")"; if(ka) ka.textContent="("+(L.length+STUD.length)+")";
+function renderKind(){ $("#offCard").classList.toggle("hidden",!can("lawyers_view")||(KIND!=="office"&&KIND!=="all")); const ks=$("#kSolo"),ko=$("#kOff"),ka=$("#kAll"),kt=$("#kStu"); if(ks) ks.textContent="("+L.filter(l=>!l.office_name).length+")"; if(ko) ko.textContent="("+(O?O.length:0)+")"; if(kt) kt.textContent="("+STUD.length+")"; const on=$("#offN"); if(on) on.textContent=O?O.length:0; if(ka) ka.textContent="("+(L.length+STUD.length)+")";
   const off=$("#offCard"), list=$("#list"); if((KIND==="office"||KIND==="all") && off.nextElementSibling!==list) list.parentNode.insertBefore(off,list); }
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(), fv=$("#f").value;
@@ -392,9 +392,9 @@ function filtered(){
 }
 function renderList(){
   const list=filtered(), seeP=can("lawyers_view"), seeD=can("lawyers_detail");
-  if(!list.length){ $("#list").innerHTML=`<div class="empty">${KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?(STUD.length?"لا توجد نتائج":"لا يوجد طلاب بعد"):(L.length?"لا توجد نتائج":"لا يوجد محامون بعد")}</div>`; return; }
-  $("#list").innerHTML=`<table class="stack"><thead><tr><th>الحساب</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر استخدام</th><th>التسجيل</th></tr></thead><tbody>
-  ${list.map(l=>{ if(l._stu) return stuRow(l,can("students_view")); const h=health(l); return `<tr>
+  if(!list.length){ $("#list").innerHTML=`<div class="card" style="margin-top:10px"><div class="empty">${KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?(STUD.length?"لا توجد نتائج":"لا يوجد طلاب بعد"):(L.length?"لا توجد نتائج":"لا يوجد محامون بعد")}</div></div>`; return; }
+  const TH=`<table class="stack"><thead><tr><th>الحساب</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر استخدام</th><th>التسجيل</th></tr></thead><tbody>`;
+  const rowOf=l=>{ if(l._stu) return stuRow(l,can("students_view")); const h=health(l); return `<tr>
     <td data-l="الحساب">${seeP?`${seeD?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button>`:`<b>${esc(l.full_name||"بدون اسم")}</b>`}<div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>${phoneLinks(l.phone)}`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:`<div class="sm" style="margin-top:2px">👤 محامٍ فرد</div>`}</td>
     <td data-l="رقم النقابة">${seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
     <td data-l="المحافظة">${esc(l.governorate||"—")}</td>
@@ -404,8 +404,16 @@ function renderList(){
     <td data-l="القضايا" class="num">${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span></td>
     <td data-l="مواعيد قادمة" class="num">${l.upcoming}</td>
     <td data-l="آخر استخدام" class="mute sm">${ago(l.last_activity||l.last_sign_in)}</td>
-    <td data-l="التسجيل" class="mute sm">${ago(l.signed_up)}</td></tr>`; }).join("")}</tbody></table>`;
+    <td data-l="التسجيل" class="mute sm">${ago(l.signed_up)}</td></tr>`; };
+  const q=$("#q").value.trim();
+  const G=[["solo","👤 المحامون الأفراد",list.filter(l=>!l._stu&&!l.office_name)],["office","🏢 محامو المكاتب",list.filter(l=>!l._stu&&l.office_name)],["student","🎓 طلاب القانون",list.filter(l=>l._stu)]].filter(g=>g[2].length);
+  $("#list").innerHTML=G.map(([k,t,rows])=>{ const lim=GLIM[k]||25, op=q||GOPEN.has(k)||G.length===1;
+    return `<details class="card rep lgrp" data-grp="${k}" style="margin-top:10px" ${op?"open":""}><summary><div><h3>${t} <span class="chip">${rows.length}</span></h3></div><span class="mute sm rmore">عرض</span></summary>
+    ${TH}${rows.slice(0,lim).map(rowOf).join("")}</tbody></table>${rows.length>lim?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-gmore="${k}">عرض ${Math.min(25,rows.length-lim)} أخرى (بقي ${rows.length-lim})</button></div>`:""}</details>`; }).join("");
 }
+const GOPEN=new Set(), GLIM={};
+document.addEventListener("toggle",e=>{ const g=e.target.closest&&e.target.closest(".lgrp"); if(!g||e.target!==g||$("#q").value.trim()) return; if(g.open) GOPEN.add(g.dataset.grp); else GOPEN.delete(g.dataset.grp); },true);
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-gmore]"); if(!b) return; const k=b.dataset.gmore; GLIM[k]=(GLIM[k]||25)+25; GOPEN.add(k); renderList(); });
 
 function stuRow(s,seeP){ return `<tr>
     <td data-l="الحساب">${seeP?`${can("students_detail")?`<button class="link" data-sopen="${esc(s.user_id)}">${esc(s.full_name||"بدون اسم")}</button>`:`<b>${esc(s.full_name||"بدون اسم")}</b>`}<div class="mute sm" dir="ltr" style="text-align:right">${esc(s.email)}</div>${phoneLinks(s.phone)}`:(can("students_detail")?`<button class="link" data-sopen="${esc(s.user_id)}">فتح الملف</button>`:'<span class="hidden-v">مخفي</span>')}<div class="sm" style="margin-top:2px">🎓 طالب قانون${s.university?" · "+esc(s.university):""}${s.stage?" · "+esc(STG[s.stage]||s.stage):""}</div></td>

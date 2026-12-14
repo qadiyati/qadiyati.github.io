@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "17 1 * * *"
   push:
-    paths: ["scripts/build_laws.py", ".github/workflows/laws-pages.yml"]
+    paths: ["scripts/build_laws.py", "scripts/build_offline.py", ".github/workflows/laws-pages.yml"]
 permissions:
   contents: write
 concurrency: laws-pages
@@ -19,5 +19,5 @@ jobs:
       - run: |
           git config user.name qadiyati
           git config user.email qadiyati@users.noreply.github.com
-          git add -A law sitemap.xml robots.txt
+          git add -A law sitemap.xml robots.txt data/off
           git diff --cached --quiet || (git commit -qm "Update static law pages" && git push)

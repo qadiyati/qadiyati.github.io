@@ -134,6 +134,7 @@ main{padding:22px 0 50px}
 <main class="wrap hidden" id="lwMain">
   <div class="meta"><span id="lcount"></span><span class="sm">النصوص من قاعدة التشريعات العراقية الرسمية</span></div>
   <div id="lres"></div>
+  <p class="sm" id="loffst" style="color:var(--mute);margin-top:14px"></p>
   <p class="note" style="margin-top:14px">النصوص للاطّلاع فقط، ولا تُعدّ استشارة قانونية. القوانين قد تُعدَّل، ولكل قضية ظروفها، لذا راجع محامياً قبل أن تتخذ أي إجراء.</p>
 </main>
 <main class="wrap" id="lyMain">
@@ -162,6 +163,7 @@ footer p{margin:0 0 8px;max-width:760px}
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
+<script src="lawoff.js?v=1"></script>
 <script>
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
@@ -327,7 +329,18 @@ const LSUG=["نفقة الزوجة","الحضانة","الطلاق","المير�
 let lkind="law", lt=null, lseq=0;
 const lchips=()=>{ $("#lchips").innerHTML=[["law","القوانين"],["decision","القرارات"],["regulation","الأنظمة والتعليمات"]].map(([k,t])=>`<button class="chip ${lkind===k?"on":""}" data-lkind="${k}">${t}</button>`).join("")+`<span style="border-inline-start:1px solid #ffffff33;margin:0 4px"></span>`+LSUG.map(x=>`<button class="chip" data-lsug="${esc(x)}">${esc(x)}</button>`).join(""); };
 const arN=t=>String(t||"").replace(/[ً-ْـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
-function hi(text,q){ const b=esc(text); const ws=arN(q).split(/\s+/).filter(w=>w.length>2); if(!ws.length) return b; const map=[];let n="";for(let i=0;i<b.length;i++){const c=arN(b[i]);if(c){n+=c;map.push(i);}} const mk=[]; ws.forEach(w=>{ const w2=w.replace(/^ال/,""); let i=n.indexOf(w2); while(i>-1){ mk.push([map[i],map[i+w2.length-1]+1]); i=n.indexOf(w2,i+w2.length);} }); if(!mk.length) return b; mk.sort((a,c)=>a[0]-c[0]); let o="",pos=0; mk.forEach(([a,e])=>{ if(a<pos) return; o+=b.slice(pos,a)+"<mark>"+b.slice(a,e)+"</mark>"; pos=e; }); return o+b.slice(pos); }
+const HI_STOP=new Set(["في","من","عن","على","علي","الى","الي","او","ان","ما","لا","التي","الذي","هذا","هذه","مع","كل","قد","و"]);
+const hiStem=w=>{ w=w.replace(/^(وال|بال|فال|كال|لل|ال)(?=[ء-ي]{2,})/,""); return w.length>=5&&/[اهين]$/.test(w)?w.slice(0,-1):w; };
+// يلوّن الكلمات كاملة، ويجمع الكلمات المتجاورة بعلامة واحدة حتى تظهر العبارة
+function hi(text,q){ const b=esc(text); const ws=[...new Set(arN(q).replace(/["«»“”]/g," ").split(/\s+/).filter(w=>w.length>1&&!HI_STOP.has(w)).map(hiStem).filter(w=>w.length>=2))]; if(!ws.length) return b;
+  const map=[];let n="";for(let i=0;i<b.length;i++){const c=arN(b[i]);if(c){n+=c;map.push(i);}} const L=/[ء-ي]/; let marks=[];
+  ws.forEach(w=>{ let i=n.indexOf(w); while(i>-1){ let st=i; while(st>0&&L.test(n[st-1])) st--; const pre=n.slice(st,i);
+      if(pre===""||/^(وال|بال|فال|كال|لل|ال|و|ب|ل|ف|ك)$/.test(pre)){ let e=i+w.length; while(e<n.length&&L.test(n[e])) e++; marks.push([st,e]); }
+      i=n.indexOf(w,i+w.length); } });
+  if(!marks.length) return b; marks.sort((a,c)=>a[0]-c[0]||c[1]-a[1]); const mg=[];
+  marks.forEach(m=>{ const last=mg[mg.length-1]; if(last&&m[0]<=last[1]){ last[1]=Math.max(last[1],m[1]); return; }
+    if(last){ const gap=n.slice(last[1],m[0]); if(/^\s+$/.test(gap)||(/^\s+[ء-ي]+\s+$/.test(gap)&&HI_STOP.has(gap.trim()))){ last[1]=m[1]; return; } } mg.push(m.slice()); });
+  let out="",pos=0; mg.forEach(([a,e])=>{ const A=map[a], E=map[e-1]+1; if(A<pos) return; out+=b.slice(pos,A)+"<mark>"+b.slice(A,E)+"</mark>"; pos=E; }); return out+b.slice(pos); }
 function specFor(t){ t=arN(t); const R=[[/احوال|جعفري|قاصرين|نفقه|حضان|طلاق|زواج|ميراث|وصيه/,"أحوال شخصية"],[/مرور|سياره|سياق/,"مرور"],[/عقوبات|جزائي|مخدرات|ارهاب|احداث|اسلحه|اتجار|غسل|جريم/,"جنائي"],[/ايجار|عقار|تسجيل العقاري|استملاك|اراضي/,"عقارات"],[/العمل|تقاعد|ضمان|عمال/,"عمل"],[/تجار|شركات|مصارف|استثمار|علامات|كمارك|ضريب/,"تجاري"],[/انضباط|خدمه|موظف|ملاك|رواتب|اداري/,"إداري"],[/مدني|مرافعات|اثبات|تنفيذ|تضمين/,"مدني"]]; for(const [re,s] of R) if(re.test(t)) return s; return ""; }
 function lcard(a,q){ const long=(a.body||"").length>420; const sp=specFor(a.law_title+" "+(a.heading||"")+" "+(a.body||"").slice(0,200));
   return `<div class="art"><div class="lt">${esc(a.law_title||"")}</div><h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}<div class="bd ${long?"clip":""}">${hi(a.body,q)}</div>
@@ -340,21 +353,31 @@ async function lshare(btn){ const t=btn.dataset.lshare; try{ if(navigator.share)
 async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
   if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; $("#lres").innerHTML=""; return; }
   $("#lcount").textContent="جارِ البحث…";
-  const {data,error}=await sb.rpc("law_search",{q,max_results:20,only_kind:lkind});
+  // البحث بالعبارة أولاً (law_search2)، وبدون إنترنت من النسخة المحفوظة على الجهاز
+  const netErr=e=>!navigator.onLine||/fetch|network|load failed/i.test((e&&e.message)||"");
+  let data=null,error={message:"offline"},offl=false;
+  if(navigator.onLine){ ({data,error}=await sb.rpc("law_search2",{q,max_results:20,only_kind:lkind})); if(error&&!netErr(error)) ({data,error}=await sb.rpc("law_search",{q,max_results:20,only_kind:lkind})); }
+  if(error&&netErr(error)&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:lkind,limit:20}); error=null; offl=true; }catch(e){} }
   if(my!==lseq) return;
-  if(error){ $("#lcount").textContent="تعذّر البحث، حاول مرة أخرى."; return; }
-  $("#lcount").textContent=data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.";
+  if(error){ $("#lcount").textContent=netErr(error)?"لا يوجد اتصال بالإنترنت. البحث دون إنترنت يتاح بعد تنزيل القوانين على جهازك.":"تعذّر البحث، حاول مرة أخرى."; return; }
+  $("#lcount").textContent=(data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.")+(offl?" (دون إنترنت)":"");
   $("#lres").innerHTML=data.map(a=>lcard(a,q)).join("");
   clearTimeout(lsT); lsT=setTimeout(()=>{ if($("#lq").value.trim()===q) stat("law_search",specFor(q)||"أخرى"); },2500); }
 let lsT=null;
+function loffUI(){ const el=$("#loffst"); if(!el||!window.LawOff) return; const s=LawOff.status(); if(!s.supported){ el.innerHTML=""; return; }
+  if(s.busy&&s.total) el.textContent=`جارِ تنزيل القوانين للبحث دون إنترنت… ${Math.round(100*s.done/s.total)}%`;
+  else if(s.ready) el.textContent=`✓ البحث دون إنترنت متاح على جهازك (آخر تحديث ${new Date(s.t*1000).toLocaleDateString("en-GB")})`;
+  else el.innerHTML=`للبحث دون إنترنت: تُنزَّل القوانين تلقائياً عند الاتصال بشبكة واي فاي (${s.need?Math.round(s.need/1048576):29} ميغابايت). <button class="chip" data-loffdl style="color:inherit">تنزيل الآن</button>`; }
+if(window.LawOff) LawOff.onChange(loffUI);
 function setMode(m){ const laws=m==="laws"; document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
   $("#lyTop").classList.toggle("hidden",laws); $("#lyMain").classList.toggle("hidden",laws); $("#lwTop").classList.toggle("hidden",!laws); $("#lwMain").classList.toggle("hidden",!laws);
-  if(laws){ lchips(); if(!$("#lq").value) lsearch(); if(location.hash!=="#laws") history.replaceState(null,"","#laws"); } else if(location.hash==="#laws") history.replaceState(null,"",location.pathname); }
+  if(laws){ lchips(); loffUI(); if(window.LawOff) setTimeout(()=>LawOff.sync(),4000); if(!$("#lq").value) lsearch(); if(location.hash!=="#laws") history.replaceState(null,"","#laws"); } else if(location.hash==="#laws") history.replaceState(null,"",location.pathname); }
 document.addEventListener("click",e=>{
   const md=e.target.closest("[data-mode]"); if(md) return setMode(md.dataset.mode);
   const lk=e.target.closest("[data-lkind]"); if(lk){ lkind=lk.dataset.lkind; lchips(); return lsearch(); }
   const sg=e.target.closest("[data-lsug]"); if(sg){ $("#lq").value=sg.dataset.lsug; return lsearch(); }
   const lsh=e.target.closest("[data-lshare]"); if(lsh) return lshare(lsh);
+  if(e.target.closest("[data-loffdl]")){ if(navigator.onLine&&window.LawOff) LawOff.sync({force:true}); return; }
   const lm=e.target.closest("[data-lmore]"); if(lm){ lm.closest(".art").querySelector(".bd").classList.remove("clip"); lm.remove(); return; }
   const nl=e.target.closest("[data-needlawyer]"); if(nl){ spec=nl.dataset.needlawyer||""; if(spec) stat("need_lawyer",spec); $("#spec").value=spec; chips(); setMode("lawyers"); render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
 });

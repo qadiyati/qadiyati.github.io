@@ -77,3 +77,8 @@ with open("sitemap.xml","w",encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in base+urls)+"</urlset>\n")
 with open("robots.txt","w") as f: f.write(f"User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /shot-laws.html\nSitemap: {SITE}sitemap.xml\n")
 print(len(urls),"pages")
+# بيانات البحث بدون إنترنت للتطبيقين (data/off)
+import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import build_offline
+man=build_offline.build(laws,[a for A in arts.values() for a in A])
+print("offline",len(man["files"]),"files",round(sum(f["s"] for f in man["files"].values())/1048576,1),"MB")

@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dxvwfwhoevcasbkeidlk.supabase.co; media-src 'self' blob: https://dxvwfwhoevcasbkeidlk.supabase.co; connect-src 'self' https://dxvwfwhoevcasbkeidlk.supabase.co wss://dxvwfwhoevcasbkeidlk.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دليل المحامين - قضيتي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تطبيق قضيتي: دليل المحامين</title>
 <meta name="description" content="دوّر على محامي موثّق بالعراق حسب المحافظة والاختصاص، وابحث بكل القوانين العراقية النافذة وقرارات مجلس قيادة الثورة والمحكمة الاتحادية.">
 <meta name="claude:search" content="دليل عام لمحامين موثّقين في العراق ضمن تطبيق قضيتي. يبحث الزائر حسب المحافظة والاختصاص والاسم، ويفتح بطاقة المحامي ويتصل به أو يراسله بالواتساب مباشرة. تصميم ورقي هادئ بلون حبر داكن ولمسة خمرية، يشبه دليل الهاتف المهني ونقابات المحامين.">
 <meta name="theme-color" content="#1b2a41">
@@ -15,7 +15,14 @@
 <meta property="og:url" content="https://qadiyati.github.io/lawyers.html">
 <meta property="og:image" content="https://qadiyati.github.io/og-lawyers.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="lawyers-manifest.json">
+<link rel="icon" href="dir-icon-192.png">
+<link rel="apple-touch-icon" href="dir-icon-180.png">
+<meta name="application-name" content="تطبيق قضيتي">
+<meta name="apple-mobile-web-app-title" content="تطبيق قضيتي">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -329,6 +336,48 @@ $("#gov").addEventListener("change",()=>{ try{ localStorage.setItem("qd_gov",$("
   L=data||[]; render(); refreshMine();
   const h=location.hash.match(/^#l-([0-9a-f-]{36})$/); if(h) openLawyer(h[1]);
 })();
+}
+</script>
+<style>
+/* شكل التطبيق لما ينضاف للشاشة الرئيسية */
+html{-webkit-tap-highlight-color:transparent}
+.top{padding-top:calc(18px + env(safe-area-inset-top))}
+footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.btn,.chip,.mode,.mychats{-webkit-user-select:none;user-select:none}
+@media (display-mode:standalone){
+  body{overscroll-behavior-y:none}
+  .top{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:22px}
+  .bar{margin-bottom:16px}
+  .top h1{font-size:clamp(24px,6.4vw,34px)}
+  .top p{font-size:15px;margin-bottom:16px}
+}
+.inst{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:40;max-width:520px;margin:0 auto;background:var(--deep);color:#f6f4ef;border-radius:20px;padding:12px 12px 12px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0006}
+.inst img{width:44px;height:44px;border-radius:12px;flex:none}
+.inst .tx{flex:1;font-size:14px;line-height:1.5}.inst .tx b{display:block;font-size:15px}
+.inst .go{border:0;border-radius:14px;background:#c9a26a;color:#1b2a41;font-weight:700;padding:8px 14px;min-height:42px;cursor:pointer;flex:none}
+.inst .no{border:0;background:transparent;color:#f6f4ef;opacity:.7;font-size:22px;width:36px;height:36px;cursor:pointer;flex:none}
+</style>
+<div class="inst hidden" id="inst" role="dialog" aria-label="ضيف تطبيق قضيتي">
+  <img src="dir-icon-192.png" alt="">
+  <div class="tx"><b>ضيف «تطبيق قضيتي» لشاشتك</b><span id="instTx">حتى تلكه المحامين والقوانين بضغطة وحدة.</span></div>
+  <button class="go hidden" id="instGo">ضيفه</button>
+  <button class="no" id="instNo" aria-label="إغلاق">×</button>
+</div>
+<script>
+{
+const box=document.getElementById("inst"), go=document.getElementById("instGo");
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const KEY="qd_inst_hide"; let hid=0; try{ hid=+localStorage.getItem(KEY)||0; }catch(e){}
+const allowed=!standalone && Date.now()-hid>14*864e5 && matchMedia("(max-width: 820px)").matches;
+const hide=()=>{ box.classList.add("hidden"); try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} };
+document.getElementById("instNo").onclick=hide;
+let ev=null;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowed) return; go.classList.remove("hidden"); setTimeout(()=>box.classList.remove("hidden"),3500); });
+go.onclick=async()=>{ if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(e){} ev=null; hide(); };
+addEventListener("appinstalled",()=>box.classList.add("hidden"));
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة تحت، واختار «إضافة إلى الشاشة الرئيسية»."; setTimeout(()=>box.classList.remove("hidden"),3500); }
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>

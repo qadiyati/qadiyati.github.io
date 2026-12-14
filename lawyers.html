@@ -191,10 +191,12 @@ function captcha(){
 }
 let L = [], spec = "";
 const nLaw = n => { const m=n%100; return n===1?"محامٍ واحد":n===2?"محاميان":(m>=3&&m<=10)?n+" محامين":(m<=2)?n+" محامٍ":n+" محامياً"; };
-const log = (id,k) => { try{ sb && sb.rpc("log_contact",{p_lawyer:id,p_kind:k}).then(()=>{},()=>{}); }catch(e){} };
+// جهاز المالك أو الإدارة ما تنحسب زياراته (العلامة تنحط لما يفتح لوحة الإدارة أو تطبيق المحامين بحساب إدارة)
+const NOSTAT = (()=>{ try{ return localStorage.getItem("qd_nostat")==="1"; }catch(e){ return false; } })();
+const log = (id,k) => { if(NOSTAT) return; try{ sb && sb.rpc("log_contact",{p_lawyer:id,p_kind:k}).then(()=>{},()=>{}); }catch(e){} };
 // إحصائيات عامة مجمّعة: نرسل نوع الحدث والمحافظة/الاختصاص المختار فقط، بلا أي معرّف للزائر
 const statSeen = new Set();
-const stat = (k,d="") => { const key=k+":"+d; if(statSeen.has(key)) return; statSeen.add(key); try{ sb && sb.rpc("log_stat",{p_kind:k,p_dim:d}).then(()=>{},()=>{}); }catch(e){} };
+const stat = (k,d="") => { if(NOSTAT) return; const key=k+":"+d; if(statSeen.has(key)) return; statSeen.add(key); try{ sb && sb.rpc("log_stat",{p_kind:k,p_dim:d}).then(()=>{},()=>{}); }catch(e){} };
 window.__qdStat = stat;
 let ft=null;
 const logFilter = () => { clearTimeout(ft); ft=setTimeout(()=>{ const g=$("#gov").value; if(g) stat("gov",g); if(spec) stat("spec",spec); if(g&&spec) stat("combo",g+"|"+spec); },2000); };

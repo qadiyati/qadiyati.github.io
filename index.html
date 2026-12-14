@@ -507,6 +507,7 @@ async function boot(){
   S.user=await DB.session();
   if(!S.user) return showAuth();
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
+  if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+(e.message||e)); }
   try{ await loadOffice(); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }

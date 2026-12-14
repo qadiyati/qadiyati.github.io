@@ -205,6 +205,7 @@ async function boot(){
   const {data:me, error} = await sb.rpc("my_admin");
   role = me?.role || null; perms = me?.perms || [];
   if(error || !role){ $("#dt").textContent = user.email+" مو حساب إدارة."+(error?" ("+error.message+")":""); return show("denied"); }
+  try{ localStorage.setItem("qd_nostat","1"); }catch(e){} // زيارات هذا الجهاز ما تنحسب بتقارير الظهور
   $("#who").textContent = user.email+" · "+(role==="owner"?"المالك":"موظف");
   $("#addF").classList.toggle("hidden",!can("team"));
   $("#np").innerHTML = boxes([],"new");

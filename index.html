@@ -1116,7 +1116,7 @@ function restoreChooser(){
 
 /* ===== نسخة احتياطية بـ Google Drive: من موبايل المحامي لدرايفه هو مباشرة، وما تمر بخوادم «قضيتي» =====
    صلاحية drive.file فقط: التطبيق يشوف بس الملفات اللي هو سوّاها بدرايف المحامي، وما يشوف باقي ملفاته. */
-const GDRIVE_ID = ""; /* معرّف OAuth من Google Cloud، يضيفه طارق. إذا فارغ، أزرار درايف ما تظهر */
+const GDRIVE_ID = "437686622591-v39je0p67ka9svjucv9j5f1d56ht665s.apps.googleusercontent.com"; /* معرّف OAuth (مشروع Qadiyati بحساب qadiyati.iq) — مو سر */
 const GFOLDER = "قضيتي - نسخ المستندات", GAPI="https://www.googleapis.com";
 function gTok(){ try{ const t=JSON.parse(localStorage.getItem("qd_gtok")||"null"); return t&&t.exp>Date.now()+60000?t.t:null; }catch(e){ return null; } }
 function gAuth(pend){

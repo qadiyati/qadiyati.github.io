@@ -824,7 +824,7 @@ function onbSteps(){
   const p=S.profile||{};
   return [
     {k:"case",t:"أضف أول قضية",d:"اسم القضية والمحكمة والموكل",ok:S.cases.length>0},
-    {k:"hearing",t:"سجّل أول جلسة",d:"وسيصلك تنبيه الساعة 9 مساءً قبلها، وقبلها بساعة",ok:S.hearings.length>0},
+    {k:"hearing",t:"سجّل أول جلسة",d:"وسيصلك تنبيه الساعة 9 مساءً قبلها، والساعة 9 صباح يومها، وقبلها بساعة",ok:S.hearings.length>0},
     {k:"profile",t:"أكمل ملفك",d:"اسمك ورقم هاتفك ورقم الهوية النقابية",ok:!!(p.full_name&&p.phone&&p.bar_no)},
     {k:"listed",t:"اظهر في دليل المحامين",d:p.listed&&LIVE&&!S.verified?"وصل طلبك، وننتظر توثيق رقم الهوية النقابية":"ليجدك الناس في محافظتك واختصاصك",ok:!!(p.listed&&(S.verified||!LIVE))}
   ];
@@ -1584,7 +1584,7 @@ function viewSettings(){
   ${ORG()?"":officeCard()}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
-    <p class="sm mute" style="margin:0">فعّل التنبيهات لتصلك إشعارات على هذا الجهاز الساعة 9 مساءً قبل كل جلسة، وقبلها بساعة، حتى لو كان «قضيتي» مغلقاً. على الآيفون يجب أولاً إضافة «قضيتي» إلى الشاشة الرئيسية. ويمكنك أيضاً إضافة أي موعد إلى تقويم هاتفك من زر «أضف للتقويم».</p>
+    <p class="sm mute" style="margin:0">فعّل التنبيهات لتصلك إشعارات على هذا الجهاز الساعة 9 مساءً قبل كل جلسة، والساعة 9 صباح يوم الجلسة، وقبلها بساعة، حتى لو كان «قضيتي» مغلقاً. على الآيفون يجب أولاً إضافة «قضيتي» إلى الشاشة الرئيسية. ويمكنك أيضاً إضافة أي موعد إلى تقويم هاتفك من زر «أضف للتقويم».</p>
     ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">إشعار تجريبي</button>`:""}</div>`:perm==="unsupported"?`<span class="chip">المتصفح لا يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
   </div>
   ${LIVE&&!ORG()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">

@@ -84,7 +84,7 @@
     btn.title="اكتب بصوتك"; btn.setAttribute("aria-label","اكتب الملاحظة بصوتك"); wrap.appendChild(btn);
     const err = m => { if (o.onErr) o.onErr(m); };
     function hintEl(){ const n=wrap.nextElementSibling; return n && n.classList.contains("qd-hint") ? n : null; }
-    const KBMSG = "اضغط مايك الكيبورد 🎤 واحچي، والكلام ينكتب هنا";
+    const KBMSG = "اضغط 🎤 بأسفل الكيبورد واحچي، والكلام ينكتب هنا";
     // طريق الكيبورد: بالآيفون (خصوصاً التطبيق من الشاشة الرئيسية) تسجيل المتصفح ما يشتغل، بس مايك الكيبورد يكتب عربي بنفس الخانة
     const kbHint = (msg, focusNow) => {
       const old=hintEl(); if (old) old.remove();
@@ -92,7 +92,9 @@
       const h=document.createElement("div"); h.className="qd-hint"; h.textContent=msg; wrap.after(h);
       setTimeout(()=>{ if (h.isConnected) h.remove(); }, 9000);
     };
-    const kbMode = () => { if (!SR) return true; try{ return localStorage.getItem("qd_kb")==="1"; }catch(e){ return false; } };
+    // الآيفون والآيباد: صفحة الويب ما تكدر تشغّل تسجيل بنفسها، فمن أول ضغطة نفتح الكيبورد على الخانة ويحچي من مايك الكيبورد
+    const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+    const kbMode = () => { if (!SR || IOS) return true; try{ return localStorage.getItem("qd_kb")==="1"; }catch(e){ return false; } };
     let rec=null, on=false, base="", heard=false, lang="ar-IQ", langRetry=false, watch=null, hint=null;
     let tapHeard=false, userStop=false, audio=false, t0=0, lastErr="";
     const grow = () => { ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight+2, 320)+"px"; };

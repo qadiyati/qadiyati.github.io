@@ -326,7 +326,12 @@ function hi(text,q){ const b=esc(text); const ws=arN(q).split(/\s+/).filter(w=>w
 function specFor(t){ t=arN(t); const R=[[/احوال|جعفري|قاصرين|نفقه|حضان|طلاق|زواج|ميراث|وصيه/,"أحوال شخصية"],[/مرور|سياره|سياق/,"مرور"],[/عقوبات|جزائي|مخدرات|ارهاب|احداث|اسلحه|اتجار|غسل|جريم/,"جنائي"],[/ايجار|عقار|تسجيل العقاري|استملاك|اراضي/,"عقارات"],[/العمل|تقاعد|ضمان|عمال/,"عمل"],[/تجار|شركات|مصارف|استثمار|علامات|كمارك|ضريب/,"تجاري"],[/انضباط|خدمه|موظف|ملاك|رواتب|اداري/,"إداري"],[/مدني|مرافعات|اثبات|تنفيذ|تضمين/,"مدني"]]; for(const [re,s] of R) if(re.test(t)) return s; return ""; }
 function lcard(a,q){ const long=(a.body||"").length>420; const sp=specFor(a.law_title+" "+(a.heading||"")+" "+(a.body||"").slice(0,200));
   return `<div class="art"><div class="lt">${esc(a.law_title||"")}</div><h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}<div class="bd ${long?"clip":""}">${hi(a.body,q)}</div>
-  <div class="ax">${long?`<button class="btn" data-lmore>اقرأ النص كاملاً</button>`:""}<button class="btn call" data-needlawyer="${esc(sp)}">تحتاج محامياً في هذا الموضوع؟</button></div></div>`; }
+  <div class="ax">${long?`<button class="btn" data-lmore>اقرأ النص كاملاً</button>`:""}<a class="btn" style="text-decoration:none" href="${lawUrl(a)}">القانون كاملاً</a><button class="btn" data-lshare="${esc(shareTxt(a))}">مشاركة</button><button class="btn call" data-needlawyer="${esc(sp)}">تحتاج محامياً في هذا الموضوع؟</button></div></div>`; }
+/* رابط صفحة القانون الكاملة (مع القفز للمادة) ونص المشاركة */
+function lawUrl(a){ const n=parseInt(String(a.article_label||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D+/g," ").trim().split(" ")[0],10); return "law/"+encodeURIComponent(a.law_id)+".html"+(n?"#a"+n:""); }
+function shareTxt(a){ const b=String(a.body||""); return `${a.article_label||""} من ${a.law_title||""}:\n${b.length>700?b.slice(0,700)+"…":b}\n\nالنص الكامل: ${new URL(lawUrl(a),location.href).href}`; }
+async function lshare(btn){ const t=btn.dataset.lshare; try{ if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(t); const o=btn.textContent; btn.textContent="انتسخت ✓"; setTimeout(()=>{ btn.textContent=o; },2000); }catch(e){ prompt("انسخ النص:",t); } }
 async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
   if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; $("#lres").innerHTML=""; return; }
   $("#lcount").textContent="جارِ البحث…";
@@ -344,6 +349,7 @@ document.addEventListener("click",e=>{
   const md=e.target.closest("[data-mode]"); if(md) return setMode(md.dataset.mode);
   const lk=e.target.closest("[data-lkind]"); if(lk){ lkind=lk.dataset.lkind; lchips(); return lsearch(); }
   const sg=e.target.closest("[data-lsug]"); if(sg){ $("#lq").value=sg.dataset.lsug; return lsearch(); }
+  const lsh=e.target.closest("[data-lshare]"); if(lsh) return lshare(lsh);
   const lm=e.target.closest("[data-lmore]"); if(lm){ lm.closest(".art").querySelector(".bd").classList.remove("clip"); lm.remove(); return; }
   const nl=e.target.closest("[data-needlawyer]"); if(nl){ spec=nl.dataset.needlawyer||""; if(spec) stat("need_lawyer",spec); $("#spec").value=spec; chips(); setMode("lawyers"); render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
 });

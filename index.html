@@ -514,9 +514,10 @@ async function boot(){
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
-  let h=location.hash.slice(1); const wantProfile=h==="profile"; if(wantProfile) h="settings";
+  let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support"; if(wantProfile||wantSup) h="settings";
   if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
   if(wantProfile) focusProfile();
+  if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000); docCounts(); gResume();
   calAsk();
   pushSubscribe();
@@ -1585,7 +1586,7 @@ $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) retu
 document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#outBtn").onclick=()=>logoutFlow();
 $("#fab").onclick=()=>{ if(S.caseId && !mineC(caseOf(S.caseId))) return toast("هذي القضية ويه محامي ثاني، تكدر تنقلها أو تطّلع عليها بس"); if(S.view==="office"&&!S.caseId){ S.ws="office"; whoLabel(); return caseForm(); } if(locked()) return paywall(); if(S.caseId) hearingForm(S.caseId); else caseForm(); };
-window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h==="profile"){ go("settings"); return focusProfile(); } if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases","agenda"].includes(h)?"office":h); });
+window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h==="profile"){ go("settings"); return focusProfile(); } if(h==="support"){ go("settings"); return supportChat(); } if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases","agenda"].includes(h)?"office":h); });
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 

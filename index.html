@@ -1585,7 +1585,7 @@ function viewSettings(){
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">التنبيهات</h3>
     <p class="sm mute" style="margin:0">فعّل التنبيهات لتصلك إشعارات على هذا الجهاز الساعة 9 مساءً قبل كل جلسة، والساعة 9 صباح يوم الجلسة، وقبلها بساعة، حتى لو كان «قضيتي» مغلقاً. على الآيفون يجب أولاً إضافة «قضيتي» إلى الشاشة الرئيسية. ويمكنك أيضاً إضافة أي موعد إلى تقويم هاتفك من زر «أضف للتقويم».</p>
-    ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">إشعار تجريبي</button>`:""}</div>`:perm==="unsupported"?`<span class="chip">المتصفح لا يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
+    ${perm==="granted"?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip ok">التنبيهات مفعّلة ✓</span>${LIVE?`<button class="btn ghost" data-act="pushtest">إشعار تجريبي</button>`:""}</div>${LIVE?`<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin-top:10px"><input type="checkbox" id="p_hidecl" ${p.hide_client_in_push?"checked":""} style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> إخفاء اسم الموكل من الإشعار</label>`:""}`:perm==="unsupported"?`<span class="chip">المتصفح لا يدعم التنبيهات</span>`:`<button class="btn ghost" data-act="perm" style="justify-self:start">فعّل التنبيهات</button>`}
   </div>
   ${LIVE&&!ORG()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>اربط جلساتك بتقويم هاتفك</h3>
@@ -1610,6 +1610,7 @@ function viewSettings(){
   <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
   $("#p_specs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
   if(LIVE) dirStats(); docSettings();
+  const hc=$("#p_hidecl"); if(hc) hc.onchange=async()=>{ const v=hc.checked; const {error}=await sb.from("profiles").update({hide_client_in_push:v}).eq("user_id",S.user.id); if(error){ hc.checked=!v; toast("لم يُحفظ: "+ERR(error)); return; } S.profile={...S.profile,hide_client_in_push:v}; toast(v?"لن يظهر اسم الموكل في الإشعار":"سيظهر اسم الموكل في الإشعار"); };
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
 }

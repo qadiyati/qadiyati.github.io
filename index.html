@@ -1306,7 +1306,7 @@ function scheduleAlerts(){
   MH().filter(h=>!h.done).forEach(h=>{
     const t=new Date(h.starts_at).getTime(), c=caseOf(h.case_id)||{};
     const ev=new Date(t); ev.setDate(ev.getDate()-1); ev.setHours(21,0,0,0);
-    [[t-ev.getTime(),"باجر"],[3600000,"بعد ساعة"]].forEach(([b,lbl])=>{ const at=t-b-now; if(at>0 && at<2147483000) timers.push(setTimeout(()=>notify(lbl+": "+h.kind,(c.title||"")+" · "+fTime(h.starts_at)+" · "+(c.court||"")),at)); });
+    [[t-ev.getTime(),"باجر"],[3600000,"بعد ساعة"]].forEach(([b,lbl])=>{ const at=t-b-now; if(at>0 && at<2147483000) timers.push(setTimeout(()=>notify("عندك جلسة "+lbl,"افتح قضيتي للتفاصيل"),at)); // بدون اسم القضية أو المحكمة على شاشة القفل (السر المهني) });
   });
 }
 async function notify(title,body){

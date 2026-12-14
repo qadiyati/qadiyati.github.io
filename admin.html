@@ -161,7 +161,7 @@ const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.remove("hidden"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.add("hidden"),2500); }
 const show = id => ["loading","loginBox","denied","dash"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
 const PERMS = {lawyers:"يشوف بيانات المحامين",verify:"يوثّق المحامين",subs:"يدير الاشتراكات",team:"يدير الفريق"};
-const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية"};
+const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية",t_open:"معاملة قيد الإنجاز",t_wait:"معاملة تنتظر نواقص",t_done:"معاملة منجزة",t_stopped:"معاملة متوقفة"};
 const PRICES = {monthly:5000, yearly:30000};
 const OPRICES = {monthly:15000, yearly:100000}; // يتبدل بمبلغ المكتب الفعلي من office_price
 const PLAN_T = {trial:"تجربة",founder:"⭐ مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 شهور",yearly:"سنوي",custom:"مخصص",gift:"🎁 مجاني",owner:"المالك",office_monthly:"🏢 مكتب شهري",office_yearly:"🏢 مكتب سنوي",office_custom:"🏢 مكتب مخصص",office_gift:"🏢 مكتب مجاني"};

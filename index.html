@@ -98,11 +98,14 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <form class="acard" id="authForm" aria-labelledby="aTitle" novalidate>
       <h2 id="aTitle">أهلاً بك أستاذ</h2>
       <div class="tabs" role="group" aria-label="دخول أو حساب جديد"><button type="button" class="on" data-m="in" aria-pressed="true">تسجيل الدخول</button><button type="button" data-m="up" aria-pressed="false">حساب جديد</button></div>
-      <div id="typeField" class="hidden"><label id="aTypeLbl">نوع الحساب</label><div class="tabs" id="aType" role="group" aria-labelledby="aTypeLbl" style="margin:0"><button type="button" class="on" data-t="lawyer" aria-pressed="true">محامي</button><button type="button" data-t="office" aria-pressed="false">مكتب محاماة</button></div>
+      <div id="typeField" class="hidden"><label id="aTypeLbl">نوع الحساب</label><div class="tabs" id="aType" role="group" aria-labelledby="aTypeLbl" style="margin:0"><button type="button" class="on" data-t="lawyer" aria-pressed="true">محامي</button><button type="button" data-t="office" aria-pressed="false">مكتب محاماة</button><button type="button" data-t="student" aria-pressed="false" id="aTypeStu" class="hidden">طالب قانون</button></div>
         <p class="sm mute" id="aTypeNote" style="margin:6px 0 0">حساب شخصي تتابع بيه قضاياك ومواعيدك.</p></div>
       <div id="officeField" class="hidden" style="display:grid;gap:10px"><div><label for="aOffice">اسم المكتب</label><input id="aOffice" placeholder="مثال: مكتب العدالة للمحاماة"></div>
         <div><label for="aOffN">كم محامي يشتغل بمكتبك؟</label><input id="aOffN" class="offN" type="number" inputmode="numeric" min="1" max="500" placeholder="مثال: 5" dir="ltr"></div>
         <div class="offPrice" id="aOffPrice"></div></div>
+      <div id="stuField" class="hidden" style="display:grid;gap:10px"><div><label for="aUni">الجامعة</label><input id="aUni" list="uniList" maxlength="120" autocomplete="off" placeholder="مثال: جامعة بغداد"></div>
+        <div><label for="aStage">المرحلة</label><select id="aStage"></select></div>
+        <div><label for="aGov">المحافظة</label><select id="aGov"></select></div></div>
       <div id="nameField" class="hidden"><label for="aName">الاسم الكامل</label><input id="aName" autocomplete="name" placeholder="المحامي ..."></div>
       <div><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email" inputmode="email"></div>
       <div><label for="aPass">كلمة المرور</label><div class="pw"><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password" aria-describedby="pwRules"><button type="button" class="pwEye" data-pw="aPass" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div>
@@ -119,6 +122,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
   </div>
 </section>
 
+<datalist id="uniList"></datalist>
 <!-- ===== هيكل التطبيق ===== -->
 <style>
 #app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
@@ -160,6 +164,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
     <button class="nav" data-v="cases"><svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>الملفات</span></button>
     <button class="nav" data-v="agenda"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>المواعيد</span></button>
     <button class="nav" data-v="messages"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>الرسائل</span><b class="dot hidden" id="dotMsg"></b></button>
+    <button class="nav hidden" data-v="training" id="navTrain"><svg class="i" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>فرص التدريب</span></button>
     <button class="nav" data-v="laws"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg><span>القوانين</span></button>
     <button class="nav hidden" data-v="office" id="navOffice"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg><span>المكتب</span></button>
     <button class="nav" data-v="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button>
@@ -324,6 +329,14 @@ const KN = c => TX(c)?"المعاملة":"القضية";
 const PRICES = {monthly:5000, yearly:30000}; // اشتراك المحامي الشخصي، منفصل عن المكتب
 const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
 const GOVS = ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
+/* حساب طالب القانون: STU_OPEN=true يظهر الخيار بصفحة التسجيل للكل (قبلها يظهر بس بـ ?student=1) */
+const STU_OPEN = false;
+const STAGES = [["1","المرحلة الأولى"],["2","المرحلة الثانية"],["3","المرحلة الثالثة"],["4","المرحلة الرابعة"],["grad","خريج، بانتظار هوية النقابة"]];
+const UNIS = ["جامعة بغداد","الجامعة المستنصرية","جامعة النهرين","الجامعة العراقية","جامعة البصرة","جامعة الموصل","جامعة الكوفة","جامعة بابل","جامعة القادسية","جامعة كربلاء","جامعة تكريت","جامعة الأنبار","جامعة ديالى","جامعة كركوك","جامعة واسط","جامعة ذي قار","جامعة ميسان","جامعة المثنى","جامعة الفلوجة","جامعة سامراء"];
+const stageOpts = v => `<option value="">اختار</option>`+STAGES.map(([k,t])=>`<option value="${k}" ${v===k?"selected":""}>${t}</option>`).join("");
+const govOpts = v => `<option value="">اختار</option>`+GOVS.map(g=>`<option ${v===g?"selected":""}>${g}</option>`).join("");
+const STU = () => !!(typeof S!=="undefined" && S.student);
+const STU_ON = () => STU_OPEN || /[?&]student=1\b/.test(location.search);
 const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور"];
 const COURTS = ["محكمة الأحوال الشخصية","محكمة البداءة","محكمة الجنح","محكمة الجنايات","محكمة التحقيق","محكمة العمل","محكمة الاستئناف","محكمة التمييز"];
 
@@ -423,17 +436,18 @@ const DB = {
   async signOut(){ if(LIVE) await sb.auth.signOut(); else ls.set("qd_user",null); },
   async load(){
     if(LIVE){
-      const [c,h,u,p,v,f,sub]=await Promise.all([
+      const [c,h,u,p,v,f,sub,stu]=await Promise.all([
         sb.from("cases").select("*").order("updated_at",{ascending:false}),
         sb.from("hearings").select("*").order("starts_at"),
         sb.from("updates").select("*").order("created_at",{ascending:false}),
         sb.from("profiles").select("*").maybeSingle(),
         sb.from("lawyer_status").select("verified").maybeSingle(),
         sb.from("fee_payments").select("*").order("paid_at",{ascending:false}),
-        sb.from("subscriptions").select("*").maybeSingle()]);
+        sb.from("subscriptions").select("*").maybeSingle(),
+        sb.from("students").select("*").is("upgraded_at",null).maybeSingle()]);
       const err=c.error||h.error||u.error;
       if(err){ const cache=ls.get(OFF.ck()); if(cache && OFF.net(err)) return OFF.apply(cache); throw err; }
-      const res={cases:c.data,hearings:h.data,updates:u.data,profile:p.data||{},verified:!!v.data?.verified,fee_payments:f.error?[]:(f.data||[]),sub:sub.data||null,subReady:!sub.error};
+      const res={cases:c.data,hearings:h.data,updates:u.data,profile:p.data||{},verified:!!v.data?.verified,fee_payments:f.error?[]:(f.data||[]),sub:sub.data||null,subReady:!sub.error,student:stu.error?null:(stu.data||null)};
       ls.set(OFF.ck(),res); return OFF.apply(JSON.parse(JSON.stringify(res)));
     }
     return local();
@@ -526,17 +540,18 @@ async function boot(){
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
   if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+(e.message||e)); }
+  if(STU()) setAcct("lawyer");
   try{ await loadOffice(); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
   let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support"; if(wantProfile||wantSup) h="settings";
-  if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
+  if(STU()) go(["training","laws","settings"].includes(h)?h:"training"); else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000); docCounts(); gResume();
-  calAsk();
+  if(!STU()) calAsk();
   pushSubscribe();
   setTimeout(ntfCard,1200);
   supportUnread().then(n=>{ if(n) toast("عندك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي: افتحه من «حسابي»"); });
@@ -544,7 +559,9 @@ async function boot(){
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
 function go(v){
-  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||ORG()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
+  if(STU() && !["training","laws","settings"].includes(v)) v="training";
+  if(!STU() && v==="training") v=ORG()?"office":"today";
+  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   VIEWS[v](); bar(); badge(); window.scrollTo(0,0);
@@ -580,13 +597,13 @@ async function loadOffice(){
   if(LIVE){ const {data,error}=await sb.rpc("office_info"); if(!error) S.office=data||null; }
   { let w="office"; try{ w=localStorage.getItem("qd_ws")||"office"; }catch(e){} S.ws = !S.office ? "personal" : (ORG() ? "office" : (S.office.role==="member" ? "office" : "personal")); }
   $("#navOffice").classList.toggle("hidden",!(ORG() && S.office && S.office.role==="manager"));
-  const org=ORG(); ["today","cases","agenda"].forEach(v=>document.querySelectorAll(`.nav[data-v="${v}"]`).forEach(b=>b.classList.toggle("hidden",org)));
+  const org=ORG(), stu=STU(); ["today","cases","agenda","messages"].forEach(v=>document.querySelectorAll(`.nav[data-v="${v}"]`).forEach(b=>b.classList.toggle("hidden",stu||(org&&v!=="messages")))); $("#navTrain").classList.toggle("hidden",!stu);
   whoLabel();
 }
 function whoLabel(){ const n=S.profile.full_name||S.user?.email||""; $("#who").textContent=S.ws==="office"&&S.office?S.office.name+" · "+n:n; }
 function setWS(w){ S.ws=w; try{ localStorage.setItem("qd_ws",w); }catch(e){} whoLabel(); if(S.caseId && !inWS(caseOf(S.caseId))) go("cases"); else refresh(); toast(w==="office"?"وضع المكتب: "+S.office.name:"قضاياي الشخصية"); }
 async function reloadAll(){ try{ Object.assign(S, await DB.load()); }catch(e){} try{ await loadOffice(); }catch(e){} refresh(); scheduleAlerts(); }
-const OERR = e => { const m=e?.message||""; if(/already_in_office/.test(m)) return "إنت أصلاً ضمن مكتب"; if(/bad_code/.test(m)) return "رمز الدعوة غير صحيح"; if(/code_used/.test(m)) return "رمز الدعوة مستخدم"; if(/code_expired/.test(m)) return "انتهت صلاحية رمز الدعوة، اطلب رمز جديد"; if(/manager_has_members/.test(m)) return "انقل أو احذف محامين المكتب أولاً"; if(/not_manager/.test(m)) return "هذي لمدير المكتب فقط"; if(/office_info|function/.test(m)) return "ميزة المكاتب مو متاحة هسه، جرّب بعدين أو راسلنا من الدعم"; return "صار خطأ: "+m; };
+const OERR = e => { const m=e?.message||""; if(/student_account/.test(m)) return "حساب الطالب ما ينضم لمكتب. حوّله لحساب محامي أولاً من «حسابي»"; if(/already_in_office/.test(m)) return "إنت أصلاً ضمن مكتب"; if(/bad_code/.test(m)) return "رمز الدعوة غير صحيح"; if(/code_used/.test(m)) return "رمز الدعوة مستخدم"; if(/code_expired/.test(m)) return "انتهت صلاحية رمز الدعوة، اطلب رمز جديد"; if(/manager_has_members/.test(m)) return "انقل أو احذف محامين المكتب أولاً"; if(/not_manager/.test(m)) return "هذي لمدير المكتب فقط"; if(/office_info|function/.test(m)) return "ميزة المكاتب مو متاحة هسه، جرّب بعدين أو راسلنا من الدعم"; return "صار خطأ: "+m; };
 function inviteModal(code){
   const link=location.origin+location.pathname+"#join-"+code;
   const msg=`أستاذ، أدعوك تنضم لمكتب «${S.office.name}» على تطبيق قضيتي لإدارة القضايا.\nافتح الرابط وسوّي حسابك أو سجّل دخول:\n${link}\n\nرمز الدعوة: ${code} (صالح 7 أيام، ولشخص واحد)`;
@@ -688,7 +705,9 @@ function viewOffice(){
   ${sel?`<div class="sec"><h3>قضايا ${esc(memberName(sel))} بالمكتب</h3><button class="back" data-omem="">إغلاق ×</button></div>
     ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}"><div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">ماكو قضايا مكتب ويه هذا المحامي</div>`}`:""}
   <div class="sec"><h3>مواعيد المكتب خلال 7 أيام</h3></div>
-  <div class="hl">${wk.length?wk.map(h=>hRow(h).replace('<div class="sub">','<div class="sub"><b style="display:inline;color:var(--acc)">'+esc(memberName(caseOf(h.case_id)?.user_id))+'</b> · ')).join(""):`<div class="empty">ماكو مواعيد</div>`}</div>`;
+  <div class="hl">${wk.length?wk.map(h=>hRow(h).replace('<div class="sub">','<div class="sub"><b style="display:inline;color:var(--acc)">'+esc(memberName(caseOf(h.case_id)?.user_id))+'</b> · ')).join(""):`<div class="empty">ماكو مواعيد</div>`}</div>
+  ${LIVE&&STU_ON()?'<div id="trOffice"></div>':""}`;
+  if(LIVE&&STU_ON()) trOffice();
 }
 
 /* ===== الصور ===== */
@@ -724,6 +743,7 @@ function subInfo(){
 }
 const locked = () => !subInfo().active;
 function subBar(){
+  if(STU()) return "";
   const i=subInfo(); if(i.none||i.owner||i.office) return "";
   if(!i.active) return `<div class="subbar end"><span>انتهى ${i.trial?"وقت التجربة المجانية":"اشتراكك"}. قضاياك ومواعيدك محفوظة وتكدر تشوفها، بس الإضافة والتعديل يحتاجن اشتراك.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
   if(i.days<=5) return `<div class="subbar warn"><span>${i.trial?"التجربة المجانية":"اشتراكك"} ينتهي ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span><button class="btn acc" data-act="paywall">${i.trial?"اشترك":"جدّد"}</button></div>`;
@@ -1381,6 +1401,7 @@ async function supportChat(prefill){
     if(error){ $("#supT").value=t; toast("ما انرسلت: "+error.message); } else add(data); };
 }
 function viewSettings(){
+  if(STU()) return viewStudentSettings();
   const p=S.profile, perm=("Notification" in window)?Notification.permission:"unsupported";
   const fees=WC().reduce((a,c)=>a+Number(c.fee_total||0),0), paid=WP().reduce((a,p)=>a+Number(p.amount||0),0);
   const mk=dayKey(Date.now()).slice(0,7), month=WP().filter(p=>dayKey(p.paid_at).startsWith(mk)).reduce((a,p)=>a+Number(p.amount||0),0);
@@ -1438,6 +1459,127 @@ function viewSettings(){
   if(LIVE) dirStats(); docSettings();
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("ما انحفظ: "+(err.message||err)); } };
+}
+/* ===== فرص التدريب ===== */
+const TR={list:null,gov:"*"};
+const stageName = k => (STAGES.find(s=>s[0]===k)||[,""])[1];
+const TRST={sent:["تم التقديم",""],accepted:["مقبول","ok"],declined:["ما انقبل","warn"],withdrawn:["انسحبت",""]};
+async function viewTraining(){
+  $("#view").innerHTML=`<div class="head"><h1>فرص التدريب</h1><select id="trGov" aria-label="المحافظة" style="max-width:220px"><option value="*">كل المحافظات</option>${GOVS.map(g=>`<option ${TR.gov===g?"selected":""}>${g}</option>`).join("")}</select></div>
+    <p class="sm mute" style="max-width:760px;margin:-8px 0 14px">فرص تدريب تنشرها مكاتب المحاماة، وفريق «قضيتي» يراجعها قبل النشر. التقديم مجاني.</p>
+    <div id="trList"><div class="empty">جارِ التحميل…</div></div>`;
+  $("#trGov").onchange=e=>{ TR.gov=e.target.value; trRender(); };
+  if(!LIVE){ TR.list=[]; return trRender(); }
+  const {data,error}=await sb.rpc("training_list"); TR.list=error?[]:(data||[]); if(S.view==="training") trRender();
+}
+function trRender(){
+  const box=$("#trList"); if(!box) return;
+  const all=TR.list||[], g=TR.gov&&TR.gov!=="*"?TR.gov:"", my=S.student?.governorate, L=(g?all.filter(x=>x.governorate===g):all).slice().sort((a,b)=>(b.governorate===my)-(a.governorate===my)), mine=all.filter(x=>x.my_status&&x.my_status!=="withdrawn");
+  const card=x=>{ const st=TRST[x.my_status]; return `<div class="card" style="max-width:760px;margin-bottom:10px;display:grid;gap:6px">
+    <div style="display:flex;gap:10px;align-items:center">${x.logo?`<img class="avsm" src="${esc(x.logo)}" alt="">`:""}<div style="min-width:0"><h3 style="margin:0">${esc(x.title)}</h3><div class="sm mute">${esc(x.office||"فريق قضيتي")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}</div></div></div>
+    <div class="sm">${x.duration?`المدة: <b>${esc(x.duration)}</b>`:""}${x.seats?`${x.duration?" · ":""}المقاعد: <b>${x.seats}</b>`:""}</div>
+    ${x.details?`<div style="white-space:pre-wrap;line-height:1.8">${esc(x.details)}</div>`:""}
+    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`
+      :`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}" style="justify-self:start">قدّم</button>`}
+  </div>`; };
+  box.innerHTML=(L.length?L.map(card).join(""):`<div class="empty">${g?"ماكو فرص تدريب منشورة بـ"+esc(g)+" هسه. جرّب «كل المحافظات».":"ماكو فرص تدريب منشورة هسه. أول ما تنزل فرصة تشوفها هنا."}</div>`)
+    +(mine.length&&g?`<div class="sec"><h3>طلباتي</h3></div>${mine.filter(x=>x.governorate!==g).map(card).join("")}`:"");
+}
+function trApplyForm(id){
+  const x=(TR.list||[]).find(o=>o.id===id); if(!x) return;
+  modal(`<h2>التقديم على «${esc(x.title)}»<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <div><label for="tr_note">عرّف بنفسك بسطرين</label><textarea id="tr_note" rows="4" maxlength="600" placeholder="مثال: طالب بالمرحلة الثالثة، أحب أتدرب على قضايا الأحوال الشخصية. رقمي للتواصل: …"></textarea></div>
+    <p class="sm mute" style="margin:0">بالتقديم نرسل للمكتب اسمك وجامعتك ومرحلتك ومحافظتك وكلامك هذا فقط.</p>
+    <button class="btn acc" data-tr="send" data-id="${esc(id)}">أرسل الطلب</button>`);
+}
+async function trOffice(){
+  const box=$("#trOffice"); if(!box) return;
+  const {data,error}=await sb.rpc("office_training"); if(error){ box.innerHTML=""; return; }
+  const L=data||[], SN={pending:["بانتظار مراجعة فريق قضيتي","warn"],live:["منشورة","ok"],closed:["مسدودة",""]};
+  TR.office=L;
+  box.innerHTML=`<div class="sec"><h3>فرص التدريب لطلاب القانون</h3><button class="btn ghost" data-tr="new">+ فرصة تدريب</button></div>
+    ${L.length?L.map(x=>{ const s=SN[x.status]||["",""], n=x.apps.length, nw=x.apps.filter(a=>a.status==="sent").length; return `<div class="card" style="margin-bottom:10px;display:grid;gap:6px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
+      <div class="sm mute">${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""} · ${n} متقدم${nw?` · <b style="color:var(--acc)">${nw} جديد</b>`:""}</div>
+      ${x.review_note?`<div class="sm">ملاحظة الفريق: ${esc(x.review_note)}</div>`:""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${n?`<button class="btn acc" data-tr="apps" data-id="${esc(x.id)}">المتقدمين</button>`:""}<button class="btn ghost" data-tr="edit" data-id="${esc(x.id)}">تعديل</button>${x.status!=="closed"?`<button class="btn line" data-tr="close" data-id="${esc(x.id)}">سد الفرصة</button>`:""}</div></div>`; }).join("")
+      :`<div class="empty">انشر فرصة تدريب وتوصلك طلبات طلاب القانون هنا. النشر مجاني، وفريق «قضيتي» يراجع الفرصة قبل ما تظهر.</div>`}`;
+}
+function trPostForm(id){
+  const x=(TR.office||[]).find(o=>o.id===id)||{};
+  modal(`<h2>${id?"تعديل فرصة التدريب":"فرصة تدريب جديدة"}<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <div><label for="tp_t">العنوان *</label><input id="tp_t" maxlength="120" value="${esc(x.title)}" placeholder="مثال: تدريب على قضايا الأحوال الشخصية"></div>
+    <div><label for="tp_g">المحافظة *</label><select id="tp_g">${govOpts(x.governorate||S.profile?.governorate||"")}</select></div>
+    <div><label for="tp_a">المنطقة</label><input id="tp_a" maxlength="80" value="${esc(x.area)}" placeholder="مثال: الكرادة"></div>
+    <div><label for="tp_d">المدة</label><input id="tp_d" maxlength="60" value="${esc(x.duration)}" placeholder="مثال: 3 أشهر، 3 أيام بالأسبوع"></div>
+    <div><label for="tp_s">عدد المقاعد</label><input id="tp_s" type="number" inputmode="numeric" min="1" max="50" dir="ltr" value="${x.seats||""}"></div>
+    <div><label for="tp_x">التفاصيل والشروط</label><textarea id="tp_x" rows="5" maxlength="1500" placeholder="شنو يتعلم الطالب، وأي مرحلة تقبلون">${esc(x.details)}</textarea></div>
+    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب. لا تطلب أي مبلغ بالفرصة. ${id?"بعد التعديل ترجع الفرصة للمراجعة.":"فريق «قضيتي» يراجع الفرصة قبل النشر."}</p>
+    <button class="btn acc" data-tr="post" data-id="${esc(id||"")}">${id?"حفظ":"أرسل للمراجعة"}</button>`);
+}
+function trAppsView(id){
+  const x=(TR.office||[]).find(o=>o.id===id); if(!x) return;
+  modal(`<h2>المتقدمين: ${esc(x.title)}<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    ${x.apps.map(a=>{ const st=TRST[a.status]||["",""]; return `<div class="card" style="display:grid;gap:6px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(a.name||"طالب")}</b><span class="chip ${st[1]}">${a.status==="sent"?"جديد":st[0]}</span></div>
+      <div class="sm mute">${esc(a.university||"")}${a.stage?" · "+esc(stageName(a.stage)):""}${a.governorate?" · "+esc(a.governorate):""}</div>
+      ${a.note?`<div style="white-space:pre-wrap">${esc(a.note)}</div>`:""}
+      <textarea id="tra_${esc(a.id)}" rows="2" maxlength="600" placeholder="ردك للطالب (يشوفه بحسابه)">${esc(a.reply)}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-tr="ans" data-st="accepted" data-id="${esc(a.id)}">قبول</button><button class="btn ghost" data-tr="ans" data-st="declined" data-id="${esc(a.id)}">اعتذار</button></div></div>`; }).join("")}`);
+}
+const TRERR = e => { const m=e?.message||""; if(/students_only/.test(m)) return "التقديم لحسابات طلاب القانون"; if(/not_available/.test(m)) return "هالفرصة مو متاحة هسه"; if(/rate_limited/.test(m)) return "وصلت حد التقديم اليوم، جرّب باجر"; if(/too_many/.test(m)) return "عندك 10 فرص مفتوحة، سد وحدة أولاً"; if(/missing/.test(m)) return "اكتب العنوان واختار المحافظة"; if(/not_manager/.test(m)) return "هذي لمدير المكتب فقط"; return "صار خطأ: "+m; };
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-tr]"); if(!t||!LIVE) return; const d=t.dataset, id=d.id||null;
+  if(d.tr==="apply") return trApplyForm(id);
+  if(d.tr==="send"){ t.disabled=true; const {error}=await sb.rpc("training_apply",{p_opp:id,p_note:$("#tr_note").value}); if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("انرسل طلبك ✓ ورد المكتب يوصلك هنا"); return viewTraining(); }
+  if(d.tr==="withdraw"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("training_withdraw",{p_opp:id}); if(error) return toast(TRERR(error)); toast("انسحب طلبك"); return viewTraining(); }
+  if(d.tr==="new") return trPostForm(null);
+  if(d.tr==="edit") return trPostForm(id);
+  if(d.tr==="apps") return trAppsView(id);
+  if(d.tr==="post"){ const s=parseInt($("#tp_s").value,10); t.disabled=true;
+    const {error}=await sb.rpc("training_post",{p_id:id||null,p_title:$("#tp_t").value,p_gov:$("#tp_g").value,p_area:$("#tp_a").value,p_duration:$("#tp_d").value,p_details:$("#tp_x").value,p_seats:s>=1?s:null});
+    if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("انرسلت للمراجعة ✓ تظهر للطلاب بعد موافقة فريق قضيتي"); return trOffice(); }
+  if(d.tr==="close"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("training_close",{p_id:id}); if(error) return toast(TRERR(error)); toast("انسدت الفرصة"); return trOffice(); }
+  if(d.tr==="ans"){ const {error}=await sb.rpc("training_answer",{p_app:id,p_status:d.st,p_reply:($("#tra_"+id)||{}).value||""}); if(error) return toast(TRERR(error)); toast(d.st==="accepted"?"انقبل الطالب ✓ يشوف ردك بحسابه":"انرسل الاعتذار"); await trOffice(); const op=(TR.office||[]).find(o=>o.apps.some(a=>a.id===id)); return op?trAppsView(op.id):closeM(); }
+});
+
+/* ===== حساب طالب القانون ===== */
+function viewStudentSettings(){
+  const p=S.profile||{}, st=S.student||{};
+  $("#view").innerHTML=`<div class="head"><h1>حسابي</h1><span class="chip">طالب قانون</span></div>
+  <form class="card fg" id="sf" style="max-width:760px">
+    <div class="full"><label for="s_name">الاسم الكامل</label><input id="s_name" autocomplete="name" value="${esc(p.full_name)}"></div>
+    <div><label for="s_uni">الجامعة</label><input id="s_uni" list="uniList" maxlength="120" autocomplete="off" value="${esc(st.university)}"></div>
+    <div><label for="s_stage">المرحلة</label><select id="s_stage">${stageOpts(st.stage||"")}</select></div>
+    <div><label for="s_gov">المحافظة</label><select id="s_gov">${govOpts(st.governorate||"")}</select></div>
+    <div class="full"><label>المجالات اللي تهمك (اختياري)</label><div class="qchips" id="s_int">${SPECS.map(x=>`<button type="button" class="${(st.interests||[]).includes(x)?"on":""}">${x}</button>`).join("")}</div></div>
+    <div class="full"><button class="btn acc">حفظ</button></div>
+  </form>
+  <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px"><h3 style="margin:0">تخرجت وعندك هوية نقابة؟</h3>
+    <p class="sm mute" style="margin:0">حوّل حسابك لحساب محامي وتبقى كل بياناتك. بعدها فريق «قضيتي» يتأكد من رقم الهوية ويوثّق حسابك.</p>
+    <button class="btn ghost" data-act="stuup" style="justify-self:start">حوّل حسابي لمحامي</button></div>
+  <div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--acc)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، عندي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a></div>
+  <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">نصّب «قضيتي» على موبايلك</h3>
+    <p class="sm mute" style="margin:0">أندرويد (Chrome): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ويصير عندك أيقونة مثل أي تطبيق.</p></div>
+  <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)}</span><button class="btn danger" data-act="logout">تسجيل خروج</button></div>
+  <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
+  $("#s_int").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
+  $("#sf").onsubmit=async e=>{ e.preventDefault(); const nm=$("#s_name").value.trim();
+    const row={university:$("#s_uni").value.trim()||null,stage:$("#s_stage").value||null,governorate:$("#s_gov").value||null,interests:[...document.querySelectorAll("#s_int .on")].map(b=>b.textContent),updated_at:new Date().toISOString()};
+    try{ if(nm!==(S.profile.full_name||"")){ const n={...S.profile,full_name:nm}; await DB.saveProfile(n); S.profile=n; whoLabel(); }
+      if(LIVE){ const {error}=await sb.from("students").update(row).eq("user_id",S.user.id); if(error) throw error; }
+      S.student={...S.student,...row}; toast("تم الحفظ"); }catch(err){ toast("ما انحفظ: "+(err.message||err)); } };
+}
+function stuUpgrade(){
+  modal(`<h2>حوّل حسابك لمحامي<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <p style="margin:0">اكتب رقم هوية النقابة. تبقى كل بياناتك، وفريق «قضيتي» يتأكد من الرقم ويوثّق حسابك.</p>
+    <div><label for="u_bar">رقم هوية النقابة</label><input id="u_bar" dir="ltr"></div>
+    <button class="btn acc" id="u_go">حوّل حسابي</button>`);
+  $("#u_go").onclick=async()=>{ const b=$("#u_bar").value.trim(); if(!b){ $("#u_bar").focus(); return toast("اكتب رقم هوية النقابة"); }
+    if(!LIVE) return toast("هذي تشتغل بعد الربط بقاعدة البيانات");
+    $("#u_go").disabled=true; const {error}=await sb.rpc("student_to_lawyer",{p_bar:b});
+    if(error){ $("#u_go").disabled=false; return toast(/bar_required/.test(error.message)?"اكتب رقم هوية النقابة":"ما تحوّل: "+error.message); }
+    closeM(); S.student=null; await reloadAll(); go("settings"); toast("صار حسابك حساب محامي ✓ بانتظار التوثيق"); };
 }
 async function dirStats(){
   const {data,error}=await sb.rpc("my_contact_stats"); const el=$("#dirTxt"); if(!el) return;
@@ -1636,7 +1778,7 @@ const LOFF = {
       out.push({...a,law_title:l?l.title:"",m,ph:b.includes(terms.join(" "))?1:0}); }
     out.sort((x,y)=>y.ph-x.ph||y.m-x.m||x.body.length-y.body.length); return out.slice(0,30); }
 };
-const VIEWS={today:viewToday,cases:viewCases,agenda:viewAgenda,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
+const VIEWS={training:viewTraining,today:viewToday,cases:viewCases,agenda:viewAgenda,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }
 
 /* ===== الأحداث ===== */
@@ -1648,7 +1790,9 @@ pwEyes(); $("#aPass").addEventListener("input",pwCheck); $("#aPass2").addEventLi
 let ATYPE="lawyer";
 $("#aOffPrice").innerHTML=offPriceHtml("");
 document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("offN")){ const box=e.target.closest("div").parentElement.querySelector(".offPrice"); if(box) box.innerHTML=offPriceHtml(e.target.value); } });
-document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; document.querySelectorAll("#aType button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); $("#officeField").classList.toggle("hidden",ATYPE!=="office"); $("#aTypeNote").textContent=ATYPE==="office"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":"حساب شخصي تتابع بيه قضاياك ومواعيدك."; $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; });
+document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; document.querySelectorAll("#aType button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); $("#officeField").classList.toggle("hidden",ATYPE!=="office"); $("#stuField").classList.toggle("hidden",ATYPE!=="student"); $("#aTypeNote").textContent=ATYPE==="office"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":ATYPE==="student"?"لطلاب كليات القانون: مكتبة القوانين وقرارات التمييز بمكان واحد. وبعد التخرج تحوّل حسابك لمحامي وتبقى بياناتك.":"حساب شخصي تتابع بيه قضاياك ومواعيدك."; $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; $("#aName").placeholder=ATYPE==="student"?"اسمك الكامل":"المحامي ..."; });
+$("#aStage").innerHTML=stageOpts(""); $("#aGov").innerHTML=govOpts(""); $("#uniList").innerHTML=UNIS.map(u=>`<option value="${u}">`).join("");
+if(STU_ON()) $("#aTypeStu").classList.remove("hidden");
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}
 $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b.textContent;
   const em=$("#aEmail"), pw=$("#aPass"); if(!em.value.trim()||!em.checkValidity()){ em.focus(); return amsg("اكتب البريد الإلكتروني بشكل صحيح"); }
@@ -1656,7 +1800,9 @@ $("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b
   if(mode==="up"&&$("#aPass2").value!==pw.value){ $("#aPass2").focus(); return amsg("تأكيد كلمة المرور مو نفسها، اكتبها نفسها بالخانتين"); }
   b.disabled=true; b.textContent="لحظة…";
   const rem=$("#aRem").checked; REM.set(rem); setAcct(ATYPE); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
-  try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const offN=parseInt($("#aOffN").value,10); if(ATYPE==="office" && !(offN>=1&&offN<=500)){ b.disabled=false; b.textContent=old; return amsg("اكتب كم محامي يشتغل بمكتبك"); } const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
+  try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const offN=parseInt($("#aOffN").value,10); if(ATYPE==="office" && !(offN>=1&&offN<=500)){ b.disabled=false; b.textContent=old; return amsg("اكتب كم محامي يشتغل بمكتبك"); }
+       if(ATYPE==="student"){ const miss=!$("#aName").value.trim()?["#aName","اكتب اسمك الكامل"]:!$("#aUni").value.trim()?["#aUni","اكتب اسم جامعتك"]:!$("#aStage").value?["#aStage","اختار مرحلتك"]:!$("#aGov").value?["#aGov","اختار محافظتك"]:null; if(miss){ b.disabled=false; b.textContent=old; $(miss[0]).focus(); return amsg(miss[1]); } }
+       const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),ATYPE==="student"?{account_type:"student",university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value}:{account_type:ATYPE,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، بعدها سجّل دخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }
   catch(err){ amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
 $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) return amsg("اكتب بريدك أولاً"); if(!LIVE) return amsg("بالوضع التجريبي ما تحتاج كلمة مرور",true); try{ await DB.reset(em); amsg("أرسلنا رابط تغيير كلمة المرور لبريدك",true); }catch(err){ amsg(AERR(err)); } };
@@ -1766,6 +1912,7 @@ document.addEventListener("click",async e=>{
     case "docrest": return restoreChooser();
     case "docrestg": closeM(); return driveRestore();
     case "pushtest": return pushTest();
+    case "stuup": return stuUpgrade();
     case "asLawyer": setAcct("lawyer"); return location.reload();
     case "asOffice": setAcct("office"); return location.reload();
     case "calsubgo": closeM(); return calSub(false);

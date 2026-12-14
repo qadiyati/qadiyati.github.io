@@ -138,6 +138,7 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div class="tools" id="lawTools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
       <select id="f"><option value="all">كل المحامين</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقين</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 ما بدأ</option><option value="trial">بالتجربة</option><option value="paid">مشتركين</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div class="card" id="list"></div>
+    <div class="card hidden" style="margin-top:14px" id="trainCard"></div>
     <div class="card" style="margin-top:14px" id="offCard"><h3>مكاتب المحاماة</h3><div class="mute sm" style="margin-bottom:8px">حسابات المكاتب التنظيمية، واشتراك المكتب يغطي كل محاميه. المحامين التابعين للمكاتب تحت.</div><div id="offs"></div></div>
     <div class="card hidden" style="margin-top:14px" id="payCard"><h3>سجل دفعات الاشتراك</h3><div class="mute sm" id="paySub" style="margin-bottom:8px"></div><div id="pays"></div></div>
     <div class="card" style="margin-top:14px"><h3>فريق الإدارة</h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
@@ -194,7 +195,7 @@ function captcha(){
     if(window.turnstile) go(); else { const s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async=true; s.onload=go; s.onerror=()=>rej(new Error("ما انفتح التحقق، تأكد من النت")); document.head.appendChild(s); }
   });
 }
-let O=[], P=[], user=null, role=null, perms=[], L=[], D=[], T=[], detailId=null, period="month", A=null;
+let STUD=[], O=[], P=[], user=null, role=null, perms=[], L=[], D=[], T=[], detailId=null, period="month", A=null;
 const PNAME={week:"آخر 7 أيام",month:"آخر 30 يوم",quarter:"آخر 3 أشهر (أسبوعياً)",year:"آخر 12 شهر (شهرياً)"};
 const PREV={week:"الأسبوع اللي قبله",month:"الشهر اللي قبله",quarter:"الربع اللي قبله",year:"السنة اللي قبلها"};
 const can = p => perms.includes(p);
@@ -218,6 +219,8 @@ async function load(){
   if(a.error){ toast("خطأ: "+a.error.message); return; }
   if(!can("stats")) A={buckets:[],cur:{},prev:{},unit:"day"}; else if(b.error){ toast(/admin_activity/.test(b.error.message)?"شغّل ملف stats.sql بـ Supabase أولاً":"خطأ: "+b.error.message); A={buckets:[],cur:{},prev:{},unit:"day"}; } else A=b.data;
   D=A.buckets||[]; L=a.data||[]; T=c.data||[];
+  if(can("verify")) loadTrain();
+  if(can("lawyers")){ const r=await sb.rpc("admin_students"); STUD=r.error?[]:(r.data||[]); const sid=new Set(STUD.map(x=>x.user_id)); L=L.filter(l=>!sid.has(l.user_id)); } else STUD=[];
   if(can("subs")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; }
   if(can("lawyers")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
   gate(); render(); if(can("support")) loadSup(); if(can("stats")) loadPub();
@@ -245,6 +248,21 @@ async function loadPub(){
     </div>`;
 }
 $("#pubSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pubDays=+b.dataset.d; $("#pubSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); loadPub(); });
+let TRN=[];
+async function loadTrain(){
+  const box=$("#trainCard"); if(!box) return; const r=await sb.rpc("admin_training"); if(r.error){ box.classList.add("hidden"); return; }
+  TRN=r.data||[]; box.classList.toggle("hidden",!TRN.length); const pend=TRN.filter(x=>x.status==="pending").length;
+  const SN={pending:["بانتظار المراجعة","warn"],live:["منشورة","ok"],closed:["مسدودة",""]};
+  box.innerHTML=`<h3 style="margin:0 0 8px">فرص التدريب <span class="chip ${pend?"warn":""}">${pend} بانتظار المراجعة</span></h3>`+TRN.map(x=>{ const s=SN[x.status]||["",""]; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:4px">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(x.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
+    <div class="mute sm">${esc(x.office||"")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""}${x.seats?" · "+x.seats+" مقعد":""} · ${x.apps} متقدم</div>
+    ${x.details?`<div class="sm" style="white-space:pre-wrap">${esc(x.details)}</div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${x.status!=="live"?`<button class="btn" data-trv="${esc(x.id)}" data-to="live">نشر</button>`:""}<button class="btn ghost" data-trv="${esc(x.id)}" data-to="removed">${x.status==="pending"?"رفض":"حذف"}</button></div></div>`; }).join("");
+}
+document.addEventListener("click",async e=>{ const t=e.target.closest("[data-trv]"); if(!t) return; const d=t.dataset;
+  if(d.to==="removed"&&d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; }
+  const {error}=await sb.rpc("admin_training_review",{p_id:d.trv,p_status:d.to,p_note:null}); if(error) return toast(ERR(error));
+  toast(d.to==="live"?"انتشرت الفرصة ✓":"انحذفت"); loadTrain(); });
 let SUP=[], supOpen=null;
 const fdt=d=>new Date(d).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 async function loadSup(){
@@ -285,7 +303,8 @@ function render(){
     <div class="card stat"><div class="k">موثّقين</div><div class="v">${ver}</div><div class="s">${L.length-ver} بانتظار التوثيق</div></div>
     <div class="card stat"><div class="k">القضايا</div><div class="v">${cases}</div><div class="s">${active} قضية فعّالة</div></div>
     <div class="card stat"><div class="k">مشتركين يدفعون</div><div class="v">${L.filter(l=>{const s=subOf(l);return s.active&&!s.trial&&!s.owner&&l.plan!=="gift";}).length}</div><div class="s">${L.filter(l=>{const s=subOf(l);return s.active&&s.trial;}).length} بالتجربة · ${L.filter(l=>!subOf(l).none&&!subOf(l).active).length} منتهي</div></div>
-    <div class="card stat"><div class="k">مواعيد جاية</div><div class="v">${up}</div><div class="s">مسجّلة بالتطبيق</div></div>`;
+    <div class="card stat"><div class="k">مواعيد جاية</div><div class="v">${up}</div><div class="s">مسجّلة بالتطبيق</div></div>
+    ${can("lawyers")?`<div class="card stat"><div class="k">طلاب القانون</div><div class="v">${STUD.length}</div><div class="s">${STUD.filter(s=>dAgo(s.signed_up)<7).length} جديد هالأسبوع</div></div>`:""}`;
   renderPeriod(); renderPays(); if(can("lawyers")){ renderOffices(); renderKind(); }
   renderList(); renderTeam();
 }

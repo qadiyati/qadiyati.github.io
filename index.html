@@ -332,7 +332,7 @@ const TX = c => !!c && c.kind==="transaction";
 const KN = c => TX(c)?"المعاملة":"القضية";
 const PRICES = {monthly:5000, yearly:30000}; // اشتراك المحامي الشخصي، منفصل عن المكتب
 const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
-const GOVS = ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
+const GOVS = ["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 /* حساب طالب القانون: STU_OPEN=true يظهر الخيار بصفحة التسجيل للكل (قبلها يظهر بس بـ ?student=1) */
 const STU_OPEN = true;
 const STAGES = [["1","المرحلة الأولى"],["2","المرحلة الثانية"],["3","المرحلة الثالثة"],["4","المرحلة الرابعة"],["grad","خريج، بانتظار هوية النقابة"]];
@@ -1314,7 +1314,7 @@ function addLawyerForm(){
 const icsDate = d => new Date(d).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
 function calLinks(h){
   const c=caseOf(h.case_id)||{}, end=new Date(new Date(h.starts_at).getTime()+3600000);
-  const title=h.kind+": "+(c.title||"قضية"), det=[c.case_no&&"رقم الدعوى: "+c.case_no,c.client_name&&"الموكل: "+c.client_name,h.notes].filter(Boolean).join("\n");
+  const title=h.kind+": "+(c.title||"قضية"), det="";
   const g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+icsDate(h.starts_at)+"/"+icsDate(end)+"&details="+encodeURIComponent(det)+"&location="+encodeURIComponent(h.place||c.court||"");
   const fold=s=>String(s).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadiyati//AR","BEGIN:VEVENT","UID:"+h.id+"@qadiyati","DTSTAMP:"+icsDate(Date.now()),"DTSTART:"+icsDate(h.starts_at),"DTEND:"+icsDate(end),"SUMMARY:"+fold(title),"DESCRIPTION:"+fold(det),"LOCATION:"+fold(h.place||c.court||""),
@@ -1456,7 +1456,7 @@ function viewSettings(){
   </div>
   ${LIVE&&!ORG()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>اربط جلساتك بتقويم موبايلك</h3>
-    <p class="sm mute" style="margin:0">مرة وحدة بس: كل جلسة تضيفها بقضيتي تنضاف بروحها لتقويم الموبايل (آيفون أو أندرويد) ويه تنبيه قبل يوم وقبل ساعة.</p>
+    <p class="sm mute" style="margin:0">مرة وحدة بس: كل جلسة تضيفها بقضيتي تنضاف بروحها لتقويم الموبايل (آيفون أو أندرويد) ويه تنبيه قبل يوم وقبل ساعة. بالتقويم يطلع الوقت والمكان وعنوان القضية بس، بدون اسم الموكل ورقم الدعوى، فلا تكتب اسم موكل بعنوان القضية. والرابط خاص بيك، لا تشاركه.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-act="calsub">اشترك بالتقويم</button><button class="btn ghost" data-act="calcopy">نسخ الرابط</button></div>
   </div>`:""}
   ${window.QDocs&&QDocs.supported()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
@@ -1499,7 +1499,7 @@ function trRender(){
     <div style="display:flex;gap:10px;align-items:center">${x.logo?`<img class="avsm" src="${esc(x.logo)}" alt="">`:""}<div style="min-width:0"><h3 style="margin:0">${esc(x.title)}</h3><div class="sm mute">${esc(x.office||"فريق قضيتي")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}</div></div></div>
     <div class="sm">${x.duration?`المدة: <b>${esc(x.duration)}</b>`:""}${x.seats?`${x.duration?" · ":""}المقاعد: <b>${x.seats}</b>`:""}</div>
     ${x.details?`<div style="white-space:pre-wrap;line-height:1.8">${esc(x.details)}</div>`:""}
-    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">المكتب سدّ الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`
+    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">المكتب سدّ الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}${x.my_status==="accepted"&&x.office_phone?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sm">رقم المكتب: <b dir="ltr">${esc(x.office_phone)}</b></span><a class="btn ghost" href="tel:${esc(x.office_phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(x.office_phone))}" target="_blank" rel="noopener">واتساب</a></div>`:""}`
       :`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}" style="justify-self:start">قدّم</button>`}
   </div>`; };
   box.innerHTML=(L.length?L.map(card).join(""):`<div class="empty">${g?"ماكو فرص تدريب منشورة بـ"+esc(g)+" هسه. جرّب «كل المحافظات».":"ماكو فرص تدريب منشورة هسه. أول ما تنزل فرصة تشوفها هنا."}</div>`)
@@ -1508,8 +1508,9 @@ function trRender(){
 function trApplyForm(id){
   const x=(TR.list||[]).find(o=>o.id===id); if(!x) return;
   modal(`<h2>التقديم على «${esc(x.title)}»<button class="x" data-close aria-label="إغلاق">×</button></h2>
-    <div><label for="tr_note">عرّف بنفسك بسطرين</label><textarea id="tr_note" rows="4" maxlength="600" placeholder="مثال: طالب بالمرحلة الثالثة، أحب أتدرب على قضايا الأحوال الشخصية. رقمي للتواصل: …"></textarea></div>
-    <p class="sm mute" style="margin:0">بالتقديم نرسل للمكتب اسمك وجامعتك ومرحلتك ومحافظتك وكلامك هذا فقط.</p>
+    <div><label for="tr_note">عرّف بنفسك بسطرين</label><textarea id="tr_note" rows="4" maxlength="600" placeholder="مثال: طالب بالمرحلة الثالثة، أحب أتدرب على قضايا الأحوال الشخصية."></textarea></div>
+    <div><label for="tr_ph">رقم موبايلك *</label><input id="tr_ph" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" value="${esc(S.profile?.phone||"")}" placeholder="07xxxxxxxxx"></div>
+    <p class="sm mute" style="margin:0">بالتقديم نرسل للمكتب اسمك وجامعتك ومرحلتك ومحافظتك وكلامك هذا فقط. إذا قبلك المكتب، رقم موبايلك يظهر لمدير المكتب بس، وانت تشوف رقم المكتب.</p>
     <button class="btn acc" data-tr="send" data-id="${esc(id)}">أرسل الطلب</button>`);
 }
 async function trOffice(){
@@ -1534,7 +1535,7 @@ function trPostForm(id){
     <div><label for="tp_d">المدة</label><input id="tp_d" maxlength="60" value="${esc(x.duration)}" placeholder="مثال: 3 أشهر، 3 أيام بالأسبوع"></div>
     <div><label for="tp_s">عدد المقاعد</label><input id="tp_s" type="number" inputmode="numeric" min="1" max="50" dir="ltr" value="${x.seats||""}"></div>
     <div><label for="tp_x">التفاصيل والشروط</label><textarea id="tp_x" rows="5" maxlength="1500" placeholder="شنو يتعلم الطالب، وأي مرحلة تقبلون">${esc(x.details)}</textarea></div>
-    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. المتدرب يشتغل تحت إشرافك، وما يبدي مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. ${id?"بعد التعديل ترجع الفرصة للمراجعة.":"فريق «قضيتي» يراجع الفرصة قبل النشر."}</p>
+    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. المتدرب يشتغل تحت إشرافك، وما يبدي مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. إذا قبلت طالب، رقم موبايلك يظهر إله ورقمه يظهر إلك. ${id?"بعد التعديل ترجع الفرصة للمراجعة.":"فريق «قضيتي» يراجع الفرصة قبل النشر."}</p>
     <button class="btn acc" data-tr="post" data-id="${esc(id||"")}">${id?"حفظ":"أرسل للمراجعة"}</button>`);
 }
 function trAppsView(id){
@@ -1544,6 +1545,7 @@ function trAppsView(id){
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(a.name||"طالب")}</b><span class="chip ${st[1]}">${a.status==="sent"?"جديد":st[0]}</span></div>
       <div class="sm mute">${esc(a.university||"")}${a.stage?" · "+esc(stageName(a.stage)):""}${a.governorate?" · "+esc(a.governorate):""}</div>
       ${a.note?`<div style="white-space:pre-wrap">${esc(a.note)}</div>`:""}
+      ${a.status==="accepted"?(a.phone?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sm">رقم الطالب: <b dir="ltr">${esc(a.phone)}</b></span><a class="btn ghost" href="tel:${esc(a.phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(a.phone))}" target="_blank" rel="noopener">واتساب</a></div>`:`<div class="sm mute">الطالب ما ضاف رقم موبايل بعد.</div>`):""}
       <textarea id="tra_${esc(a.id)}" rows="2" maxlength="600" placeholder="ردك للطالب (يشوفه بحسابه)">${esc(a.reply)}</textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-tr="ans" data-ans="accepted" data-id="${esc(a.id)}">قبول</button><button class="btn ghost" data-tr="ans" data-ans="declined" data-id="${esc(a.id)}">اعتذار</button></div></div>`; }).join("")}`);
 }
@@ -1551,7 +1553,9 @@ const TRERR = e => { const m=e?.message||""; if(/students_only/.test(m)) return 
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-tr]"); if(!t||!LIVE) return; const d=t.dataset, id=d.id||null;
   if(d.tr==="apply") return trApplyForm(id);
-  if(d.tr==="send"){ t.disabled=true; const {error}=await sb.rpc("training_apply",{p_opp:id,p_note:$("#tr_note").value}); if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("انرسل طلبك ✓ ورد المكتب يوصلك هنا"); return viewTraining(); }
+  if(d.tr==="send"){ const ph=($("#tr_ph")?.value||"").replace(/[^\d+]/g,""); if(ph.replace(/\D/g,"").length<10){ $("#tr_ph")?.focus(); return toast("اكتب رقم موبايلك حتى يتواصل وياك المكتب إذا قبلك"); }
+    t.disabled=true; if(ph!==(S.profile?.phone||"")){ try{ const n={...S.profile,phone:ph}; await DB.saveProfile(n); S.profile=n; }catch(err){ t.disabled=false; return toast("ما انحفظ رقمك: "+ERR(err)); } }
+    const {error}=await sb.rpc("training_apply",{p_opp:id,p_note:$("#tr_note").value}); if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("انرسل طلبك ✓ ورد المكتب يوصلك هنا"); return viewTraining(); }
   if(d.tr==="withdraw"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("training_withdraw",{p_opp:id}); if(error) return toast(TRERR(error)); toast("انسحب طلبك"); return viewTraining(); }
   if(d.tr==="new") return trPostForm(null);
   if(d.tr==="edit") return trPostForm(id);
@@ -1570,6 +1574,7 @@ function viewStudentSettings(){
   <form class="card fg" id="sf" style="max-width:760px">
     <div class="full"><label for="s_name">الاسم الكامل</label><input id="s_name" autocomplete="name" value="${esc(p.full_name)}"></div>
     <div><label for="s_uni">الجامعة</label><input id="s_uni" list="uniList" maxlength="120" autocomplete="off" value="${esc(st.university)}"></div>
+    <div><label for="s_ph">رقم الموبايل</label><input id="s_ph" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" value="${esc(p.phone)}" placeholder="07xxxxxxxxx"></div>
     <div><label for="s_stage">المرحلة</label><select id="s_stage">${stageOpts(st.stage||"")}</select></div>
     <div><label for="s_gov">المحافظة</label><select id="s_gov">${govOpts(st.governorate||"")}</select></div>
     <div class="full"><label>المجالات اللي تهمك (اختياري)</label><div class="qchips" id="s_int">${SPECS.map(x=>`<button type="button" class="${(st.interests||[]).includes(x)?"on":""}">${x}</button>`).join("")}</div></div>
@@ -1586,7 +1591,8 @@ function viewStudentSettings(){
   $("#s_int").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const nm=$("#s_name").value.trim();
     const row={university:$("#s_uni").value.trim()||null,stage:$("#s_stage").value||null,governorate:$("#s_gov").value||null,interests:[...document.querySelectorAll("#s_int .on")].map(b=>b.textContent),updated_at:new Date().toISOString()};
-    try{ if(nm!==(S.profile.full_name||"")){ const n={...S.profile,full_name:nm}; await DB.saveProfile(n); S.profile=n; whoLabel(); }
+    const ph=$("#s_ph").value.replace(/[^\d+]/g,"");
+    try{ if(nm!==(S.profile.full_name||"")||ph!==(S.profile.phone||"")){ const n={...S.profile,full_name:nm,phone:ph||null}; await DB.saveProfile(n); S.profile=n; whoLabel(); }
       if(LIVE){ const {error}=await sb.from("students").update(row).eq("user_id",S.user.id); if(error) throw error; }
       S.student={...S.student,...row}; toast("تم الحفظ"); }catch(err){ toast("ما انحفظ: "+ERR(err)); } };
 }
@@ -1605,7 +1611,7 @@ async function dirStats(){
   const {data,error}=await sb.rpc("my_contact_stats"); const el=$("#dirTxt"); if(!el) return;
   if(error){ el.textContent="ما قدرنا نحمّل معلومات الدليل هسه، جرّب بعد شوية."; return; }
   const p=S.profile, link=location.origin+location.pathname.replace(/index\.html$/,"")+"lawyers.html#l-"+S.user.id;
-  const why=[]; if(!p.listed) why.push("فعّل «أظهِرني في دليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); if(!subInfo().active) why.push("اشتراكك منتهي");
+  const why=[]; if(!p.listed) why.push("فعّل «أظهِرني في دليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك");
   el.innerHTML=data.listed?`<span class="chip ok">ظاهر بالدليل ✓</span>
     <div class="stats" style="margin:10px 0 4px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${data.calls_30d}</b><span>اتصال</span></div><div class="stat"><b>${data.whatsapp_30d}</b><span>رسالة واتساب</span></div><div class="stat"><b>${data.views_30d}</b><span>شاف ملفك</span></div></div>
     <div class="sm mute">خلال آخر 30 يوم · المجموع الكلي ${data.total} تواصل</div>

@@ -287,7 +287,7 @@ const STATUS = [
 const ROLES = ["مدعي","مدعى عليه","مشتكي","متهم","مستأنف","مستأنف عليه","أخرى"];
 const HKINDS = ["مرافعة","مراجعة","موعد ويه موكل","تبليغ","تنفيذ","أخرى"];
 const RESULTS = ["تأجيل","حجز للحكم","صدور حكم","إحالة لخبير","تبليغ الخصم","أخرى"];
-const PRICES = {quarterly:10000, yearly:25000, office_monthly:15000, office_yearly:100000};
+const PRICES = {quarterly:10000, yearly:30000}; // اشتراك المحامي الشخصي، منفصل عن المكتب
 const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
 const GOVS = ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور"];
@@ -1109,15 +1109,16 @@ async function pushTest(){
 
 /* ===== محادثة فريق قضيتي (ملاحظات ودعم) ===== */
 const SUPPORT_WA = "9647835372735"; // واتساب فريق قضيتي
-/* سعر المكتب السنوي: 60,000 مقطوع + سعر لكل محامي (20,000 لحد 5، ينزل 1,000 لكل محامي لحد 15,000 عند 10، و15,000 فوق 10). نفس office_price بقاعدة البيانات */
-const lawRate = n => n<=5 ? 20000 : n<=10 ? 20000-(n-5)*1000 : 15000;
-const officePrice = n => 60000 + Math.max(0,n|0)*lawRate(n|0);
+/* سعر المكتب السنوي: 50,000 مقطوع + 20,000 لكل محامي من 1 لـ10، و10,000 لكل محامي بعد العاشر، وبحد أعلى 500,000 (يوصله عند 35 محامي). نفس office_price بقاعدة البيانات */
+const officePrice = n => { n=Math.max(0,n|0); return Math.min(500000, 50000 + Math.min(n,10)*20000 + Math.max(n-10,0)*10000); };
+const officeBreak = n => { n=Math.max(0,n|0); return "50,000 للمكتب، و20,000 لكل محامي × "+Math.min(n,10)+(n>10?"، و10,000 × "+(n-10)+" بعد العاشر":"")+(n>=35?"، والحد الأعلى 500,000":""); };
 const OFF_NOTE = `<span class="sm mute">الاشتراك ينحسب على عدد المحامين اللي تكتبه هنا، فنرجو تكتب عدد محاميك الفعلي. وإذا أضفت محامي بعدين، تتحدث باقة مكتبك وقتها.</span>`;
 function offPriceHtml(n,paywall){ n=parseInt(n,10); if(!(n>=1&&n<=500)) return `<span class="sm mute">اكتب عدد المحامين حتى يطلعلك سعر اشتراك المكتب.</span>${OFF_NOTE}`;
-  return `<b>اشتراك مكتبك السنوي: ${num(officePrice(n))} دينار</b><span class="sm mute">60,000 للمكتب، و${num(lawRate(n))} لكل محامي × ${n}</span>${paywall?"":`<span class="sm mute">بعد التسجيل يتواصل وياك فريق قضيتي حتى نكمل الدفع ونفعّل المكتب.</span>${OFF_NOTE}`}`; }
+  return `<b>اشتراك مكتبك السنوي: ${num(officePrice(n))} دينار</b><span class="sm mute">${officeBreak(n)}</span>${paywall?"":`<span class="sm mute">بعد التسجيل يتواصل وياك فريق قضيتي حتى نكمل الدفع ونفعّل المكتب.</span>${OFF_NOTE}`}`; }
 /* لما المدير يضيف محامي زيادة على باقته: يشوف السعر الجديد قبل ما يضيف */
 function offUpgradeHtml(){ const o=S.office; if(!o) return ""; const now=(o.members||[]).filter(m=>m.role!=="manager").length, pkg=Math.max(now,o.lawyers_planned||0), next=now+1;
   if(next<=pkg) return `<div class="offPrice"><span class="sm mute">هذا المحامي ضمن باقة مكتبك (${pkg} محامي).</span></div>`;
+  if(officePrice(next)===officePrice(pkg)) return `<div class="offPrice"><span class="sm mute">مكتبك وصل الحد الأعلى للاشتراك (500,000 دينار بالسنة)، فإضافة هذا المحامي ما تغيّر السعر.</span></div>`;
   return `<div class="offPrice"><b>باقة مكتبك تصير ${next} محامي: ${num(officePrice(next))} دينار بالسنة</b><span class="sm mute">بدل ${num(officePrice(pkg))} دينار لـ${pkg} محامي. تتحدث الباقة تلقائياً أول ما ينضم المحامي، ويتواصل وياك فريق قضيتي على الفرق.</span></div>`; }
 const supWa = msg => "https://wa.me/"+SUPPORT_WA+(msg?"?text="+encodeURIComponent(msg):"");
 let supChan=null;

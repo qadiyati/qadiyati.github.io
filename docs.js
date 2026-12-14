@@ -1,6 +1,6 @@
 /* قضيتي: مستندات القضايا والمعاملات (الأوليات)
    كل شي ينحفظ داخل جهاز المحامي (IndexedDB بالمتصفح أو التطبيق). ما ينرفع أي ملف لخوادمنا.
-   النسخة الاحتياطية ملف zip يحفظه المحامي بنفسه بالمكان اللي يختاره. */
+   النسخة الاحتياطية: كل مستند يتنسخ تلقائياً لغوغل درايف المحامي نفسه (إذا ربطه)، أو ملف zip يحفظه بجهازه. */
 (function () {
   "use strict";
   const DBN = "qadiyati-docs", ST = "docs", MAX = 40 * 1024 * 1024;
@@ -84,6 +84,15 @@
     del: id => tx("readwrite", s => req(s.delete(id))),
     async delCase(u, caseId) { return tx("readwrite", async s => { const keys = await req(s.index("uc").getAllKeys(IDBKeyRange.only([u, caseId]))); for (const k of keys) await req(s.delete(k)); return keys.length; }); },
     async delUser(u) { return tx("readwrite", async s => { const keys = await req(s.index("u").getAllKeys(IDBKeyRange.only(u))); for (const k of keys) await req(s.delete(k)); return keys.length; }); },
+    /* مزامنة غوغل درايف: كل مستند يحمل معرّف ملفه بدرايف المحامي (gd) والاسم اللي انرفع بيه (gdn) */
+    all: u => tx("readonly", s => req(s.index("u").getAll(IDBKeyRange.only(u)))),
+    async patch(id, obj) { return tx("readwrite", async s => { const r = await req(s.get(id)); if (!r) return null; Object.assign(r, obj); await req(s.put(r)); return r; }); },
+    async putFromDrive(u, m, blob) {
+      if (await API.get(m.id)) return false;
+      let thumb = ""; if (/^image\//.test(m.type || blob.type || "")) { try { const bm = await bitmap(blob); thumb = draw(bm, 240).toDataURL("image/jpeg", 0.7); bm.close && bm.close(); } catch (e) {} }
+      const rec = { id: m.id, uid: u, case_id: m.case_id, name: m.name || "مستند", type: m.type || blob.type || "application/octet-stream", size: blob.size, added: m.added || Date.now(), blob, thumb, gd: m.gd, gdn: m.gdn };
+      await tx("readwrite", s => req(s.put(rec))); persist(); return true;
+    },
     async persisted() { try { return !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); } catch (e) { return false; } },
 
     /* نسخة احتياطية: zip بدون ضغط، فيه مجلد لكل قضية/معاملة + manifest.json حتى نرجّعها بأي جهاز */

@@ -9,16 +9,16 @@
 /* Google يرجّع هنا بعد ما المحامي يختار حسابه. نحط مفتاح الدخول المؤقت بـ sessionStorage لثواني، والتطبيق يسحبه لذاكرته ويمسحه.
    المفتاح يبقى بجهاز المحامي فقط وينتهي خلال ساعة، وما يروح لخوادم «قضيتي». */
 (function(){
-  var h=new URLSearchParams(location.hash.slice(1)), q=new URLSearchParams(location.search), st=null;
-  try{ st=sessionStorage.getItem("qd_gstate"); sessionStorage.removeItem("qd_gstate"); }catch(e){}
+  var h=new URLSearchParams(location.hash.slice(1)), q=new URLSearchParams(location.search), st=null, ret="#settings";
+  history.replaceState(null,"",location.pathname);
+  try{ st=sessionStorage.getItem("qd_gstate"); sessionStorage.removeItem("qd_gstate"); var r=sessionStorage.getItem("qd_gret")||""; if(/^#[\w\-]{1,80}$/.test(r)) ret=r; }catch(e){}
   try{
     var err=h.get("error")||q.get("error");
-    if(err){ sessionStorage.setItem("qd_gerr",err==="access_denied"?"access_denied":"other"); }
+    if(err){ sessionStorage.setItem("qd_gerr",err==="access_denied"?"access_denied":/^(interaction_required|login_required|consent_required|account_selection_required)$/.test(err)?"relink":"other"); }
     else if(h.get("access_token")&&st&&h.get("state")===st&&/drive\.file/.test(h.get("scope")||"")){
       sessionStorage.setItem("qd_gtok",JSON.stringify({t:h.get("access_token"),exp:Date.now()+Math.min(3600,+h.get("expires_in")||3600)*1000}));
     } else { sessionStorage.setItem("qd_gerr","other"); }
   }catch(e){}
-  history.replaceState(null,"",location.pathname);
-  location.replace("./#settings");
+  location.replace("./"+ret);
 })();
 </script></body></html>

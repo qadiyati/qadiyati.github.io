@@ -305,7 +305,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
-<script src="docs.js?v=1"></script>
+<script src="docs.js?v=2"></script>
 <script src="lawoff.js?v=2"></script>
 <script>
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
@@ -1115,7 +1115,12 @@ async function renderDocs(caseId){
   box.innerHTML=list.length?list.map(d=>`<button type="button" class="doc" data-doc="${esc(d.id)}">${d.thumb?`<img src="${esc(d.thumb)}" alt="">`:`<span class="dext">${esc(extOf(d))}</span>`}<b>${esc(d.name)}</b><span>${fSize(d.size)} · ${fShort(d.added)}</span></button>`).join("")
     :`<div class="sm mute" style="grid-column:1/-1">صوّر أو اختر الوكالة، العريضة، المستمسكات، القرارات… وستبقى مع الملف.</div>`;
   const nb=$("#docBak"); if(!nb) return; const lb=lastBak(); let un=0; try{ un=await QDocs.since(S.user.id,lb); }catch(e){}
-  const tips=[]; if(un && Date.now()-lb>3*DAY) tips.push(`<div class="subbar warn" style="margin:0"><span>لديك ${nD(un)} بلا نسخة احتياطية. إذا فُقد الهاتف فُقدت معه.</span><button class="btn ghost" data-docact="bak">احفظ نسخة</button></div>`);
+  const tips=[];
+  if(GDRIVE_ID){ const g=GD.get(), lk=gLinked(), wait=list.filter(d=>!d.gd).length;
+    if(!lk&&list.length) tips.push(`<div class="subbar" style="margin:0"><span>اربط غوغل درايف لتُنسخ هذه المستندات إليه تلقائياً، فلا تضيع إذا فُقد الهاتف.</span><button class="btn ghost" data-act="gdlink">ربط درايف</button></div>`);
+    else if(lk&&g.relink&&wait) tips.push(`<div class="subbar warn" style="margin:0"><span>${wait===1?"مستند واحد لم يُنسخ":nD(wait)+" لم تُنسخ"} إلى غوغل درايف، لأن الربط يحتاج موافقتك مجدداً.</span><button class="btn ghost" data-act="gdlink">أعد الربط</button></div>`);
+    else if(lk&&wait&&!navigator.onLine) tips.push(`<div class="sm mute">ستُنسخ المستندات الجديدة إلى غوغل درايف عند عودة الإنترنت.</div>`); }
+  else if(un && Date.now()-lb>3*DAY) tips.push(`<div class="subbar warn" style="margin:0"><span>لديك ${nD(un)} بلا نسخة احتياطية. إذا فُقد الهاتف فُقدت معه.</span><button class="btn ghost" data-docact="bak">احفظ نسخة</button></div>`);
   if(IOS && !STANDALONE && list.length) tips.push(`<div class="sm" style="color:var(--warn)">على الآيفون: أضف «قضيتي» إلى الشاشة الرئيسية، لأن سفاري يحذف المستندات إذا لم تفتح الموقع مدة 7 أيام.</div>`);
   nb.innerHTML=tips.join("");
 }
@@ -1126,6 +1131,7 @@ async function docAdd(files){
     else toast("تعذّر الحفظ: "+r.failed.join("، "));
   }catch(e){ toast("تعذّر الحفظ: "+ERR(e)); }
   await docCounts(); if(S.caseId===cid) renderDocs(cid);
+  if(gLinked()) gSync();
 }
 let docURL=null;
 async function docView(id){
@@ -1134,7 +1140,7 @@ async function docView(id){
   modal(`<h2><span style="overflow-wrap:anywhere">${esc(d.name)}</span><button class="x" data-close aria-label="إغلاق">×</button></h2>
   ${img?`<img src="${docURL}" alt="${esc(d.name)}" style="width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:var(--soft)">`:`<div class="docbig"><span class="dext">${esc(extOf(d))}</span></div>`}
   <div class="sm mute">${fSize(d.size)} · أُضيف ${fShort(d.added)} · محفوظ على هذا الجهاز فقط</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">${img?"":`<a class="btn acc" href="${docURL}" target="_blank" rel="noopener" download="${esc(d.name)}">فتح</a>`}<button class="btn ${img?"acc":"ghost"}" data-docact="share:${esc(d.id)}">مشاركة أو حفظ</button><button class="btn line" data-docact="ren:${esc(d.id)}">تغيير الاسم</button><button class="btn danger" data-docact="del:${esc(d.id)}" style="margin-inline-start:auto">حذف</button></div>`);
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${img?"":`<a class="btn acc" href="${docURL}" target="_blank" rel="noopener" download="${esc(d.name)}">فتح</a>`}<button class="btn ${img?"acc":"ghost"}" data-docact="share:${esc(d.id)}">مشاركة</button><button class="btn line" data-docact="ren:${esc(d.id)}">تغيير الاسم</button><button class="btn danger" data-docact="del:${esc(d.id)}" style="margin-inline-start:auto">حذف</button></div>`);
 }
 /* ملف للمحامي: «مشاركة» للمستند نفسه، و«تنزيل» مباشر للنسخة الاحتياطية حتى تنحفظ بملفات الجهاز */
 function dlFile(file){ try{ const a=document.createElement("a"), u=URL.createObjectURL(file); a.href=u; a.download=file.name; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),120000); return true; }catch(e){ toast("تعذّر حفظ الملف"); return false; } }
@@ -1147,7 +1153,7 @@ const bakTo = () => { try{ return localStorage.getItem("qd_bakto")||"device"; }c
 function bakDone(n,to){ try{ localStorage.setItem(bakKey(),String(Date.now())); localStorage.setItem("qd_bakto",to); }catch(e){} if(S.caseId) renderDocs(S.caseId); else if(S.view==="settings") docSettings(); }
 async function bakZip(){ const r=await QDocs.backup(S.user.id,id=>caseOf(id)?.title||"ملف محذوف"); if(!r){ toast("لا توجد مستندات على هذا الجهاز"); return null; } return {n:r.n,file:new File([r.blob],"qadiyati-docs-"+dayKey(Date.now())+".zip",{type:"application/zip"})}; }
 async function docBackup(to){
-  to=to||bakTo(); if(to==="drive"&&GDRIVE_ID) return driveBackup();
+  to=to||"device"; if(to==="drive"&&GDRIVE_ID) return gLinked()?gSync({manual:true}):gLink();
   toast("جارِ تجهيز النسخة…");
   try{ const z=await bakZip(); if(!z) return;
     if(IOS_APP){ const ok=await saveFile(z.file); if(ok){ bakDone(z.n,"device"); toast("اختر «حفظ في الملفات» إن لم تكن اخترته، لتبقى النسخة في ملفات الآيفون."); } return; }
@@ -1168,24 +1174,32 @@ function restoreChooser(){
   <div style="display:grid;gap:10px"><label class="btn acc">من ملفات الجهاز<input type="file" id="docRestIn2" accept=".zip,application/zip" hidden></label><button class="btn ghost" data-act="docrestg">من غوغل درايف</button></div>`);
 }
 
-/* ===== نسخة احتياطية بـ غوغل درايف: من موبايل المحامي لدرايفه هو مباشرة، وما تمر بخوادم «قضيتي» =====
-   صلاحية drive.file فقط: التطبيق يشوف بس الملفات اللي هو سوّاها بدرايف المحامي، وما يشوف باقي ملفاته. */
+/* ===== غوغل درايف: كل مستند ينرفع تلقائياً من موبايل المحامي إلى حسابه هو في غوغل درايف، وما يمر بخوادم «قضيتي» =====
+   صلاحية drive.file فقط: التطبيق يشوف بس الملفات اللي هو سوّاها. على خادمنا نحفظ بس إيميل حساب غوغل المربوط
+   ووقت آخر نسخ وعدد الملفات (جدول drive_links) حتى يبقى الربط مع حساب المحامي، بدون مستندات ولا مفاتيح. */
 const GDRIVE_ID = "437686622591-v39je0p67ka9svjucv9j5f1d56ht665s.apps.googleusercontent.com"; /* معرّف OAuth (مشروع Qadiyati بحساب qadiyati.iq) — مو سر */
 const GFOLDER = "قضيتي - نسخ المستندات", GAPI="https://www.googleapis.com";
 /* مفتاح Google يبقى بذاكرة الصفحة فقط: صفحة الرجوع تحطه مؤقتاً بـ sessionStorage، ونسحبه منها فوراً ونمسحه */
-let GTOK=null;
+let GTOK=null, GBUSY=false;
 function gTake(){ try{ const raw=sessionStorage.getItem("qd_gtok"); sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); if(raw){ const t=JSON.parse(raw); if(t&&t.t&&t.exp>Date.now()) GTOK=t; } }catch(e){} }
 function gTok(){ gTake(); return GTOK&&GTOK.exp>Date.now()+60000?GTOK.t:null; }
-function gAuth(pend){
-  const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
-  try{ sessionStorage.setItem("qd_gpend",JSON.stringify({a:pend,u:S.user.id,at:Date.now()})); sessionStorage.setItem("qd_gstate",st); }catch(e){}
-  toast("سننقلك إلى Google لاختيار حسابك…");
-  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GDRIVE_ID,redirect_uri:location.origin+"/gdrive.html",response_type:"token",scope:"https://www.googleapis.com/auth/drive.file",state:st,include_granted_scopes:"true"});
+/* حالة الربط بهذا الجهاز لكل حساب: linked, email, relink (يحتاج موافقة جديدة), last, dels (ملفات تنحذف من درايف), silentAt */
+const GD={ k:()=>"qd_gd_"+(S.user?.id||""), get(){ try{ return JSON.parse(localStorage.getItem(GD.k())||"null")||{}; }catch(e){ return {}; } },
+  set(o){ const v={...GD.get(),...o}; try{ localStorage.setItem(GD.k(),JSON.stringify(v)); }catch(e){} return v; } };
+const gLinked=()=>!!(GDRIVE_ID&&GD.get().linked);
+function gAuth(pend,silent){
+  const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join(""), g=GD.get();
+  const ret=/^#[\w\-]{1,80}$/.test(location.hash)?location.hash:"#settings";
+  try{ sessionStorage.setItem("qd_gpend",JSON.stringify({a:pend,u:S.user.id,at:Date.now()})); sessionStorage.setItem("qd_gstate",st); sessionStorage.setItem("qd_gret",ret); }catch(e){}
+  if(!silent) toast("سننقلك إلى غوغل لتختار حسابك…");
+  const q={client_id:GDRIVE_ID,redirect_uri:location.origin+"/gdrive.html",response_type:"token",scope:"https://www.googleapis.com/auth/drive.file",state:st};
+  if(g.email) q.login_hint=g.email; if(silent) q.prompt="none"; else if(!g.email) q.prompt="select_account";
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams(q);
 }
 async function gFetch(url,opt={},tok){
   const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:"Bearer "+tok}});
-  if(r.status===401){ GTOK=null; throw new Error("انتهى الدخول إلى Google، حاول مرة أخرى"); }
-  if(!r.ok){ let m=""; try{ m=(await r.json()).error?.message||""; }catch(e){} throw new Error(r.status===403&&/quota|storage/i.test(m)?"مساحة غوغل درايف ممتلئة":"غوغل درايف رفض الطلب ("+r.status+")"); }
+  if(r.status===401){ GTOK=null; throw Object.assign(new Error("انتهى دخول غوغل، حاول مرة أخرى"),{auth:true}); }
+  if(!r.ok){ let m=""; try{ m=(await r.json()).error?.message||""; }catch(e){} throw Object.assign(new Error(r.status===403&&/quota|storage/i.test(m)?"مساحة غوغل درايف ممتلئة":"غوغل درايف رفض الطلب ("+r.status+")"),{status:r.status}); }
   return r;
 }
 async function gFolder(tok,make){
@@ -1194,53 +1208,142 @@ async function gFolder(tok,make){
   if(f.length||!make) return f[0]?.id||null;
   return (await (await gFetch(`${GAPI}/drive/v3/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:GFOLDER,mimeType:"application/vnd.google-apps.folder"})},tok)).json()).id;
 }
-async function driveBackup(){
-  const tok=gTok(); if(!tok) return gAuth("bak");
-  toast("جارِ تجهيز النسخة ورفعها إلى حسابك في غوغل درايف…");
-  try{ const z=await bakZip(); if(!z) return; const folder=await gFolder(tok,true);
-    const ses=await gFetch(`${GAPI}/upload/drive/v3/files?uploadType=resumable&fields=id`,{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":"application/zip","X-Upload-Content-Length":String(z.file.size)},body:JSON.stringify({name:z.file.name,parents:[folder],mimeType:"application/zip"})},tok);
-    const loc=ses.headers.get("Location"); if(!loc) throw new Error("لم يُرجع غوغل درايف رابط الرفع");
-    await gFetch(loc,{method:"PUT",headers:{"Content-Type":"application/zip"},body:z.file},tok);
-    bakDone(z.n,"drive"); toast("حُفظت نسخة تضم "+nD(z.n)+" في حسابك على غوغل درايف، ضمن مجلد «"+GFOLDER+"» ✓");
-  }catch(e){ toast("تعذّر حفظ النسخة: "+ERR(e)); }
+async function gServer(o){ if(!LIVE||!S.user||!GDRIVE_ID) return null;
+  try{ if(o===null) return await sb.from("drive_links").delete().eq("user_id",S.user.id);
+    if(o) return await sb.from("drive_links").upsert({user_id:S.user.id,...o});
+    const {data}=await sb.from("drive_links").select("email,last_sync,files").maybeSingle(); return data||null; }catch(e){ return null; } }
+const gName=d=>(String(caseOf(d.case_id)?.title||"ملف").replace(/[\\/:*?"<>|\u0000-\u001f]+/g," ").trim().slice(0,50)+" - "+d.name).slice(0,150);
+async function gPending(){ if(!window.QDocs||!S.user) return 0; const g=GD.get(); try{ const all=await QDocs.all(S.user.id); return all.filter(d=>!d.gd||d.gdn!==gName(d)).length+(g.dels||[]).length; }catch(e){ return 0; } }
+/* ربط لمرة وحدة: موافقة غوغل، ثم كل مستند ينرفع تلقائياً */
+function gLink(){ if(!navigator.onLine) return toast("تحتاج اتصالاً بالإنترنت لربط غوغل درايف"); const tok=gTok(); if(tok) return gLinkDone(tok); gAuth("link"); }
+async function gLinkDone(tok){
+  try{ const me=(await (await gFetch(`${GAPI}/drive/v3/about?fields=user(emailAddress)`,{},tok)).json()).user||{};
+    const email=String(me.emailAddress||"").slice(0,254);
+    GD.set({linked:true,relink:false,email,silentAt:0}); await gServer({email,linked_at:new Date().toISOString()});
+    toast("رُبط غوغل درايف"+(email?" ("+email+")":"")+" ✓ ستُنسخ مستنداتك إليه تلقائياً");
+    await gSync(); }catch(e){ toast("تعذّر ربط غوغل درايف: "+(e.message||e)); }
+  if(S.view==="settings"&&!S.caseId) docSettings();
 }
+async function gUnlink(t){
+  if(t&&t.dataset.sure!=="1"){ t.dataset.sure="1"; t.textContent="متأكد؟ اضغط مرة أخرى"; return; }
+  GD.set({linked:false,relink:false}); GTOK=null; await gServer(null);
+  toast("أُلغي الربط. النسخ الموجودة تبقى في غوغل درايف، ويمكنك إلغاء إذن «قضيتي» من إعدادات حساب غوغل ← الأمان");
+  if(S.caseId) renderDocs(S.caseId); else docSettings();
+}
+/* المزامنة: ترفع الجديد، تغيّر اسم الملف إذا تغيّر، وتنقل المحذوف إلى سلة درايف (تبقى 30 يوماً) */
+async function gSync(o={}){
+  if(!gLinked()||!window.QDocs||!S.user||GBUSY||!navigator.onLine) return;
+  const tok=gTok();
+  if(!tok){ const g=GD.get(); if(g.relink||!(await gPending())) return;
+    if(o.manual) return gAuth("sync");
+    if(Date.now()-(g.silentAt||0)<10*60000) return; GD.set({silentAt:Date.now()}); return gAuth("sync",true); }
+  GBUSY=true; let up=0, fail=0;
+  try{ const u=S.user.id, folder=await gFolder(tok,true), g=GD.get();
+    const dels=[...(g.dels||[])];
+    for(const id of dels){ try{ await gFetch(`${GAPI}/drive/v3/files/${encodeURIComponent(id)}?fields=id`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})},tok); }catch(e){ if(e.auth) throw e; if(e.status&&e.status!==404) continue; }
+      const cur=GD.get().dels||[]; GD.set({dels:cur.filter(x=>x!==id)}); }
+    for(const d of await QDocs.all(u)){
+      const name=gName(d);
+      try{
+        if(d.gd&&d.gdn!==name){
+          try{ await gFetch(`${GAPI}/drive/v3/files/${encodeURIComponent(d.gd)}?fields=id`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,description:d.name})},tok); await QDocs.patch(d.id,{gdn:name}); continue; }
+          catch(e){ if(e.status!==404) throw e; d.gd=null; } }
+        if(d.gd) continue;
+        const meta={name,description:d.name,parents:[folder],mimeType:d.type||"application/octet-stream",appProperties:{qd:"1",qid:d.id,qcase:String(d.case_id),qadded:String(d.added||"")}};
+        const ses=await gFetch(`${GAPI}/upload/drive/v3/files?uploadType=resumable&fields=id`,{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":meta.mimeType,"X-Upload-Content-Length":String(d.blob.size)},body:JSON.stringify(meta)},tok);
+        const loc=ses.headers.get("Location"); if(!loc||!/^https:\/\/www\.googleapis\.com\/upload\/drive\//.test(loc)) throw new Error("غوغل درايف لم يرجع رابط الرفع");
+        const f=await (await gFetch(loc,{method:"PUT",headers:{"Content-Type":meta.mimeType},body:d.blob},tok)).json();
+        await QDocs.patch(d.id,{gd:f.id,gdn:name}); up++;
+      }catch(e){ if(e.auth) throw e; fail++; if(/ممتلئة/.test(e.message||"")) throw e; }
+    }
+    const all=await QDocs.all(u), n=all.filter(d=>d.gd).length;
+    GD.set({last:Date.now()}); try{ localStorage.setItem(bakKey(),String(Date.now())); localStorage.setItem("qd_bakto","drive"); }catch(e){}
+    gServer({email:GD.get().email||null,last_sync:new Date().toISOString(),files:n});
+    if(up&&!o.quiet) toast((up===1?"نُسخ المستند":"نُسخ "+nD(up))+" إلى غوغل درايف ✓");
+    else if(o.manual&&!up&&!fail) toast("كل مستنداتك منسوخة في غوغل درايف ✓");
+    if(fail) toast("لم يُنسخ "+(fail===1?"مستند واحد":nD(fail))+"، سنحاول مرة أخرى لاحقاً");
+  }catch(e){ if(e.auth){ GBUSY=false; if(o.manual) return gAuth("sync"); return; } toast("تعذّر النسخ إلى غوغل درايف: "+(e.message||e)); }
+  finally{ GBUSY=false; if(S.caseId) renderDocs(S.caseId); else if(S.view==="settings") docSettings(); }
+}
+function gForget(d){ if(d&&d.gd&&gLinked()){ const g=GD.get(); GD.set({dels:[...(g.dels||[]),d.gd].slice(-500)}); } }
+/* موبايل جديد: نرجّع المستندات من درايف المحامي إلى ملفاتها */
 async function driveRestore(){
   const tok=gTok(); if(!tok) return gAuth("rest");
-  try{ const folder=await gFolder(tok,false); let f=[];
-    if(folder){ const q=encodeURIComponent(`'${folder}' in parents and trashed=false`); f=(await (await gFetch(`${GAPI}/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=5&fields=files(id,name,size,createdTime)`,{},tok)).json()).files||[]; }
-    if(!f.length) return modal(`<h2>لا توجد نسخ في غوغل درايف<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">لم نجد نسخاً أنشأها «قضيتي» في حساب Google الذي اخترته.</p>`);
-    modal(`<h2>اختر النسخة<button class="x" data-close aria-label="إغلاق">×</button></h2><div style="display:grid;gap:8px">${f.map((x,i)=>`<div class="subbar" style="margin:0"><span>${fShort(x.createdTime)} · ${fSize(+x.size||0)}${i===0?" · الأحدث":""}</span><button class="btn ${i===0?"acc":"ghost"}" data-docact="grest:${esc(x.id)}">استرجعها</button></div>`).join("")}</div>`);
-  }catch(e){ toast(ERR(e)); }
-}
-async function driveGet(id){
-  const tok=gTok(); if(!tok) return gAuth("rest"); closeM(); toast("جارِ تنزيل النسخة من غوغل درايف…");
-  try{ const b=await (await gFetch(`${GAPI}/drive/v3/files/${encodeURIComponent(id)}?alt=media`,{},tok)).blob(); await docRestore(new File([b],"drive.zip",{type:"application/zip"})); }catch(e){ toast(ERR(e)); }
+  toast("جارِ البحث عن مستنداتك في غوغل درايف…");
+  try{ const u=S.user.id, folder=await gFolder(tok,false); let files=[], zips=[], page="";
+    if(folder){ do{ const q=encodeURIComponent(`'${folder}' in parents and trashed=false`);
+        const r=await (await gFetch(`${GAPI}/drive/v3/files?q=${q}&pageSize=1000&orderBy=createdTime desc&fields=nextPageToken,files(id,name,description,mimeType,size,appProperties)${page?"&pageToken="+encodeURIComponent(page):""}`,{},tok)).json();
+        for(const f of r.files||[]){ if(f.appProperties?.qd==="1"&&f.appProperties.qid) files.push(f); else if(/zip/.test(f.mimeType||"")) zips.push(f); }
+        page=r.nextPageToken||""; }while(page); }
+    if(!GD.get().linked){ let email=""; try{ email=((await (await gFetch(`${GAPI}/drive/v3/about?fields=user(emailAddress)`,{},tok)).json()).user||{}).emailAddress||""; }catch(e){}
+      GD.set({linked:true,relink:false,email}); gServer({email}); }
+    if(!files.length&&zips.length){ const b=await (await gFetch(`${GAPI}/drive/v3/files/${encodeURIComponent(zips[0].id)}?alt=media`,{},tok)).blob(); return docRestore(new File([b],"drive.zip",{type:"application/zip"})); }
+    let added=0, orphan=0, same=0;
+    for(const f of files){ const p=f.appProperties, c=caseOf(p.qcase);
+      if(await QDocs.get(p.qid)){ same++; continue; } if(!c||!mineC(c)){ orphan++; continue; }
+      toast("جارِ الاسترجاع… "+(added+1)+" من "+(files.length-same-orphan));
+      const b=await (await gFetch(`${GAPI}/drive/v3/files/${encodeURIComponent(f.id)}?alt=media`,{},tok)).blob();
+      if(await QDocs.putFromDrive(u,{id:p.qid,case_id:c.id,name:String(f.description||f.name).slice(0,150),type:f.mimeType,added:+p.qadded||Date.now(),gd:f.id,gdn:f.name},b)) added++; }
+    toast(added?"أُعيد "+nD(added)+" من غوغل درايف إلى ملفاتها ✓":same?"جميع مستنداتك موجودة على هذا الجهاز":"لا توجد مستندات من «قضيتي» في غوغل درايف هذا الحساب");
+    if(orphan) setTimeout(()=>toast((orphan===1?"مستند واحد لم يُسترجع":nD(orphan)+" لم تُسترجع")+" لأن ملف القضية حُذف أو ليس في حسابك"),2800);
+    await docCounts(); if(S.caseId) renderDocs(S.caseId); else if(S.view==="settings") docSettings();
+  }catch(e){ if(e.auth) return gAuth("rest"); toast(e.message||String(e)); }
 }
 function gResume(){
-  /* رجعنا من صفحة دخول Google: نكمّل الشي اللي ضغطه المحامي */
-  gTake(); let p=null, err=null; try{ p=JSON.parse(sessionStorage.getItem("qd_gpend")||"null"); err=sessionStorage.getItem("qd_gerr"); ["qd_gpend","qd_gerr"].forEach(k=>{ sessionStorage.removeItem(k); localStorage.removeItem(k); }); localStorage.removeItem("qd_gstate"); }catch(e){}
-  if(err) return toast(err==="access_denied"?"لم يُربط غوغل درايف، ولم تُحفظ النسخة":"لم يُربط غوغل درايف، حاول مرة أخرى");
-  if(!p||!GDRIVE_ID||p.u!==S.user?.id||Date.now()-p.at>15*60000){ GTOK=null; return; } if(!gTok()) return;
-  go("settings"); setTimeout(()=>p.a==="bak"?driveBackup():driveRestore(),300);
+  /* رجعنا من صفحة غوغل: نكمّل الشي اللي بدأه المحامي، أو المزامنة التلقائية */
+  gTake(); let p=null, err=null; try{ p=JSON.parse(sessionStorage.getItem("qd_gpend")||"null"); err=sessionStorage.getItem("qd_gerr"); ["qd_gpend","qd_gerr","qd_gret"].forEach(k=>{ sessionStorage.removeItem(k); localStorage.removeItem(k); }); localStorage.removeItem("qd_gstate"); }catch(e){}
+  if(!p||!GDRIVE_ID||p.u!==S.user?.id||Date.now()-p.at>15*60000){ GTOK=null; return gBoot(); }
+  if(err){ if(err==="relink"){ if(gLinked()) GD.set({relink:true}); if(p.a==="sync") return; return gAuth(p.a); }
+    return toast(err==="access_denied"?"لم يُربط غوغل درايف":"تعذّر الاتصال بغوغل درايف، حاول مرة أخرى"); }
+  const tok=gTok(); if(!tok) return;
+  if(p.a==="link") return gLinkDone(tok);
+  if(p.a==="rest") return setTimeout(driveRestore,300);
+  GD.set({relink:false}); setTimeout(()=>gSync({quiet:false}),300);
 }
+/* عند فتح التطبيق: نقرأ الربط من حساب المحامي. موبايل جديد لحساب مربوط: موافقة غوغل ثم المستندات تنزل وحدها.
+   حساب غير مربوط: نعرض الربط مرة وحدة بهذا الجهاز (يمكن تأجيله) */
+async function gBoot(){
+  if(!GDRIVE_ID||!window.QDocs||!QDocs.supported()||!S.user||STU()) return;
+  const srv=await gServer(); const g=GD.get();
+  if(srv){ GD.set({email:srv.email||g.email,srvFiles:srv.files||0});
+    if(!g.linked){ GD.set({linked:true}); await docCounts();
+      if(!DOCS.n&&srv.files&&!g.restTried&&navigator.onLine){ GD.set({restTried:true}); toast("جارِ تنزيل مستنداتك من غوغل درايف…"); return gAuth("rest",true); } } }
+  else if(g.linked&&LIVE) gServer({email:g.email||null});
+  else if(!g.linked&&!g.offered&&LIVE){ GD.set({offered:true}); setTimeout(gOffer,1500); return; }
+  setTimeout(()=>gSync({quiet:true}),4000);
+}
+window.addEventListener("online",()=>setTimeout(()=>gSync({quiet:true}),3000));
+function gOffer(n=0){ if(!S.user||gLinked()) return; if(!$("#modal").classList.contains("hidden")) return n<6&&setTimeout(()=>gOffer(n+1),5000);
+  modal(`<h2>احفظ مستنداتك على غوغل درايف<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <p style="margin:0">اربط حسابك في غوغل درايف مرة واحدة، وكل مستند تضيفه للقضايا والمعاملات يُنسخ إليه تلقائياً. إذا غيّرت هاتفك، ترجع مستنداتك وحدها بعد موافقة غوغل.</p>
+  <p class="sm mute" style="margin:0">تذهب المستندات من هاتفك إلى حسابك في غوغل درايف مباشرة، ولا تمر بخوادم «قضيتي». التطبيق يرى فقط الملفات التي ينشئها هو.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="gdlink">ربط غوغل درايف</button><button class="btn ghost" data-close>لاحقاً</button></div>`); }
 
 async function docSettings(){
   const el=$("#docSet"); if(!el||!window.QDocs) return; await docCounts(); if(!$("#docSet")) return;
-  const lb=lastBak(), per=await QDocs.persisted();
-  el.innerHTML=`<div class="sm">${DOCS.n?`${nD(DOCS.n)} · ${fSize(DOCS.bytes)}`:"لا توجد مستندات محفوظة على هذا الجهاز بعد"}${DOCS.n?` · ${lb?"آخر نسخة احتياطية: "+fShort(lb):"ليست لديك نسخة احتياطية بعد"}`:""}${DOCS.n&&!per&&!IOS?` · <span style="color:var(--warn)">قد يحذفها المتصفح إذا امتلأت الذاكرة، فاحتفظ بنسخة</span>`:""}</div>`;
+  const lb=lastBak(), per=await QDocs.persisted(), g=GD.get(), lk=gLinked(), pend=lk?await gPending():0;
+  const info=DOCS.n?`${nD(DOCS.n)} · ${fSize(DOCS.bytes)}`:"لا توجد مستندات محفوظة على هذا الجهاز بعد";
+  let st="";
+  if(lk) st=g.relink?` · <span style="color:var(--warn)">غوغل درايف يحتاج إعادة ربط</span>`
+    :` · النسخ التلقائي إلى غوغل درايف مفعّل${g.email?" ("+esc(g.email)+")":""}${pend?` · ${pend===1?"مستند واحد ينتظر":nD(pend)+" تنتظر"} النسخ`:(g.last?" · آخر نسخ: "+fShort(g.last):"")}`;
+  else if(DOCS.n) st=` · ${lb?"آخر نسخة احتياطية: "+fShort(lb):"ليست لديك نسخة احتياطية بعد"}`;
+  el.innerHTML=`<div class="sm">${info}${st}${DOCS.n&&!per&&!IOS&&!lk?` · <span style="color:var(--warn)">قد يحذفها المتصفح إذا امتلأت الذاكرة، فاحتفظ بنسخة</span>`:""}</div>`;
+  const bx=$("#docBtns"); if(!bx) return;
+  bx.innerHTML=!GDRIVE_ID?`<button class="btn acc" data-act="docbak">احفظ نسخة احتياطية</button><button class="btn ghost" data-act="docrest">استعادة نسخة</button>`
+    :!lk?`<button class="btn acc" data-act="gdlink">ربط غوغل درايف</button><button class="btn ghost" data-act="docrest">استعادة نسخة</button>`
+    :`${g.relink?`<button class="btn acc" data-act="gdlink">أعد ربط غوغل درايف</button>`:pend?`<button class="btn acc" data-act="gdsync">انسخ الآن</button>`:""}<button class="btn ghost" data-act="docrestg">استرجاع من غوغل درايف</button><button class="btn ghost" data-act="docbak">تنزيل نسخة على الجهاز</button><button class="btn ghost" data-act="gdunlink">إلغاء الربط</button>`;
 }
 async function docAct(spec,t){
   const i=spec.indexOf(":"), act=i<0?spec:spec.slice(0,i), id=i<0?"":spec.slice(i+1);
-  if(act==="bak") return docBackup();
-  if(act==="grest") return driveGet(id);
+  if(act==="bak") return GDRIVE_ID?(gLinked()?gSync({manual:true}):gLink()):docBackup();
   if(act==="share"){ const d=await QDocs.get(id); if(d) saveFile(new File([d.blob],d.name,{type:d.type})); return; }
   if(act==="ren"){ const d=await QDocs.get(id); if(!d) return;
     modal(`<h2>اسم المستند<button class="x" data-close aria-label="إغلاق">×</button></h2><form id="drf" style="display:grid;gap:12px"><input id="dr_n" required maxlength="120" value="${esc(d.name)}"><div style="display:flex;gap:10px"><button class="btn acc">حفظ</button><button type="button" class="btn ghost" data-doc="${esc(d.id)}">رجوع</button></div></form>`);
     const inp=$("#dr_n"), dot=d.name.lastIndexOf("."); inp.focus(); try{ inp.setSelectionRange(0,dot>0?dot:d.name.length); }catch(e){}
-    $("#drf").onsubmit=async e=>{ e.preventDefault(); let n=inp.value.trim(); if(!n) return; const ext=dot>0?d.name.slice(dot):""; if(ext&&!/\.[a-z0-9]{1,5}$/i.test(n)) n+=ext; await QDocs.rename(d.id,n); toast("تم الحفظ"); docView(d.id); if(S.caseId) renderDocs(S.caseId); };
+    $("#drf").onsubmit=async e=>{ e.preventDefault(); let n=inp.value.trim(); if(!n) return; const ext=dot>0?d.name.slice(dot):""; if(ext&&!/\.[a-z0-9]{1,5}$/i.test(n)) n+=ext; await QDocs.rename(d.id,n); setTimeout(()=>gSync({quiet:true}),300); toast("تم الحفظ"); docView(d.id); if(S.caseId) renderDocs(S.caseId); };
     return; }
   if(act==="del"){ if(t.dataset.sure!=="1"){ t.dataset.sure="1"; t.textContent="متأكد؟ اضغط مرة أخرى"; return; }
-    await QDocs.del(id); closeM(); toast("حُذف المستند من هذا الجهاز"); await docCounts(); if(S.caseId) renderDocs(S.caseId); return; }
+    gForget(await QDocs.get(id).catch(()=>null)); await QDocs.del(id); closeM(); setTimeout(()=>gSync({quiet:true}),500); toast("حُذف المستند من هذا الجهاز"); await docCounts(); if(S.caseId) renderDocs(S.caseId); return; }
 }
 document.addEventListener("change",e=>{ if(e.target.id==="docIn"){ const f=[...e.target.files]; e.target.value=""; docAdd(f); } if(e.target.id==="docRestIn2"){ const f=e.target.files[0]; e.target.value=""; closeM(); docRestore(f); } if(e.target.id==="docRestIn"){ const f=e.target.files[0]; e.target.value=""; docRestore(f); } });
 function wipeLocal(uid){ try{ ["qd_last_user","qd_cache_"+uid,"qd_outbox_"+uid,"qd_failed_"+uid].forEach(k=>{ localStorage.removeItem(k); sessionStorage.removeItem(k); }); }catch(e){} }
@@ -1462,9 +1565,9 @@ function viewSettings(){
   </div>`:""}
   ${window.QDocs&&QDocs.supported()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">المستندات والأوليات</h3>
-    <p class="sm mute" style="margin:0">${ICLIP}مستندات القضايا والمعاملات محفوظة على هذا الجهاز فقط، ولا تُرفع إلى خوادم «قضيتي». احفظ نسخة احتياطية لتستعيدها على أي جهاز إذا فقدت هاتفك أو مُسحت بيانات المتصفح.</p>
+    <p class="sm mute" style="margin:0">${ICLIP}مستندات القضايا والمعاملات محفوظة على هذا الجهاز، ولا تُرفع إلى خوادم «قضيتي».${GDRIVE_ID?" اربط حسابك في غوغل درايف لتُنسخ إليه تلقائياً وترجع وحدها إذا غيّرت هاتفك.":" احفظ نسخة احتياطية لتستعيدها على أي جهاز إذا فقدت هاتفك أو مُسحت بيانات المتصفح."}</p>
     <div id="docSet"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-act="docbak">${GDRIVE_ID?"نسخة في ملفات الجهاز":"احفظ نسخة احتياطية"}</button>${GDRIVE_ID?`<button class="btn acc" data-act="docbakg">نسخة في غوغل درايف</button>`:""}<button class="btn ghost" data-act="docrest">استعادة نسخة</button><input type="file" id="docRestIn" accept=".zip,application/zip" hidden></div>
+    <div id="docBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div><input type="file" id="docRestIn" accept=".zip,application/zip" hidden>
   </div>`:""}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px">
     <h3 style="margin:0">ملخص</h3>
@@ -1931,7 +2034,7 @@ document.addEventListener("click",async e=>{
   }
   if(d.delc||d.delh){
     if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة أخرى"; return; }
-    try{ if(d.delc){ const wasTx=TX(caseOf(d.delc)); await DB.del("cases",d.delc); S.cases=S.cases.filter(c=>c.id!==d.delc); S.hearings=S.hearings.filter(h=>h.case_id!==d.delc); S.updates=S.updates.filter(u=>u.case_id!==d.delc); if(window.QDocs&&S.user) QDocs.delCase(S.user.id,d.delc).then(docCounts).catch(()=>{}); closeM(); toast(wasTx?"حُذفت المعاملة ومستنداتها":"حُذفت القضية ومستنداتها"); go("cases"); }
+    try{ if(d.delc){ const wasTx=TX(caseOf(d.delc)); await DB.del("cases",d.delc); S.cases=S.cases.filter(c=>c.id!==d.delc); S.hearings=S.hearings.filter(h=>h.case_id!==d.delc); S.updates=S.updates.filter(u=>u.case_id!==d.delc); if(window.QDocs&&S.user){ const dc=d.delc; QDocs.list(S.user.id,dc).then(l=>{ l.forEach(gForget); return QDocs.delCase(S.user.id,dc); }).then(()=>{ docCounts(); gSync({quiet:true}); }).catch(()=>{}); } closeM(); toast(wasTx?"حُذفت المعاملة ومستنداتها":"حُذفت القضية ومستنداتها"); go("cases"); }
          else { await DB.del("hearings",d.delh); S.hearings=S.hearings.filter(h=>h.id!==d.delh); closeM(); toast("حُذف الموعد"); refresh(); } }
     catch(err){ toast("لم يُحذف: "+ERR(err)); } return;
   }
@@ -1973,6 +2076,9 @@ document.addEventListener("click",async e=>{
     case "docbakg": return docBackup("drive");
     case "docrest": return restoreChooser();
     case "docrestg": closeM(); return driveRestore();
+    case "gdlink": closeM(); return gLink();
+    case "gdsync": return gSync({manual:true});
+    case "gdunlink": return gUnlink(t);
     case "pushtest": return pushTest();
     case "stuup": return stuUpgrade();
     case "asLawyer": setAcct("lawyer"); return location.reload();

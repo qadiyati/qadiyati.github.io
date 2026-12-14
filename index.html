@@ -41,6 +41,23 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px
 label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px;font-weight:500}
 svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}
+/* بطاقة «فعّل الإشعارات»: ألوان قضيتي (نيلي، عنابي، ذهبي، أبيض) */
+.ntf{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#0f141bb3}
+.ntf-c{position:relative;width:min(400px,100%);background:#1b2a41;color:#fff;border-radius:24px;padding:30px 22px 16px;text-align:center;box-shadow:0 20px 50px #0008;overflow:hidden;animation:ntfIn .35s ease-out}
+.ntf-c:before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#8a2a35,#c9a26a,#8a2a35)}
+.ntf-bell{width:70px;height:70px;margin:0 auto 14px;border-radius:50%;background:#c9a26a1f;border:1.5px solid #c9a26a;display:grid;place-items:center;color:#c9a26a}
+.ntf-bell svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 12%;animation:ntfRing 2.6s ease-in-out .6s infinite}
+.ntf-c h3{margin:0 0 8px;font-size:21px;line-height:1.4;color:#fff}
+.ntf-c p{margin:0 0 18px;font-size:15px;line-height:1.75;color:#e7ebf1}
+.ntf-go{display:block;width:100%;border:0;border-radius:14px;background:#c9a26a;color:#1b2a41;font:inherit;font-weight:700;font-size:16px;min-height:50px;cursor:pointer}
+.ntf-no{display:block;width:100%;margin-top:6px;border:0;background:transparent;color:#e7ebf1;opacity:.75;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.ntf-c small{display:block;margin-top:4px;font-size:12px;color:#c9a26a}
+.ntfin{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed #c9a26a;background:transparent;color:inherit;border-radius:12px;padding:8px;margin:6px 0;font:inherit;font-size:14px;cursor:pointer}
+.ntfin svg{width:18px;height:18px;stroke:#c9a26a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ntfIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ntfRing{0%,55%,100%{transform:rotate(0)}8%,24%{transform:rotate(14deg)}16%,32%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){.ntf-c,.ntf-bell svg{animation:none}}
+
 .mute{color:var(--mute)}.sm{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -521,7 +538,7 @@ async function boot(){
   scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000); docCounts(); gResume();
   calAsk();
   pushSubscribe();
-  if(!ORG()) askNotifyOnOpen();
+  setTimeout(ntfCard,1200);
   supportUnread().then(n=>{ if(n) toast("عندك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي: افتحه من «حسابي»"); });
   let jc=null; try{ jc=localStorage.getItem("qd_join"); }catch(e){}
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
@@ -1211,6 +1228,17 @@ function calAsk(delay){
     <p class="sm mute" style="margin:0">موبايلك راح يسألك «تشترك بالتقويم؟» وافق عليه. وتكدر تربطه بأي وقت من «حسابي».</p>`);
   },delay??1800);
   return true;
+}
+/* بطاقة «فعّل الإشعارات» أول ما ينفتح التطبيق (للمحامي والمكتب). الطلب يصير ضمن الضغطة حتى يشتغل بكل المتصفحات */
+const NTF_KEY="qd_ntf_later";
+function ntfCard(){
+  if(!pushOK() || Notification.permission!=="default" || $("#ntf")) return;
+  let t=0; try{ t=+localStorage.getItem(NTF_KEY)||0; }catch(e){} if(Date.now()-t<3*864e5) return;
+  const what=ORG()?"برسائل الموكلين وردود فريق قضيتي":"برسائل الموكلين وردود فريق قضيتي وتذكير جلساتك";
+  document.body.insertAdjacentHTML("beforeend",`<div class="ntf" id="ntf" role="dialog" aria-modal="true" aria-labelledby="ntfH"><div class="ntf-c"><div class="ntf-bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h3 id="ntfH">لا تفوتك ولا رسالة</h3><p>فعّل الإشعارات ويوصلك تنبيه على موبايلك ${what}، حتى لو التطبيق مسدود.</p><button class="ntf-go" id="ntfGo" type="button">فعّلها هسه</button><button class="ntf-no" id="ntfNo" type="button">بعدين</button><small>بس تنبيهات شغلك، بدون إعلانات.</small></div></div>`);
+  $("#ntfNo").onclick=()=>{ try{ localStorage.setItem(NTF_KEY,String(Date.now())); }catch(e){} $("#ntf").remove(); };
+  $("#ntfGo").onclick=()=>{ $("#ntf").remove(); let p; try{ p=Notification.requestPermission(); }catch(e){ return; }
+    Promise.resolve(p).then(async r=>{ if(r==="granted"){ const ok=await pushSubscribe(); scheduleAlerts(); toast(ok?"تفعّلت الإشعارات على هذا الجهاز ✓":"تفعّلت الإشعارات"); if(S.view==="settings") go("settings"); } else if(r==="default"){ try{ localStorage.setItem(NTF_KEY,String(Date.now())); }catch(e){} } }).catch(()=>{}); };
 }
 /* المحامي: نطلب إذن التنبيهات أول ما يفتح التطبيق. بعض المتصفحات (آيفون) ما تقبل الطلب إلا بعد لمسة، فإذا ما طلع نطلبه بأول لمسة */
 function askNotifyOnOpen(){

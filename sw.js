@@ -1,5 +1,5 @@
 // قضيتي: يخلي التطبيق يفتح بسرعة ويشتغل حتى لو النت ضعيف
-const CACHE = "qadiyati-v70";
+const CACHE = "qadiyati-v71";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./lawyers.html", "./lawyers-manifest.json", "./dir-icon-192.png", "./voice.js?v=5","./docs.js?v=1", "/vendor/supabase-js-2.45.4/supabase.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -16,13 +16,14 @@ self.addEventListener("fetch", e => {
 // إشعارات الجلسات من الخادم
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "قضيتي", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "قضيتي", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "قضيتي", { body: d.body || "", icon: (d.url || "").includes("lawyers.html") ? "dir-icon-192.png" : "icon-192.png", badge: "icon-192.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || "./index.html#today";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
-    const c = cs.find(x => x.url.includes(location.origin) && !x.url.includes("/lawyers.html")); // تطبيق المحامي، مو تطبيق الناس
+    const dir = url.includes("lawyers.html"); // إشعار للموكل يفتح تطبيق الناس، والباقي تطبيق المحامي
+    const c = cs.find(x => x.url.includes(location.origin) && x.url.includes("/lawyers.html") === dir);
     if (c) { c.focus(); return c.navigate ? c.navigate(url) : null; }
     return self.clients.openWindow(url);
   }));

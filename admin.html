@@ -162,7 +162,7 @@ function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.remove("hid
 const show = id => ["loading","loginBox","denied","dash"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
 const PERMS = {lawyers:"يشوف بيانات المحامين",verify:"يوثّق المحامين",subs:"يدير الاشتراكات",team:"يدير الفريق"};
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية"};
-const PRICES = {quarterly:10000, yearly:30000};
+const PRICES = {monthly:5000, yearly:30000};
 const OPRICES = {monthly:15000, yearly:100000}; // يتبدل بمبلغ المكتب الفعلي من office_price
 const PLAN_T = {trial:"تجربة",founder:"⭐ مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 شهور",yearly:"سنوي",custom:"مخصص",gift:"🎁 مجاني",owner:"المالك",office_monthly:"🏢 مكتب شهري",office_yearly:"🏢 مكتب سنوي",office_custom:"🏢 مكتب مخصص",office_gift:"🏢 مكتب مجاني"};
 const num = n => Number(n||0).toLocaleString("en-US");
@@ -374,12 +374,12 @@ function renderPays(){
 function openExtend(uid,office){
   const o=office?O.find(x=>x.id===uid):null;
   const l=office?{full_name:"🏢 "+o.name,email:o.manager_email,trial_ends:null,paid_until:o.paid_until,plan:o.plan}:L.find(x=>x.user_id===uid); if(!l) return; const s=subOf(l);
-  const PR=office?(o.amount_due!=null?{monthly:Math.round(o.amount_due/12/1000)*1000,yearly:o.amount_due}:OPRICES):PRICES;
+  const on=office?Math.max(o.lawyers||0,o.lawyers_planned||0):0, PR=office?(o.amount_due!=null?{monthly:Math.min(125000,10000+Math.min(on,10)*5000+Math.max(on-10,0)*2500),yearly:o.amount_due}:OPRICES):PRICES;
   $("#xf").innerHTML=`<h2>${s.active&&!s.trial?"تمديد":"تفعيل"} اشتراك</h2>
     <div><b>${esc(l.full_name||"محامي")}</b> <span class="mute sm" dir="ltr">${esc(l.email||"")}</span><div class="mute sm">${s.active?(s.trial?"بالتجربة، باقي "+s.days+" يوم":"فعّال لغاية "+fDay(s.ends)):"منتهي"}. المدة الجديدة تنضاف ${s.active?"بعد النهاية الحالية":"من اليوم"}.</div></div>
-    <div class="opts">${office?'<label><input type="radio" name="pl" value="monthly" checked>شهري<small>30 يوم</small></label>':'<label><input type="radio" name="pl" value="quarterly" checked>كل 3 شهور<small>90 يوم</small></label>'}<label><input type="radio" name="pl" value="yearly">سنوي<small>365 يوم</small></label><label><input type="radio" name="pl" value="custom">مخصص<small>تحدد الأيام</small></label><label><input type="radio" name="pl" value="gift">🎁 مجاني<small>أيام هدية</small></label></div>
+    <div class="opts"><label><input type="radio" name="pl" value="monthly" checked>شهري<small>30 يوم</small></label><label><input type="radio" name="pl" value="yearly">سنوي<small>365 يوم</small></label><label><input type="radio" name="pl" value="custom">مخصص<small>تحدد الأيام</small></label><label><input type="radio" name="pl" value="gift">🎁 مجاني<small>أيام هدية</small></label></div>
     <div id="xdw" class="hidden"><label class="fl" for="xd">عدد الأيام</label><input id="xd" type="number" min="1" max="3660" value="30"></div>
-    <div id="xaw"><label class="fl" for="xa">المبلغ المستلم (د.ع)</label><input id="xa" type="number" min="0" step="any" value="${office?PR.monthly:PR.quarterly}"></div>
+    <div id="xaw"><label class="fl" for="xa">المبلغ المستلم (د.ع)</label><input id="xa" type="number" min="0" step="any" value="${PR.monthly}"></div>
     <div><label class="fl" for="xn">ملاحظة (اختياري)</label><input id="xn" placeholder="مثال: طريقة الدفع أو رقم الوصل"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="xb">تأكيد التفعيل</button><button type="button" class="btn ghost" data-xclose>إلغاء</button></div>`;
   $("#xf").dataset.uid=uid; $("#xf").dataset.office=office?"1":"";

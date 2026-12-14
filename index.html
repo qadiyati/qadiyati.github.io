@@ -266,7 +266,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="loading">جارِ التحميل…</div>
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
-<script src="voice.js?v=2"></script>
+<script src="voice.js?v=3"></script>
 <script>
 {
 /* ===== الإعداد: بيانات Supabase (اتركها فارغة = وضع تجريبي) ===== */
@@ -924,6 +924,7 @@ function resultForm(h){
     <div class="full"><label for="r_status">حالة القضية بعد الجلسة</label><select id="r_status">${STATUS.map(s=>`<option value="${s.k}" ${s.k==="postponed"?"selected":""}>${s.t}</option>`).join("")}</select></div>
     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">حفظ</button><button type="button" class="btn ghost" data-close>إلغاء</button></div>
   </form>`);
+  if(window.QVoice&&QVoice.dictate) QVoice.dictate($("#r_txt"),{onErr:toast});
   pickChips("#rk",t=>{ const m={"تأجيل":"postponed","حجز للحكم":"reserved","صدور حكم":"judged","إحالة لخبير":"postponed","تبليغ الخصم":"postponed","أخرى":c.status||"open"}; $("#r_status").value=m[t]; if(t==="صدور حكم"){ $("#r_next").value=""; } });
   $("#rf").onsubmit=async e=>{ e.preventDefault();
     const kind=$("#rk .on").textContent, txt=$("#r_txt").value.trim(), result=kind+(txt?": "+txt:""), nx=$("#r_next").value, st=$("#r_status").value;
@@ -974,7 +975,7 @@ function updateForm(caseId){
   modal(`<h2>تحديث جديد<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="uf" style="display:grid;gap:12px"><textarea id="u_txt" rows="4" required placeholder="مثال: تم تقديم لائحة جوابية، تم دفع الرسم…"></textarea>
   <div style="display:flex;gap:10px"><button class="btn acc">حفظ</button><button type="button" class="btn ghost" data-close>إلغاء</button></div></form>`);
-  $("#u_txt").focus();
+  $("#u_txt").focus(); if(window.QVoice&&QVoice.dictate) QVoice.dictate($("#u_txt"),{onErr:toast});
   $("#uf").onsubmit=async e=>{ e.preventDefault(); try{ const u=await DB.save("updates",{case_id:caseId,body:$("#u_txt").value.trim()}); S.updates.unshift(u); await touch(caseId); closeM(); toast("تمت الإضافة"); refresh(); }catch(err){ toast("ما انحفظ: "+(err.message||err)); } };
 }
 

@@ -76,13 +76,18 @@
   let dActive = null; // جلسة واحدة بالوقت
   function dictate(ta, o){
     o = o || {};
-    if (!SR || !ta || ta.dataset.qd) return false; // المتصفح ما يدعم: ما نطلع الزر أصلاً
+    if (!ta || ta.dataset.qd) return false;
     ta.dataset.qd = "1";
     if (!document.getElementById("qd-css")) { const s=document.createElement("style"); s.id="qd-css"; s.textContent=dcss; document.head.appendChild(s); }
     const wrap=document.createElement("div"); wrap.className="qd-wrap"; ta.parentNode.insertBefore(wrap, ta); wrap.appendChild(ta);
     const btn=document.createElement("button"); btn.type="button"; btn.className="qd-mic"; btn.innerHTML=micSvg;
     btn.title="اكتب بصوتك"; btn.setAttribute("aria-label","اكتب الملاحظة بصوتك"); wrap.appendChild(btn);
     const err = m => { if (o.onErr) o.onErr(m); };
+    if (!SR) { // متصفح ما يدعم (مثل تطبيق الآيفون من الشاشة الرئيسية): نفتح الكيبورد ونوجهه لمايك الكيبورد، يكتب عربي بنفس الخانة
+      btn.onclick = () => { ta.focus(); if (hintEl()) return; const h=document.createElement("div"); h.className="qd-hint"; h.textContent="اضغط مايك الكيبورد 🎤 واحچي، والكلام ينكتب هنا"; wrap.after(h); setTimeout(()=>h.remove(), 6000); };
+      return true;
+    }
+    function hintEl(){ const n=wrap.nextElementSibling; return n && n.classList.contains("qd-hint") ? n : null; }
     let rec=null, on=false, base="", heard=false, lang="ar-IQ", langRetry=false, watch=null, hint=null;
     const grow = () => { ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight+2, 320)+"px"; };
     const join = (a,b) => !b ? a : !a ? b : (/\s$/.test(a) ? a+b : a+" "+b);

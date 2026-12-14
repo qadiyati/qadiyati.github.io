@@ -1118,16 +1118,19 @@ function restoreChooser(){
    صلاحية drive.file فقط: التطبيق يشوف بس الملفات اللي هو سوّاها بدرايف المحامي، وما يشوف باقي ملفاته. */
 const GDRIVE_ID = "437686622591-v39je0p67ka9svjucv9j5f1d56ht665s.apps.googleusercontent.com"; /* معرّف OAuth (مشروع Qadiyati بحساب qadiyati.iq) — مو سر */
 const GFOLDER = "قضيتي - نسخ المستندات", GAPI="https://www.googleapis.com";
-function gTok(){ try{ const t=JSON.parse(localStorage.getItem("qd_gtok")||"null"); return t&&t.exp>Date.now()+60000?t.t:null; }catch(e){ return null; } }
+/* مفتاح Google يبقى بذاكرة الصفحة فقط: صفحة الرجوع تحطه مؤقتاً بـ sessionStorage، ونسحبه منها فوراً ونمسحه */
+let GTOK=null;
+function gTake(){ try{ const raw=sessionStorage.getItem("qd_gtok"); sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); if(raw){ const t=JSON.parse(raw); if(t&&t.t&&t.exp>Date.now()) GTOK=t; } }catch(e){} }
+function gTok(){ gTake(); return GTOK&&GTOK.exp>Date.now()+60000?GTOK.t:null; }
 function gAuth(pend){
   const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
-  try{ localStorage.setItem("qd_gpend",JSON.stringify({a:pend,u:S.user.id,at:Date.now()})); localStorage.setItem("qd_gstate",st); }catch(e){}
+  try{ sessionStorage.setItem("qd_gpend",JSON.stringify({a:pend,u:S.user.id,at:Date.now()})); sessionStorage.setItem("qd_gstate",st); }catch(e){}
   toast("راح ننقلك لـ Google حتى تختار حسابك…");
   location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GDRIVE_ID,redirect_uri:location.origin+"/gdrive.html",response_type:"token",scope:"https://www.googleapis.com/auth/drive.file",state:st,include_granted_scopes:"true"});
 }
 async function gFetch(url,opt={},tok){
   const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:"Bearer "+tok}});
-  if(r.status===401){ try{ localStorage.removeItem("qd_gtok"); }catch(e){} throw new Error("انتهى دخول Google، جرّب مرة ثانية"); }
+  if(r.status===401){ GTOK=null; throw new Error("انتهى دخول Google، جرّب مرة ثانية"); }
   if(!r.ok){ let m=""; try{ m=(await r.json()).error?.message||""; }catch(e){} throw new Error(r.status===403&&/quota|storage/i.test(m)?"مساحة Google Drive ممتلئة":"Google Drive رفض الطلب ("+r.status+")"); }
   return r;
 }
@@ -1161,9 +1164,9 @@ async function driveGet(id){
 }
 function gResume(){
   /* رجعنا من صفحة دخول Google: نكمّل الشي اللي ضغطه المحامي */
-  let p=null, err=null; try{ p=JSON.parse(localStorage.getItem("qd_gpend")||"null"); err=localStorage.getItem("qd_gerr"); localStorage.removeItem("qd_gpend"); localStorage.removeItem("qd_gerr"); }catch(e){}
+  gTake(); let p=null, err=null; try{ p=JSON.parse(sessionStorage.getItem("qd_gpend")||"null"); err=sessionStorage.getItem("qd_gerr"); ["qd_gpend","qd_gerr"].forEach(k=>{ sessionStorage.removeItem(k); localStorage.removeItem(k); }); localStorage.removeItem("qd_gstate"); }catch(e){}
   if(err) return toast(err==="access_denied"?"ما انربط Google Drive، النسخة ما انحفظت":"ما انربط Google Drive، جرّب مرة ثانية");
-  if(!p||!GDRIVE_ID||p.u!==S.user?.id||Date.now()-p.at>15*60000||!gTok()) return;
+  if(!p||!GDRIVE_ID||p.u!==S.user?.id||Date.now()-p.at>15*60000){ GTOK=null; return; } if(!gTok()) return;
   go("settings"); setTimeout(()=>p.a==="bak"?driveBackup():driveRestore(),300);
 }
 
@@ -1194,7 +1197,7 @@ async function logoutFlow(){
   }
   return doLogout(false);
 }
-async function doLogout(wipe){ closeM(); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); try{ localStorage.removeItem("qd_gtok"); }catch(e){} await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
+async function doLogout(wipe){ closeM(); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); GTOK=null; try{ sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); }catch(e){} await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
 
 /* ===== اشتراك التقويم ===== */
 function calAsk(delay){

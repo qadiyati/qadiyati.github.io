@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dxvwfwhoevcasbkeidlk.supabase.co; media-src 'self' blob: https://dxvwfwhoevcasbkeidlk.supabase.co; connect-src 'self' https://dxvwfwhoevcasbkeidlk.supabase.co wss://dxvwfwhoevcasbkeidlk.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://dxvwfwhoevcasbkeidlk.supabase.co; media-src 'self' blob: https://dxvwfwhoevcasbkeidlk.supabase.co; connect-src 'self' https://dxvwfwhoevcasbkeidlk.supabase.co wss://dxvwfwhoevcasbkeidlk.supabase.co https://www.googleapis.com https://*.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قضيتي - إدارة القضايا</title>
 <meta name="claude:search" content="تطبيق عربي للمحامين لإدارة القضايا ومواعيد المرافعات. يضيف المحامي قضاياه وجلساتها ويسجل نتيجة كل جلسة وتحديثاتها، ويشوف مواعيد اليوم وباجر، ويضيف الموعد للتقويم مع تنبيه قبل يوم وقبل ساعة. تصميم ورقي هادئ بلون حبر داكن ولمسة خمرية، يشبه أجندة المحامي ودفتر القضايا.">
@@ -517,7 +517,7 @@ async function boot(){
   let h=location.hash.slice(1); const wantProfile=h==="profile"; if(wantProfile) h="settings";
   if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
   if(wantProfile) focusProfile();
-  scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000); docCounts();
+  scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000); docCounts(); gResume();
   calAsk();
   pushSubscribe();
   if(!ORG()) askNotifyOnOpen();
@@ -1082,17 +1082,22 @@ async function docView(id){
   <div class="sm mute">${fSize(d.size)} · أُضيف ${fShort(d.added)} · محفوظ بهذا الجهاز فقط</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${img?"":`<a class="btn acc" href="${docURL}" target="_blank" rel="noopener" download="${esc(d.name)}">فتح</a>`}<button class="btn ${img?"acc":"ghost"}" data-docact="share:${esc(d.id)}">مشاركة أو حفظ</button><button class="btn line" data-docact="ren:${esc(d.id)}">تغيير الاسم</button><button class="btn danger" data-docact="del:${esc(d.id)}" style="margin-inline-start:auto">حذف</button></div>`);
 }
+/* ملف للمحامي: «مشاركة» للمستند نفسه، و«تنزيل» مباشر للنسخة الاحتياطية حتى تنحفظ بملفات الجهاز */
+function dlFile(file){ try{ const a=document.createElement("a"), u=URL.createObjectURL(file); a.href=u; a.download=file.name; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),120000); return true; }catch(e){ toast("ما قدرنا نحفظ الملف"); return false; } }
 function saveFile(file){
-  if(navigator.canShare&&navigator.share){ try{ if(navigator.canShare({files:[file]})) return navigator.share({files:[file],title:file.name}).then(()=>true,e=>e&&e.name==="AbortError"?false:dl()); }catch(e){} }
-  return Promise.resolve(dl());
-  function dl(){ try{ const a=document.createElement("a"), u=URL.createObjectURL(file); a.href=u; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); return true; }catch(e){ toast("ما قدرنا نحفظ الملف"); return false; } }
+  if(navigator.canShare&&navigator.share){ try{ if(navigator.canShare({files:[file]})) return navigator.share({files:[file],title:file.name}).then(()=>true,e=>e&&e.name==="AbortError"?false:dlFile(file)); }catch(e){} }
+  return Promise.resolve(dlFile(file));
 }
-async function docBackup(){
+const IOS_APP = IOS && STANDALONE; /* تطبيق الشاشة الرئيسية بالآيفون ما يدعم التنزيل المباشر، فنستخدم «حفظ في الملفات» */
+const bakTo = () => { try{ return localStorage.getItem("qd_bakto")||"device"; }catch(e){ return "device"; } };
+function bakDone(n,to){ try{ localStorage.setItem(bakKey(),String(Date.now())); localStorage.setItem("qd_bakto",to); }catch(e){} if(S.caseId) renderDocs(S.caseId); else if(S.view==="settings") docSettings(); }
+async function bakZip(){ const r=await QDocs.backup(S.user.id,id=>caseOf(id)?.title||"ملف محذوف"); if(!r){ toast("ماكو مستندات بهذا الجهاز"); return null; } return {n:r.n,file:new File([r.blob],"qadiyati-docs-"+dayKey(Date.now())+".zip",{type:"application/zip"})}; }
+async function docBackup(to){
+  to=to||bakTo(); if(to==="drive"&&GDRIVE_ID) return driveBackup();
   toast("جارِ تجهيز النسخة…");
-  try{ const r=await QDocs.backup(S.user.id,id=>caseOf(id)?.title||"ملف محذوف"); if(!r) return toast("ماكو مستندات بهذا الجهاز");
-    const ok=await saveFile(new File([r.blob],"qadiyati-docs-"+dayKey(Date.now())+".zip",{type:"application/zip"}));
-    if(ok){ try{ localStorage.setItem(bakKey(),String(Date.now())); }catch(e){} toast("انحفظت نسخة بيها "+nD(r.n)+". خليها بمكان آمن تختاره، وتكدر ترجّعها بأي جهاز من «حسابي»."); }
-    if(S.caseId) renderDocs(S.caseId); else if(S.view==="settings") docSettings();
+  try{ const z=await bakZip(); if(!z) return;
+    if(IOS_APP){ const ok=await saveFile(z.file); if(ok){ bakDone(z.n,"device"); toast("اختار «حفظ في الملفات» إذا ما اخترته، حتى تبقى النسخة بملفات الآيفون."); } return; }
+    if(dlFile(z.file)){ bakDone(z.n,"device"); toast("انحفظت نسخة بيها "+nD(z.n)+" بملفات الجهاز، بمجلد التنزيلات."+(IOS?" إذا سألك سفاري، اختار «تنزيل».":"")); }
   }catch(e){ toast("ما انحفظت النسخة: "+(e.message||e)); }
 }
 async function docRestore(file){
@@ -1103,6 +1108,65 @@ async function docRestore(file){
     await docCounts(); if(S.view==="settings"&&!S.caseId) docSettings(); else if(S.caseId) renderDocs(S.caseId);
   }catch(e){ toast(e.message||String(e)); }
 }
+function restoreChooser(){
+  if(!GDRIVE_ID) return $("#docRestIn")?.click();
+  modal(`<h2>منين ترجّع المستندات؟<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <div style="display:grid;gap:10px"><label class="btn acc">من ملفات الجهاز<input type="file" id="docRestIn2" accept=".zip,application/zip" hidden></label><button class="btn ghost" data-act="docrestg">من Google Drive</button></div>`);
+}
+
+/* ===== نسخة احتياطية بـ Google Drive: من موبايل المحامي لدرايفه هو مباشرة، وما تمر بخوادم «قضيتي» =====
+   صلاحية drive.file فقط: التطبيق يشوف بس الملفات اللي هو سوّاها بدرايف المحامي، وما يشوف باقي ملفاته. */
+const GDRIVE_ID = ""; /* معرّف OAuth من Google Cloud، يضيفه طارق. إذا فارغ، أزرار درايف ما تظهر */
+const GFOLDER = "قضيتي - نسخ المستندات", GAPI="https://www.googleapis.com";
+function gTok(){ try{ const t=JSON.parse(localStorage.getItem("qd_gtok")||"null"); return t&&t.exp>Date.now()+60000?t.t:null; }catch(e){ return null; } }
+function gAuth(pend){
+  const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+  try{ localStorage.setItem("qd_gpend",JSON.stringify({a:pend,u:S.user.id,at:Date.now()})); localStorage.setItem("qd_gstate",st); }catch(e){}
+  toast("راح ننقلك لـ Google حتى تختار حسابك…");
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GDRIVE_ID,redirect_uri:location.origin+"/gdrive.html",response_type:"token",scope:"https://www.googleapis.com/auth/drive.file",state:st,include_granted_scopes:"true"});
+}
+async function gFetch(url,opt={},tok){
+  const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:"Bearer "+tok}});
+  if(r.status===401){ try{ localStorage.removeItem("qd_gtok"); }catch(e){} throw new Error("انتهى دخول Google، جرّب مرة ثانية"); }
+  if(!r.ok){ let m=""; try{ m=(await r.json()).error?.message||""; }catch(e){} throw new Error(r.status===403&&/quota|storage/i.test(m)?"مساحة Google Drive ممتلئة":"Google Drive رفض الطلب ("+r.status+")"); }
+  return r;
+}
+async function gFolder(tok,make){
+  const q=encodeURIComponent(`name='${GFOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const f=(await (await gFetch(`${GAPI}/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`,{},tok)).json()).files||[];
+  if(f.length||!make) return f[0]?.id||null;
+  return (await (await gFetch(`${GAPI}/drive/v3/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:GFOLDER,mimeType:"application/vnd.google-apps.folder"})},tok)).json()).id;
+}
+async function driveBackup(){
+  const tok=gTok(); if(!tok) return gAuth("bak");
+  toast("جارِ تجهيز النسخة ورفعها لـ Google Drive مالتك…");
+  try{ const z=await bakZip(); if(!z) return; const folder=await gFolder(tok,true);
+    const ses=await gFetch(`${GAPI}/upload/drive/v3/files?uploadType=resumable&fields=id`,{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":"application/zip","X-Upload-Content-Length":String(z.file.size)},body:JSON.stringify({name:z.file.name,parents:[folder],mimeType:"application/zip"})},tok);
+    const loc=ses.headers.get("Location"); if(!loc) throw new Error("Google Drive ما رجّع رابط الرفع");
+    await gFetch(loc,{method:"PUT",headers:{"Content-Type":"application/zip"},body:z.file},tok);
+    bakDone(z.n,"drive"); toast("انحفظت نسخة بيها "+nD(z.n)+" بـ Google Drive مالتك، بمجلد «"+GFOLDER+"» ✓");
+  }catch(e){ toast("ما انحفظت النسخة: "+(e.message||e)); }
+}
+async function driveRestore(){
+  const tok=gTok(); if(!tok) return gAuth("rest");
+  try{ const folder=await gFolder(tok,false); let f=[];
+    if(folder){ const q=encodeURIComponent(`'${folder}' in parents and trashed=false`); f=(await (await gFetch(`${GAPI}/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=5&fields=files(id,name,size,createdTime)`,{},tok)).json()).files||[]; }
+    if(!f.length) return modal(`<h2>ماكو نسخ بـ Google Drive<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">ما لكينا نسخ سوّاها «قضيتي» بحساب Google اللي اخترته.</p>`);
+    modal(`<h2>اختار النسخة<button class="x" data-close aria-label="إغلاق">×</button></h2><div style="display:grid;gap:8px">${f.map((x,i)=>`<div class="subbar" style="margin:0"><span>${fShort(x.createdTime)} · ${fSize(+x.size||0)}${i===0?" · الأحدث":""}</span><button class="btn ${i===0?"acc":"ghost"}" data-docact="grest:${esc(x.id)}">رجّعها</button></div>`).join("")}</div>`);
+  }catch(e){ toast(e.message||String(e)); }
+}
+async function driveGet(id){
+  const tok=gTok(); if(!tok) return gAuth("rest"); closeM(); toast("جارِ تنزيل النسخة من Google Drive…");
+  try{ const b=await (await gFetch(`${GAPI}/drive/v3/files/${encodeURIComponent(id)}?alt=media`,{},tok)).blob(); await docRestore(new File([b],"drive.zip",{type:"application/zip"})); }catch(e){ toast(e.message||String(e)); }
+}
+function gResume(){
+  /* رجعنا من صفحة دخول Google: نكمّل الشي اللي ضغطه المحامي */
+  let p=null, err=null; try{ p=JSON.parse(localStorage.getItem("qd_gpend")||"null"); err=localStorage.getItem("qd_gerr"); localStorage.removeItem("qd_gpend"); localStorage.removeItem("qd_gerr"); }catch(e){}
+  if(err) return toast(err==="access_denied"?"ما انربط Google Drive، النسخة ما انحفظت":"ما انربط Google Drive، جرّب مرة ثانية");
+  if(!p||!GDRIVE_ID||p.u!==S.user?.id||Date.now()-p.at>15*60000||!gTok()) return;
+  go("settings"); setTimeout(()=>p.a==="bak"?driveBackup():driveRestore(),300);
+}
+
 async function docSettings(){
   const el=$("#docSet"); if(!el||!window.QDocs) return; await docCounts(); if(!$("#docSet")) return;
   const lb=lastBak(), per=await QDocs.persisted();
@@ -1111,6 +1175,7 @@ async function docSettings(){
 async function docAct(spec,t){
   const i=spec.indexOf(":"), act=i<0?spec:spec.slice(0,i), id=i<0?"":spec.slice(i+1);
   if(act==="bak") return docBackup();
+  if(act==="grest") return driveGet(id);
   if(act==="share"){ const d=await QDocs.get(id); if(d) saveFile(new File([d.blob],d.name,{type:d.type})); return; }
   if(act==="ren"){ const d=await QDocs.get(id); if(!d) return;
     modal(`<h2>اسم المستند<button class="x" data-close aria-label="إغلاق">×</button></h2><form id="drf" style="display:grid;gap:12px"><input id="dr_n" required maxlength="120" value="${esc(d.name)}"><div style="display:flex;gap:10px"><button class="btn acc">حفظ</button><button type="button" class="btn ghost" data-doc="${esc(d.id)}">رجوع</button></div></form>`);
@@ -1120,7 +1185,7 @@ async function docAct(spec,t){
   if(act==="del"){ if(t.dataset.sure!=="1"){ t.dataset.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; }
     await QDocs.del(id); closeM(); toast("انحذف المستند من هذا الجهاز"); await docCounts(); if(S.caseId) renderDocs(S.caseId); return; }
 }
-document.addEventListener("change",e=>{ if(e.target.id==="docIn"){ const f=[...e.target.files]; e.target.value=""; docAdd(f); } if(e.target.id==="docRestIn"){ const f=e.target.files[0]; e.target.value=""; docRestore(f); } });
+document.addEventListener("change",e=>{ if(e.target.id==="docIn"){ const f=[...e.target.files]; e.target.value=""; docAdd(f); } if(e.target.id==="docRestIn2"){ const f=e.target.files[0]; e.target.value=""; closeM(); docRestore(f); } if(e.target.id==="docRestIn"){ const f=e.target.files[0]; e.target.value=""; docRestore(f); } });
 async function logoutFlow(){
   /* متصفح مشترك (بدون «تذكّرني» ومو التطبيق المثبّت): نسأل إذا يمسح المستندات قبل الخروج */
   if(window.QDocs&&LIVE&&DOCS.n&&!STANDALONE&&!REM.on()){
@@ -1129,7 +1194,7 @@ async function logoutFlow(){
   }
   return doLogout(false);
 }
-async function doLogout(wipe){ closeM(); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
+async function doLogout(wipe){ closeM(); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); try{ localStorage.removeItem("qd_gtok"); }catch(e){} await DB.signOut(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
 
 /* ===== اشتراك التقويم ===== */
 function calAsk(delay){
@@ -1325,7 +1390,7 @@ function viewSettings(){
     <h3 style="margin:0">المستندات والأوليات</h3>
     <p class="sm mute" style="margin:0">${ICLIP}مستندات القضايا والمعاملات محفوظة بهذا الجهاز فقط، ولا تُرفع إلى خوادم «قضيتي». احفظ نسخة احتياطية حتى إذا ضاع الموبايل أو انمسحت بيانات المتصفح ترجّعها بأي جهاز.</p>
     <div id="docSet"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-act="docbak">احفظ نسخة احتياطية</button><label class="btn ghost">رجّع من نسخة<input type="file" id="docRestIn" accept=".zip,application/zip" hidden></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-act="docbak">${GDRIVE_ID?"نسخة بملفات الجهاز":"احفظ نسخة احتياطية"}</button>${GDRIVE_ID?`<button class="btn acc" data-act="docbakg">نسخة بـ Google Drive</button>`:""}<button class="btn ghost" data-act="docrest">رجّع نسخة</button><input type="file" id="docRestIn" accept=".zip,application/zip" hidden></div>
   </div>`:""}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px">
     <h3 style="margin:0">ملخص</h3>
@@ -1612,7 +1677,10 @@ document.addEventListener("click",async e=>{
     case "logout": return logoutFlow();
     case "outwipe": return doLogout(true);
     case "outkeep": return doLogout(false);
-    case "docbak": return docBackup();
+    case "docbak": return docBackup("device");
+    case "docbakg": return docBackup("drive");
+    case "docrest": return restoreChooser();
+    case "docrestg": closeM(); return driveRestore();
     case "pushtest": return pushTest();
     case "asLawyer": setAcct("lawyer"); return location.reload();
     case "asOffice": setAcct("office"); return location.reload();

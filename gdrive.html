@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>قضيتي · Google Drive</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f4ef;color:#1b2a41;display:grid;place-items:center;min-height:90vh;margin:0}</style>
+</head><body><p>جارِ الرجوع إلى «قضيتي»…</p>
+<script>
+/* Google يرجّع هنا بعد ما المحامي يختار حسابه. نحفظ مفتاح الدخول المؤقت بهذا الجهاز ونرجع للتطبيق.
+   المفتاح يبقى بجهاز المحامي فقط وينتهي خلال ساعة، وما يروح لخوادم «قضيتي». */
+(function(){
+  var h=new URLSearchParams(location.hash.slice(1)), q=new URLSearchParams(location.search), st=null;
+  try{ st=localStorage.getItem("qd_gstate"); localStorage.removeItem("qd_gstate"); }catch(e){}
+  try{
+    var err=h.get("error")||q.get("error");
+    if(err){ localStorage.setItem("qd_gerr",err==="access_denied"?"access_denied":"other"); }
+    else if(h.get("access_token")&&st&&h.get("state")===st&&/drive\.file/.test(h.get("scope")||"")){
+      localStorage.setItem("qd_gtok",JSON.stringify({t:h.get("access_token"),exp:Date.now()+Math.min(3600,+h.get("expires_in")||3600)*1000}));
+    } else { localStorage.setItem("qd_gerr","other"); }
+  }catch(e){}
+  history.replaceState(null,"",location.pathname);
+  location.replace("./#settings");
+})();
+</script></body></html>

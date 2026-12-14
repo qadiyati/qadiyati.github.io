@@ -330,7 +330,7 @@ const PRICES = {monthly:5000, yearly:30000}; // اشتراك المحامي ال
 const METHODS = ["نقد","تحويل مصرفي","زين كاش","سوبر كي / كي كارد","أخرى"];
 const GOVS = ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 /* حساب طالب القانون: STU_OPEN=true يظهر الخيار بصفحة التسجيل للكل (قبلها يظهر بس بـ ?student=1) */
-const STU_OPEN = false;
+const STU_OPEN = true;
 const STAGES = [["1","المرحلة الأولى"],["2","المرحلة الثانية"],["3","المرحلة الثالثة"],["4","المرحلة الرابعة"],["grad","خريج، بانتظار هوية النقابة"]];
 const UNIS = ["جامعة بغداد","الجامعة المستنصرية","جامعة النهرين","الجامعة العراقية","جامعة البصرة","جامعة الموصل","جامعة الكوفة","جامعة بابل","جامعة القادسية","جامعة كربلاء","جامعة تكريت","جامعة الأنبار","جامعة ديالى","جامعة كركوك","جامعة واسط","جامعة ذي قار","جامعة ميسان","جامعة المثنى","جامعة الفلوجة","جامعة سامراء"];
 const stageOpts = v => `<option value="">اختار</option>`+STAGES.map(([k,t])=>`<option value="${k}" ${v===k?"selected":""}>${t}</option>`).join("");
@@ -1790,7 +1790,7 @@ pwEyes(); $("#aPass").addEventListener("input",pwCheck); $("#aPass2").addEventLi
 let ATYPE="lawyer";
 $("#aOffPrice").innerHTML=offPriceHtml("");
 document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("offN")){ const box=e.target.closest("div").parentElement.querySelector(".offPrice"); if(box) box.innerHTML=offPriceHtml(e.target.value); } });
-document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; document.querySelectorAll("#aType button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); $("#officeField").classList.toggle("hidden",ATYPE!=="office"); $("#stuField").classList.toggle("hidden",ATYPE!=="student"); $("#aTypeNote").textContent=ATYPE==="office"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":ATYPE==="student"?"لطلاب كليات القانون: مكتبة القوانين وقرارات التمييز بمكان واحد. وبعد التخرج تحوّل حسابك لمحامي وتبقى بياناتك.":"حساب شخصي تتابع بيه قضاياك ومواعيدك."; $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; $("#aName").placeholder=ATYPE==="student"?"اسمك الكامل":"المحامي ..."; });
+document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; document.querySelectorAll("#aType button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); $("#officeField").classList.toggle("hidden",ATYPE!=="office"); $("#stuField").classList.toggle("hidden",ATYPE!=="student"); $("#aTypeNote").textContent=ATYPE==="office"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، وكل محامي يشتغل بحسابه.":ATYPE==="student"?"لطلاب كليات القانون: مكتبة القوانين وقرارات التمييز وفرص التدريب بمكان واحد. وبعد التخرج تحوّل حسابك لمحامي وتبقى بياناتك.":"حساب شخصي تتابع بيه قضاياك ومواعيدك."; $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; $("#aName").placeholder=ATYPE==="student"?"اسمك الكامل":"المحامي ..."; });
 $("#aStage").innerHTML=stageOpts(""); $("#aGov").innerHTML=govOpts(""); $("#uniList").innerHTML=UNIS.map(u=>`<option value="${u}">`).join("");
 if(STU_ON()) $("#aTypeStu").classList.remove("hidden");
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}

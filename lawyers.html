@@ -105,6 +105,9 @@ main{padding:22px 0 50px}
 .av{width:54px;height:54px;border-radius:14px;background:var(--deep);color:#f6f4ef;display:grid;place-items:center;font-size:22px;font-weight:700;object-fit:cover}
 .av.big{width:76px;height:76px;border-radius:20px;font-size:30px}.ologo{width:26px;height:26px;border-radius:7px;object-fit:cover;vertical-align:middle;margin-inline-end:6px}
 .who h3{margin:0;font-size:18px;line-height:1.3}.who .sub{font-size:14px;color:var(--mute)}
+.vnote{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.6}
+.cdel{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:6px 4px;margin-inline-start:auto;text-decoration:underline}
+.cdel.sure{color:var(--acc);font-weight:700}
 .ver{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok2);border-radius:999px;padding:2px 9px;margin-top:3px}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:13px;background:var(--soft);border-radius:999px;padding:3px 10px}
 .bio{margin:0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -224,7 +227,7 @@ function openLawyer(id){
   log(id,"view");
   if(location.hash!=="#l-"+id) history.replaceState(null,"","#l-"+id);
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
-    <div class="who" style="grid-template-columns:76px 1fr">${av(l,1)}<div><h3 style="font-size:22px">${esc(l.name)}</h3><span class="ver">✓ محامٍ موثّق برقم هوية النقابة</span></div></div>
+    <div class="who" style="grid-template-columns:76px 1fr">${av(l,1)}<div><h3 style="font-size:22px">${esc(l.name)}</h3><span class="ver">✓ محامٍ موثّق برقم هوية النقابة</span><div class="vnote">تحقّقت «قضيتي» من رقم هوية النقابة الخاص به، و«قضيتي» غير تابعة لنقابة المحامين.</div></div></div>
     ${(l.specialties||[]).length?`<div class="tags">${l.specialties.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`:""}
     ${l.bio?`<p style="margin:0;white-space:pre-wrap">${esc(l.bio)}</p>`:""}
     <dl class="dl"><dt>المحافظة</dt><dd>${esc(l.governorate||"—")}${l.area?" · "+esc(l.area):""}</dd>
@@ -260,7 +263,7 @@ function chatStart(target){
 }
 async function openChat(id,title){
   curConv=id;
-  $("#mbox").innerHTML=`<div class="chat"><div class="chead"><b style="font-size:18px">${esc(title||"المحادثة")}</b><button class="x" data-close aria-label="إغلاق">×</button></div>
+  $("#mbox").innerHTML=`<div class="chat"><div class="chead"><b style="font-size:18px">${esc(title||"المحادثة")}</b><button class="cdel" id="cdel" type="button">حذف المحادثة</button><button class="x" data-close aria-label="إغلاق">×</button></div>
     <div class="msgs" id="msgs"><div class="note">جارِ التحميل…</div></div>
     <form class="send" id="sf"><textarea id="mt" rows="1" placeholder="اكتب رسالتك…" required maxlength="2000"></textarea><button class="btn call">إرسال</button></form></div>`;
   $("#modal").classList.remove("hidden");
@@ -273,7 +276,15 @@ async function openChat(id,title){
     if(error){ $("#mt").value=t; alertNote("لم تُرسَل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(error.message); } else addMsg(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#sf").requestSubmit(); } });
   QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:true,senderId:()=>me.id,onSent:addMsg,onErr:alertNote});
+  $("#cdel").onclick=async e=>{ const b=e.currentTarget;
+    if(!b.classList.contains("sure")){ b.classList.add("sure"); b.textContent="تأكيد الحذف نهائياً"; alertNote("سيُحذف نص المحادثة وتسجيلاتها الصوتية نهائياً من عندك ومن عند المحامي، ولا يمكن استرجاعها. اضغط «تأكيد الحذف نهائياً» للمتابعة."); return; }
+    b.disabled=true; b.textContent="جارِ الحذف…";
+    try{ const {data:s}=await sb.auth.getSession(); const r=await fetch(SUPABASE_URL+"/functions/v1/conv-delete",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+(s.session?.access_token||"")},body:JSON.stringify({conv:id})});
+      const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok) throw new Error(j.error||r.status);
+      closeM(); showDone("حُذفت المحادثة وتسجيلاتها الصوتية نهائياً.");
+    }catch(err){ console.warn(err); b.disabled=false; b.classList.remove("sure"); b.textContent="حذف المحادثة"; alertNote("تعذّر حذف المحادثة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); } };
 }
+function showDone(t){ $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button><p style="margin:8px 0 4px;font-size:17px">${esc(t)}</p>`; $("#modal").classList.remove("hidden"); }
 const seen=new Set();
 function bubble(m){ return `<div class="bub ${m.from_client?"me":"them"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`; }
 function renderMsgs(arr){ seen.clear(); arr.forEach(m=>seen.add(m.id)); $("#msgs").innerHTML=arr.length?arr.map(bubble).join(""):`<div class="note">اكتب سؤالك باختصار أو سجّل رسالة صوتية، وسيظهر ردّ المحامي هنا عند وصوله. يمكنك العودة إلى المحادثة لاحقاً من زر «محادثاتي» أعلى الصفحة.</div>`; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }

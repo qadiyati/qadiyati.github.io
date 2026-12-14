@@ -40,18 +40,18 @@ function sync(opts={}){ if(syncing) return syncing; if(!supported()||!navigator.
     try{
       const s=st(); if(!opts.force && s.checked && Date.now()-s.checked<6*3600e3) return status();
       const man=await (await fetch(BASE+"manifest.json?t="+Date.now(),{cache:"no-store"})).json();
-      const have=new Map(); for(const n of await listFiles()) have.set(n,true);
+      const have=new Set(await listFiles()); const hs=st().hs||{};
       const need=[]; let bytes=0;
-      for(const [n,f] of Object.entries(man.files)){ bytes+=f.s; const r=have.get(n)?await getFile(n):null; if(!r||r.h!==f.h) need.push([n,f]); }
+      for(const [n,f] of Object.entries(man.files)){ bytes+=f.s; if(!have.has(n)||hs[n]!==f.h) need.push([n,f]); }
       const needBytes=need.reduce((a,[,f])=>a+f.s,0);
       if(!opts.force && !s.ready && needBytes>3e6 && !onWifi()){ setSt({need:needBytes,checked:0}); return status(); }
       setSt({total:need.length,done:0,need:needBytes}); emit();
       // الفهارس وقائمة التشريعات أولاً حتى البحث يشتغل بسرعة
       need.sort((a,b)=>(a[0][0]==="t")-(b[0][0]==="t"));
       let i=0;
-      const worker=async()=>{ while(i<need.length){ const [n,f]=need[i++]; const r=await fetch(BASE+n+"?h="+f.h); if(!r.ok) throw new Error("dl "+n); const buf=await r.arrayBuffer(); await putFile({name:n,h:f.h,buf}); setSt({done:(st().done||0)+1}); emit(); } };
+      const worker=async()=>{ while(i<need.length){ const [n,f]=need[i++]; const r=await fetch(BASE+n+"?h="+f.h); if(!r.ok) throw new Error("dl "+n); const buf=await r.arrayBuffer(); await putFile({name:n,h:f.h,buf}); const s2=st(); setSt({done:(s2.done||0)+1,hs:{...(s2.hs||{}),[n]:f.h}}); emit(); await new Promise(r=>setTimeout(r,30)); } };
       await Promise.all([worker(),worker(),worker()]);
-      for(const n of have.keys()) if(!man.files[n]) await delFile(n);
+      const hs2=st().hs||{}; for(const n of have) if(!man.files[n]){ await delFile(n); delete hs2[n]; } setSt({hs:hs2});
       if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
       setSt({ready:true,t:man.t,bytes,man:{t:man.t,B:man.B,files:Object.fromEntries(Object.entries(man.files).map(([n,f])=>[n,{h:f.h,chunks:f.chunks}]))},checked:Date.now(),need:0,total:0,done:0});
       cache.clear(); idx.clear(); metaP=null;

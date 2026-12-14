@@ -306,7 +306,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="docs.js?v=1"></script>
-<script src="lawoff.js?v=1"></script>
+<script src="lawoff.js?v=2"></script>
 <script>
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
@@ -1645,11 +1645,14 @@ function exportCsv(){
 const LW={laws:null,law:"",q:"",res:null,arts:[],off:0,more:false,busy:false,t:null,kind:"law",lists:{law:{items:[],off:0,more:false,q:""},decision:{items:[],off:0,more:false,q:""},regulation:{items:[],off:0,more:false,q:""}},cnt:null,hist:[]};
 const arNorm=t=>String(t||"").replace(/[ً-ْـ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
 const HI_STOP=new Set(["في","من","عن","على","علي","الى","الي","او","ان","ما","لا","التي","الذي","هذا","هذه","مع","كل","قد","و"]);
+const HI_N=(()=>{ const m={}; for(let c=0x64B;c<=0x652;c++) m[String.fromCharCode(c)]=""; m["ـ"]=""; for(const c of "إأآٱ") m[c]="ا"; m["ى"]="ي"; m["ة"]="ه"; return m; })();
+const HI_MAX=6000; // نلوّن أول 6000 حرف بس حتى الكتابة تبقى سريعة بالمواد الطويلة
+const hiSplit=t=>{ t=String(t||""); if(t.length<=HI_MAX) return [t,""]; let k=t.lastIndexOf(" ",HI_MAX); if(k<HI_MAX-400) k=HI_MAX; return [t.slice(0,k),t.slice(k)]; };
 const hiStem=w=>{ w=w.replace(/^(وال|بال|فال|كال|لل|ال)(?=[ء-ي]{2,})/,""); return w.length>=5&&/[اهين]$/.test(w)?w.slice(0,-1):w; };
 // يلوّن الكلمات كاملة، ويجمع الكلمات المتجاورة بعلامة وحدة حتى تبيّن العبارة
-function lawHi(text,q){ const b=esc(text); const ws=[...new Set(arNorm(q).replace(/["«»“”]/g," ").split(/\s+/).filter(w=>w.length>1&&!HI_STOP.has(w)).map(hiStem).filter(w=>w.length>=2))]; if(!ws.length) return b;
-  const map=[];let n="";for(let i=0;i<b.length;i++){const c=arNorm(b[i]);if(c){n+=c;map.push(i);}} const L=/[ء-ي]/; let marks=[];
-  ws.forEach(w=>{ let i=n.indexOf(w); while(i>-1){ let st=i; while(st>0&&L.test(n[st-1])) st--; const pre=n.slice(st,i);
+function lawHi(text,q){ const b=esc(text); if(b.length>HI_MAX*1.3) return b; const ws=[...new Set(arNorm(q).replace(/["«»“”]/g," ").split(/\s+/).filter(w=>w.length>1&&!HI_STOP.has(w)).map(hiStem).filter(w=>w.length>=2))]; if(!ws.length) return b;
+  const map=[];let n="";for(let i=0;i<b.length;i++){const ch=b[i],r=HI_N[ch];if(r===undefined){n+=ch;map.push(i);}else if(r){n+=r;map.push(i);}} const L=/[ء-ي]/; let marks=[];
+  ws.forEach(w=>{ let i=n.indexOf(w), k=0; while(i>-1&&k++<400){ let st=i; while(st>0&&L.test(n[st-1])) st--; const pre=n.slice(st,i);
       if(pre===""||/^(وال|بال|فال|كال|لل|ال|و|ب|ل|ف|ك)$/.test(pre)){ let e=i+w.length; while(e<n.length&&L.test(n[e])) e++; marks.push([st,e]); }
       i=n.indexOf(w,i+w.length); } });
   if(!marks.length) return b; marks.sort((a,c)=>a[0]-c[0]||c[1]-a[1]); const mg=[];
@@ -1660,7 +1663,7 @@ function lawName(id){ const l=LW.lists.law.items.concat(LW.lists.decision.items,
 function artShare(a,ref){ const b=String(a.body||""); const n=a.article_no||parseInt(String(a.article_label||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D+/g," ").trim().split(" ")[0],10)||""; return `${ref}:\n${b.length>700?b.slice(0,700)+"…":b}\n\nالنص الكامل: https://qadiyati.github.io/law/${encodeURIComponent(a.law_id)}.html${n?"#a"+n:""}`; }
 function artCard(a,q,full){ const long=!full&&(a.body||"").length>420; const ref=`${a.article_label||""} من ${a.law_title||lawName(a.law_id)}`;
   return `<div class="art">${a.law_title&&!LW.law?`<div class="lt">${esc(a.law_title)}</div>`:""}<h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}
-  <div class="bd ${long?"clip":""}">${lawHi(a.body,q)}</div>
+  <div class="bd ${long?"clip":""}">${(([h,t])=>lawHi(h,q)+(t?`<span class="bdt"${full?"":" hidden"}>${esc(t)}</span>`:""))(hiSplit(a.body))}</div>
   <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}<button class="btn ghost sm" data-copytxt="${esc(ref+":\n"+(a.body||""))}">نسخ المادة</button><button class="btn ghost sm" data-sharetxt="${esc(artShare(a,ref))}">مشاركة</button>${!LW.law?`<button class="btn ghost sm" data-lawopen="${a.law_id}">افتح القانون</button>`:""}</div></div>`; }
 async function lawsLoad(){ if(LW.cnt||!LIVE||!navigator.onLine) return; try{ const [a,b,c]=await Promise.all(["law","decision","regulation"].map(k=>sb.from("laws").select("id",{count:"exact",head:true}).eq("kind",k))); if(!a.error) LW.cnt={law:a.count||0,decision:b.count||0,regulation:(c&&c.count)||0}; }catch(e){} }
 async function listMore(reset){ const k=LW.kind, L=LW.lists[k]; if(reset){ L.items=[]; L.off=0; } const q=L.q, n=parseInt(String(q).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10);
@@ -1717,10 +1720,12 @@ async function lawsRender(){
     if(namesP) namesP.then(ls=>{ const el=$("#lawNames"); if(!ls.length||tok!==LW.stok||!el) return; el.innerHTML=`<div class="lnames"><span class="sm mute">تشريعات بهالاسم:</span>${ls.map(l=>`<button class="fchip" data-lawopen="${l.id}">${esc(l.title.length>60?l.title.slice(0,60)+"…":l.title)}</button>`).join("")}</div>`; });
     return;
   }
-  if(!LW.law){ const L=LW.lists[LW.kind], dec=LW.kind==="decision", reg=LW.kind==="regulation"; const hadF=document.activeElement&&document.activeElement.id==="lawT"; const dr=lawDirectRef(L.q,true);
-    box.innerHTML=`<input id="lawT" type="search" placeholder="${dec?"فلتر بعنوان القرار أو سنته…":reg?"فلتر باسم النظام أو التعليمات أو سنتها…":"اسم القانون ورقم المادة… مثل: العقوبات 406"}" value="${esc(L.q)}" style="width:100%;margin-bottom:10px">`+(dr?`<div id="lawD"></div>`:L.items.length?`<div class="lawlist">${L.items.map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${dec?esc(l.category||""):(l.articles_count||"")+" مادة"}${l.law_year?" · "+l.law_year:""}${l.region?" · <em class=\"rg\">"+esc(l.region)+"</em>":""}</span></button>`).join("")}</div>`+(L.more?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-decmore>${dec?"عرض قرارات أكثر":reg?"عرض أنظمة وتعليمات أكثر":"عرض قوانين أكثر"}</button></div>`:""):`<div class="empty">${L.loaded?(dec?"ما لكينا قرار بهالعنوان":reg?"ما لكينا نظام أو تعليمات بهالاسم":"ما لكينا قانون بهالاسم"):"جارِ التحميل…"}</div>`);
-    const lt=$("#lawT"); if(hadF){ lt.focus(); lt.setSelectionRange(lt.value.length,lt.value.length); }
-    lt.oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ L.q=e.target.value.trim(); if(lawDirectRef(L.q,true)) lawsRender(); else listMore(true); },350); };
+  if(!LW.law){ const L=LW.lists[LW.kind], dec=LW.kind==="decision", reg=LW.kind==="regulation"; const dr=lawDirectRef(L.q,true);
+    // مربع الكتابة ما ينعاد رسمه وإنت تكتب (كان يمسح الحروف والمسافة ويأخر الكتابة)، نحدّث القائمة تحته بس
+    let lt=$("#lawT");
+    if(!lt||lt.dataset.k!==LW.kind){ box.innerHTML=`<input id="lawT" data-k="${LW.kind}" type="search" placeholder="${dec?"فلتر بعنوان القرار أو سنته…":reg?"فلتر باسم النظام أو التعليمات أو سنتها…":"اسم القانون ورقم المادة… مثل: العقوبات 406"}" value="${esc(L.q)}" style="width:100%;margin-bottom:10px"><div id="lawTL"></div>`; lt=$("#lawT");
+      lt.oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ L.q=e.target.value.trim(); if(lawDirectRef(L.q,true)) lawsRender(); else listMore(true); },350); }; }
+    $("#lawTL").innerHTML=(dr?`<div id="lawD"></div>`:L.items.length?`<div class="lawlist">${L.items.map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${dec?esc(l.category||""):(l.articles_count||"")+" مادة"}${l.law_year?" · "+l.law_year:""}${l.region?" · <em class=\"rg\">"+esc(l.region)+"</em>":""}</span></button>`).join("")}</div>`+(L.more?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-decmore>${dec?"عرض قرارات أكثر":reg?"عرض أنظمة وتعليمات أكثر":"عرض قوانين أكثر"}</button></div>`:""):`<div class="empty">${L.loaded?(dec?"ما لكينا قرار بهالعنوان":reg?"ما لكينا نظام أو تعليمات بهالاسم":"ما لكينا قانون بهالاسم"):"جارِ التحميل…"}</div>`);
     if(dr) lawDirect(dr,"#lawD","");
     return;
   }
@@ -1876,7 +1881,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.conv) return openConv(t.dataset.conv);
   if(t.dataset.lawback!==undefined){ const h=LW.hist.pop()||{law:LW.q.length>=1&&LW.law?LW.law:"",q:""}; LW.law=h.law; LW.q=h.q; LW.arts=[]; LW.off=0; const qi=$("#lawQ"); if(qi) qi.value=LW.q; LW.kindUI&&LW.kindUI(); lawsRender(); window.scrollTo(0,0); return; }
   if(t.dataset.lawopen!==undefined){ if(t.dataset.lawopen) LW.hist.push({law:LW.law,q:LW.q}); else LW.hist=[]; LW.law=t.dataset.lawopen; LW.q=""; LW.arts=[]; LW.off=0; if(S.view!=="laws") go("laws"); else { const qi=$("#lawQ"); if(qi) qi.value=""; LW.kindUI&&LW.kindUI(); lawsRender(); } window.scrollTo(0,0); return; }
-  if(t.dataset.lawmore!==undefined){ const bd=t.closest(".art").querySelector(".bd"); bd.classList.remove("clip"); t.remove(); return; }
+  if(t.dataset.lawmore!==undefined){ const bd=t.closest(".art").querySelector(".bd"); bd.classList.remove("clip"); const tl=bd.querySelector(".bdt"); if(tl) tl.hidden=false; t.remove(); return; }
   if(t.dataset.lawart!==undefined){ const c=LW.dc&&LW.dc.cands.find(x=>String(x.id)===t.dataset.lawart); if(c) lawDirect(LW.dc.r,LW.dc.sel,LW.dc.back,c,LW.dc.cands); window.scrollTo(0,0); return; }
   if(t.dataset.lawload!==undefined) return lawsMore();
   if(t.dataset.lawsmore!==undefined) return lawSearchMore(t);

@@ -1268,12 +1268,12 @@ function calAsk(delay){
   },delay??1800);
   return true;
 }
-/* بطاقة «فعّل الإشعارات» أول ما ينفتح التطبيق (للمحامي والمكتب). الطلب يصير ضمن الضغطة حتى يشتغل بكل المتصفحات */
+/* بطاقة «فعّل الإشعارات» أول ما ينفتح التطبيق (للمحامي والمكتب والطالب). الطلب يصير ضمن الضغطة حتى يشتغل بكل المتصفحات */
 const NTF_KEY="qd_ntf_later";
 function ntfCard(){
   if(!pushOK() || Notification.permission!=="default" || $("#ntf")) return;
   let t=0; try{ t=+localStorage.getItem(NTF_KEY)||0; }catch(e){} if(Date.now()-t<3*864e5) return;
-  const what=ORG()?"برسائل الموكلين وردود فريق قضيتي":"برسائل الموكلين وردود فريق قضيتي وتذكير جلساتك";
+  const what=STU()?"برد المكاتب على طلبات التدريب وردود فريق قضيتي":ORG()?"برسائل الموكلين وطلبات التدريب وردود فريق قضيتي":"برسائل الموكلين وردود فريق قضيتي وتذكير جلساتك";
   document.body.insertAdjacentHTML("beforeend",`<div class="ntf" id="ntf" role="dialog" aria-modal="true" aria-labelledby="ntfH"><div class="ntf-c"><div class="ntf-bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h3 id="ntfH">لا تفوتك ولا رسالة</h3><p>فعّل الإشعارات ويوصلك تنبيه على موبايلك ${what}، حتى لو التطبيق مسدود.</p><button class="ntf-go" id="ntfGo" type="button">فعّلها هسه</button><button class="ntf-no" id="ntfNo" type="button">بعدين</button><small>بس تنبيهات شغلك، بدون إعلانات.</small></div></div>`);
   $("#ntfNo").onclick=()=>{ try{ localStorage.setItem(NTF_KEY,String(Date.now())); }catch(e){} $("#ntf").remove(); };
   $("#ntfGo").onclick=()=>{ $("#ntf").remove(); let p; try{ p=Notification.requestPermission(); }catch(e){ return; }
@@ -1493,12 +1493,12 @@ async function viewTraining(){
 }
 function trRender(){
   const box=$("#trList"); if(!box) return;
-  const all=TR.list||[], g=TR.gov&&TR.gov!=="*"?TR.gov:"", my=S.student?.governorate, L=(g?all.filter(x=>x.governorate===g):all).slice().sort((a,b)=>(b.governorate===my)-(a.governorate===my)), mine=all.filter(x=>x.my_status&&x.my_status!=="withdrawn");
+  const all=TR.list||[], g=TR.gov&&TR.gov!=="*"?TR.gov:"", my=S.student?.governorate, L=(g?all.filter(x=>!x.closed&&x.governorate===g):all.filter(x=>!x.closed)).slice().sort((a,b)=>(b.governorate===my)-(a.governorate===my)), mine=all.filter(x=>x.my_status&&x.my_status!=="withdrawn");
   const card=x=>{ const st=TRST[x.my_status]; return `<div class="card" style="max-width:760px;margin-bottom:10px;display:grid;gap:6px">
     <div style="display:flex;gap:10px;align-items:center">${x.logo?`<img class="avsm" src="${esc(x.logo)}" alt="">`:""}<div style="min-width:0"><h3 style="margin:0">${esc(x.title)}</h3><div class="sm mute">${esc(x.office||"فريق قضيتي")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}</div></div></div>
     <div class="sm">${x.duration?`المدة: <b>${esc(x.duration)}</b>`:""}${x.seats?`${x.duration?" · ":""}المقاعد: <b>${x.seats}</b>`:""}</div>
     ${x.details?`<div style="white-space:pre-wrap;line-height:1.8">${esc(x.details)}</div>`:""}
-    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`
+    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">المكتب سدّ الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`
       :`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}" style="justify-self:start">قدّم</button>`}
   </div>`; };
   box.innerHTML=(L.length?L.map(card).join(""):`<div class="empty">${g?"ماكو فرص تدريب منشورة بـ"+esc(g)+" هسه. جرّب «كل المحافظات».":"ماكو فرص تدريب منشورة هسه. أول ما تنزل فرصة تشوفها هنا."}</div>`)

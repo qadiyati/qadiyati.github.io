@@ -1612,7 +1612,7 @@ async function dirStats(){
   const {data,error}=await sb.rpc("my_contact_stats"); const el=$("#dirTxt"); if(!el) return;
   if(error){ el.textContent="ما قدرنا نحمّل معلومات الدليل هسه، جرّب بعد شوية."; return; }
   const p=S.profile, link=location.origin+location.pathname.replace(/index\.html$/,"")+"lawyers.html#l-"+S.user.id;
-  const why=[]; if(!p.listed) why.push("فعّل «أظهِرني في دليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); if(!subInfo().active) why.push("اشتراكك منتهي");
+  const why=[]; if(!p.listed) why.push("فعّل «أظهِرني في دليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار التوثيق برقم النقابة"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); const si=subInfo(); if(!si.active && (!si.ends || Date.now()-si.ends>14*DAY)) why.push("اشتراكك منتهي من أكثر من 14 يوم، جدّده وترجع للدليل");
   el.innerHTML=data.listed?`<span class="chip ok">ظاهر بالدليل ✓</span>
     <div class="stats" style="margin:10px 0 4px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${data.calls_30d}</b><span>اتصال</span></div><div class="stat"><b>${data.whatsapp_30d}</b><span>رسالة واتساب</span></div><div class="stat"><b>${data.views_30d}</b><span>شاف ملفك</span></div></div>
     <div class="sm mute">خلال آخر 30 يوم · المجموع الكلي ${data.total} تواصل</div>

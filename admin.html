@@ -540,7 +540,7 @@ async function loadArch(id){
   const el=$("#parch"); if(!el) return;
   const {data,error}=await sb.rpc("admin_photo_archive",{p_user:id}); if(stuId!==id||!$("#parch")) return;
   const rows=error?[]:(data||[]), dt=t=>new Date(t).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
-  el.innerHTML=`<h3>الصور القديمة المحفوظة</h3><div class="mute sm" style="margin-bottom:8px">نسخ خاصة من صور غيّرها الطالب أو أوقف ظهورها. تبقى 90 يوماً للتحقق من البلاغات ثم تُحذف، إلا المحجوزة لبلاغ. كل فتح يُسجَّل باسمك.</div>`+
+  el.innerHTML=`<h3>الصور القديمة المحفوظة</h3><div class="mute sm" style="margin-bottom:8px">نسخ خاصة من صور غيّرها الطالب أو أوقف ظهورها. تبقى 90 يوماً للتحقق من البلاغات ثم تُحذف، إلا المحجوزة لبلاغ. كل فتح يُسجَّل باسمك، ولا يمكن لأي موظف تعديل السجل أو حذفه.</div>`+
     (error?`<div class="mute sm">${esc(ERR(error))}</div>`:rows.length?rows.map(r=>`<div class="brow" style="grid-template-columns:1fr auto;align-items:start">
       <div><div>${dt(r.at)} ${r.held?`<span class="chip warn">محجوزة لبلاغ</span>`:`<span class="mute sm">· تُحذف ${fDay(r.expires)}</span>`}</div>${r.note?`<div class="sm">${esc(r.note)}</div>`:""}
       ${(r.opens||[]).length?`<div class="mute sm">فُتحت: ${(r.opens||[]).map(o=>esc(o.by||"موظف")+" "+dt(o.at)).join("، ")}</div>`:""}</div>
@@ -584,8 +584,8 @@ document.addEventListener("click",async e=>{
     const r=await fetch(SUPABASE_URL+"/functions/v1/photo-archive",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+(session?.access_token||"")},body:JSON.stringify({id:+d.aopen})}).catch(()=>null);
     t.disabled=false; const j=r?await r.json().catch(()=>({})):{}; if(!r||!r.ok||!j.url) return toast("تعذّر فتح الصورة"+(j.error?": "+j.error:""));
     const z=document.createElement("div"); z.id="zoom"; z.innerHTML=`<img src="${esc(j.url)}" alt="">`; z.onclick=()=>z.remove(); document.body.appendChild(z); if(stuId) loadArch(stuId); return; }
-  if(d.ahold){ const on=d.on==="1"; let note=null; if(on){ note=prompt("سبب الحجز (رقم البلاغ أو وصفه):",""); if(note===null) return; }
-    const {error}=await sb.rpc("admin_photo_hold",{p_id:+d.ahold,p_on:on,p_note:note}); if(error) return toast(ERR(error)); toast(on?"حُجزت الصورة لحين إغلاق البلاغ":"رُفع الحجز، وتُحذف بعد 90 يوماً من حفظها"); if(stuId) loadArch(stuId); return; }
+  if(d.ahold){ const on=d.on==="1"; let note=null; if(on){ note=prompt("سبب الحجز بكلمات عامة (مثل: بلاغ إساءة من مكتب). بدون أرقام هواتف أو تفاصيل قضية:",""); if(note===null) return; }
+    const {error}=await sb.rpc("admin_photo_hold",{p_id:+d.ahold,p_on:on,p_note:note}); if(error) return toast(/note_general_only/.test(error.message||"")?"اكتب السبب بكلمات عامة، بدون أرقام هواتف أو تفاصيل قضية":ERR(error)); toast(on?"حُجزت الصورة لحين إغلاق البلاغ":"رُفع الحجز، وتُحذف بعد 90 يوماً من حفظها"); if(stuId) loadArch(stuId); return; }
   if(d.smsg){ const c=$("#stuMsgCard"); if(c){ c.scrollIntoView({behavior:"smooth"}); setTimeout(()=>$("#stuRT")?.focus(),300); } return; }
   if(d.zoom){ const z=document.createElement("div"); z.id="zoom"; z.innerHTML=`<img src="${esc(d.zoom)}" alt="">`; z.onclick=()=>z.remove(); document.body.appendChild(z); return; }
   if(d.delav||d.dellogo){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_remove_photo",d.delav?{p_user:d.delav}:{p_office:d.dellogo}); if(error) return toast(ERR(error)); toast("حُذفت ✓"); await load(); if(detailId) openDetail(detailId); else if(stuId) openStuDetail(stuId); return; }

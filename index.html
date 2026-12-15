@@ -1583,6 +1583,8 @@ async function supportChat(prefill){
     const {data,error}=await sb.from("support_messages").insert({user_id:S.user.id,body:t}).select().single();
     if(error){ $("#supT").value=t; toast("لم تُرسل: "+ERR(error)); } else add(data); };
 }
+// رسالة «ادعُ زميلك»: بلا مكافأة، يرسلها المحامي بنفسه
+const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وبيه مكتبة القوانين والقرارات العراقية كاملة مع البحث. جرّبه من هنا:\nhttps://qadiyati.github.io/join.html";
 function viewSettings(){
   if(STU()) return viewStudentSettings();
   const p=S.profile, perm=("Notification" in window)?Notification.permission:"unsupported";
@@ -1609,6 +1611,11 @@ function viewSettings(){
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <div><h3 style="margin:0 0 4px">الاشتراك</h3>${si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
     ${si.owner?"":`<button class="btn ghost" data-act="paywall">الاشتراك</button>`}</div>`}
+  ${LIVE?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px" id="inviteCard">
+    <h3 style="margin:0">ادعُ زميلك</h3>
+    <p class="sm mute" style="margin:0">إذا أعجبك «قضيتي»، شاركه مع زميل محامٍ برسالة جاهزة على واتساب أو أي تطبيق.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-sharetxt="${esc(INVITE_TXT)}">ادعُ زميلك</button><button class="btn ghost" data-copytxt="${esc(INVITE_TXT)}">نسخ الرسالة</button></div>
+  </div>`:""}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px" id="dirCard"><h3 style="margin:0">دليل المحامين</h3><div class="sm mute" id="dirTxt">${LIVE?"جارِ التحقق…":"يعمل الدليل بعد الربط بقاعدة البيانات."}</div></div>
   ${LIVE?`<div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${ORG()?"أنت مسجّل كمكتب":"أنت مسجّل كمحامٍ"}</b><div class="sm mute">بالبريد الإلكتروني نفسه يمكنك التنقل بين حساب المحامي وحساب المكتب</div></div><button class="btn ghost" data-act="${ORG()?"asLawyer":"asOffice"}">${ORG()?'<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>ادخل كمحامٍ':'<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>ادخل كمكتب'}</button></div>`:""}
   ${ORG()?"":officeCard()}

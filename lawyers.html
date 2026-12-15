@@ -386,6 +386,15 @@ document.addEventListener("click",e=>{
 });
 $("#lq").oninput=()=>{ clearTimeout(lt); lt=setTimeout(lsearch,400); };
 if(location.hash==="#laws") setMode("laws");
+/* فتح مادة معيّنة من صفحات القوانين (رابط #law=رقم_القانون.رقم_المادة) */
+async function lawDeep(id,no){ setMode("laws"); if(!sb) return; $("#lcount").textContent="جارِ التحميل…";
+  try{ const [r1,r2]=await Promise.all([sb.from("law_articles").select("law_id,seq,article_label,heading,body").eq("law_id",id).eq("article_no",no).order("seq").limit(5),sb.from("laws").select("title").eq("id",id).limit(1)]);
+    const t=(r2.data&&r2.data[0]&&r2.data[0].title)||"", rows=(r1.data||[]).filter(a=>a.heading!=="الهوامش والتعديلات").map(a=>({...a,law_title:t}));
+    if($("#lq").value.trim()) return;
+    if(!rows.length){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; return; }
+    $("#lcount").textContent="المادة "+no+" من "+t; $("#lres").innerHTML=rows.map(a=>lcard(a,"")).join("");
+  }catch(e){ $("#lcount").textContent="تعذّر التحميل، ابحث بكلمتين عن موضوعك."; } }
+{ const ld=location.hash.match(/^#law=(\d{1,7})\.(\d{1,5})$/); if(ld) lawDeep(+ld[1],+ld[2]); }
 $("#gov").onchange=()=>{ render(); logFilter(); }; $("#q").oninput=render; $("#spec").onchange=()=>{ spec=$("#spec").value; chips(); render(); logFilter(); };
 try{ const g=localStorage.getItem("qd_gov"); if(g) $("#gov").value=g; }catch(e){}
 $("#gov").addEventListener("change",()=>{ try{ localStorage.setItem("qd_gov",$("#gov").value); }catch(e){} });

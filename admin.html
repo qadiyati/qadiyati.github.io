@@ -148,6 +148,7 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
     <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
     <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="payCard"><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div><span class="mute sm rmore">السجل</span></summary><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة"></div><div id="pays"></div><div class="lmore" id="payMore"></div></details>
+    <details class="card rep hidden" style="margin-top:14px" id="refCard"><summary><div><h3>🎁 ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div><span class="mute sm rmore">الإحالات</span></summary><div class="mute sm" style="margin:8px 0">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></details>
     <div class="card hidden" style="margin-top:14px" id="teamCard"><h3>فريق الإدارة <span class="chip">تظهر لك وحدك</span></h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
       <form id="addF" class="hidden" style="display:grid;gap:10px;margin-bottom:6px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required><button class="btn">إضافة</button></div><div class="pgs" id="np"></div></form>
       <div id="team"></div></div>
@@ -242,7 +243,7 @@ async function load(){
   D=A.buckets||[]; L=a.data||[]; T=c.data||[];
   if(can("training")) loadTrain();
   if(can("students_view")){ const r=await sb.rpc("admin_students"); STUD=r.error?[]:(r.data||[]); const sid=new Set(STUD.map(x=>x.user_id)); L=L.filter(l=>!sid.has(l.user_id)); } else STUD=[];
-  if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; }
+  if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; const q=await sb.rpc("admin_referrals"); REFS=q.error?null:(q.data||[]); }
   if(can("lawyers_view")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
   gate(); render(); if(can("support_read")) loadSup(); if(can("visits")) loadPub();
 }
@@ -473,7 +474,20 @@ function renderOffices(){
     <td data-l="الاشتراك">${offSub(o)}${can("subs_grant")||can("subs_stop")?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc sm" data-oext="${esc(o.id)}">${o.paid_until&&new Date(o.paid_until)>Date.now()?"تمديد":"تفعيل"}</button>`:""}${o.paid_until&&new Date(o.paid_until)>Date.now()&&can("subs_stop")?`<button class="btn red sm" data-ostop="${esc(o.id)}">إيقاف</button>`:""}</div>`:""}</td>
     <td data-l="أُنشئ" class="mute sm">${ago(o.created_at)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">لا توجد مكاتب بعد</div>';
 }
+let REFS=null;
+const REF_ST={signed:["سجّل، لم يدفع",""],earned:["دفع، بانتظار توثيقه","warn"],claimed:["أُضيف 50 طلباً للداعي","ok"],void:["ملغاة","acc"]};
+function renderRefs(){
+  $("#refCard").classList.toggle("hidden",!can("subs_view")||REFS===null); if(!can("subs_view")||!REFS) return;
+  const R=REFS, n=s=>R.filter(x=>x.status===s).length;
+  $("#refN").textContent=R.length; $("#refSum").textContent=`${R.length} زميل سجّل من روابط المحامين · ${n("earned")+n("claimed")} دفعوا · ${n("claimed")} مكافأة (${n("claimed")*50} طلب ذكاء اصطناعي)`;
+  $("#refs").innerHTML=R.length?`<table><thead><tr><th>المحامي الداعي</th><th>الزميل</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>${R.map(x=>{ const st=REF_ST[x.status]||[x.status,""]; const ch=x.status==="claimed"?"50 طلباً للذكاء الاصطناعي":""; return `<tr><td data-l="الداعي">${esc(x.referrer_name||"—")}<div class="mute sm" dir="ltr" style="text-align:right">${esc(x.referrer_email||"")}</div></td><td data-l="الزميل">${esc(x.referee_name||"—")}<div class="mute sm" dir="ltr" style="text-align:right">${esc(x.referee_email||"")}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${x.referee_verified?'<span class="chip ok">موثّق</span>':'<span class="chip warn">غير موثّق</span>'}${x.same_phone?'<span class="chip acc">⚠ نفس رقم الداعي</span>':""}</div></td><td data-l="الحالة"><span class="chip ${st[1]}">${st[0]}</span>${ch?`<div class="mute sm">${ch}</div>`:""}${x.void_reason?`<div class="mute sm">${esc(x.void_reason)}</div>`:""}</td><td data-l="التاريخ" class="mute sm">${fDay(x.created_at)}${x.earned_at?"<br>دفع "+fDay(x.earned_at):""}</td><td>${can("subs_grant")&&["signed","earned","claimed"].includes(x.status)?`<button class="btn red sm" data-refvoid="${x.id}">إلغاء</button>`:""}</td></tr>`; }).join("")}</tbody></table>`:'<div class="empty">لم يسجّل أحد من روابط الدعوة بعد</div>';
+}
+document.addEventListener("click",async e=>{ const b=e.target.closest("[data-refvoid]"); if(!b) return;
+  if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="اضغط للتأكيد"; return; }
+  b.disabled=true; const {error}=await sb.rpc("admin_referral_void",{p_id:Number(b.dataset.refvoid),p_reason:"ألغتها الإدارة"});
+  if(error){ b.disabled=false; return toast(ERR(error)); } toast("أُلغيت الإحالة"); const q=await sb.rpc("admin_referrals"); REFS=q.error?REFS:(q.data||[]); renderRefs(); });
 function renderPays(){
+  renderRefs();
   $("#payCard").classList.toggle("hidden",!can("subs_view")); if(!can("subs_view")) return;
   const now=new Date(), real=P.filter(p=>p.plan!=="gift"), m=real.filter(p=>{const d=new Date(p.created_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
   $("#paySub").textContent="إيرادات هذا الشهر: "+num(m.reduce((t,p)=>t+Number(p.amount),0))+" د.ع من "+m.length+" دفعة · المجموع الكلي: "+num(real.reduce((t,p)=>t+Number(p.amount),0))+" د.ع";

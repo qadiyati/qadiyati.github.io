@@ -867,6 +867,14 @@ function onbCard(){
   <div class="sm mute">أنجزت ${done} من ${st.length}</div><div class="pb"><i style="width:${Math.round(done/st.length*100)}%"></i></div>
   <ol>${st.map((x,i)=>`<li class="${x.ok?"ok":""}" ${x.ok?"":`tabindex="0" onclick="onbGo('${x.k}')"`}><div class="n">${x.ok?"✓":i+1}</div><div><b>${x.t}</b><span>${x.d}</span></div>${x.ok?"":`<span class="go">ابدأ ←</span>`}</li>`).join("")}</ol></div>`;
 }
+function dirCard(){
+  const p=S.profile||{}; if(!LIVE||!S.verified||STU()||ORG()||(p.listed&&p.phone)||onbCard()) return "";
+  let t=0; try{ t=+localStorage.getItem("qd_dir_hide")||0; }catch(e){} if(Date.now()-t<7*DAY) return "";
+  return `<div class="onb"><div class="oh"><h3>ملفك موثّق، لكنه لا يظهر في دليل المحامين</h3><button class="x2" onclick="dirHide()">لاحقاً</button></div>
+  <div class="sm" style="line-height:1.8;margin:6px 0 10px">يبحث الناس في «تطبيق قضيتي» عن محامٍ حسب المحافظة والاختصاص. ${p.phone?"":"اكتب رقم هاتفك، ثم "}فعّل «أظهِرني في دليل المحامين» ليظهر ملفك لهم.</div>
+  <button class="btn acc" onclick="go('settings')">أظهِر ملفي في الدليل</button></div>`;
+}
+function dirHide(){ try{ localStorage.setItem("qd_dir_hide",String(Date.now())); }catch(e){} refresh(); }
 function onbHide(){ try{ localStorage.setItem("qd_onb_hide","1"); }catch(e){} refresh(); }
 function onbGo(k){
   if(k==="profile"||k==="listed") return go("settings");
@@ -883,7 +891,7 @@ function viewToday(){
   const nc=nx?caseOf(nx.case_id)||{}:null, nd=nx?new Date(nx.starts_at):null;
   $("#view").innerHTML=`
   <div class="head"><div><div class="mute sm">${fDate(now)}</div><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1></div></div>
-  ${onbCard()}
+  ${onbCard()}${dirCard()}
   ${nx?`<div class="next tap" tabindex="0" data-case="${esc(nx.case_id)}">
     <div class="cal"><div class="m">${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><div class="d">${nd.getDate()}</div><div class="w">${nd.toLocaleDateString("ar-IQ",{weekday:"long"})}</div></div>
     <div><div class="k">الموعد القادم · ${esc(nx.kind)}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>

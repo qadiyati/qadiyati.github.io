@@ -776,22 +776,28 @@ async function uploadImg(path,blob){
   const {error}=await sb.storage.from("avatars").upload(path,blob,{upsert:false,contentType:"image/jpeg",cacheControl:"86400"});
   if(error) throw error; return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
 }
-/* حذف ملف الصورة القديم من التخزين (ملفات المستخدم نفسه فقط) */
-async function delAvatarFile(url){
-  if(!LIVE||!url) return; const m=String(url).split("/object/public/avatars/")[1]; if(!m) return;
-  const path=decodeURIComponent(m.split("?")[0]); if(!path.startsWith(S.user.id+"/")) return;
-  try{ await sb.storage.from("avatars").remove([path]); }catch(e){}
+/* صورة الطالب القديمة: تنتقل لتخزين خاص (avatar-archive) يفتحه فريق «قضيتي» المختص فقط للتحقق من البلاغات 90 يوماً،
+   وينحذف الملف العام حتى الرابط القديم عند المكاتب ما يعود يشتغل. صور المحامين ما تنحذف (سجل الصور بالإدارة). */
+function avatarPath(url){ const m=String(url||"").split("/object/public/avatars/")[1]; if(!m) return null;
+  const path=decodeURIComponent(m.split("?")[0]); return path.startsWith(S.user.id+"/")?path:null; }
+async function archiveAvatar(url){
+  if(!LIVE||!url||!STU()) return; const path=avatarPath(url); if(!path) return;
+  const r=await fetch(url,{cache:"no-store"}); if(!r.ok) throw new Error("تعذّر قراءة الصورة القديمة");
+  const ap=S.user.id+"/"+rndName()+".jpg";
+  const {error}=await sb.storage.from("avatar-archive").upload(ap,await r.blob(),{upsert:false,contentType:"image/jpeg"}); if(error) throw error;
+  const {error:e2}=await sb.rpc("photo_archived",{p_path:ap}); if(e2) throw e2;
+  await sb.storage.from("avatars").remove([path]);
 }
-/* نفس الصورة باسم عشوائي جديد، والقديم ينحذف، حتى الرابط القديم ما يعود يشتغل */
+/* نفس الصورة باسم عشوائي جديد، والقديمة تتأرشف، حتى الرابط القديم ما يعود يشتغل */
 async function rotateAvatar(){
   const old=S.profile?.avatar_url; if(!LIVE||!old) return;
   const r=await fetch(old,{cache:"no-store"}); if(!r.ok) throw new Error("تعذّر قراءة الصورة");
   const url=await uploadImg(S.user.id+"/"+rndName()+".jpg",await r.blob());
-  const n={...S.profile,avatar_url:url}; await DB.saveProfile(n); S.profile=n; await delAvatarFile(old);
+  const n={...S.profile,avatar_url:url}; await DB.saveProfile(n); S.profile=n; await archiveAvatar(old);
 }
 async function onAvatar(file){
   try{ toast("جارِ رفع الصورة…"); const old=S.profile?.avatar_url; const b=await squareJpeg(file); const url=await uploadImg(S.user.id+"/"+rndName()+".jpg",b);
-    S.profile={...S.profile,avatar_url:url}; await DB.saveProfile(S.profile); await delAvatarFile(old); toast("تم حفظ الصورة ✓"); viewSettings(); bar(); }
+    S.profile={...S.profile,avatar_url:url}; await DB.saveProfile(S.profile); try{ await archiveAvatar(old); }catch(e1){} toast("تم حفظ الصورة ✓"); viewSettings(); bar(); }
   catch(e){ toast(/bucket|policy|row-level|security/i.test(e.message||"")?"لم تُرفع الصورة، حاول مرة أخرى. إذا تكرر الخطأ راسلنا عبر الدعم.":"لم تُرفع: "+ERR(e)); }
 }
 async function onLogo(file){
@@ -2109,7 +2115,8 @@ document.addEventListener("click",async e=>{
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");
     case "delacc": return modal(`<h2>حذف الحساب نهائياً<button class="x" data-close aria-label="إغلاق">×</button></h2>
-      <p>سيتم حذف كل بياناتك: القضايا والمعاملات، الجلسات، الأتعاب، الرسائل، صورتك واشتراكك، والمستندات المحفوظة على هذا الجهاز. <b>لا يمكن استرجاعها.</b></p>
+      <p>سيتم حذف كل بياناتك: القضايا والمعاملات، الجلسات، الأتعاب، الرسائل، صورتك واشتراكك، والمستندات المحفوظة على هذا الجهاز. <b>لا يمكن استرجاعها.</b></p>${STU()?`
+      <p class="sm">النسخ الخاصة من صورك السابقة تُحذف خلال 60 يوماً، إلا نسخة مرتبطة ببلاغ لم يُغلق بعد فتبقى حتى يُغلق البلاغ.</p>`:""}
       <p class="sm mute">إذا تأكدت، اكتب كلمة <b>حذف</b> في المربع:</p>
       <input id="delConf" autocomplete="off" style="margin-bottom:12px">
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn danger" data-act="delaccgo">احذف حسابي</button><button class="btn ghost" data-close>إلغاء</button></div>`);

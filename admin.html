@@ -175,7 +175,7 @@ function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.remove("hid
 const show = id => ["loading","loginBox","denied","dash"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
 const PGROUPS = [
   ["المحامون والمكاتب",{lawyers_view:"يعرض قائمة المحامين والمكاتب",lawyers_phones:"يرى أرقام هواتف المحامين",lawyers_ids:"يرى رقم النقابة",lawyers_detail:"يفتح تفاصيل نشاط المحامي",photos:"يحذف الصور والشعارات"}],
-  ["طلاب القانون",{students_view:"يعرض قائمة الطلاب",students_detail:"يفتح ملف الطالب",students_phones:"يرى أرقام هواتف الطلاب",students_message:"يراسل الطلاب من فريق قضيتي"}],
+  ["طلاب القانون",{students_view:"يعرض قائمة الطلاب",students_detail:"يفتح ملف الطالب",students_phones:"يرى أرقام هواتف الطلاب",students_message:"يراسل الطلاب من فريق قضيتي",photo_archive:"يفتح الصور القديمة المحفوظة للتحقق من البلاغات"}],
   
   ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب"}],
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
@@ -521,8 +521,10 @@ async function openStuDetail(id){
   </div>
   <div class="card"><h3>طلبات التدريب</h3>${apps.length?apps.map(a=>{ const st=TRS[a.status]||[a.status,""]; return `<div class="brow" style="grid-template-columns:1fr auto auto"><span>${esc(a.title||"فرصة تدريب")}<span class="mute sm"> · ${esc(a.office||"مكتب")}${a.governorate?" · "+esc(a.governorate):""}</span></span><span class="chip ${st[1]}">${st[0]}</span><span class="mute sm">${fDay(a.at)}</span></div>`; }).join(""):'<div class="mute sm">لم يقدّم على أي فرصة تدريب بعد</div>'}</div>
   ${canMsg?`<div class="card" id="stuMsgCard" style="margin-top:14px"><h3>المراسلة مع الطالب</h3><div class="mute sm">تصل رسالتك إلى «راسل فريق قضيتي» في حساب الطالب، مع إشعار على هاتفه.</div><div id="stuThread"><div class="mute sm">جارِ التحميل…</div></div></div>`:""}
+  ${can("photo_archive")?`<div class="card" id="parch" style="margin-top:14px"><h3>الصور القديمة المحفوظة</h3><div class="mute sm">جارِ التحميل…</div></div>`:""}
   <p class="sm mute">🔒 رقم الطالب لا يظهر لأي مكتب أو محامٍ.</p>`;
   if(canMsg) loadStuThread(id);
+  if(can("photo_archive")) loadArch(id);
 }
 async function loadStuThread(id){
   const r=await sb.rpc("admin_support_thread",{p_user:id}); const el=$("#stuThread"); if(!el||stuId!==id) return;
@@ -532,6 +534,17 @@ async function loadStuThread(id){
   $("#stuMsgs").scrollTop=1e9;
   $("#stuR").onsubmit=async e=>{ e.preventDefault(); const t=$("#stuRT").value.trim(); if(!t) return; const b=e.target.querySelector("button"); b.disabled=true;
     const x=await sb.rpc("admin_support_reply",{p_user:id,p_body:t}); b.disabled=false; if(x.error) return toast("لم تُرسل: "+ERR(x.error)); toast("أُرسلت الرسالة إلى الطالب"); loadStuThread(id); if(can("support_read")) loadSup(); };
+}
+/* صور الطالب القديمة: نسخة خاصة 90 يوماً للتحقق من البلاغات. كل فتح يتسجّل (منو ومتى)، والرابط مؤقت دقيقتين */
+async function loadArch(id){
+  const el=$("#parch"); if(!el) return;
+  const {data,error}=await sb.rpc("admin_photo_archive",{p_user:id}); if(stuId!==id||!$("#parch")) return;
+  const rows=error?[]:(data||[]), dt=t=>new Date(t).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+  el.innerHTML=`<h3>الصور القديمة المحفوظة</h3><div class="mute sm" style="margin-bottom:8px">نسخ خاصة من صور غيّرها الطالب أو أوقف ظهورها. تبقى 90 يوماً للتحقق من البلاغات ثم تُحذف، إلا المحجوزة لبلاغ. كل فتح يُسجَّل باسمك.</div>`+
+    (error?`<div class="mute sm">${esc(ERR(error))}</div>`:rows.length?rows.map(r=>`<div class="brow" style="grid-template-columns:1fr auto;align-items:start">
+      <div><div>${dt(r.at)} ${r.held?`<span class="chip warn">محجوزة لبلاغ</span>`:`<span class="mute sm">· تُحذف ${fDay(r.expires)}</span>`}</div>${r.note?`<div class="sm">${esc(r.note)}</div>`:""}
+      ${(r.opens||[]).length?`<div class="mute sm">فُتحت: ${(r.opens||[]).map(o=>esc(o.by||"موظف")+" "+dt(o.at)).join("، ")}</div>`:""}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-aopen="${r.id}">فتح</button><button class="btn ghost sm" data-ahold="${r.id}" data-on="${r.held?"0":"1"}">${r.held?"رفع الحجز":"حجز لبلاغ"}</button></div></div>`).join(""):'<div class="mute sm">لا توجد صور قديمة محفوظة</div>');
 }
 const closeDetail=()=>{ detailId=null; stuId=null; $("#detail").classList.add("hidden"); $("#overview").classList.remove("hidden"); };
 
@@ -565,8 +578,14 @@ document.addEventListener("change",async e=>{ const b=e.target.closest('#team in
   const ps=[...document.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i=>i.value);
   const {error}=await sb.rpc("admin_set_perms",{p_user:g,p_perms:ps}); if(error){ toast(ERR(error)); return load(); } const t=T.find(x=>x.user_id===g); if(t) t.perms=ps; toast("تم حفظ الصلاحيات"); });
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-out],[data-refresh],[data-open],[data-back],[data-ver],[data-rm],[data-dis],[data-reset],[data-ext],[data-stop],[data-oext],[data-ostop],[data-zoom],[data-delav],[data-dellogo],[data-sopen],[data-smsg]"); if(!t) return; const d=t.dataset;
+  const t=e.target.closest("[data-out],[data-refresh],[data-open],[data-back],[data-ver],[data-rm],[data-dis],[data-reset],[data-ext],[data-stop],[data-oext],[data-ostop],[data-zoom],[data-delav],[data-dellogo],[data-sopen],[data-smsg],[data-aopen],[data-ahold]"); if(!t) return; const d=t.dataset;
   if(d.sopen) return openStuDetail(d.sopen);
+  if(d.aopen){ t.disabled=true; const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(SUPABASE_URL+"/functions/v1/photo-archive",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+(session?.access_token||"")},body:JSON.stringify({id:+d.aopen})}).catch(()=>null);
+    t.disabled=false; const j=r?await r.json().catch(()=>({})):{}; if(!r||!r.ok||!j.url) return toast("تعذّر فتح الصورة"+(j.error?": "+j.error:""));
+    const z=document.createElement("div"); z.id="zoom"; z.innerHTML=`<img src="${esc(j.url)}" alt="">`; z.onclick=()=>z.remove(); document.body.appendChild(z); if(stuId) loadArch(stuId); return; }
+  if(d.ahold){ const on=d.on==="1"; let note=null; if(on){ note=prompt("سبب الحجز (رقم البلاغ أو وصفه):",""); if(note===null) return; }
+    const {error}=await sb.rpc("admin_photo_hold",{p_id:+d.ahold,p_on:on,p_note:note}); if(error) return toast(ERR(error)); toast(on?"حُجزت الصورة لحين إغلاق البلاغ":"رُفع الحجز، وتُحذف بعد 90 يوماً من حفظها"); if(stuId) loadArch(stuId); return; }
   if(d.smsg){ const c=$("#stuMsgCard"); if(c){ c.scrollIntoView({behavior:"smooth"}); setTimeout(()=>$("#stuRT")?.focus(),300); } return; }
   if(d.zoom){ const z=document.createElement("div"); z.id="zoom"; z.innerHTML=`<img src="${esc(d.zoom)}" alt="">`; z.onclick=()=>z.remove(); document.body.appendChild(z); return; }
   if(d.delav||d.dellogo){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_remove_photo",d.delav?{p_user:d.delav}:{p_office:d.dellogo}); if(error) return toast(ERR(error)); toast("حُذفت ✓"); await load(); if(detailId) openDetail(detailId); else if(stuId) openStuDetail(stuId); return; }

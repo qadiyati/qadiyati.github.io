@@ -612,19 +612,16 @@ async function openDel(uid){
   const {data:x,error}=await sb.rpc("admin_delete_preview",{p_user:uid});
   if(error||!x) return toast(error?ERR(error):"لم نجد الحساب");
   if(x.is_owner) return toast("لا يمكن حذف حساب المالك");
-  const norm=v=>(v||"").normalize("NFKC").replace(/\s/g,"").toLowerCase(), em=norm(x.email), ok=v=>{ const c=norm(v); return c==="حذف"||(!!em&&c===em); };
   $("#dfm").innerHTML=`<h2>حذف الحساب نهائياً</h2>
     <div><b>${esc(x.full_name||"بدون اسم")}</b> <span class="chip">${ATY[x.account_type]||"حساب"}</span><div class="mute sm" dir="ltr" style="text-align:right">${esc(x.email||"")}</div></div>
     <div class="sm">سيُحذف الحساب وكل بياناته: الملف والقضايا (${num(x.cases)}) والمواعيد والمحادثات والاشتراك والإشعارات. ${x.office_name?`سيُحذف أيضاً مكتب «${esc(x.office_name)}» ومحادثاته وفرص التدريب الخاصة به${x.office_members?`، ويبقى أعضاؤه (${num(x.office_members)}) بحساباتهم وقضاياهم الخاصة دون مكتب`:""}. `:""}تُحذف الصور خلال دقائق، وتُمسح النسخ الاحتياطية خلال 60 يوماً. لا يمكن التراجع.</div>
-    <div><label class="fl" for="dc">للتأكيد اكتب كلمة «حذف»</label><input id="dc" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="حذف"></div>
-    <div><label class="fl" for="dn">سبب الحذف (اختياري، يظهر لك في السجل)</label><input id="dn" maxlength="200" placeholder="مثال: طلب صاحب الحساب"></div>
+    <div><label class="fl" for="dn">سبب الحذف (يظهر لك في سجل الحذف)</label><input id="dn" maxlength="200" placeholder="مثال: طلب صاحب الحساب"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="db">احذف الحساب نهائياً</button><button type="button" class="btn ghost" data-dclose>إلغاء</button></div>`;
   $("#dfm").dataset.uid=uid;
-  $("#dfm").dataset.ok=""; $("#dc").oninput=()=>{ $("#dfm").dataset.ok=ok($("#dc").value)?"1":""; };
-  $("#dmodal").classList.remove("hidden"); $("#dc").focus();
+  $("#dmodal").classList.remove("hidden"); $("#dn").focus();
 }
-$("#dfm").onsubmit=async e=>{ e.preventDefault(); const b=$("#db"); if(b.disabled) return; if(!$("#dc").value.trim()){ $("#dc").focus(); return toast("اكتب كلمة «حذف» للتأكيد"); } b.disabled=true; b.textContent="جارِ الحذف…";
-  const {error}=await sb.rpc("admin_delete_account",{p_user:$("#dfm").dataset.uid,p_confirm:$("#dc").value.trim(),p_note:$("#dn").value.trim()||null});
+$("#dfm").onsubmit=async e=>{ e.preventDefault(); const b=$("#db"); if(b.disabled) return; b.disabled=true; b.textContent="جارِ الحذف…";
+  const {error}=await sb.rpc("admin_delete_account",{p_user:$("#dfm").dataset.uid,p_note:$("#dn").value.trim()||null});
   if(error){ b.disabled=false; b.textContent="احذف الحساب نهائياً"; return toast("لم يُحذف: "+ERR(error)); }
   $("#dmodal").classList.add("hidden"); toast("حُذف الحساب"); $("#dres").innerHTML=""; closeDetail(); await load(); loadDelLog(); };
 $("#dmodal").addEventListener("click",e=>{ if(e.target.id==="dmodal"||e.target.closest("[data-dclose]")) $("#dmodal").classList.add("hidden"); });

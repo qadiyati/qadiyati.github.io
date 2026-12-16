@@ -151,12 +151,18 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
     <details class="card rep hidden" style="margin-top:14px" id="refCard"><summary><div><h3>🎁 ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div><span class="mute sm rmore">الإحالات</span></summary><div class="mute sm" style="margin:8px 0">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></details>
     <div class="card hidden" style="margin-top:14px" id="teamCard"><h3>فريق الإدارة <span class="chip">تظهر لك وحدك</span></h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
       <form id="addF" class="hidden" style="display:grid;gap:10px;margin-bottom:6px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required><button class="btn">إضافة</button></div><div class="pgs" id="np"></div></form>
-      <div id="team"></div></div>
+      <div id="team"></div>
+      <div id="delBox" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><h3>حذف حساب <span class="chip">لك وحدك</span></h3>
+        <div class="mute sm" style="margin-bottom:8px">ابحث بالبريد أو الاسم عن أي حساب: محامٍ أو مكتب أو طالب أو مستخدم. الحذف نهائي ولا يمكن التراجع عنه، ويُسجَّل في سجل الحذف أدناه.</div>
+        <form id="dqF" class="tools" style="margin:0"><input id="dq" placeholder="البريد أو الاسم (3 أحرف على الأقل)" minlength="3" required><button class="btn">بحث</button></form>
+        <div id="dres"></div>
+        <details id="dlog" style="margin-top:10px"><summary class="sm">سجل الحذف</summary><div id="dlogL" class="sm"><div class="mute">جارِ التحميل…</div></div></details></div></div>
     <p class="sm mute">🔒 اللوحة تعرض أرقام الاستخدام فقط. محتوى القضايا وأسماء الموكلين سرية ولا تظهر هنا لأي أحد.</p>
   </div>
   <div id="detail" class="hidden"></div>
 </main>
 <div id="modal" class="modal hidden"><form id="xf"></form></div>
+<div id="dmodal" class="modal hidden"><form id="dfm"></form></div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
@@ -200,7 +206,7 @@ function subChip(l){ const s=subOf(l); if(s.none) return '<span class="chip">—
   return `<span class="chip ok">${PLAN_T[l.plan]||"مدفوع"} · حتى ${fDay(s.ends)}</span>`; }
 const HL = {g:["ok","🟢 نشط"],y:["warn","🟡 متوقف"],r:["acc","🔴 لم يبدأ"]};
 const health = l => !Number(l.cases_count) ? "r" : (dAgo(l.last_activity) ?? 99) <= 3 ? "g" : "y";
-const ERR = e => { const m=e?.message||""; if(/no_user/.test(m)) return "لم نجد حساباً بهذا البريد. اطلب منه إنشاء حساب في التطبيق أولاً"; if(/already/.test(m)) return "موجود مسبقاً في الفريق"; if(/owner_only/.test(m)) return "هذه للمالك فقط"; if(/no_permission/.test(m)) return "ليست لديك صلاحية"; return "حدث خطأ: "+m; };
+const ERR = e => { const m=e?.message||""; if(/no_user/.test(m)) return "لم نجد حساباً بهذا البريد. اطلب منه إنشاء حساب في التطبيق أولاً"; if(/already/.test(m)) return "موجود مسبقاً في الفريق"; if(/owner_only/.test(m)) return "هذه للمالك فقط"; if(/not_self/.test(m)) return "لا يمكنك حذف حسابك من هنا"; if(/not_owner_account/.test(m)) return "لا يمكن حذف حساب المالك"; if(/confirm_mismatch/.test(m)) return "النص المكتوب لا يطابق بريد الحساب"; if(/admin_delete|admin_find|admin_deletions/.test(m)&&/does not exist|Could not find/.test(m)) return "ميزة الحذف لم تُفعَّل في قاعدة البيانات بعد"; if(/no_permission/.test(m)) return "ليست لديك صلاحية"; return "حدث خطأ: "+m; };
 
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 // التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
@@ -441,7 +447,7 @@ async function openDetail(id){
   <div class="head"><div>${l.avatar_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(l.avatar_url)}" src="${esc(l.avatar_url)}" alt="">${can("photos")?`<button class="btn red sm" data-delav="${esc(l.user_id)}">حذف الصورة</button>`:""}</div>`:""}<h1>${esc(l.full_name||"بدون اسم")}</h1><div class="mute sm"><span dir="ltr">${esc(l.email)}</span>${l.phone?" · <span dir='ltr'>"+esc(l.phone)+"</span>":""} · رقم النقابة: ${esc(l.bar_no||"—")} · ${esc(l.governorate||"")}</div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${l.verified?`<span class="chip ok">موثّق ✓ ${l.verified_at?fDay(l.verified_at):""}</span>`:`<span class="chip warn">بانتظار التوثيق</span>`}<span class="chip ${HL[h][0]}">${HL[h][1]}</span><span class="chip">سجّل ${ago(l.signed_up)}</span>${subChip(l)}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${can("subs_grant")&&!subOf(l).owner?`<button class="btn acc" data-ext="${esc(l.user_id)}">${subOf(l).active&&!subOf(l).trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}
-    ${can("verify")?`<button class="btn ${l.verified?"red":"acc"}" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق المحامي"}</button>`:""}</div></div>
+    ${can("verify")?`<button class="btn ${l.verified?"red":"acc"}" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق المحامي"}</button>`:""}${delBtn(l.user_id)}</div></div>
   <div class="stats">
     <div class="card stat hl"><div class="k">القضايا</div><div class="v">${l.cases_count}</div><div class="s">${l.active_cases} فعّالة</div></div>
     <div class="card stat"><div class="k">مواعيد قادمة</div><div class="v">${l.upcoming}</div><div class="s">${l.hearings_30d} موعد أُضيف خلال 30 يوماً</div></div>
@@ -526,7 +532,7 @@ async function openStuDetail(id){
   <div class="head"><div>${s.avatar_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(s.avatar_url)}" src="${esc(s.avatar_url)}" alt="">${can("photos")?`<button class="btn red sm" data-delav="${esc(s.user_id)}">حذف الصورة</button>`:""}</div>`:""}<h1>${esc(s.full_name||s0.full_name||"بدون اسم")}</h1><div class="mute sm"><span dir="ltr">${esc(s.email||"")}</span>${s.governorate?" · "+esc(s.governorate):""}</div>${phoneLinks(s.phone)}
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip">🎓 طالب قانون</span>${s.university?`<span class="chip">${esc(s.university)}</span>`:""}${s.stage?`<span class="chip">${esc(STG[s.stage]||s.stage)}</span>`:""}<span class="chip">سجّل ${ago(s.signed_up)}</span><span class="chip">مجاني، لا يُوثّق</span></div>
     ${(s.interests||[]).length?`<div class="sm" style="margin-top:8px">الاهتمامات: ${(s.interests||[]).map(esc).join("، ")}</div>`:""}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${canMsg?`<button class="btn acc" data-smsg="1">مراسلة الطالب</button>`:""}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${canMsg?`<button class="btn acc" data-smsg="1">مراسلة الطالب</button>`:""}${delBtn(s.user_id||id)}</div></div>
   <div class="stats">
     <div class="card stat hl"><div class="k">طلبات التدريب</div><div class="v">${live}</div><div class="s">${apps.length-live} مسحوبة</div></div>
     <div class="card stat"><div class="k">قُبل فيها</div><div class="v">${acc}</div><div class="s">من مكاتب «قضيتي»</div></div>
@@ -584,7 +590,7 @@ async function openOffDetail(id){
   $("#detail").innerHTML=`<button class="back" data-back>→ رجوع إلى كل الحسابات</button>
   <div class="head"><div>${o.logo_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="">${can("photos")?`<button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button>`:""}</div>`:""}<h1>🏢 ${esc(o.name)}</h1><div class="mute sm">أُنشئ ${o.created_at?fDay(o.created_at):"—"}${o.lawyers_planned!=null?" · ذكر "+o.lawyers_planned+" محامٍ عند التسجيل":""}</div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${offSub(o)}<span class="chip">${ms.length} عضو</span><span class="chip ${ver===ms.length?"ok":"warn"}">${ver} موثّق من ${ms.length}</span>${o.lawyers_paid!=null&&paid&&o.lawyers>o.lawyers_paid?`<span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span>`:""}</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc" data-oext="${esc(o.id)}">${paid?"تمديد اشتراك المكتب":"تفعيل اشتراك المكتب"}</button>`:""}${paid&&can("subs_stop")?`<button class="btn red" data-ostop="${esc(o.id)}">إيقاف اشتراك المكتب</button>`:""}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc" data-oext="${esc(o.id)}">${paid?"تمديد اشتراك المكتب":"تفعيل اشتراك المكتب"}</button>`:""}${paid&&can("subs_stop")?`<button class="btn red" data-ostop="${esc(o.id)}">إيقاف اشتراك المكتب</button>`:""}${(()=>{ const mg=ms.find(m=>m.role==="manager"); return mg?delBtn(mg.user_id,"حذف حساب مدير المكتب"):""; })()}</div></div>
   <div class="stats">
     <div class="card stat hl"><div class="k">المحامون</div><div class="v">${o.lawyers}</div><div class="s">عدا المدير</div></div>
     <div class="card stat"><div class="k">المبلغ حسب العدد</div><div class="v" style="font-size:22px">${num(o.amount_due)} د.ع</div><div class="s">سنوياً · أو ${num(mon)} د.ع شهرياً</div></div>
@@ -598,6 +604,39 @@ async function openOffDetail(id){
   ${Array.isArray(pays)?`<div class="card" style="margin-top:14px"><h3>دفعات اشتراك المكتب</h3>${pays.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>الباقة</th><th>المدة</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${pays.map(p=>`<tr><td data-l="التاريخ" class="mute sm">${fDay(p.created_at)}</td><td data-l="الباقة">${PLAN_T[p.plan]||esc(p.plan)}</td><td data-l="المدة" class="num">${p.days} يوم</td><td data-l="المبلغ" class="num">${num(p.amount)} د.ع</td><td data-l="ملاحظة" class="mute sm">${esc(p.note||"")}</td></tr>`).join("")}</tbody></table>`:'<div class="mute sm">لا توجد دفعات بعد</div>'}</div>`:""}
   <p class="sm mute">🔒 أرقام فقط. أسماء الموكلين ومحتوى القضايا والمحادثات ورموز الدعوة سرية ولا تظهر هنا.</p>`;
 }
+/* حذف حساب: للمالك فقط. الصلاحية تُفحص في قاعدة البيانات (is_owner)، والزر لا يظهر لأي موظف */
+const ATY={admin:"موظف إدارة",office:"مدير مكتب",student:"طالب قانون",lawyer:"محامٍ",user:"مستخدم"};
+const delBtn=(uid,t)=>role==="owner"&&uid&&uid!==user?.id?`<button class="btn red" data-delacc="${esc(uid)}">${t||"حذف الحساب"}</button>`:"";
+async function openDel(uid){
+  if(role!=="owner") return;
+  const {data:x,error}=await sb.rpc("admin_delete_preview",{p_user:uid});
+  if(error||!x) return toast(error?ERR(error):"لم نجد الحساب");
+  if(x.is_owner) return toast("لا يمكن حذف حساب المالك");
+  const key=(x.email||"حذف").toLowerCase();
+  $("#dfm").innerHTML=`<h2>حذف الحساب نهائياً</h2>
+    <div><b>${esc(x.full_name||"بدون اسم")}</b> <span class="chip">${ATY[x.account_type]||"حساب"}</span><div class="mute sm" dir="ltr" style="text-align:right">${esc(x.email||"")}</div></div>
+    <div class="sm">سيُحذف الحساب وكل بياناته: الملف والقضايا (${num(x.cases)}) والمواعيد والمحادثات والاشتراك والإشعارات. ${x.office_name?`سيُحذف أيضاً مكتب «${esc(x.office_name)}» ومحادثاته وفرص التدريب الخاصة به${x.office_members?`، ويبقى أعضاؤه (${num(x.office_members)}) بحساباتهم وقضاياهم الخاصة دون مكتب`:""}. `:""}تُحذف الصور خلال دقائق، وتُمسح النسخ الاحتياطية خلال 60 يوماً. لا يمكن التراجع.</div>
+    <div><label class="fl" for="dc">للتأكيد اكتب ${x.email?"بريد الحساب":"كلمة «حذف»"}</label><input id="dc" dir="${x.email?"ltr":"rtl"}" autocomplete="off" placeholder="${esc(x.email||"حذف")}"></div>
+    <div><label class="fl" for="dn">سبب الحذف (اختياري، يظهر لك في السجل)</label><input id="dn" maxlength="200" placeholder="مثال: طلب صاحب الحساب"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="db" disabled>احذف الحساب نهائياً</button><button type="button" class="btn ghost" data-dclose>إلغاء</button></div>`;
+  $("#dfm").dataset.uid=uid;
+  $("#dc").oninput=()=>{ $("#db").disabled=$("#dc").value.trim().toLowerCase()!==key; };
+  $("#dmodal").classList.remove("hidden"); $("#dc").focus();
+}
+$("#dfm").onsubmit=async e=>{ e.preventDefault(); const b=$("#db"); if(b.disabled) return; b.disabled=true; b.textContent="جارِ الحذف…";
+  const {error}=await sb.rpc("admin_delete_account",{p_user:$("#dfm").dataset.uid,p_confirm:$("#dc").value.trim(),p_note:$("#dn").value.trim()||null});
+  if(error){ b.disabled=false; b.textContent="احذف الحساب نهائياً"; return toast("لم يُحذف: "+ERR(error)); }
+  $("#dmodal").classList.add("hidden"); toast("حُذف الحساب"); $("#dres").innerHTML=""; closeDetail(); await load(); loadDelLog(); };
+$("#dmodal").addEventListener("click",e=>{ if(e.target.id==="dmodal"||e.target.closest("[data-dclose]")) $("#dmodal").classList.add("hidden"); });
+$("#dqF").onsubmit=async e=>{ e.preventDefault(); if(role!=="owner") return; const el=$("#dres"); el.innerHTML='<div class="mute sm">جارِ البحث…</div>';
+  const {data,error}=await sb.rpc("admin_find_account",{p_q:$("#dq").value.trim()});
+  if(error){ el.innerHTML=`<div class="mute sm">${esc(ERR(error))}</div>`; return; }
+  el.innerHTML=(data||[]).length?(data||[]).map(a=>`<div class="brow" style="grid-template-columns:1fr auto;align-items:center"><span>${esc(a.full_name||"بدون اسم")} <span class="chip">${ATY[a.account_type]||"حساب"}</span><span class="mute sm" dir="ltr" style="display:block;text-align:right">${esc(a.email||"بدون بريد")} · سجّل ${a.signed_up?fDay(a.signed_up):"—"}</span></span>${delBtn(a.user_id,"حذف")}</div>`).join(""):'<div class="mute sm">لا توجد نتائج</div>'; };
+async function loadDelLog(){ const el=$("#dlogL"); if(!el||role!=="owner") return;
+  const {data,error}=await sb.rpc("admin_deletions_list");
+  if(error){ el.innerHTML=`<div class="mute">${esc(ERR(error))}</div>`; return; }
+  el.innerHTML=(data||[]).length?(data||[]).map(r=>`<div class="brow" style="grid-template-columns:1fr">${fDay(r.deleted_at)} · ${ATY[r.account_type]||"حساب"} · ${esc(r.full_name||"—")} <span dir="ltr">${esc(r.email||"")}</span>${r.note?` · ${esc(r.note)}`:""}<span class="mute"> · بواسطة <span dir="ltr">${esc(r.deleted_by)}</span></span></div>`).join("")+'<div class="mute" style="margin-top:6px">يُمسح الاسم والبريد من السجل بعد 60 يوماً، ويبقى التاريخ ونوع الحساب.</div>':'<div class="mute">لم يُحذف أي حساب بعد</div>'; }
+$("#dlog").addEventListener("toggle",()=>{ if($("#dlog").open) loadDelLog(); });
 const closeDetail=()=>{ detailId=null; stuId=null; offId=null; $("#detail").classList.add("hidden"); $("#overview").classList.remove("hidden"); };
 
 const boxes=(sel,g)=>PGROUPS.map(([gt,ps])=>`<div class="pg"><div class="mute sm">${gt}</div><div class="perms">${Object.entries(ps).map(([k,t])=>`<label><input type="checkbox" value="${k}" data-g="${g}" ${sel.includes(k)?"checked":""}>${t}</label>`).join("")}</div></div>`).join("");
@@ -630,7 +669,8 @@ document.addEventListener("change",async e=>{ const b=e.target.closest('#team in
   const ps=[...document.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i=>i.value);
   const {error}=await sb.rpc("admin_set_perms",{p_user:g,p_perms:ps}); if(error){ toast(ERR(error)); return load(); } const t=T.find(x=>x.user_id===g); if(t) t.perms=ps; toast("تم حفظ الصلاحيات"); });
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-out],[data-refresh],[data-open],[data-back],[data-ver],[data-rm],[data-dis],[data-reset],[data-ext],[data-stop],[data-oext],[data-ostop],[data-zoom],[data-delav],[data-dellogo],[data-sopen],[data-smsg],[data-aopen],[data-ahold],[data-oopen]"); if(!t) return; const d=t.dataset;
+  const t=e.target.closest("[data-out],[data-refresh],[data-open],[data-back],[data-ver],[data-rm],[data-dis],[data-reset],[data-ext],[data-stop],[data-oext],[data-ostop],[data-zoom],[data-delav],[data-dellogo],[data-sopen],[data-smsg],[data-aopen],[data-ahold],[data-oopen],[data-delacc]"); if(!t) return; const d=t.dataset;
+  if(d.delacc) return openDel(d.delacc);
   if(d.oopen) return openOffDetail(d.oopen);
   if(d.sopen) return openStuDetail(d.sopen);
   if(d.aopen){ t.disabled=true; const {data:{session}}=await sb.auth.getSession();

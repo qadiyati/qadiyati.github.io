@@ -1711,12 +1711,14 @@ function viewAssist(){
   <div class="head"><h1>المساعد القانوني</h1></div>
   <div class="aisoon" role="note"><span class="ai-tag">قريباً</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>مساعدك في صياغة العرائض والطلبات</b><span class="ai-s">ترسل ما تحتاجه مع كل التفاصيل، ويُكمل لك المساعد العريضة أو الاستمارة أو الطلب، ويعطيك ملف وورد جاهزاً للمراجعة.</span></span></div>
   <ol class="asst-steps">
-    <li><span><b>اكتب بيانات الموكل واشرح القضية بصوتك</b><br><span class="sm mute">نوع الوثيقة، والمحكمة، والوقائع، والطلبات. يتحول كلامك إلى نص تراجعه قبل الإرسال، ويمكنك الكتابة أيضاً.</span></span></li>
+    <li><span><b>اكتب بيانات الموكل واشرح القضية بصوتك</b><br><span class="sm mute">اختر نوع الوثيقة أو اكتب نوعك في «غير ذلك»، فيطلب منك التطبيق ما تشترطه المحكمة لهذا النوع. يتحول كلامك إلى نص تراجعه قبل الإرسال، ويمكنك الكتابة أيضاً.</span></span></li>
     <li><span><b>يُعدّ المساعد المسودة</b><br><span class="sm mute">بصياغة قانونية مرتبة، مع الإشارة إلى النصوص القانونية ذات الصلة.</span></span></li>
     <li><span><b>تستلم ملف وورد على جهازك</b><br><span class="sm mute">تراجعه وتعدّله كما تريد، ثم توقّعه وتقدّمه بنفسك.</span></span></li>
   </ol>
-  <div class="asst-kinds">${["عريضة دعوى","طلب إلى المحكمة","مذكرة","لائحة استئنافية","لائحة تمييزية","إنذار","استمارة"].map(k=>`<span>${k}</span>`).join("")}</div>
+  <div class="asst-kinds">${["عريضة دعوى مدنية","دعوى نفقة","دعوى تفريق","حضانة أو مشاهدة","لائحة استئنافية","لائحة تمييزية","اعتراض على حكم غيابي","طلب حجز احتياطي","غير ذلك"].map(k=>`<span>${k}</span>`).join("")}</div>
   <div class="asst-win" aria-label="معاينة نافذة المساعد، غير متاحة بعد"><div class="wh"><span>المساعد القانوني</span><i>قريباً</i></div><div class="wb">
+    <div class="lk">نوع الوثيقة</div>
+    <div class="fg"><select ${dis}><option>عريضة دعوى نفقة</option></select><input ${dis} placeholder="غير ذلك: اكتب نوع الوثيقة"></div>
     <div class="lk">بيانات الموكل · تبقى في جهازك</div>
     <div class="fg"><input ${dis} placeholder="اسم الموكل"><input ${dis} placeholder="رقم الهوية"><input ${dis} placeholder="العنوان"><input ${dis} placeholder="رقم الهاتف"></div>
     <div class="lk" style="display:flex;justify-content:space-between;align-items:center">ما الوثيقة التي تحتاجها؟<button type="button" class="btn ghost" ${dis} aria-label="اشرح القضية بصوتك" style="min-height:36px;padding:4px 12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> اشرح بصوتك</button></div>

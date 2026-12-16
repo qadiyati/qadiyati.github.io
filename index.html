@@ -187,6 +187,11 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 
 <!-- ===== اليوم والمواعيد ===== -->
 <style>
+.asst-card{padding:14px 16px;margin-bottom:14px}.asst-card b{font-size:16px}
+.asst-v{max-width:760px}.asst-v .aisoon{cursor:default}.asst-steps{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}.asst-steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;line-height:1.8}.asst-steps li:before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;border:2px solid #c9a227}
+.asst-kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.asst-kinds span{border:1px solid #c9a22799;border-radius:999px;padding:4px 12px;font-size:13.5px;background:var(--card)}
+.asst-win{border:1.5px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;margin-bottom:14px;position:relative}.asst-win .wh{background:linear-gradient(135deg,#1b2a41,#5a2230);color:#fff;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.asst-win .wh i{font-style:normal;background:#c9a227;color:#1b2a41;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.asst-win .wb{padding:14px;display:grid;gap:10px;opacity:.6}.asst-win .wb input,.asst-win .wb textarea{width:100%}.asst-win .lk{font-size:13px;font-weight:700;color:var(--acc)}
+.asst-priv{border-inline-start:4px solid #c9a227;background:var(--card);border-radius:12px;padding:12px 14px;line-height:1.9;margin-bottom:12px}
 .next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;margin-bottom:16px;cursor:pointer}
 .next{position:relative;overflow:hidden}.next::after{content:"";position:absolute;inset-inline-end:-40px;bottom:-50px;width:170px;height:170px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160' fill='none' stroke='%23889' stroke-opacity='.22' stroke-width='1.5'%3E%3Crect x='30' y='30' width='100' height='100' transform='rotate(45 80 80)'/%3E%3Crect x='30' y='30' width='100' height='100'/%3E%3Ccircle cx='80' cy='80' r='30'/%3E%3C/svg%3E") no-repeat;pointer-events:none}.next>*{position:relative;z-index:1}
 .cal{width:96px;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 6px 0 #00000022}
@@ -751,7 +756,7 @@ function viewOffice(){
   $("#view").innerHTML=`<div class="head"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="addlaw">+ إضافة محامٍ</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
   <div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال حتى "+fShort(o.paid_until):"المكتب بلا اشتراك. يعمل المحامون على تجربتهم الشخصية إلى أن تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>
-  ${refHome()}
+  ${refHome()}${asstCard()}
   <div class="stats s4">
     <div class="stat"><b>${(o.members||[]).length}</b><span>محامٍ في المكتب</span></div>
     <div class="stat"><b>${oc.filter(c=>!ENDED.includes(c.status)).length}</b><span>قضية فعّالة</span></div>
@@ -899,7 +904,7 @@ function viewToday(){
   const nc=nx?caseOf(nx.case_id)||{}:null, nd=nx?new Date(nx.starts_at):null;
   $("#view").innerHTML=`
   <div class="head"><div><div class="mute sm">${fDate(now)}</div><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1></div></div>
-  ${onbCard()}${dirCard()}${refHome()}
+  ${onbCard()}${dirCard()}${refHome()}${asstCard()}
   ${nx?`<div class="next tap" tabindex="0" data-case="${esc(nx.case_id)}">
     <div class="cal"><div class="m">${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><div class="d">${nd.getDate()}</div><div class="w">${nd.toLocaleDateString("ar-IQ",{weekday:"long"})}</div></div>
     <div><div class="k">الموعد القادم · ${esc(nx.kind)}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>
@@ -1696,6 +1701,33 @@ function viewSettings(){
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
 }
+/* ===== المساعد القانوني (قريباً: الواجهة فقط، لا اتصال بأي ذكاء اصطناعي) ===== */
+const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
+function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني، قريباً"><span class="ai-tag">قريباً</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span></span></button>`; }
+function viewAssist(){
+  if(STU()) return go("training");
+  const dis='disabled aria-disabled="true"';
+  $("#view").innerHTML=`<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
+  <div class="head"><h1>المساعد القانوني</h1></div>
+  <div class="aisoon" role="note"><span class="ai-tag">قريباً</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>مساعدك في صياغة العرائض والطلبات</b><span class="ai-s">ترسل ما تحتاجه مع كل التفاصيل، ويُكمل لك المساعد العريضة أو الاستمارة أو الطلب، ويعطيك ملف وورد جاهزاً للمراجعة.</span></span></div>
+  <ol class="asst-steps">
+    <li><span><b>اكتب ما تحتاجه</b><br><span class="sm mute">نوع الوثيقة، والمحكمة، والوقائع، والطلبات.</span></span></li>
+    <li><span><b>يُعدّ المساعد المسودة</b><br><span class="sm mute">بصياغة قانونية مرتبة، مع الإشارة إلى النصوص القانونية ذات الصلة.</span></span></li>
+    <li><span><b>تستلم ملف وورد على جهازك</b><br><span class="sm mute">تراجعه وتعدّله كما تريد، ثم توقّعه وتقدّمه بنفسك.</span></span></li>
+  </ol>
+  <div class="asst-kinds">${["عريضة دعوى","طلب إلى المحكمة","مذكرة","لائحة استئنافية","لائحة تمييزية","إنذار","استمارة"].map(k=>`<span>${k}</span>`).join("")}</div>
+  <div class="asst-win" aria-label="معاينة نافذة المساعد، غير متاحة بعد"><div class="wh"><span>المساعد القانوني</span><i>قريباً</i></div><div class="wb">
+    <div class="lk">بيانات الموكل · تبقى في جهازك</div>
+    <div class="fg"><input ${dis} placeholder="اسم الموكل"><input ${dis} placeholder="رقم الهوية"><input ${dis} placeholder="العنوان"><input ${dis} placeholder="رقم الهاتف"></div>
+    <div class="lk">ما الوثيقة التي تحتاجها؟</div>
+    <textarea ${dis} rows="4" placeholder="مثال: عريضة دعوى نفقة أمام محكمة الأحوال الشخصية في الكرخ، الزوج لا ينفق منذ ستة أشهر…"></textarea>
+    <button class="btn acc" ${dis}>إنشاء ملف وورد</button>
+  </div></div>
+  <div class="asst-priv"><b>بيانات هوية موكليك لا تخرج من «قضيتي»</b><br>اسم الموكل ورقم هويته وعنوانه وهاتفه لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كتبت اسم الموكل في خانة الطلب يستبدله التطبيق برمز قبل الإرسال. اكتب الوقائع دون ذكر ما يكشف هوية الموكل، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</div>
+  ${refOk()?`<p class="sm" style="line-height:1.9">رصيد طلباتك المجانية من عرض «ادعُ صديقك المحامي» محفوظ في حسابك، وتستخدمه هنا عند الإطلاق.</p>`:""}
+  <p class="sm mute" style="line-height:1.9">الميزة غير متاحة بعد، ونعمل عليها حالياً، ولم يُحدَّد موعد إطلاقها. المساعد أداة صياغة للمحامي، والمسودة تحتاج مراجعتك وتوقيعك، ولا يقدّم استشارة قانونية ولا يضمن نتيجة أي دعوى.</p>
+  </div>`;
+}
 /* ===== فرص التدريب ===== */
 const TR={list:null,gov:"*"};
 const stageName = k => (STAGES.find(s=>s[0]===k)||[,""])[1];
@@ -2057,7 +2089,7 @@ function lawOffUI(){ const el=$("#lawOffSt"); if(!el||!window.LawOff) return; co
   else if(s.ready) el.textContent=`✓ البحث بدون إنترنت جاهز على جهازك (${Math.round(s.bytes/1048576)} م.ب، آخر تحديث ${new Date(s.t*1000).toLocaleDateString("en-GB")})`;
   else el.innerHTML=`البحث بدون إنترنت يُنزَّل تلقائياً عند الاتصال بشبكة واي فاي (${s.need?Math.round(s.need/1048576):29} م.ب). <button class="fchip" data-lawoffdl>نزّله الآن</button>`; }
 if(window.LawOff) LawOff.onChange(lawOffUI);
-const VIEWS={training:viewTraining,today:viewToday,cases:viewCases,agenda:viewAgenda,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
+const VIEWS={assist:viewAssist,training:viewTraining,today:viewToday,cases:viewCases,agenda:viewAgenda,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }
 
 /* ===== الأحداث ===== */
@@ -2164,6 +2196,8 @@ document.addEventListener("click",async e=>{
     case "addPay": return payForm(S.caseId);
     case "paywall": closeM(); return paywall();
     case "csv": return exportCsv();
+    case "assist": closeM(); return go("assist");
+    case "asstBack": return go(ORG()?"office":"today");
     case "aisoon": return modal(`<h2>قريباً في «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="line-height:1.9">مساعد بالذكاء الاصطناعي يساعدك في إعداد البحوث القانونية: اختيار الموضوع، وتنظيم الخطة، والوصول إلى النصوص القانونية ذات الصلة.</p><p class="sm mute">الميزة غير متاحة بعد، ونعمل عليها حالياً. المساعد لا يقدّم استشارة قانونية ولا يغني عن المحامي.</p><button class="btn acc" data-close>حسناً</button>`);
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");

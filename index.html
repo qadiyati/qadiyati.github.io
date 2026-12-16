@@ -572,6 +572,7 @@ async function boot(){
   S.user=await DB.session();
   if(!S.user) return showAuth();
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
+  if(LIVE){ const seen=()=>sb.rpc("touch_seen").then(()=>{},()=>{}); seen(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.user) seen(); }); } // آخر ظهور: وقت فتح التطبيق فقط
   if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+ERR(e)); }
   if(STU()) setAcct("lawyer");

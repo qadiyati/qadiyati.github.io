@@ -394,7 +394,7 @@ function filtered(){
 function renderList(){
   const list=filtered(), seeP=can("lawyers_view"), seeD=can("lawyers_detail");
   if(!list.length){ $("#list").innerHTML=`<div class="card" style="margin-top:10px"><div class="empty">${KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?(STUD.length?"لا توجد نتائج":"لا يوجد طلاب بعد"):(L.length?"لا توجد نتائج":"لا يوجد محامون بعد")}</div></div>`; return; }
-  const TH=`<table class="stack"><thead><tr><th>الحساب</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر استخدام</th><th>التسجيل</th></tr></thead><tbody>`;
+  const TH=`<table class="stack"><thead><tr><th>الحساب</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر ظهور</th><th>التسجيل</th></tr></thead><tbody>`;
   const rowOf=l=>{ if(l._stu) return stuRow(l,can("students_view")); const h=health(l); return `<tr>
     <td data-l="الحساب">${seeP?`${seeD?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button>`:`<b>${esc(l.full_name||"بدون اسم")}</b>`}<div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>${phoneLinks(l.phone)}`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:`<div class="sm" style="margin-top:2px">👤 محامٍ فرد</div>`}</td>
     <td data-l="رقم النقابة">${seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
@@ -404,7 +404,7 @@ function renderList(){
     <td data-l="الاشتراك">${subChip(l)}${(can("subs_grant")||can("subs_stop"))&&!subOf(l).owner?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc sm" data-ext="${esc(l.user_id)}">${subOf(l).active&&!subOf(l).trial?"تمديد":"تفعيل"}</button>`:""}${subOf(l).active&&can("subs_stop")?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف</button>`:""}</div>`:""}</td>
     <td data-l="القضايا" class="num">${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span></td>
     <td data-l="مواعيد قادمة" class="num">${l.upcoming}</td>
-    <td data-l="آخر استخدام" class="mute sm">${ago(l.last_activity||l.last_sign_in)}</td>
+    <td data-l="آخر ظهور" class="mute sm">${ago(l.last_sign_in)}</td>
     <td data-l="التسجيل" class="mute sm">${ago(l.signed_up)}</td></tr>`; };
   const q=$("#q").value.trim();
   const G=[["solo","👤 المحامون الأفراد",list.filter(l=>!l._stu&&!l.office_name)],["office","🏢 محامو المكاتب",list.filter(l=>!l._stu&&l.office_name)],["student","🎓 طلاب القانون",list.filter(l=>l._stu)]].filter(g=>g[2].length);
@@ -425,7 +425,7 @@ function stuRow(s,seeP){ return `<tr>
     <td data-l="الاشتراك"><span class="chip">مجاني</span></td>
     <td data-l="القضايا" class="mute">—</td>
     <td data-l="مواعيد قادمة" class="mute">—</td>
-    <td data-l="آخر استخدام" class="mute sm">${ago(s.last_sign_in)}</td>
+    <td data-l="آخر ظهور" class="mute sm">${ago(s.last_sign_in)}</td>
     <td data-l="التسجيل" class="mute sm">${ago(s.signed_up)}</td></tr>`; }
 const bars=(rows,names)=>{ const tot=rows.reduce((t,r)=>t+Number(r.n),0); if(!tot) return '<div class="mute sm">لا توجد بيانات بعد</div>';
   return rows.map(r=>`<div class="brow"><span>${esc(names[r.k]||r.k)}</span><div class="tr"><i style="width:${pct(r.n,tot)}%"></i></div><b>${r.n} <span class="mute sm">${pct(r.n,tot)}%</span></b></div>`).join(""); };
@@ -447,7 +447,7 @@ async function openDetail(id){
     <div class="card stat"><div class="k">مواعيد قادمة</div><div class="v">${l.upcoming}</div><div class="s">${l.hearings_30d} موعد أُضيف خلال 30 يوماً</div></div>
     <div class="card stat"><div class="k">جلسات سُجّلت نتيجتها</div><div class="v">${t.hearings_done||0}</div><div class="s">${t.hearings_missed||0} فائتة بلا نتيجة</div></div>
     <div class="card stat"><div class="k">تحديثات</div><div class="v">${t.updates||0}</div><div class="s">${l.updates_30d} في آخر 30 يوماً</div></div>
-    <div class="card stat"><div class="k">آخر استخدام</div><div class="v" style="font-size:22px">${ago(l.last_activity||l.last_sign_in)}</div><div class="s">${t.with_fees||0} قضية فيها أتعاب مسجّلة</div></div>
+    <div class="card stat"><div class="k">آخر ظهور</div><div class="v" style="font-size:22px">${ago(l.last_sign_in)}</div><div class="s">${t.with_fees||0} قضية فيها أتعاب مسجّلة</div></div>
   </div>
   <div class="card"><h3>جلساته: آخر 30 يوماً والأسبوعان القادمان</h3><div class="mute sm">عدد المواعيد في كل يوم. اللون الخمري = اليوم وما بعده</div>
     <div class="chart" id="dc" style="margin-top:10px">${(d.daily||[]).map((x,i)=>`<div class="day" data-di="${i}"><span class="${i>=todayIdx?"c2":"c1"}" style="height:${x.n/max*100}%"></span></div>`).join("")}</div>
@@ -531,7 +531,7 @@ async function openStuDetail(id){
     <div class="card stat hl"><div class="k">طلبات التدريب</div><div class="v">${live}</div><div class="s">${apps.length-live} مسحوبة</div></div>
     <div class="card stat"><div class="k">قُبل فيها</div><div class="v">${acc}</div><div class="s">من مكاتب «قضيتي»</div></div>
     <div class="card stat"><div class="k">رسائل الدعم</div><div class="v">${Number(s.support_count)||0}</div><div class="s">مع فريق «قضيتي»</div></div>
-    <div class="card stat"><div class="k">آخر استخدام</div><div class="v" style="font-size:22px">${ago(s.last_sign_in)}</div><div class="s">سجّل ${s.signed_up?fDay(s.signed_up):"—"}</div></div>
+    <div class="card stat"><div class="k">آخر ظهور</div><div class="v" style="font-size:22px">${ago(s.last_sign_in)}</div><div class="s">سجّل ${s.signed_up?fDay(s.signed_up):"—"}</div></div>
   </div>
   <div class="card"><h3>طلبات التدريب</h3>${apps.length?apps.map(a=>{ const st=TRS[a.status]||[a.status,""]; return `<div class="brow" style="grid-template-columns:1fr auto auto"><span>${esc(a.title||"فرصة تدريب")}<span class="mute sm"> · ${esc(a.office||"مكتب")}${a.governorate?" · "+esc(a.governorate):""}</span></span><span class="chip ${st[1]}">${st[0]}</span><span class="mute sm">${fDay(a.at)}</span></div>`; }).join(""):'<div class="mute sm">لم يقدّم على أي فرصة تدريب بعد</div>'}</div>
   ${canMsg?`<div class="card" id="stuMsgCard" style="margin-top:14px"><h3>المراسلة مع الطالب</h3><div class="mute sm">تصل رسالتك إلى «راسل فريق قضيتي» في حساب الطالب، مع إشعار على هاتفه.</div><div id="stuThread"><div class="mute sm">جارِ التحميل…</div></div></div>`:""}
@@ -580,7 +580,7 @@ async function openOffDetail(id){
     <td data-l="اشتراكه الفردي">${subChip(m)}</td>
     <td data-l="القضايا" class="num">${m.cases} <span class="mute sm">(${m.active_cases} فعّالة)</span></td>
     <td data-l="مواعيد قادمة" class="num">${m.upcoming}</td>
-    <td data-l="آخر استخدام" class="mute sm">${ago(m.last_activity||m.last_sign_in)}</td></tr>`; };
+    <td data-l="آخر ظهور" class="mute sm">${ago(m.last_sign_in)}</td></tr>`; };
   $("#detail").innerHTML=`<button class="back" data-back>→ رجوع إلى كل الحسابات</button>
   <div class="head"><div>${o.logo_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="">${can("photos")?`<button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button>`:""}</div>`:""}<h1>🏢 ${esc(o.name)}</h1><div class="mute sm">أُنشئ ${o.created_at?fDay(o.created_at):"—"}${o.lawyers_planned!=null?" · ذكر "+o.lawyers_planned+" محامٍ عند التسجيل":""}</div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${offSub(o)}<span class="chip">${ms.length} عضو</span><span class="chip ${ver===ms.length?"ok":"warn"}">${ver} موثّق من ${ms.length}</span>${o.lawyers_paid!=null&&paid&&o.lawyers>o.lawyers_paid?`<span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span>`:""}</div></div>
@@ -592,7 +592,7 @@ async function openOffDetail(id){
     <div class="card stat"><div class="k">محادثات المكتب</div><div class="v">${(+ch.clients||0)+(+ch.students||0)}</div><div class="s">${+ch.clients||0} موكلين · ${+ch.students||0} طلاب</div></div>
     <div class="card stat"><div class="k">روابط الدعوة</div><div class="v">${+inv.open||0}</div><div class="s">صالحة · ${+inv.used||0} استُخدمت</div></div>
   </div>
-  <div class="card"><h3>المحامون المنتمون للمكتب <span class="chip">${ms.length}</span></h3>${ms.length?`<table class="stack"><thead><tr><th>المحامي</th><th>رقم النقابة</th><th>التوثيق</th><th>النشاط</th><th>اشتراكه الفردي</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر استخدام</th></tr></thead><tbody>${ms.map(mRow).join("")}</tbody></table><div class="mute sm" style="margin-top:6px">اشتراك المكتب يشمل كل محاميه، والاشتراك الفردي يظهر للعلم فقط.</div>`:'<div class="mute sm">لا يوجد أعضاء</div>'}</div>
+  <div class="card"><h3>المحامون المنتمون للمكتب <span class="chip">${ms.length}</span></h3>${ms.length?`<table class="stack"><thead><tr><th>المحامي</th><th>رقم النقابة</th><th>التوثيق</th><th>النشاط</th><th>اشتراكه الفردي</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر ظهور</th></tr></thead><tbody>${ms.map(mRow).join("")}</tbody></table><div class="mute sm" style="margin-top:6px">اشتراك المكتب يشمل كل محاميه، والاشتراك الفردي يظهر للعلم فقط.</div>`:'<div class="mute sm">لا يوجد أعضاء</div>'}</div>
   <div class="g2" style="margin-top:14px"><div class="card"><h3>قضايا المكتب حسب الحالة</h3>${bars(c.by_status||[],ST)}</div>
     <div class="card"><h3>فرص التدريب</h3>${tr.length?tr.map(t=>{ const st=TOS[t.status]||[t.status||"—",""]; return `<div class="brow" style="grid-template-columns:1fr auto auto"><span>${esc(t.title||"فرصة تدريب")}<span class="mute sm">${t.governorate?" · "+esc(t.governorate):""}${t.seats?" · "+t.seats+" مقعد":""} · ${t.apps} طلب، ${t.accepted} مقبول</span></span><span class="chip ${st[1]}">${st[0]}</span><span class="mute sm">${fDay(t.created_at)}</span></div>`; }).join(""):'<div class="mute sm">لم ينشر أي فرصة تدريب بعد</div>'}</div></div>
   ${Array.isArray(pays)?`<div class="card" style="margin-top:14px"><h3>دفعات اشتراك المكتب</h3>${pays.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>الباقة</th><th>المدة</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${pays.map(p=>`<tr><td data-l="التاريخ" class="mute sm">${fDay(p.created_at)}</td><td data-l="الباقة">${PLAN_T[p.plan]||esc(p.plan)}</td><td data-l="المدة" class="num">${p.days} يوم</td><td data-l="المبلغ" class="num">${num(p.amount)} د.ع</td><td data-l="ملاحظة" class="mute sm">${esc(p.note||"")}</td></tr>`).join("")}</tbody></table>`:'<div class="mute sm">لا توجد دفعات بعد</div>'}</div>`:""}
@@ -606,7 +606,7 @@ function renderTeam(){
   const staff=T.filter(t=>t.role!=="owner");
   $("#team").innerHTML=(staff.length?"":'<div class="mute sm" style="padding:10px 0">لا يوجد موظفون بعد.</div>')+T.map(t=>{ const own=t.role==="owner", off=!!t.disabled_at;
     return `<div class="trow"><div style="display:grid;gap:8px;flex:1;min-width:240px"><div>${t.full_name?`<b>${esc(t.full_name)}</b> `:""}<span dir="ltr" class="${t.full_name?"mute sm":""}">${esc(t.email)}</span> <span class="chip ${own?"ok":off?"":"warn"}">${own?"المالك":off?"موقوف":"موظف"}</span>
-      <div class="mute sm">أُضيف ${ago(t.added_at)} · آخر دخول ${t.last_sign_in?ago(t.last_sign_in):"لم يدخل بعد"}</div></div>
+      <div class="mute sm">أُضيف ${ago(t.added_at)} · آخر ظهور ${t.last_sign_in?ago(t.last_sign_in):"لم يدخل بعد"}</div></div>
     ${own?'<span class="mute sm">كل الصلاحيات</span>':`<div class="pgs">${boxes(t.perms||[],t.user_id)}</div>`}</div>
     ${own?"":`<div style="display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start"><button class="btn ghost sm" data-reset="${esc(t.email)}">إرسال رابط كلمة السر</button><button class="btn ${off?"acc":"ghost"} sm" data-dis="${esc(t.user_id)}" data-to="${off?0:1}">${off?"إعادة التفعيل":"إيقاف"}</button><button class="btn red sm" data-rm="${esc(t.user_id)}">حذف</button></div>`}</div>`; }).join("");
 }

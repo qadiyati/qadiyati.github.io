@@ -1723,7 +1723,7 @@ function viewAssist(){
   </ol>
   <div class="asst-kinds">${["عريضة دعوى مدنية","دعوى نفقة","دعوى تفريق","حضانة أو مشاهدة","لائحة استئنافية","لائحة تمييزية","اعتراض على حكم غيابي","طلب حجز احتياطي","غير ذلك"].map(k=>`<span>${k}</span>`).join("")}</div>
   <div class="asst-win" aria-label="معاينة نافذة المساعد، غير متاحة بعد"><div class="wh"><span>المساعد القانوني</span><i>قريباً</i></div><div class="wb">
-    <div class="asst-balrow">${(ORG()||S.office)?`<b>رصيد المكتب</b><span>طلبات المكتب والحزم التي يشتريها رصيد واحد يستخدمه كل محامي المكتب.${ORG()?" ترى استخدام كل محامٍ وتحدّد له حداً إن أردت.":""}</span>`:`<b>رصيدك</b><span>طلبات اشتراكك والحزم التي تشتريها.</span>`}</div>
+    <div class="asst-balrow">${(ORG()||S.office)?`<b>رصيد المكتب</b><span>رصيد طلبات واحد يستخدمه كل محامي المكتب.${ORG()?" ترى استخدام كل محامٍ وتحدّد له حداً إن أردت.":""}</span>`:`<b>رصيدك</b><span>يظهر رصيد طلباتك هنا عند الإطلاق.</span>`}</div>
     <div class="lk">نوع الوثيقة</div>
     <div class="fg"><select ${dis}><option>عريضة دعوى نفقة</option></select><input ${dis} placeholder="غير ذلك: اكتب نوع الوثيقة"></div>
     <div class="lk">بيانات الموكل · تبقى في جهازك</div>
@@ -1735,7 +1735,7 @@ function viewAssist(){
       <div class="lk">لم تعجبك المسودة؟ اكتب ملاحظتك</div>
       <textarea ${dis} rows="2" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
       <button type="button" class="btn ghost" ${dis}>إعادة صياغة</button>
-      <p class="sm mute" style="margin:0">يعيد المساعد كتابة المسودة نفسها حسب ملاحظتك، وتبقى بيانات هوية الموكل برموز. أول إعادة صياغة للوثيقة نفسها مجانية، وما بعدها يُحسب طلباً جديداً.</p></div>
+      <p class="sm mute" style="margin:0">يعيد المساعد كتابة المسودة نفسها حسب ملاحظتك، وتبقى بيانات هوية الموكل برموز.</p></div>
   </div></div>
   <div class="asst-priv"><b>بيانات هوية موكليك لا تخرج من «قضيتي»</b><br>اسم الموكل ورقم هويته وعنوانه وهاتفه لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كتبت اسم الموكل في خانة الطلب يستبدله التطبيق برمز قبل الإرسال. اشرح الوقائع دون ذكر ما يكشف هوية الموكل، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</div>
   ${refOk()?`<p class="sm" style="line-height:1.9">رصيد طلباتك المجانية من عرض «ادعُ صديقك المحامي» محفوظ في حسابك، وتستخدمه هنا عند الإطلاق.</p>`:""}
@@ -1749,7 +1749,7 @@ function viewSAssist(){
   $("#view").innerHTML=`<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
   <div class="head"><h1>مساعد الطالب</h1></div>
   <div class="aisoon" role="note"><span class="ai-tag">قريباً</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>مساعدك في دراسة القانون</b><span class="ai-s">يعتمد على القوانين العراقية الموجودة في «قضيتي»، ويذكر لك رقم كل مادة يستند إليها.</span></span></div>
-  <div class="asst-balrow"><b>رصيدك</b><span>طلبات مجانية كل شهر، ويزيد رصيدك عندما تدعو زملاءك.</span></div>
+  <div class="asst-balrow"><b>رصيدك</b><span>يظهر رصيد طلباتك هنا عند الإطلاق.</span></div>
   ${box(1,"اشرحها لي","تحت كل مادة في قسم القوانين: شرح مبسّط، ومثال من الواقع، والمواد المرتبطة بها، وقرارات التمييز المتعلقة بها إن وُجدت.",`<div class="asst-file">${ASST_IC}<span>المادة 46 · قانون المرافعات المدنية</span><button type="button" class="btn ghost" ${dis}>اشرحها لي</button></div>`)}
   ${box(2,"اختبرني","اختر قانوناً أو فصلاً، فيعطيك أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.",`<div class="lk">ما مدة الطعن بالاستئناف في قانون المرافعات المدنية؟</div><div class="asst-opts"><button type="button" ${dis}>7 أيام</button><button type="button" ${dis}>15 يوماً</button><button type="button" ${dis}>30 يوماً</button></div>`)}
   ${box(3,"حل سؤال امتحان","اكتب السؤال أو أرفق صورته، حتى لو كان أسئلة اختيار من متعدد، فيحلّه لك خطوة بخطوة مع المواد.",`<textarea ${dis} rows="3" placeholder="اكتب السؤال هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" ${dis}><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> أرفق صورة السؤال</button><button type="button" class="btn acc" ${dis}>حلّ السؤال</button></div><p class="sm mute" style="margin:8px 0 0">تُصغَّر الصورة على جهازك قبل الإرسال، ولا تُحفظ بعد الإجابة.</p>`)}

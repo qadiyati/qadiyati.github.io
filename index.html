@@ -569,9 +569,9 @@ function aMiss(needName){ const offN=parseInt($("#aOffN").value,10);
   if(ATYPE==="student") return needName&&!$("#aName").value.trim()?["#aName","اكتب اسمك الكامل"]:!$("#aUni").value.trim()?["#aUni","اكتب اسم جامعتك"]:!$("#aStage").value?["#aStage","اختر مرحلتك"]:!$("#aGov").value?["#aGov","اختر محافظتك"]:!$("#aAdult").checked?["#aAdult","التسجيل متاح لمن بلغ 18 سنة فأكثر، أكّد عمرك"]:null;
   return null; }
 async function oGo(prov){ if(!LIVE) return amsg("الدخول بحساب "+ONAME[prov]+" يعمل في النسخة الحقيقية فقط");
-  if(mode==="up"&&ATYPE!=="student"){ const m=aMiss(false); if(m){ $(m[0]).focus(); return amsg(m[1]); } }
+  if(mode==="up"&&!ATYPE){ const m=aMiss(false); if(m){ $(m[0]).focus(); return amsg(m[1]); } }
   REM.set($("#aRem").checked); setAcct(ATYPE);
-  try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:mode==="up",type:ATYPE,name:$("#aName").value.trim(),meta:mode==="up"&&ATYPE!=="student"?aMeta():null})); }catch(e){}
+  try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:mode==="up",type:ATYPE,name:$("#aName").value.trim(),meta:null})); }catch(e){}
   const back=new URL(location.href.split("#")[0]); back.searchParams.delete("qd_t"); if(mode==="up") back.searchParams.set("qd_t",ATYPE);
   if(prov==="google"&&location.origin===GSIGN_ORIGIN&&window.crypto?.subtle){ try{ return await gSignGo(back); }catch(e){ console.warn(e); } }
   const {error}=await sb.auth.signInWithOAuth({provider:prov,options:{redirectTo:back.toString()}}); if(error) amsg(AERR(error)); }
@@ -601,7 +601,8 @@ async function oFinish(){ const u=S.user; if(!LIVE||!u||u.is_anonymous) return t
   const {data:r,error}=await sb.auth.updateUser({data}); if(error) return false;
   try{ localStorage.removeItem("qd_oauth"); }catch(e){} S.user=r.user; setAcct(pd.type); return true; }
 /* الطالب يسجّل بخطوتين: أولاً البريد وكلمة المرور (أو جوجل)، وبعد إنشاء الحساب صفحة معلوماته */
-function stuStep(){ const s1=mode==="up"&&ATYPE==="student"&&!FIN; $("#nameField").classList.toggle("hidden",mode!=="up"||s1); if(s1){ $("#stuField").classList.add("hidden"); $("#aTypeNote").textContent="لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. بعد إنشاء الحساب تكمل معلوماتك في الصفحة التالية."; } }
+function stuStep(){ const s1=mode==="up"&&!FIN; $("#nameField").classList.toggle("hidden",mode!=="up"||s1); if(s1){ $("#stuField").classList.add("hidden"); $("#officeField").classList.add("hidden"); }
+  if(s1&&ATYPE==="student"){ $("#aTypeNote").textContent="لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. بعد إنشاء الحساب تكمل معلوماتك في الصفحة التالية."; } }
 function showFinish(){ FIN=true; showAuth(); setMode("up"); let pd=null; try{ pd=JSON.parse(localStorage.getItem("qd_oauth")||"null"); }catch(e){}
   const qt=new URLSearchParams(location.search).get("qd_t"); let t=["lawyer","office","student"].find(x=>x===((pd?.up&&pd.type)||qt))||(/[?&]student=1\b/.test(location.search)?"student":"");
   if(qt){ try{ history.replaceState(null,"",location.pathname+location.search.replace(/([?&])qd_t=[^&]*&?/,"$1").replace(/[?&]$/,"")+location.hash); }catch(e){} }
@@ -609,7 +610,7 @@ function showFinish(){ FIN=true; showAuth(); setMode("up"); let pd=null; try{ pd
   else { ATYPE=""; document.querySelectorAll("#aType button").forEach(x=>{ x.classList.remove("on"); x.setAttribute("aria-pressed","false"); }); $("#officeField").classList.add("hidden"); $("#stuField").classList.add("hidden"); $("#aTypeNote").textContent="اختر نوع حسابك."; }
   const md=S.user?.user_metadata||{}; if(!$("#aName").value) $("#aName").value=md.full_name||md.name||"";
   ["#emailField","#passField","#pass2Field","#remRow","#forgot","#oAuth","#demoNote"].forEach(x=>$(x)?.classList.add("hidden")); document.querySelector("#authForm .tabs").classList.add("hidden"); $("#finOut").classList.remove("hidden");
-  $("#aTitle").textContent="أكمل حسابك"; $("#aBtn").textContent="متابعة"; const pn=ONAME[S.user?.app_metadata?.provider]; amsg((pn?"دخلت بحساب "+pn+" ✓ ":"تم إنشاء حسابك ✓ ")+(ATYPE==="student"?"أكمل معلوماتك لنبدأ.":"اختر نوع حسابك لنكمل."),true); stuStep(); }
+  $("#aTitle").textContent="أكمل حسابك"; $("#aBtn").textContent="متابعة"; const pn=ONAME[S.user?.app_metadata?.provider]; amsg((pn?"دخلت بحساب "+pn+" ✓ ":"تم إنشاء حسابك ✓ ")+(ATYPE?"أكمل معلوماتك لنبدأ.":"اختر نوع حسابك لنكمل."),true); stuStep(); }
 $("#finOutBtn").onclick=async()=>{ try{ localStorage.removeItem("qd_oauth"); }catch(e){} FIN=false; await DB.signOut(); location.reload(); };
 async function finSubmit(){ const b=$("#aBtn"), old=b.textContent; const m=aMiss(true); if(m){ $(m[0]).focus(); return amsg(m[1]); }
   b.disabled=true; b.textContent="لحظة…"; const data=aMeta(); const nm=$("#aName").value.trim(); if(nm) data.full_name=nm;
@@ -2220,8 +2221,8 @@ $("#authForm").onsubmit=async e=>{ e.preventDefault(); if(FIN) return finSubmit(
   if(mode==="up"&&$("#aPass2").value!==pw.value){ $("#aPass2").focus(); return amsg("تأكيد كلمة المرور غير مطابق، اكتبها نفسها في الخانتين"); }
   b.disabled=true; b.textContent="لحظة…";
   const rem=$("#aRem").checked; REM.set(rem); setAcct(ATYPE); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
-  try{ if(mode==="up"){ if(ATYPE==="office" && !$("#aOffice").value.trim()){ b.disabled=false; b.textContent=old; return amsg("اكتب اسم المكتب"); } const offN=parseInt($("#aOffN").value,10); if(ATYPE==="office" && !(offN>=1&&offN<=500)){ b.disabled=false; b.textContent=old; return amsg("اكتب عدد المحامين في مكتبك"); }
-       if(ATYPE==="student"){ try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:true,type:"student",name:"",meta:null})); }catch(e){}
+  try{ if(mode==="up"){ const offN=0;
+       { try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:true,type:ATYPE,name:"",meta:null})); }catch(e){}
          const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,"",{}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، ثم سجّل الدخول.",true); } } else await boot(); b.disabled=false; b.textContent=old; return; }
        const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:($("#aStuPh").value||"").replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,ref:REFC()||undefined,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، ثم سجّل الدخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }

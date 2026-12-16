@@ -3,7 +3,7 @@
 import json, os, re, html, time, hashlib, urllib.request, urllib.error, datetime
 URL="https://dxvwfwhoevcasbkeidlk.supabase.co/rest/v1/"
 KEY="sb_publishable_O0MC7wv_-BGsrc-NaoAOqA_c4tCma8Y"
-SITE="https://qadiyati.github.io/"
+SITE="https://qadiyati.app/"
 OUT=os.environ.get("LAWS_OUT","law")
 ROOT=os.environ.get("LAWS_ROOT",".")      # مكان sitemap و robots و data/seo-lastmod.json
 APP=SITE+"lawyers.html"                     # تطبيق قضيتي للناس

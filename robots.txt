@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /shot-laws.html
-Sitemap: https://qadiyati.github.io/sitemap.xml
+Sitemap: https://qadiyati.app/sitemap.xml

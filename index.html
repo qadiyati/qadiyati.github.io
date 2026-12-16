@@ -12,8 +12,8 @@
 <meta property="og:site_name" content="قضيتي للقانوني">
 <meta property="og:title" content="قضيتي للقانوني: قضاياك وجلساتك والقوانين بمكان واحد">
 <meta property="og:description" content="ملف لكل قضية، وتذكير قبل كل جلسة، ومتابعة الأتعاب، ومكتبة القوانين العراقية.">
-<meta property="og:url" content="https://qadiyati.github.io/join.html">
-<meta property="og:image" content="https://qadiyati.github.io/og-join.png">
+<meta property="og:url" content="https://qadiyati.app/join.html">
+<meta property="og:image" content="https://qadiyati.app/og-join.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1667,12 +1667,12 @@ async function supportChat(prefill){
     if(error){ $("#supT").value=t; toast("لم تُرسل: "+ERR(error)); } else add(data); };
 }
 // «ادعُ صديقك المحامي لاستخدام قضيتي»: رابط شخصي ثابت يرسله المحامي بنفسه لأي عدد، ولا نخزن أرقام أو إيميلات أصدقائه
-const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه مكتبة القوانين والقرارات العراقية كاملة مع البحث. جرّبه من هنا:\nhttps://qadiyati.github.io/join.html";
+const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه مكتبة القوانين والقرارات العراقية كاملة مع البحث. جرّبه من هنا:\nhttps://qadiyati.app/join.html";
 const REF_TERMS=["رابطك الخاص واحد وثابت، ترسله لأي عدد من أصدقائك المحامين والمكاتب، ولا حد لعدد المكافآت.","عن كل صديق يفتح حساب محامٍ أو مكتب جديداً من رابطك ثم يدفع أول اشتراك له، يُضاف لك تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي. لا تُحتسب الفترة التجريبية أو الأيام المجانية.","تُضاف المكافأة بعد توثيق حساب صديقك برقم الهوية النقابية، أو إذا كان مدير مكتب مسجّلاً. حسابات الطلاب لا تُحتسب.","يُحتسب صديقك إذا فتح حسابه من رابطك خلال 30 يوماً من فتحه الرابط وعلى الجهاز نفسه.","ميزة الذكاء الاصطناعي لم تُطلق بعد، ولم يُحدَّد موعد إطلاقها. يُحفظ رصيدك في حسابك وتستخدمه عند إطلاقها. لا يُستبدل بنقود أو بأيام اشتراك، ولا يُنقل إلى حساب آخر.","المكافأة يمنحها فريق «قضيتي» داخل التطبيق فقط، وليست أجراً أو عمولة بين المحامين، ولا علاقة لها بأي موكل أو دعوى.","لا تُحتسب الحسابات المكررة أو الوهمية. ولفريق «قضيتي» إلغاء المكافأة وسحب رصيدها عند إساءة استخدام العرض، أو إذا أُلغيت دفعة صديقك أو استُردّت.","لفريق «قضيتي» تعديل العرض أو إيقافه، ولا يمسّ ذلك الرصيد الذي حصلت عليه قبل التعديل، ولا صديقاً دفع أول اشتراك له قبل التعديل وينتظر توثيق حسابه.","يرى صاحب الرابط الاسم الأول لصديقه وحالة حسابه (فتح حساباً، اشترك، وُثّق) فقط، ولا يرى أي بيانات أخرى."];
 const REF_PITCH="أرسل رابطك الخاص لأي عدد من أصدقائك المحامين. عن كل صديق يفتح حساباً منه ويدفع أول اشتراك له، تحصل تلقائياً على <b>50 طلباً مجانياً</b> لميزة الذكاء الاصطناعي، تستخدمها حين تُطلق (لم يُحدَّد موعدها بعد).";
 const REFK=()=>"qd_refc_"+(S.user?.id||"");
 function refCode(){ try{ return localStorage.getItem(REFK())||""; }catch(e){ return ""; } }
-function refTx(c){ return INVITE_TXT.replace("https://qadiyati.github.io/join.html","https://qadiyati.github.io/join.html?ref="+encodeURIComponent(c))+"\n(هذا رابط دعوتي الخاص: إذا اشتركت منه أحصل من «قضيتي» على طلبات مجانية لميزة الذكاء الاصطناعي حين تُطلق.)"; }
+function refTx(c){ return INVITE_TXT.replace("https://qadiyati.app/join.html","https://qadiyati.app/join.html?ref="+encodeURIComponent(c))+"\n(هذا رابط دعوتي الخاص: إذا اشتركت منه أحصل من «قضيتي» على طلبات مجانية لميزة الذكاء الاصطناعي حين تُطلق.)"; }
 async function refPrep(){ if(!LIVE||STU()||refCode()) return refCode(); const {data,error}=await sb.rpc("my_ref_code"); if(error||!data) return ""; try{ localStorage.setItem(REFK(),data); }catch(e){} return data; }
 function refOk(){ return LIVE&&!STU()&&(ORG()?!!(S.office&&S.office.role==="manager"):S.verified); }
 function refHome(){ if(!refOk()) return ""; setTimeout(refPrep,0);
@@ -2000,7 +2000,7 @@ function lawHi(text,q){ const b=esc(text); if(b.length>HI_MAX*1.3) return b; con
     if(last){ const gap=n.slice(last[1],m[0]); if(/^\s+$/.test(gap)||(/^\s+[ء-ي]+\s+$/.test(gap)&&HI_STOP.has(gap.trim()))){ last[1]=m[1]; return; } } mg.push(m.slice()); });
   let out="",pos=0; mg.forEach(([a,e])=>{ const A=map[a], E=map[e-1]+1; if(A<pos) return; out+=b.slice(pos,A)+"<mark>"+b.slice(A,E)+"</mark>"; pos=E; }); return out+b.slice(pos); }
 function lawName(id){ const l=LW.lists.law.items.concat(LW.lists.decision.items,LW.lists.regulation.items,LW.extra||[]).find(x=>String(x.id)===String(id)); return l?l.title:""; }
-function artShare(a,ref){ const b=String(a.body||""); const n=a.article_no||parseInt(String(a.article_label||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D+/g," ").trim().split(" ")[0],10)||""; return `${ref}:\n${b.length>700?b.slice(0,700)+"…":b}\n\nالنص الكامل: https://qadiyati.github.io/law/${encodeURIComponent(a.law_id)}.html${n?"#a"+n:""}`; }
+function artShare(a,ref){ const b=String(a.body||""); const n=a.article_no||parseInt(String(a.article_label||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D+/g," ").trim().split(" ")[0],10)||""; return `${ref}:\n${b.length>700?b.slice(0,700)+"…":b}\n\nالنص الكامل: https://qadiyati.app/law/${encodeURIComponent(a.law_id)}.html${n?"#a"+n:""}`; }
 function artCard(a,q,full){ const long=!full&&(a.body||"").length>420; const ref=`${a.article_label||""} من ${a.law_title||lawName(a.law_id)}`;
   return `<div class="art">${a.law_title&&!LW.law?`<div class="lt">${esc(a.law_title)}</div>`:""}<h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}
   <div class="bd ${long?"clip":""}">${(([h,t])=>lawHi(h,q)+(t?`<span class="bdt"${full?"":" hidden"}>${esc(t)}</span>`:""))(hiSplit(a.body))}</div>
@@ -2244,7 +2244,7 @@ document.addEventListener("click",async e=>{
       t.disabled=true; t.textContent="لحظة…";
       try{ const {data:{session}}=await sb.auth.getSession(); const r=await fetch(SUPABASE_URL+"/functions/v1/office-add-lawyer",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON_KEY},body:JSON.stringify({full_name:n,email:em,password:pw})}); const j=await r.json().catch(()=>({}));
         if(!r.ok){ t.disabled=false; t.textContent="إنشاء الحساب"; return toast({email_exists:"هذا البريد مسجّل في قضيتي، استخدم رابط الدعوة",weak_password:"يجب أن تكون كلمة المرور 8 أحرف أو أكثر",bad_email:"البريد غير صحيح",not_manager:"يمكن لمدير المكتب فقط إضافة محامين"}[j.error]||"لم تتم الإضافة، حاول مرة أخرى"); }
-        closeM(); modal(`<h2>تم إنشاء الحساب ✓<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">أرسل للمحامي هذه المعلومات ليدخل:</p><pre class="pre" id="nmsg">${esc("حسابك بقضيتي جاهز ✅\nالرابط: https://qadiyati.github.io\nالإيميل: "+em+"\nكلمة السر: اللي اتفقنا عليها\nإذا تريد تغيّرها: من شاشة الدخول اضغط «نسيت كلمة المرور».")}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-copy>نسخ</button><button class="btn line" data-close>تم</button></div>`); await reloadAll(); }
+        closeM(); modal(`<h2>تم إنشاء الحساب ✓<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">أرسل للمحامي هذه المعلومات ليدخل:</p><pre class="pre" id="nmsg">${esc("حسابك بقضيتي جاهز ✅\nالرابط: https://qadiyati.app\nالإيميل: "+em+"\nكلمة السر: اللي اتفقنا عليها\nإذا تريد تغيّرها: من شاشة الدخول اضغط «نسيت كلمة المرور».")}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-copy>نسخ</button><button class="btn line" data-close>تم</button></div>`); await reloadAll(); }
       catch(err){ t.disabled=false; t.textContent="إنشاء الحساب"; toast("لم يُضَف: "+ERR(err)); } return; }
     if(d.oact==="invite"){ const {data,error}=await sb.rpc("office_invite"); if(error) return toast(OERR(error)); return inviteModal(data); }
     if(d.oact==="rename"){ modal(`<h2>اسم المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><input id="o_rn" value="${esc(S.office.name)}"><div style="display:flex;gap:10px"><button class="btn acc" data-oact="rename2">حفظ</button><button class="btn ghost" data-close>إلغاء</button></div>`); return; }

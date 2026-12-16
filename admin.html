@@ -149,6 +149,18 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
     <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="payCard"><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div><span class="mute sm rmore">السجل</span></summary><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة"></div><div id="pays"></div><div class="lmore" id="payMore"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="refCard"><summary><div><h3>🎁 ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div><span class="mute sm rmore">الإحالات</span></summary><div class="mute sm" style="margin:8px 0">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></details>
+    <details class="card rep hidden" style="margin-top:14px" id="bcCard"><summary><div><h3>📣 إشعار لكل المستخدمين <span class="chip">تظهر لك وحدك</span></h3><div class="rsum">إشعار على هواتف المحامين والمكاتب والطلاب، مثل صدور تعديل على قانون</div></div><span class="mute sm rmore">فتح</span></summary>
+      <form id="bcF" style="display:grid;gap:10px;margin-top:10px">
+        <input id="bcT" maxlength="60" placeholder="العنوان (60 حرفاً على الأكثر)" required>
+        <textarea id="bcB" maxlength="140" rows="3" placeholder="نص الإشعار (140 حرفاً على الأكثر)، بدون أسماء أشخاص" required></textarea>
+        <div class="tools" style="margin:0"><input id="bcLq" placeholder="القانون الذي يفتحه الإشعار (اختياري): اكتب جزءاً من اسمه"><button type="button" class="btn ghost" id="bcLs">بحث</button></div>
+        <div id="bcLr" class="sm"></div>
+        <div class="sm" style="display:flex;gap:14px;flex-wrap:wrap"><label><input type="checkbox" class="bcA" value="lawyer" checked> المحامون</label><label><input type="checkbox" class="bcA" value="office" checked> المكاتب</label><label><input type="checkbox" class="bcA" value="student" checked> الطلاب</label></div>
+        <div class="mute sm">يصل فقط لمن فعّل الإشعارات. الضغطة الأولى تعرض عدد المستلمين، والثانية ترسل. الحد 5 إشعارات عامة في اليوم.</div>
+        <button class="btn" id="bcGo">معاينة عدد المستلمين</button>
+      </form>
+      <div id="bcH" class="sm" style="margin-top:12px"></div>
+    </details>
     <div class="card hidden" style="margin-top:14px" id="teamCard"><h3>فريق الإدارة <span class="chip">تظهر لك وحدك</span></h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
       <form id="addF" class="hidden" style="display:grid;gap:10px;margin-bottom:6px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required><button class="btn">إضافة</button></div><div class="pgs" id="np"></div></form>
       <div id="team"></div>
@@ -236,7 +248,7 @@ async function boot(){
   try{ localStorage.setItem("qd_nostat","1"); }catch(e){} // زيارات هذا الجهاز ما تنحسب بتقارير الظهور
   $("#who").textContent = user.email+" · "+(role==="owner"?"المالك":"موظف");
   const own = role==="owner";
-  $("#teamCard").classList.toggle("hidden",!own); $("#addF").classList.toggle("hidden",!own);
+  $("#teamCard").classList.toggle("hidden",!own); $("#addF").classList.toggle("hidden",!own); $("#bcCard").classList.toggle("hidden",!own); if(own) bcHist();
   if(own){ $("#np").innerHTML = boxes([],"new");
     $("#teamSub").textContent = "يُنشئ الموظف حساباً في التطبيق أولاً، ثم تضيفه هنا ببريده وتختار صلاحياته. يرى كل موظف الأقسام المسموحة له فقط، ولا يرى هذه القائمة أي موظف."; }
   await load(); show("dash");
@@ -699,6 +711,25 @@ document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(!$("#mo
 if(!sb) $("#loading").textContent="تعذّر التحميل، تأكد من الإنترنت وحدّث الصفحة.";
 else boot().catch(e=>{ console.error(e); show("loginBox"); });
 }
+
+/* إشعار عام: للمالك فقط. الصلاحية تُفحص في قاعدة البيانات (admin_broadcast) */
+let bcLaw=null, bcReady=false;
+const bcAud = () => [...document.querySelectorAll(".bcA:checked")].map(x=>x.value);
+const bcReset = () => { bcReady=false; $("#bcGo").textContent="معاينة عدد المستلمين"; };
+["#bcT","#bcB"].forEach(k=>$(k).addEventListener("input",bcReset)); document.querySelectorAll(".bcA").forEach(x=>x.addEventListener("change",bcReset));
+async function bcHist(){ const r=await sb.rpc("admin_broadcasts"); if(r.error) return; const d=new Intl.DateTimeFormat("ar-IQ",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Baghdad"});
+  $("#bcH").innerHTML=(r.data||[]).length?`<b>آخر الإشعارات المرسلة</b>`+r.data.map(x=>`<div style="border-top:1px solid var(--line,#ddd);padding:6px 0"><b>${esc(x.title)}</b> · <span class="mute">${esc(d.format(new Date(x.created_at)))} · ${x.recipients} جهاز</span><div>${esc(x.body)}</div></div>`).join(""):`<span class="mute">لم يُرسل أي إشعار عام بعد.</span>`; }
+$("#bcLs").onclick=async()=>{ const q=$("#bcLq").value.trim(); if(q.length<3) return toast("اكتب 3 أحرف على الأقل");
+  const r=await sb.from("laws").select("id,title,law_year").ilike("title","%"+q.replace(/[%_]/g,"")+"%").order("law_year",{ascending:false}).limit(8);
+  if(r.error) return toast("تعذّر البحث: "+r.error.message);
+  $("#bcLr").innerHTML=(r.data||[]).length?r.data.map(l=>`<button type="button" class="btn ghost" style="margin:3px" data-bclaw="${l.id}">${esc(l.title.length>70?l.title.slice(0,70)+"…":l.title)}</button>`).join(""):`<span class="mute">لا نتائج</span>`; };
+$("#bcLr").onclick=e=>{ const b=e.target.closest("[data-bclaw]"); if(!b) return; bcLaw=Number(b.dataset.bclaw); $("#bcLr").innerHTML=`<span>يفتح: <b>${esc(b.textContent)}</b></span> <button type="button" class="btn ghost" data-bcclr>إلغاء</button>`; bcReset(); };
+$("#bcLr").addEventListener("click",e=>{ if(e.target.closest("[data-bcclr]")){ bcLaw=null; $("#bcLr").innerHTML=""; bcReset(); } });
+$("#bcF").onsubmit=async e=>{ e.preventDefault(); const aud=bcAud(); if(!aud.length) return toast("اختر فئة واحدة على الأقل"); const btn=$("#bcGo"); btn.disabled=true;
+  const r=await sb.rpc("admin_broadcast",{p_title:$("#bcT").value,p_body:$("#bcB").value,p_audience:aud,p_law:bcLaw,p_send:bcReady}); btn.disabled=false;
+  if(r.error){ const m=r.error.message; bcReset(); return toast(/daily_limit/.test(m)?"وصلت حد 5 إشعارات عامة اليوم":/owner_only/.test(m)?"للمالك فقط":/empty/.test(m)?"اكتب العنوان والنص":"لم يُرسل: "+m); }
+  if(!bcReady){ const n=r.data?.recipients||0; if(!n) return toast("لا يوجد مستلمون فعّلوا الإشعارات"); bcReady=true; btn.textContent="تأكيد الإرسال إلى "+n+" جهاز"; return; }
+  toast("أُرسل الإشعار إلى "+(r.data?.recipients||0)+" جهاز"); $("#bcT").value=""; $("#bcB").value=""; bcLaw=null; $("#bcLr").innerHTML=""; bcReset(); bcHist(); };
 </script>
 </body>
 </html>

@@ -656,7 +656,8 @@ async function boot(){
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
   let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support", wantInv=h==="invite"; if(wantProfile||wantSup||wantInv) h="settings";
-  if(STU()){ go(["training","laws","settings"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
+  if(lawHash(h)) h="laws"; // من إشعار «تعديل قانوني»: يفتح القانون مباشرة
+  if(STU()){ go(["training","laws","settings"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings","laws"].includes(h)?h:"office"); else go(VIEWS[h]?h:"today");
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   if(wantInv) setTimeout(refFocus,300); // من إشعار «ادعُ صديقك المحامي»
@@ -2226,7 +2227,9 @@ $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) retu
 document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#outBtn").onclick=()=>logoutFlow();
 $("#fab").onclick=()=>{ if(S.caseId && !mineC(caseOf(S.caseId))) return toast("هذه القضية مع محامٍ آخر، يمكنك نقلها أو الاطلاع عليها فقط"); if(S.view==="office"&&!S.caseId){ S.ws="office"; whoLabel(); return caseForm(); } if(locked()) return paywall(); if(S.caseId) hearingForm(S.caseId); else caseForm(); };
-window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(h==="profile"){ go("settings"); return focusProfile(); } if(h==="support"){ go("settings"); return supportChat(); } if(h==="invite"){ if(STU()) return go("training"); go("settings"); return setTimeout(refFocus,300); } if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases","agenda"].includes(h)?"office":h); });
+/* رابط إشعار التعديل القانوني: #law-<رقم القانون> */
+function lawHash(h){ const m=/^law-(\d{1,9})$/.exec(h||""); if(!m) return false; LW.hist=[]; LW.law=m[1]; LW.q=""; LW.arts=[]; LW.off=0; return true; }
+window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(lawHash(h)){ if(S.view!=="laws") go("laws"); else { const qi=$("#lawQ"); if(qi) qi.value=""; LW.kindUI&&LW.kindUI(); lawsRender(); } return; } if(h==="profile"){ go("settings"); return focusProfile(); } if(h==="support"){ go("settings"); return supportChat(); } if(h==="invite"){ if(STU()) return go("training"); go("settings"); return setTimeout(refFocus,300); } if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases","agenda"].includes(h)?"office":h); });
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 

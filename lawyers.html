@@ -95,6 +95,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       <p>القوانين العراقية النافذة، وقرارات مجلس قيادة الثورة السارية، وقرارات المحكمة الاتحادية العليا. اكتب موضوعك بكلمتين واطّلع على ما ينص عليه القانون.</p>
       <div class="search lsearch"><label class="q">ابحث في القوانين<input id="lq" type="search" placeholder="مثال: نفقة الزوجة، الحضانة، إيجار المحل"></label></div>
       <div class="chips" id="lchips"></div>
+      <div id="lnews" class="lnews hidden"></div>
     </div>
   </div>
 </header>
@@ -396,13 +397,15 @@ $("#lq").oninput=()=>{ clearTimeout(lt); lt=setTimeout(lsearch,400); };
 if(location.hash==="#laws") setMode("laws");
 /* فتح مادة معيّنة من صفحات القوانين (رابط #law=رقم_القانون.رقم_المادة) */
 async function lawDeep(id,no){ setMode("laws"); if(!sb) return; $("#lcount").textContent="جارِ التحميل…";
-  try{ const [r1,r2]=await Promise.all([sb.from("law_articles").select("law_id,seq,article_label,heading,body").eq("law_id",id).eq("article_no",no).order("seq").limit(5),sb.from("laws").select("title").eq("id",id).limit(1)]);
+  try{ let qa=sb.from("law_articles").select("law_id,seq,article_label,heading,body").eq("law_id",id); qa=no?qa.eq("article_no",no).order("seq").limit(5):qa.order("seq").limit(40);
+    const [r1,r2]=await Promise.all([qa,sb.from("laws").select("title").eq("id",id).limit(1)]);
     const t=(r2.data&&r2.data[0]&&r2.data[0].title)||"", rows=(r1.data||[]).filter(a=>a.heading!=="الهوامش والتعديلات").map(a=>({...a,law_title:t}));
     if($("#lq").value.trim()) return;
     if(!rows.length){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; return; }
-    $("#lcount").textContent="المادة "+no+" من "+t; $("#lres").innerHTML=rows.map(a=>lcard(a,"")).join("");
+    $("#lcount").textContent=no?("المادة "+no+" من "+t):t; $("#lres").innerHTML=rows.map(a=>lcard(a,"")).join("");
   }catch(e){ $("#lcount").textContent="تعذّر التحميل، ابحث بكلمتين عن موضوعك."; } }
-{ const ld=location.hash.match(/^#law=(\d{1,7})\.(\d{1,5})$/); if(ld) lawDeep(+ld[1],+ld[2]); }
+function lawHashGo(){ const ld=location.hash.match(/^#law=(\d{1,7})(?:\.(\d{1,5}))?$/); if(ld){ $("#lq").value=""; lawDeep(+ld[1],ld[2]?+ld[2]:0); } }
+lawHashGo(); addEventListener("hashchange",lawHashGo);
 $("#gov").onchange=()=>{ render(); logFilter(); }; $("#q").oninput=render; $("#spec").onchange=()=>{ spec=$("#spec").value; chips(); render(); logFilter(); };
 try{ const g=localStorage.getItem("qd_gov"); if(g) $("#gov").value=g; }catch(e){}
 $("#gov").addEventListener("change",()=>{ try{ localStorage.setItem("qd_gov",$("#gov").value); }catch(e){} });
@@ -428,6 +431,23 @@ function ntfAsk(){
 }
 function ntfShow(){ if(!ntfWant()) return; let t=0; try{ t=+localStorage.getItem(NTF_KEY)||0; }catch(e){} if(Date.now()-t<3*864e5) return; setTimeout(()=>{ const n=document.getElementById("ntf"); if(n && ntfWant()) n.classList.remove("hidden"); },1200); }
 document.addEventListener("click",e=>{ if(e.target.closest("#ntfGo")) ntfAsk(); else if(e.target.closest("#ntfNo")) ntfLater(); });
+
+/* ===== تنبيه القوانين الجديدة: اشتراك اختياري، تنبيه عند صدور قانون أو تعديل أو قرار تمييزي جديد ===== */
+function newsDraw(msg){ const el=$("#lnews"); if(!el) return; if(!pushOK()||Notification.permission==="denied"){ el.classList.add("hidden"); return; }
+  const on=ls.get("qd_news")==="1" && Notification.permission==="granted";
+  el.innerHTML=on?`<div class="lnews-on">${BELL}<span>يصلك تنبيه عند صدور قانون أو تعديل جديد</span><button type="button" data-newsoff>إيقاف</button></div>`
+    :`<button type="button" class="lnewsb" data-newson>${BELL}نبّهني عند صدور قانون أو تعديل جديد</button><div class="lnews-n">تنبيه واحد عند كل تشريع جديد، بدون تسجيل، وتوقفه متى شئت.</div>`;
+  if(msg) el.insertAdjacentHTML("beforeend",`<div class="lnews-n" style="color:var(--acc)">${esc(msg)}</div>`);
+  el.classList.remove("hidden"); }
+async function newsOn(b){ if(b){ b.disabled=true; b.textContent="لحظة…"; }
+  try{ let r=Notification.permission; if(r!=="granted") r=await Notification.requestPermission(); if(r!=="granted") return newsDraw(r==="denied"?"الإشعارات ممنوعة لهذا الموقع من إعدادات الهاتف.":"");
+    if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
+    if(!await pushReg()) throw new Error("push");
+    const {error}=await sb.rpc("news_optin",{p_on:true}); if(error) throw error; ls.set("qd_news","1"); newsDraw();
+  }catch(e){ console.warn("news",e); newsDraw("تعذّر التفعيل. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); } }
+async function newsOff(){ try{ if(await session()) await sb.rpc("news_optin",{p_on:false}); }catch(e){} try{ localStorage.removeItem("qd_news"); }catch(e){} newsDraw(); }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-newson]"); if(b) newsOn(b); else if(e.target.closest("[data-newsoff]")) newsOff(); });
+newsDraw();
 
 (async()=>{
   if(!sb){ $("#count").textContent="تعذّر التحميل. تأكد من الاتصال بالإنترنت."; $("#grid").innerHTML=""; return; }
@@ -465,6 +485,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .ntf-no{display:block;width:100%;margin-top:6px;border:0;background:transparent;color:#e7ebf1;opacity:.75;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
 .ntf-c small{display:block;margin-top:4px;font-size:12px;color:#c9a26a}
 .ntfin{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed #c9a26a;background:transparent;color:inherit;border-radius:12px;padding:8px;margin:6px 0;font:inherit;font-size:14px;cursor:pointer}
+.lnews{margin-top:10px}.lnewsb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed #c9a26a;background:transparent;color:inherit;border-radius:12px;padding:9px;font:inherit;font-size:14px;cursor:pointer}.lnewsb svg,.lnews-on svg{width:18px;height:18px;stroke:#c9a26a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.lnews-on{display:flex;align-items:center;gap:6px;font-size:13px}.lnews-on span{flex:1}.lnews-on button{border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}.lnews-n{font-size:12px;opacity:.75;margin-top:4px;text-align:center}
 .ntfin svg{width:18px;height:18px;stroke:#c9a26a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ntfIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 @keyframes ntfRing{0%,55%,100%{transform:rotate(0)}8%,24%{transform:rotate(14deg)}16%,32%{transform:rotate(-14deg)}}

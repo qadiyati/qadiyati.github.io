@@ -563,6 +563,7 @@ async function oShow(){ const P=await oProviders(); let any=false; document.quer
 /* بيانات نوع الحساب نفسها اللي يرسلها التسجيل بالبريد */
 function aMeta(){ const offN=parseInt($("#aOffN").value,10); return ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:($("#aStuPh").value||"").replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,ref:REFC()||undefined,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}; }
 function aMiss(needName){ const offN=parseInt($("#aOffN").value,10);
+  if(!ATYPE) return ["#aType button","اختر نوع حسابك: محامٍ، مكتب محاماة، أو طالب قانون"];
   if(ATYPE==="office"&&!$("#aOffice").value.trim()) return ["#aOffice","اكتب اسم المكتب"];
   if(ATYPE==="office"&&!(offN>=1&&offN<=500)) return ["#aOffN","اكتب عدد المحامين في مكتبك"];
   if(ATYPE==="student") return needName&&!$("#aName").value.trim()?["#aName","اكتب اسمك الكامل"]:!$("#aUni").value.trim()?["#aUni","اكتب اسم جامعتك"]:!$("#aStage").value?["#aStage","اختر مرحلتك"]:!$("#aGov").value?["#aGov","اختر محافظتك"]:!$("#aAdult").checked?["#aAdult","التسجيل متاح لمن بلغ 18 سنة فأكثر، أكّد عمرك"]:null;
@@ -571,7 +572,8 @@ async function oGo(prov){ if(!LIVE) return amsg("الدخول بحساب "+ONAME
   if(mode==="up"){ const m=aMiss(false); if(m){ $(m[0]).focus(); return amsg(m[1]); } }
   REM.set($("#aRem").checked); setAcct(ATYPE);
   try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:mode==="up",type:ATYPE,name:$("#aName").value.trim(),meta:mode==="up"?aMeta():null})); }catch(e){}
-  const {error}=await sb.auth.signInWithOAuth({provider:prov,options:{redirectTo:location.href.split("#")[0]}}); if(error) amsg(AERR(error)); }
+  const back=new URL(location.href.split("#")[0]); back.searchParams.delete("qd_t"); if(mode==="up") back.searchParams.set("qd_t",ATYPE);
+  const {error}=await sb.auth.signInWithOAuth({provider:prov,options:{redirectTo:back.toString()}}); if(error) amsg(AERR(error)); }
 document.querySelectorAll(".oBtn").forEach(b=>b.onclick=()=>oGo(b.dataset.op));
 /* حساب جديد دخل بجوجل أو أبل وما عنده نوع حساب: نكمل بياناته تلقائياً من اللي اختاره قبل الضغط، وإلا نطلب منه نوع الحساب فقط */
 let FIN=false;
@@ -581,7 +583,11 @@ async function oFinish(){ const u=S.user; if(!LIVE||!u||u.is_anonymous) return t
   const data={...pd.meta}; if(pd.name) data.full_name=pd.name;
   const {data:r,error}=await sb.auth.updateUser({data}); if(error) return false;
   try{ localStorage.removeItem("qd_oauth"); }catch(e){} S.user=r.user; setAcct(pd.type); return true; }
-function showFinish(){ FIN=true; showAuth(); setMode("up"); let pd=null; try{ pd=JSON.parse(localStorage.getItem("qd_oauth")||"null"); }catch(e){} if(pd?.type){ const b=document.querySelector(`#aType button[data-t="${pd.type}"]`); if(b&&!b.classList.contains("hidden")) b.click(); }
+function showFinish(){ FIN=true; showAuth(); setMode("up"); let pd=null; try{ pd=JSON.parse(localStorage.getItem("qd_oauth")||"null"); }catch(e){}
+  const qt=new URLSearchParams(location.search).get("qd_t"); let t=["lawyer","office","student"].find(x=>x===((pd?.up&&pd.type)||qt))||(/[?&]student=1\b/.test(location.search)?"student":"");
+  if(qt){ try{ history.replaceState(null,"",location.pathname+location.search.replace(/([?&])qd_t=[^&]*&?/,"$1").replace(/[?&]$/,"")+location.hash); }catch(e){} }
+  const tb=t&&document.querySelector(`#aType button[data-t="${t}"]`); if(tb){ tb.classList.remove("hidden"); tb.click(); }
+  else { ATYPE=""; document.querySelectorAll("#aType button").forEach(x=>{ x.classList.remove("on"); x.setAttribute("aria-pressed","false"); }); $("#officeField").classList.add("hidden"); $("#stuField").classList.add("hidden"); $("#aTypeNote").textContent="اختر نوع حسابك."; }
   const md=S.user?.user_metadata||{}; if(!$("#aName").value) $("#aName").value=md.full_name||md.name||"";
   ["#emailField","#passField","#pass2Field","#remRow","#forgot","#oAuth","#demoNote"].forEach(x=>$(x)?.classList.add("hidden")); document.querySelector("#authForm .tabs").classList.add("hidden"); $("#finOut").classList.remove("hidden");
   $("#aTitle").textContent="أكمل حسابك"; $("#aBtn").textContent="متابعة"; amsg("دخلت بحساب "+(ONAME[S.user?.app_metadata?.provider]||"")+" ✓ اختر نوع حسابك لنكمل.",true); }

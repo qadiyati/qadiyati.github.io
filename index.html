@@ -573,7 +573,24 @@ async function oGo(prov){ if(!LIVE) return amsg("الدخول بحساب "+ONAME
   REM.set($("#aRem").checked); setAcct(ATYPE);
   try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:mode==="up",type:ATYPE,name:$("#aName").value.trim(),meta:mode==="up"?aMeta():null})); }catch(e){}
   const back=new URL(location.href.split("#")[0]); back.searchParams.delete("qd_t"); if(mode==="up") back.searchParams.set("qd_t",ATYPE);
+  if(prov==="google"&&location.origin===GSIGN_ORIGIN&&window.crypto?.subtle){ try{ return await gSignGo(back); }catch(e){ console.warn(e); } }
   const {error}=await sb.auth.signInWithOAuth({provider:prov,options:{redirectTo:back.toString()}}); if(error) amsg(AERR(error)); }
+/* الدخول بجوجل من صفحتنا نفسها: شاشة جوجل تكتب «المتابعة إلى qadiyati.app» بدل عنوان الخادم.
+   جوجل يرجّع رمز هوية لـ gauth.html، والتطبيق يسلّمه لخادم الدخول مع رقم عشوائي (nonce) يمنع إعادة استخدامه. */
+const GSIGN_ID="316833942489-al1m8fe0kdtes749anegbiuoeojrh62g.apps.googleusercontent.com", GSIGN_ORIGIN="https://qadiyati.app";
+const hexB=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
+async function gSignGo(back){ const raw=hexB(crypto.getRandomValues(new Uint8Array(32))), st=hexB(crypto.getRandomValues(new Uint8Array(16)));
+  const hn=hexB(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw)));
+  localStorage.setItem("qd_gsign",JSON.stringify({st,n:raw,t:Date.now(),ret:back.pathname+back.search}));
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GSIGN_ID,redirect_uri:GSIGN_ORIGIN+"/gauth.html",response_type:"id_token",scope:"openid email profile",nonce:hn,state:st,prompt:"select_account"}); }
+async function gSignBack(){ let r=null,p=null; try{ r=JSON.parse(localStorage.getItem("qd_gsres")||"null"); }catch(e){} if(!r) return null;
+  try{ p=JSON.parse(localStorage.getItem("qd_gsign")||"null"); localStorage.removeItem("qd_gsres"); localStorage.removeItem("qd_gsign"); }catch(e){}
+  if(Date.now()-(r.t||0)>3e5) return null;
+  if(r.e) return r.e==="access_denied"?"ألغيت الدخول، تقدر تحاول مرة ثانية":"تعذّر الدخول بحساب جوجل، حاول مرة ثانية";
+  if(!r.tok||!p?.n) return "تعذّر الدخول بحساب جوجل، حاول مرة ثانية";
+  const {error}=await sb.auth.signInWithIdToken({provider:"google",token:r.tok,nonce:p.n});
+  if(error){ console.warn(error); return /already|exists|linked/i.test(error.message||"")?"حساب جوجل هذا مربوط بحساب آخر في «قضيتي»":"تعذّر الدخول بحساب جوجل، حاول مرة ثانية"; }
+  return null; }
 document.querySelectorAll(".oBtn").forEach(b=>b.onclick=()=>oGo(b.dataset.op));
 /* حساب جديد دخل بجوجل أو أبل وما عنده نوع حساب: نكمل بياناته تلقائياً من اللي اختاره قبل الضغط، وإلا نطلب منه نوع الحساب فقط */
 let FIN=false;
@@ -622,7 +639,8 @@ const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) retu
 async function boot(){
   if(!LIVE) seed();
   const jm=location.hash.match(/^#join-([A-Za-z0-9]+)$/); if(jm){ try{ localStorage.setItem("qd_join",jm[1]); }catch(e){} history.replaceState(null,"","#today"); }
-  S.user=await DB.session(); const oe=oErr();
+  const gse=LIVE?await gSignBack():null;
+  S.user=await DB.session(); const oe=oErr()||gse;
   if(!S.user){ showAuth(); if(oe) amsg(oe); return; }
   if(oe) setTimeout(()=>toast(oe),800);
   if(!(await oFinish())) return showFinish();

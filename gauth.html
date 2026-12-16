@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>قضيتي · الدخول بحساب جوجل</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f4ef;color:#1b2a41;display:grid;place-items:center;min-height:90vh;margin:0}</style>
+</head><body><p>جارِ الرجوع إلى «قضيتي»…</p>
+<script>
+/* جوجل يرجّع هنا بعد ما المستخدم يختار حسابه. نتأكد إن الطلب طلعه تطبيقنا (state)، ونحط رمز الدخول بالجهاز لثواني،
+   والتطبيق يسلّمه لخادم الدخول ويمسحه فوراً. الرمز ما ينحفظ ولا يروح لأي مكان ثاني. */
+(function(){
+  var h=new URLSearchParams(location.hash.slice(1)), q=new URLSearchParams(location.search), p=null, ret="/index.html", r={e:"other"};
+  history.replaceState(null,"",location.pathname);
+  try{ p=JSON.parse(localStorage.getItem("qd_gsign")||"null"); }catch(e){}
+  if(p&&typeof p.ret==="string"&&/^\/(index\.html)?(\?[\w=&%.\-]{0,200})?$/.test(p.ret)) ret=p.ret;
+  var err=h.get("error")||q.get("error");
+  if(err) r={e:err==="access_denied"?"access_denied":"other"};
+  else if(p&&p.st&&h.get("id_token")&&h.get("state")===p.st&&Date.now()-p.t<6e5) r={tok:h.get("id_token")};
+  r.t=Date.now();
+  try{ localStorage.setItem("qd_gsres",JSON.stringify(r)); }catch(e){}
+  location.replace(ret);
+})();
+</script></body></html>

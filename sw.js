@@ -1,5 +1,5 @@
 // قضيتي: يخلي التطبيق يفتح بسرعة ويشتغل حتى لو النت ضعيف
-const CACHE = "qadiyati-v96";
+const CACHE = "qadiyati-v97";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./lawyers.html", "./lawyers-manifest.json", "./dir-icon-192.png", "./voice.js?v=6","./docs.js?v=2", "./lawoff.js?v=2", "/vendor/supabase-js-2.45.4/supabase.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
 // إشعارات الجلسات من الخادم
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || ((d.url || "").includes("lawyers.html") ? "تطبيق قضيتي" : "قضيتي"), { body: d.body || "", icon: (d.url || "").includes("lawyers.html") ? "dir-icon-192.png" : "icon-192.png", badge: "icon-192.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
+  e.waitUntil(self.registration.showNotification(d.title || ((d.url || "").includes("lawyers.html") ? "قضيتي - قانونك ببساطة" : "قضيتي للمحامين"), { body: d.body || "", icon: (d.url || "").includes("lawyers.html") ? "dir-icon-192.png" : "icon-192.png", badge: "icon-192.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

@@ -9,7 +9,7 @@
 <meta name="description" content="قضيتي: تطبيق عراقي للمحامين لإدارة القضايا ومواعيد المرافعات والأتعاب وتبليغ الموكلين.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_IQ">
-<meta property="og:site_name" content="قضيتي">
+<meta property="og:site_name" content="قضيتي للمحامين">
 <meta property="og:title" content="قضيتي للمحامين: قضاياك وجلساتك والقوانين بمكان واحد">
 <meta property="og:description" content="ملف لكل قضية، وتذكير قبل كل جلسة، ومتابعة الأتعاب، ومكتبة القوانين العراقية.">
 <meta property="og:url" content="https://qadiyati.github.io/join.html">
@@ -19,7 +19,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="قضيتي">
+<meta name="apple-mobile-web-app-title" content="قضيتي للمحامين">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -114,23 +114,26 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
         <div><label for="aGov">المحافظة</label><select id="aGov"></select></div>
         <div><label for="aStuPh">رقم الهاتف (اختياري)</label><input id="aStuPh" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" placeholder="07xxxxxxxxx"><span class="sm mute">يظهر لفريق «قضيتي» فقط، ولا يظهر لأي مكتب أو محامٍ.</span></div>
         <label for="aAdult" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px"><input type="checkbox" id="aAdult" style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> عمري 18 سنة أو أكثر</label></div>
-      <div><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email" inputmode="email"></div>
-      <div><label for="aPass">كلمة المرور</label><div class="pw"><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password" aria-describedby="pwRules"><button type="button" class="pwEye" data-pw="aPass" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div>
+      <div id="oAuth" class="hidden" style="display:grid;gap:8px"><button type="button" class="btn line oBtn hidden" data-op="google"><svg class="oIc" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-3.9 7-9.8 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>المتابعة بحساب جوجل</button><button type="button" class="btn line oBtn hidden" data-op="apple"><svg class="oIc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2.1-3.7 2.2-3.8-1.2-1.7-3-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.9 5.2c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>المتابعة بحساب أبل</button><div class="oOr sm mute">أو بالبريد الإلكتروني</div></div>
+      <div id="emailField"><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email" inputmode="email"></div>
+      <div id="passField"><label for="aPass">كلمة المرور</label><div class="pw"><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password" aria-describedby="pwRules"><button type="button" class="pwEye" data-pw="aPass" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div>
         <ul class="pwRules hidden" id="pwRules" aria-live="polite"><li data-r="len">6 أحرف أو أكثر</li><li data-r="mix">يُفضّل مزج حروف وأرقام</li><li data-r="nosp">دون مسافات</li></ul></div>
       <div id="pass2Field" class="hidden"><label for="aPass2">تأكيد كلمة المرور</label><div class="pw"><input id="aPass2" type="password" dir="ltr" autocomplete="new-password" aria-describedby="pw2Note"><button type="button" class="pwEye" data-pw="aPass2" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div><div class="pw2Note" id="pw2Note" aria-live="polite"></div></div>
       <label id="remRow" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin:-2px 0"><input type="checkbox" id="aRem" style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> تذكّرني على هذا الجهاز</label>
       <div id="aMsg" class="msg hidden" role="alert" aria-live="assertive"></div>
       <button class="btn" id="aBtn">دخول</button>
       <button type="button" class="btn line" id="forgot">نسيت كلمة المرور؟</button>
+      <p class="sm mute hidden" id="finOut" style="margin:0;text-align:center">ليس هذا حسابك؟ <button type="button" class="back" id="finOutBtn" style="color:var(--acc);font-size:inherit;padding:0">خروج</button></p>
       <p class="sm mute" id="demoNote" style="margin:0;text-align:center"></p>
       <p class="sm mute" style="margin:6px 0 0;text-align:center">بالتسجيل توافق على <a href="privacy.html" target="_blank" style="color:inherit">سياسة الخصوصية</a></p>
       <p class="sm" style="margin:0;text-align:center"><a href="join.html" style="color:var(--acc)">تعرّف على قضيتي ومزاياه</a></p>
-      <p class="sm mute" style="margin:0;text-align:center">تبحث عن محامٍ أو عن نص قانون؟ <a href="lawyers.html" style="color:var(--acc)">افتح تطبيق قضيتي</a></p>
+      <p class="sm mute" style="margin:0;text-align:center">تبحث عن محامٍ أو عن نص قانون؟ <a href="lawyers.html" style="color:var(--acc)">افتح «قضيتي - قانونك ببساطة»</a></p>
     </form>
   </div>
 </section>
 
 <datalist id="uniList"></datalist>
+<style>.oBtn{display:flex;align-items:center;justify-content:center;gap:10px}.oIc{width:20px;height:20px;flex:none}.oOr{display:flex;align-items:center;gap:10px;margin:2px 0}.oOr::before,.oOr::after{content:"";flex:1;border-top:1px solid var(--line)}</style>
 <!-- ===== هيكل التطبيق ===== -->
 <style>
 #app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
@@ -551,7 +554,51 @@ function seed(){
 
 /* ===== الدخول ===== */
 let mode="in";
-function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور لتجربة التطبيق."; let seenB=false; try{ seenB=localStorage.getItem("qd_seen")==="1"; }catch(e){} if(/[?&]signup=1/.test(location.search)||(!seenB&&location.hash!=="#profile")) setMode("up"); if(/[?&]student=1\b/.test(location.search)&&$("#aTypeStu")) $("#aTypeStu").click(); }
+/* ===== الدخول بحساب جوجل أو أبل ===== */
+const ONAME={google:"جوجل",apple:"أبل"}, OICON={google:'<svg class="oIc" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-3.9 7-9.8 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>',apple:'<svg class="oIc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2.1-3.7 2.2-3.8-1.2-1.7-3-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.9 5.2c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>'};
+let OPROV=null;
+async function oProviders(){ if(OPROV) return OPROV; if(!LIVE) return {}; try{ const c=JSON.parse(sessionStorage.getItem("qd_oprov")||"null"); if(c&&Date.now()-c.t<6e5) return OPROV=c.p; }catch(e){}
+  try{ const r=await fetch(SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:SUPABASE_ANON_KEY}}); const j=await r.json(); OPROV={google:!!j?.external?.google,apple:!!j?.external?.apple}; try{ sessionStorage.setItem("qd_oprov",JSON.stringify({t:Date.now(),p:OPROV})); }catch(e){} return OPROV; }catch(e){ return {}; } }
+async function oShow(){ const P=await oProviders(); let any=false; document.querySelectorAll(".oBtn").forEach(b=>{ const on=!!P[b.dataset.op]; b.classList.toggle("hidden",!on); any=any||on; }); $("#oAuth").classList.toggle("hidden",!any||FIN); }
+/* بيانات نوع الحساب نفسها اللي يرسلها التسجيل بالبريد */
+function aMeta(){ const offN=parseInt($("#aOffN").value,10); return ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:($("#aStuPh").value||"").replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,ref:REFC()||undefined,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}; }
+function aMiss(needName){ const offN=parseInt($("#aOffN").value,10);
+  if(ATYPE==="office"&&!$("#aOffice").value.trim()) return ["#aOffice","اكتب اسم المكتب"];
+  if(ATYPE==="office"&&!(offN>=1&&offN<=500)) return ["#aOffN","اكتب عدد المحامين في مكتبك"];
+  if(ATYPE==="student") return needName&&!$("#aName").value.trim()?["#aName","اكتب اسمك الكامل"]:!$("#aUni").value.trim()?["#aUni","اكتب اسم جامعتك"]:!$("#aStage").value?["#aStage","اختر مرحلتك"]:!$("#aGov").value?["#aGov","اختر محافظتك"]:!$("#aAdult").checked?["#aAdult","التسجيل متاح لمن بلغ 18 سنة فأكثر، أكّد عمرك"]:null;
+  return null; }
+async function oGo(prov){ if(!LIVE) return amsg("الدخول بحساب "+ONAME[prov]+" يعمل في النسخة الحقيقية فقط");
+  if(mode==="up"){ const m=aMiss(false); if(m){ $(m[0]).focus(); return amsg(m[1]); } }
+  REM.set($("#aRem").checked); setAcct(ATYPE);
+  try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:mode==="up",type:ATYPE,name:$("#aName").value.trim(),meta:mode==="up"?aMeta():null})); }catch(e){}
+  const {error}=await sb.auth.signInWithOAuth({provider:prov,options:{redirectTo:location.href.split("#")[0]}}); if(error) amsg(AERR(error)); }
+document.querySelectorAll(".oBtn").forEach(b=>b.onclick=()=>oGo(b.dataset.op));
+/* حساب جديد دخل بجوجل أو أبل وما عنده نوع حساب: نكمل بياناته تلقائياً من اللي اختاره قبل الضغط، وإلا نطلب منه نوع الحساب فقط */
+let FIN=false;
+async function oFinish(){ const u=S.user; if(!LIVE||!u||u.is_anonymous) return true; if(u.user_metadata?.account_type){ try{ localStorage.removeItem("qd_oauth"); }catch(e){} return true; }
+  let pd=null; try{ pd=JSON.parse(localStorage.getItem("qd_oauth")||"null"); }catch(e){}
+  if(!pd||!pd.up||!pd.meta||Date.now()-pd.t>36e5) return false;
+  const data={...pd.meta}; if(pd.name) data.full_name=pd.name;
+  const {data:r,error}=await sb.auth.updateUser({data}); if(error) return false;
+  try{ localStorage.removeItem("qd_oauth"); }catch(e){} S.user=r.user; setAcct(pd.type); return true; }
+function showFinish(){ FIN=true; showAuth(); setMode("up"); let pd=null; try{ pd=JSON.parse(localStorage.getItem("qd_oauth")||"null"); }catch(e){} if(pd?.type){ const b=document.querySelector(`#aType button[data-t="${pd.type}"]`); if(b&&!b.classList.contains("hidden")) b.click(); }
+  const md=S.user?.user_metadata||{}; if(!$("#aName").value) $("#aName").value=md.full_name||md.name||"";
+  ["#emailField","#passField","#pass2Field","#remRow","#forgot","#oAuth","#demoNote"].forEach(x=>$(x)?.classList.add("hidden")); document.querySelector("#authForm .tabs").classList.add("hidden"); $("#finOut").classList.remove("hidden");
+  $("#aTitle").textContent="أكمل حسابك"; $("#aBtn").textContent="متابعة"; amsg("دخلت بحساب "+(ONAME[S.user?.app_metadata?.provider]||"")+" ✓ اختر نوع حسابك لنكمل.",true); }
+$("#finOutBtn").onclick=async()=>{ try{ localStorage.removeItem("qd_oauth"); }catch(e){} FIN=false; await DB.signOut(); location.reload(); };
+async function finSubmit(){ const b=$("#aBtn"), old=b.textContent; const m=aMiss(true); if(m){ $(m[0]).focus(); return amsg(m[1]); }
+  b.disabled=true; b.textContent="لحظة…"; const data=aMeta(); const nm=$("#aName").value.trim(); if(nm) data.full_name=nm;
+  const {data:r,error}=await sb.auth.updateUser({data}); if(error){ b.disabled=false; b.textContent=old; return amsg(AERR(error)); }
+  try{ localStorage.removeItem("qd_oauth"); }catch(e){} setAcct(ATYPE); FIN=false; location.reload(); }
+/* رجوع من جوجل أو أبل بخطأ (رفض، أو الحساب مربوط بحساب آخر) */
+function oErr(){ const q=new URLSearchParams((location.hash||"").replace(/^#/,"")+"&"+location.search.slice(1)); const d=q.get("error_description")||q.get("error"); if(!d) return null; history.replaceState(null,"",location.pathname+location.search.replace(/[?&](error|error_code|error_description)=[^&]*/g,""));
+  return /already linked|identity_already_exists/i.test(d)?"حساب جوجل أو أبل هذا مربوط بحساب آخر في «قضيتي»":/manual linking/i.test(d)?"ربط الحسابات غير مفعّل بعد، جرّب لاحقاً":/access_denied|cancel/i.test(d)?"ألغيت الدخول، تقدر تحاول مرة ثانية":"تعذّر الدخول بحساب جوجل أو أبل، حاول مرة ثانية"; }
+/* «حسابي»: ربط حساب قائم بجوجل أو أبل */
+async function oLinkFill(){ const el=$("#oLink"); if(!el) return; const P=await oProviders(); const ks=["google","apple"].filter(k=>P[k]); if(!ks.length) return;
+  let ids=[]; try{ const {data}=await sb.auth.getUserIdentities(); ids=(data?.identities||[]).map(i=>i.provider); }catch(e){}
+  el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">الدخول بحساب جوجل أو أبل</h3><p class="sm mute" style="margin:0 0 10px">اربط حسابك وادخل بعدها بضغطة واحدة. اسمك في «قضيتي» يبقى كما هو وتقدر تعدّله متى تريد.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${ks.map(k=>ids.includes(k)?`<span class="chip">${OICON[k]} مربوط بحساب ${ONAME[k]} ✓</span>`:`<button class="btn line oBtn" data-olink="${k}">${OICON[k]}ربط حساب ${ONAME[k]}</button>`).join("")}</div></div>`;
+  el.querySelectorAll("[data-olink]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const {error}=await sb.auth.linkIdentity({provider:b.dataset.olink,options:{redirectTo:location.href.split("#")[0]+"#settings"}}); if(error){ b.disabled=false; toast(/manual linking/i.test(error.message)?"ربط الحسابات غير مفعّل بعد، جرّب لاحقاً":"تعذّر الربط: "+ERR(error)); } }); }
+function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور لتجربة التطبيق."; let seenB=false; try{ seenB=localStorage.getItem("qd_seen")==="1"; }catch(e){} if(/[?&]signup=1/.test(location.search)||(!seenB&&location.hash!=="#profile")) setMode("up"); if(/[?&]student=1\b/.test(location.search)&&$("#aTypeStu")) $("#aTypeStu").click(); oShow(); }
 function setMode(m){ mode=m; setTimeout(refNoteUpd,0); document.querySelectorAll(".tabs button[data-m]").forEach(b=>{ b.classList.toggle("on",b.dataset.m===m); b.setAttribute("aria-pressed",b.dataset.m===m); }); $("#aPass").autocomplete=m==="up"?"new-password":"current-password"; $("#pwRules").classList.toggle("hidden",m!=="up"); $("#pass2Field").classList.toggle("hidden",m!=="up"); $("#aPass2").required=m==="up"; if(m!=="up") $("#aPass2").value=""; pwCheck(); $("#typeField").classList.remove("hidden"); $("#aTypeNote").textContent=ATYPE==="office"?(m==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، ويعمل كل محامٍ بحسابه.":"الدخول إلى لوحة المكتب. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."):(m==="up"?"حساب شخصي لقضاياك ومواعيدك، مع ملف موثّق في دليل المحامين. جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.":"الدخول إلى قضاياك ومواعيدك. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."); $("#officeField").classList.toggle("hidden",m!=="up"||ATYPE!=="office"); $("#stuField").classList.toggle("hidden",m!=="up"||ATYPE!=="student"); if(ATYPE==="student") $("#aTypeNote").textContent=m==="up"?"لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. وبعد التخرج تحوّل حسابك إلى حساب محامٍ وتبقى بياناتك.":"الدخول إلى فرص التدريب ومكتبة القوانين."; $("#nameField").classList.toggle("hidden",m!=="up"); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك في قضيتي"; $("#aMsg").classList.add("hidden"); }
 const amsg=(t,ok)=>{ const m=$("#aMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); };
 /* رسائل الخطأ بالعربي: النص الأصلي (إنكليزي من الخادم) يروح للكونسول بس */
@@ -569,8 +616,10 @@ const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) retu
 async function boot(){
   if(!LIVE) seed();
   const jm=location.hash.match(/^#join-([A-Za-z0-9]+)$/); if(jm){ try{ localStorage.setItem("qd_join",jm[1]); }catch(e){} history.replaceState(null,"","#today"); }
-  S.user=await DB.session();
-  if(!S.user) return showAuth();
+  S.user=await DB.session(); const oe=oErr();
+  if(!S.user){ showAuth(); if(oe) amsg(oe); return; }
+  if(oe) setTimeout(()=>toast(oe),800);
+  if(!(await oFinish())) return showFinish();
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
   if(LIVE){ const seen=()=>sb.rpc("touch_seen").then(()=>{},()=>{}); seen(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.user) seen(); }); } // آخر ظهور: وقت فتح التطبيق فقط
   if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
@@ -891,7 +940,7 @@ function dirCard(){
   const p=S.profile||{}; if(!LIVE||!S.verified||STU()||ORG()||(p.listed&&p.phone)||onbCard()) return "";
   let t=0; try{ t=+localStorage.getItem("qd_dir_hide")||0; }catch(e){} if(Date.now()-t<7*DAY) return "";
   return `<div class="onb"><div class="oh"><h3>ملفك موثّق، لكنه لا يظهر في دليل المحامين</h3><button class="x2" onclick="dirHide()">لاحقاً</button></div>
-  <div class="sm" style="line-height:1.8;margin:6px 0 10px">يبحث الناس في «تطبيق قضيتي» عن محامٍ حسب المحافظة والاختصاص. ${p.phone?"":"اكتب رقم هاتفك، ثم "}فعّل «أظهِرني في دليل المحامين» ليظهر ملفك لهم.</div>
+  <div class="sm" style="line-height:1.8;margin:6px 0 10px">يبحث الناس في «قضيتي - قانونك ببساطة» عن محامٍ حسب المحافظة والاختصاص. ${p.phone?"":"اكتب رقم هاتفك، ثم "}فعّل «أظهِرني في دليل المحامين» ليظهر ملفك لهم.</div>
   <button class="btn acc" onclick="go('settings')">أظهِر ملفي في الدليل</button></div>`;
 }
 function dirHide(){ try{ localStorage.setItem("qd_dir_hide",String(Date.now())); }catch(e){} refresh(); }
@@ -1700,10 +1749,11 @@ function viewSettings(){
   </div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">ثبّت «قضيتي» على هاتفك</h3>
     <p class="sm mute" style="margin:0">أندرويد (كروم): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (سفاري): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». وستظهر لديك أيقونة مثل أي تطبيق.</p></div>
+  <div id="oLink" style="max-width:760px;margin-top:14px"></div>
   <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل الخروج</button></div>
   <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
   $("#p_specs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
-  if(LIVE){ dirStats(); loadRef(); } docSettings();
+  if(LIVE){ dirStats(); loadRef(); oLinkFill(); } docSettings();
   const hc=$("#p_hidecl"); if(hc) hc.onchange=async()=>{ const v=hc.checked; const {error}=await sb.from("profiles").update({hide_client_in_push:v}).eq("user_id",S.user.id); if(error){ hc.checked=!v; toast("لم يُحفظ: "+ERR(error)); return; } S.profile={...S.profile,hide_client_in_push:v}; toast(v?"لن يظهر اسم الموكل في الإشعار":"سيظهر اسم الموكل في الإشعار"); };
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
@@ -1867,8 +1917,10 @@ function viewStudentSettings(){
   <div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--acc)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a></div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">ثبّت «قضيتي» على هاتفك</h3>
     <p class="sm mute" style="margin:0">أندرويد (كروم): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (سفاري): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». وستظهر لديك أيقونة مثل أي تطبيق.</p></div>
+  <div id="oLink" style="max-width:760px;margin-top:14px"></div>
   <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)}</span><button class="btn danger" data-act="logout">تسجيل الخروج</button></div>
   <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
+  if(LIVE) oLinkFill();
   $("#s_int").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const nm=$("#s_name").value.trim();
     const row={university:$("#s_uni").value.trim()||null,stage:$("#s_stage").value||null,governorate:$("#s_gov").value||null,interests:[...document.querySelectorAll("#s_int .on")].map(b=>b.textContent),show_photo:!!$("#s_showph")?.checked,updated_at:new Date().toISOString()};
@@ -2135,7 +2187,7 @@ document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.da
 $("#aStage").innerHTML=stageOpts(""); $("#aGov").innerHTML=govOpts(""); $("#uniList").innerHTML=UNIS.map(u=>`<option value="${u}">`).join("");
 if(STU_ON()) $("#aTypeStu").classList.remove("hidden");
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}
-$("#authForm").onsubmit=async e=>{ e.preventDefault(); const b=$("#aBtn"), old=b.textContent;
+$("#authForm").onsubmit=async e=>{ e.preventDefault(); if(FIN) return finSubmit(); const b=$("#aBtn"), old=b.textContent;
   const em=$("#aEmail"), pw=$("#aPass"); if(!em.value.trim()||!em.checkValidity()){ em.focus(); return amsg("اكتب البريد الإلكتروني بشكل صحيح"); }
   if(pw.value.length<6){ pw.focus(); return amsg(mode==="up"?"يجب أن تكون كلمة المرور 6 أحرف أو أكثر":"اكتب كلمة المرور"); } if(mode==="up"&&/\s/.test(pw.value)){ pw.focus(); return amsg("يجب ألا تحتوي كلمة المرور على فراغات"); }
   if(mode==="up"&&$("#aPass2").value!==pw.value){ $("#aPass2").focus(); return amsg("تأكيد كلمة المرور غير مطابق، اكتبها نفسها في الخانتين"); }

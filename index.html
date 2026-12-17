@@ -2059,7 +2059,7 @@ function lawResHtml(items,q,prev){ const one=arNorm(q).replace(/["«»“”]/g,
   items.forEach(a=>{ if(a.tier&&LTIER[a.tier]&&a.tier!==pt){ out+=`<div class="ltier">${LTIER[a.tier][one?1:0]}</div>`; pt=a.tier; } out+=artCard(a,q); }); return out; }
 async function lawNameHits(q){ try{ const r=lawRef(q,false); if(!r.name||r.name.split(" ").length>5) return []; const {data,error}=await sb.rpc("law_find",{q:r.name,only_kind:"law",max_results:3,p_no:r.no,p_year:r.year}); return error?[]:(data||[]); }catch(e){ return []; } }
 async function lawSearchMore(btn){ const s=LW.sr; if(!s||s.q!==LW.q||s.busy) return; s.busy=true; btn.disabled=true; btn.textContent="جارِ التحميل…";
-  let {data,error}=s.offl?{data:null,error:{message:"offline"}}:await lawSearchRpc(s.q,s.off); if(error&&OFF.net(error)&&LOFF.ok()){ try{ data=await LOFF.search(s.q,LW.kind,LW.law?Number(LW.law):null,s.off); error=null; }catch(e){} } s.busy=false; if(s!==LW.sr||!$("#lawRes")) return;
+  let {data,error}=s.offl?{data:null,error:{message:"offline"}}:await lawSearchRpc(s.q,s.off); if(error&&LOFF.ok()){ try{ data=await LOFF.search(s.q,LW.kind,LW.law?Number(LW.law):null,s.off); error=null; }catch(e){} } s.busy=false; if(s!==LW.sr||!$("#lawRes")) return;
   if(error){ btn.disabled=false; btn.textContent="عرض نتائج أكثر"; toast("تعذّر التحميل"); return; }
   const items=data||[]; $("#lawRes").insertAdjacentHTML("beforeend",lawResHtml(items,s.q,s.tier)); s.off+=items.length; if(items.length) s.tier=items[items.length-1].tier||s.tier; s.more=items.length===30&&s.off<300;
   if(!s.more) { const m=$("#lawSMore"); if(m) m.remove(); } else { btn.disabled=false; btn.textContent="عرض نتائج أكثر"; } }
@@ -2072,11 +2072,11 @@ async function lawsRender(){
     const tok=LW.stok=(LW.stok||0)+1; box.innerHTML=`<div class="empty">جارِ البحث…</div>`;
     const on=navigator.onLine, hy=!LW.law&&on?lawDirectRef(q,true):null, namesP=!LW.law&&on&&!hy&&LW.kind==="law"?lawNameHits(q):null;
     let {data,error}=on?await lawSearchRpc(q,0):{data:null,error:{message:"offline"}};
-    let offl=false; if(error&&OFF.net(error)){ try{ data=await LOFF.search(q,LW.kind,LW.law?Number(LW.law):null,0); error=null; offl=true; }catch(e){} }
+    let offl=false; if(error&&(OFF.net(error)||LOFF.ok())){ try{ data=await LOFF.search(q,LW.kind,LW.law?Number(LW.law):null,0); error=null; offl=true; }catch(e){} }
     if(q!==LW.q||tok!==LW.stok||!$("#lawBody")) return;
     if(error) { box.innerHTML=`<div class="empty"><b>تعذّر البحث</b>${esc(error.message)}</div>`; return; }
     const items=data||[]; LW.sr={q,offl,off:items.length,more:(!offl||LOFF.ok())&&items.length===30,tier:items.length?items[items.length-1].tier||0:0};
-    box.innerHTML=back+`<div id="lawTop"></div><div id="lawNames"></div>`+(offl?`<p class="sm mute" style="margin:0 0 6px">${LOFF.ok()?"بدون إنترنت: البحث في النسخة المحفوظة على جهازك":"بدون إنترنت: البحث في القوانين الأساسية والقرارات المحفوظة على جهازك"}</p>`:"")+(items.length?`<p class="sm mute" style="margin:0 0 8px">${items.length===30?"أقرب النتائج":items.length+" مادة"} للبحث «${esc(q)}»${LW.law?" في "+esc(lawName(LW.law)):""}</p><div id="lawRes">${lawResHtml(items,q,0)}</div>`+(LW.sr.more?`<div style="text-align:center" id="lawSMore"><button class="btn ghost" data-lawsmore>عرض نتائج أكثر</button></div>`:"")
+    box.innerHTML=back+`<div id="lawTop"></div><div id="lawNames"></div>`+(offl?`<p class="sm mute" style="margin:0 0 6px">${LOFF.ok()?(navigator.onLine?"النتائج من النسخة المحفوظة على جهازك":"بدون إنترنت: البحث في النسخة المحفوظة على جهازك"):"بدون إنترنت: البحث في القوانين الأساسية والقرارات المحفوظة على جهازك"}</p>`:"")+(items.length?`<p class="sm mute" style="margin:0 0 8px">${items.length===30?"أقرب النتائج":items.length+" مادة"} للبحث «${esc(q)}»${LW.law?" في "+esc(lawName(LW.law)):""}</p><div id="lawRes">${lawResHtml(items,q,0)}</div>`+(LW.sr.more?`<div style="text-align:center" id="lawSMore"><button class="btn ghost" data-lawsmore>عرض نتائج أكثر</button></div>`:"")
       :`<div class="empty" id="lawEmpty"><b>لم نجد مواد</b>جرّب كلمة أخرى أو اختر «كل القوانين»</div>`);
     if(hy) lawDirect(hy,"#lawTop","",null,null,true);
     if(namesP) namesP.then(ls=>{ const el=$("#lawNames"); if(!ls.length||tok!==LW.stok||!el) return; el.innerHTML=`<div class="lnames"><span class="sm mute">تشريعات بهذا الاسم:</span>${ls.map(l=>`<button class="fchip" data-lawopen="${l.id}">${esc(l.title.length>60?l.title.slice(0,60)+"…":l.title)}</button>`).join("")}</div>`; });
@@ -2226,7 +2226,11 @@ $("#authForm").onsubmit=async e=>{ e.preventDefault(); if(FIN) return finSubmit(
          const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,"",{}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، ثم سجّل الدخول.",true); } } else await boot(); b.disabled=false; b.textContent=old; return; }
        const r=await DB.signUp($("#aEmail").value.trim(),$("#aPass").value,$("#aName").value.trim(),ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:($("#aStuPh").value||"").replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,ref:REFC()||undefined,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}); if(LIVE&&!r.session){ try{ await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } catch(e2){ setMode("in"); amsg("تم إنشاء الحساب ✓ افتح بريدك واضغط رابط التفعيل، ثم سجّل الدخول.",true); } } else await boot(); }
        else { await DB.signIn($("#aEmail").value.trim(),$("#aPass").value); await boot(); } }
-  catch(err){ amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
+  catch(err){ if(mode==="up"&&/already registered/i.test(String(err?.message||err))){ // البريد مسجّل: نجرب الدخول بنفس كلمة المرور بدل ما يعيد التسجيل
+      try{ localStorage.removeItem("qd_oauth"); }catch(e){}
+      try{ await DB.signIn(em.value.trim(),pw.value); await boot(); b.disabled=false; b.textContent=old; return; }
+      catch(e3){ setMode("in"); b.disabled=false; b.textContent=old; return amsg("هذا البريد عنده حساب في «قضيتي». سجّل الدخول بكلمة مرورك، وإذا نسيتها اضغط «نسيت كلمة المرور؟»"); } }
+    amsg(AERR(err)); } b.disabled=false; b.textContent=old; };
 $("#forgot").onclick=async()=>{ const em=$("#aEmail").value.trim(); if(!em) return amsg("اكتب بريدك أولاً"); if(!LIVE) return amsg("في الوضع التجريبي لا تحتاج إلى كلمة مرور",true); try{ await DB.reset(em); amsg("أرسلنا رابط تغيير كلمة المرور إلى بريدك",true); }catch(err){ amsg(AERR(err)); } };
 document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#outBtn").onclick=()=>logoutFlow();

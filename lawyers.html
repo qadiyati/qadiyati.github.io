@@ -369,10 +369,10 @@ async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
   const netErr=e=>!navigator.onLine||/fetch|network|load failed/i.test((e&&e.message)||"");
   let data=null,error={message:"offline"},offl=false;
   if(navigator.onLine){ ({data,error}=await sb.rpc("law_search2",{q,max_results:20,only_kind:lkind})); if(error&&!netErr(error)) ({data,error}=await sb.rpc("law_search",{q,max_results:20,only_kind:lkind})); }
-  if(error&&netErr(error)&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:lkind,limit:20}); error=null; offl=true; }catch(e){} }
+  if(error&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:lkind,limit:20}); error=null; offl=true; }catch(e){} }
   if(my!==lseq) return;
   if(error){ $("#lcount").textContent=netErr(error)?"لا يوجد اتصال بالإنترنت. البحث دون إنترنت يتاح بعد تنزيل القوانين على جهازك.":"تعذّر البحث، حاول مرة أخرى."; return; }
-  $("#lcount").textContent=(data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.")+(offl?" (دون إنترنت)":"");
+  $("#lcount").textContent=(data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.")+(offl?(navigator.onLine?" (من النسخة المحفوظة على جهازك)":" (دون إنترنت)"):"");
   $("#lres").innerHTML=data.map(a=>lcard(a,q)).join("");
   clearTimeout(lsT); lsT=setTimeout(()=>{ if($("#lq").value.trim()===q) stat("law_search",specFor(q)||"أخرى"); },2500); }
 let lsT=null;

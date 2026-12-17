@@ -362,15 +362,25 @@ function lawUrl(a){ const n=parseInt(String(a.article_label||"").replace(/[٠-٩
 function shareTxt(a){ const b=String(a.body||""); return `${a.article_label||""} من ${a.law_title||""}:\n${b.length>700?b.slice(0,700)+"…":b}\n\nالنص الكامل: ${new URL(lawUrl(a),location.href).href}`; }
 async function lshare(btn){ const t=btn.dataset.lshare; try{ if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
   try{ await navigator.clipboard.writeText(t); const o=btn.textContent; btn.textContent="نُسخ ✓"; setTimeout(()=>{ btn.textContent=o; },2000); }catch(e){ prompt("انسخ النص:",t); } }
+/* اسم قانون + رقم مادة (مثل «العقوبات 406» أو «قانون المرور المادة 25»): المادة نفسها تطلع أول نتيجة */
+async function lawArtHit(q){ const s=" "+q.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[()«»"'،,:؛.\-–_\/]/g," ").replace(/\s+/g," ").trim();
+  const m=s.match(/^(.*[ء-ي]{2}.*?)\s+(\d{1,4})$/); if(!m) return null; const n=+m[2];
+  const name=m[1].replace(/\s+(?:ال)?(?:ماده|مادة|م)$/,"").trim(); if(!name||n<1||(n>1800&&n<2100)||name.split(" ").length>6) return null;
+  try{ const f=await sb.rpc("law_find",{q:name,only_kind:"law",max_results:1}); const law=f.data&&f.data[0]; if(f.error||!law) return null;
+    const {data,error}=await sb.from("law_articles").select("law_id,seq,article_label,heading,body").eq("law_id",law.id).eq("article_no",n).order("seq").limit(3);
+    if(error||!data||!data.length) return null; return {n,title:law.title,rows:data.filter(a=>a.heading!=="الهوامش والتعديلات").map(a=>({...a,law_title:law.title}))}; }catch(e){ return null; } }
 async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
   if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; $("#lres").innerHTML=""; return; }
   $("#lcount").textContent="جارِ البحث…";
   // البحث بالعبارة أولاً (law_search2)، وبدون إنترنت من النسخة المحفوظة على الجهاز
   const netErr=e=>!navigator.onLine||/fetch|network|load failed/i.test((e&&e.message)||"");
   let data=null,error={message:"offline"},offl=false;
+  const artP=navigator.onLine&&lkind!=="decision"?lawArtHit(q):Promise.resolve(null);
   if(navigator.onLine){ ({data,error}=await sb.rpc("law_search2",{q,max_results:20,only_kind:lkind})); if(error&&!netErr(error)) ({data,error}=await sb.rpc("law_search",{q,max_results:20,only_kind:lkind})); }
   if(error&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:lkind,limit:20}); error=null; offl=true; }catch(e){} }
-  if(my!==lseq) return;
+  const art=await artP; if(my!==lseq) return;
+  if(art&&art.rows.length){ const k=new Set(art.rows.map(a=>a.law_id+"."+a.seq)); data=art.rows.concat((error?[]:data||[]).filter(a=>!k.has(a.law_id+"."+a.seq))).slice(0,20); error=null;
+    $("#lcount").textContent="المادة "+art.n+" من "+art.title; $("#lres").innerHTML=data.map((a,i)=>lcard(a,i<art.rows.length?"":q)).join(""); return; }
   if(error){ $("#lcount").textContent=netErr(error)?"لا يوجد اتصال بالإنترنت. البحث دون إنترنت يتاح بعد تنزيل القوانين على جهازك.":"تعذّر البحث، حاول مرة أخرى."; return; }
   $("#lcount").textContent=(data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.")+(offl?(navigator.onLine?" (من النسخة المحفوظة على جهازك)":" (دون إنترنت)"):"");
   $("#lres").innerHTML=data.map(a=>lcard(a,q)).join("");

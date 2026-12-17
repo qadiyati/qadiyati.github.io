@@ -448,6 +448,21 @@ async function newsOn(b){ if(b){ b.disabled=true; b.textContent="لحظة…"; }
 async function newsOff(){ try{ if(await session()) await sb.rpc("news_optin",{p_on:false}); }catch(e){} try{ localStorage.removeItem("qd_news"); }catch(e){} newsDraw(); }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-newson]"); if(b) newsOn(b); else if(e.target.closest("[data-newsoff]")) newsOff(); });
 newsDraw();
+/* ===== طلب تنبيه القوانين عند فتح التطبيق: طلب إذن المتصفح مباشرة، ووين المتصفح يحتاج ضغطة سطر واحد بزر ===== */
+{ const NK="qd_news_ask";
+  const quiet=()=>{ let t=0; try{ t=+localStorage.getItem(NK)||0; }catch(e){} return Date.now()-t<7*864e5; };
+  const later=()=>{ ls.set(NK,String(Date.now())); $("#nwb")?.classList.add("hidden"); };
+  const tapOnly=/iphone|ipad|ipod|firefox|fxios/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  async function newsAsk(){
+    if(!pushOK()||ls.get("qd_news")==="1"||Notification.permission==="denied"||quiet()) return;
+    if(Notification.permission==="granted"||tapOnly) return $("#nwb")?.classList.remove("hidden");
+    let r="default"; try{ r=await Notification.requestPermission(); }catch(e){}
+    if(r==="granted") return newsOn();
+    later(); // أغلق الطلب أو تجاهله: ما نسأله مرة ثانية قبل أسبوع
+  }
+  document.addEventListener("click",e=>{ if(e.target.closest("#nwbGo")){ $("#nwb").classList.add("hidden"); newsOn(); } else if(e.target.closest("#nwbNo")) later(); });
+  setTimeout(newsAsk,2500);
+}
 
 (async()=>{
   if(!sb){ $("#count").textContent="تعذّر التحميل. تأكد من الاتصال بالإنترنت."; $("#grid").innerHTML=""; return; }
@@ -490,6 +505,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 @keyframes ntfIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 @keyframes ntfRing{0%,55%,100%{transform:rotate(0)}8%,24%{transform:rotate(14deg)}16%,32%{transform:rotate(-14deg)}}
 @media (prefers-reduced-motion:reduce){.ntf-c,.ntf-bell svg{animation:none}}
+.nwb{position:fixed;top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;z-index:45;max-width:520px;margin:0 auto;background:var(--deep);color:#f6f4ef;border-radius:16px;padding:6px 6px 6px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px #0005;font-size:14px}.nwb svg{width:18px;height:18px;stroke:#c9a26a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.nwb span{flex:1;line-height:1.4}.nwb .go{border:0;border-radius:12px;background:#c9a26a;color:#1b2a41;font:inherit;font-weight:700;padding:6px 12px;min-height:38px;cursor:pointer;flex:none}.nwb .no{border:0;background:transparent;color:#f6f4ef;opacity:.7;font-size:20px;width:38px;height:38px;cursor:pointer;flex:none}
 .inst{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:40;max-width:520px;margin:0 auto;background:var(--deep);color:#f6f4ef;border-radius:20px;padding:12px 12px 12px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0006}
 .inst img{width:44px;height:44px;border-radius:12px;flex:none}
 .inst .tx{flex:1;font-size:14px;line-height:1.5}.inst .tx b{display:block;font-size:15px}
@@ -497,6 +513,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .inst .no{border:0;background:transparent;color:#f6f4ef;opacity:.7;font-size:22px;width:44px;height:44px;cursor:pointer;flex:none}
 </style>
 <div class="ntf hidden" id="ntf" role="dialog" aria-modal="true" aria-labelledby="ntfH"><div class="ntf-c"><div class="ntf-bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h3 id="ntfH">اعرف لحظة ردّ محاميك</h3><p>فعّل الإشعارات ليصلك تنبيه على هاتفك فور ردّ المحامي على رسالتك، حتى لو كان التطبيق مغلقاً.</p><button class="ntf-go" id="ntfGo" type="button">فعّل الإشعارات</button><button class="ntf-no" id="ntfNo" type="button">لاحقاً</button><small>تنبيهات لرسائلك فقط، بلا إعلانات.</small></div></div>
+<div class="nwb hidden" id="nwb" role="region" aria-label="تنبيهات القوانين"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>تنبيهات قليلة، فقط عند صدور قانون أو قرار جديد</span><button class="go" id="nwbGo" type="button">فعّل التنبيهات</button><button class="no" id="nwbNo" type="button" aria-label="إغلاق">×</button></div>
 <div class="inst hidden" id="inst" role="dialog" aria-label="أضف قضيتي - قانونك ببساطة">
   <img src="dir-icon-192.png" alt="">
   <div class="tx"><b>أضِف «قضيتي - قانونك ببساطة» إلى الشاشة الرئيسية</b><span id="instTx">لتصل إلى المحامين والقوانين بضغطة واحدة.</span></div>

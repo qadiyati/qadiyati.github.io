@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
 // إشعارات الجلسات من الخادم
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || ((d.url || "").includes("lawyers.html") ? "قضيتي - قانونك ببساطة" : "قضيتي للقانوني"), { body: d.body || "", icon: (d.url || "").includes("lawyers.html") ? "dir-icon-192.png" : "icon-192.png", badge: "icon-192.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
+  e.waitUntil(self.registration.showNotification(d.title || ((d.url || "").includes("lawyers.html") ? "قضيتي - قانونك ببساطة" : "قضيتي للقانونيين"), { body: d.body || "", icon: (d.url || "").includes("lawyers.html") ? "dir-icon-192.png" : "icon-192.png", badge: "icon-192.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

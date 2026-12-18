@@ -953,7 +953,7 @@ function onbSteps(){
     {k:"case",t:"أضف أول قضية",d:"اسم القضية والمحكمة والموكل",ok:S.cases.length>0},
     {k:"hearing",t:"سجّل أول جلسة",d:"وسيصلك تنبيه الساعة 9 مساءً قبلها، والساعة 9 صباح يومها، وقبلها بساعة",ok:S.hearings.length>0},
     {k:"profile",t:"أكمل ملفك",d:"اسمك ورقم هاتفك ورقم الهوية النقابية",ok:!!(p.full_name&&p.phone&&p.bar_no)},
-    {k:"listed",t:"اظهر في دليل المحامين",d:p.listed&&LIVE&&!S.verified?"وصل طلبك، وننتظر توثيق رقم الهوية النقابية":"ليجدك الناس في محافظتك واختصاصك",ok:!!(p.listed&&(S.verified||!LIVE))}
+    {k:"listed",t:"اظهر في دليل المحامين",d:p.listed&&LIVE&&!S.verified?"صوّر هوية النقابة من «حسابي» ليوثّق التطبيق حسابك مباشرة":"ليجدك الناس في محافظتك واختصاصك",ok:!!(p.listed&&(S.verified||!LIVE))}
   ];
 }
 function onbCard(){
@@ -1717,6 +1717,45 @@ async function loadRef(){
   const st=x=>x.status==="signed"?'<span class="chip">فتح حساباً · بانتظار اشتراكه</span>':x.status==="earned"?'<span class="chip warn">اشترك · يُضاف لك 50 طلباً تلقائياً بعد توثيق حسابه</span>':x.status==="claimed"?'<span class="chip ok">✓ أُضيف لك 50 طلباً مجانياً</span>':'<span class="chip">لم تُحتسب</span>';
   l.innerHTML=`<div class="sm mute">أصدقاء فتحوا حساباً من رابطك: ${R.length}${ai?` · رصيدك من الطلبات المجانية لميزة الذكاء الاصطناعي: <b>${ai}</b>، تستخدمه حين تُطلق`:""}</div>`+R.map(x=>`<div style="display:grid;gap:4px;padding:8px 10px;border-radius:12px;background:var(--soft)"><b>${esc(x.friend||"زميل")}</b>${st(x)}</div>`).join("");
 }
+/* ===== توثيق المحامي من صورة هوية النقابة: التطبيق يقرأ الهوية ويوثّق بنفسه، وغير الواضح يروح لفريق التوثيق ===== */
+function barCardHtml(){
+  return `<div class="card" id="barCard" style="max-width:760px;margin:-4px 0 14px;display:grid;gap:8px;border:1px solid var(--acc)">
+    <b>وثّق حسابك بصورة هوية النقابة</b>
+    <p class="sm mute" style="margin:0" id="bcTxt">صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك ويوثّق حسابك مباشرة. تُحفظ الصورة بشكل خاص لا يراه إلا فريق التوثيق، وتُحذف بعد 30 يوماً.</p>
+    <div><label class="btn acc" id="bcBtn" style="min-height:44px">صوّر هوية النقابة<input type="file" accept="image/*" capture="environment" id="bcIn" hidden></label></div>
+    <div class="sm" id="bcMsg" role="status" aria-live="polite"></div></div>`;
+}
+function barCardScript(){ return window.QDCard?Promise.resolve():new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="bar-card.js?v=1"; s.onload=res; s.onerror=()=>rej(new Error("تعذّر تنزيل قارئ الهوية، تأكد من الإنترنت")); document.head.appendChild(s); }); }
+const BC_ERR={too_many_tries:"جرّبت 5 مرات خلال اليوم. حاول غداً، أو راسل الدعم من «حسابي».",image_missing:"لم تُرفع الصورة. حاول مرة ثانية.",student_account:"حساب الطالب لا يُوثّق. حوّله إلى حساب محامٍ أولاً."};
+async function barCardInit(){
+  const inp=$("#bcIn"); if(!inp) return;
+  const msg=t=>{ const m=$("#bcMsg"); if(m) m.textContent=t||""; };
+  try{ const {data}=await sb.from("bar_card_checks").select("status,reason,created_at").order("created_at",{ascending:false}).limit(1);
+    const c=data&&data[0]; if(c&&c.status==="review"){ $("#bcTxt").textContent="وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي» ويوثّق حسابك."+(c.reason?" السبب: "+c.reason+".":""); $("#bcBtn").firstChild.textContent="صوّر الهوية من جديد"; }
+    else if(c&&c.status==="rejected"){ $("#bcTxt").textContent="لم يقبل فريق التوثيق صورة الهوية السابقة"+(c.reason?": "+c.reason:"")+". صوّر هويتك من جديد بإضاءة جيدة."; }
+  }catch(e){}
+  barCardScript().catch(()=>{}); // تحميل مبكر للقارئ بالخلفية
+  inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; inp.value=""; if(!f) return;
+    const btn=$("#bcBtn"); btn.style.pointerEvents="none"; btn.style.opacity=".6";
+    try{
+      msg("تجهيز قارئ الهوية…"); await barCardScript();
+      const r=await QDCard.read(f,{bar:S.profile?.bar_no||""},msg);
+      if(!r.cardFound) msg("لم تظهر الهوية بوضوح، وأرسلناها لفريق التوثيق…"); else msg("التحقق من البيانات…");
+      const path=S.user.id+"/"+Date.now()+".jpg";
+      const up=await sb.storage.from("bar-cards").upload(path,r.blob,{upsert:false,contentType:"image/jpeg"}); if(up.error) throw up.error;
+      const {data,error}=await sb.rpc("card_verify_submit",{p_path:path,p_number:r.number,p_name_line:r.nameLine,p_ocr:r.ocr,p_client_reason:r.reason});
+      if(error){ const k=Object.keys(BC_ERR).find(k=>String(error.message).includes(k)); throw new Error(k?BC_ERR[k]:ERR(error)); }
+      if(data.status==="verified"||data.status==="already"){
+        S.verified=true; if(data.number) S.profile={...S.profile,bar_no:data.number};
+        toast(data.founder?"وُثّق حسابك ✓ وأُضيفت لك سنة مجانية":"وُثّق حسابك ✓"); viewSettings(); return;
+      }
+      msg("");
+      $("#bcTxt").textContent="وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي» ويوثّق حسابك."+(data.reason?" السبب: "+data.reason+".":"");
+      $("#bcBtn").firstChild.textContent="صوّر الهوية من جديد";
+    }catch(e){ msg(ERR(e)); }
+    finally{ btn.style.pointerEvents=""; btn.style.opacity=""; }
+  };
+}
 function viewSettings(){
   if(STU()) return viewStudentSettings();
   const p=S.profile, perm=("Notification" in window)?Notification.permission:"unsupported";
@@ -1724,8 +1763,8 @@ function viewSettings(){
   const mk=dayKey(Date.now()).slice(0,7), month=WP().filter(p=>dayKey(p.paid_at).startsWith(mk)).reduce((a,p)=>a+Number(p.amount||0),0);
   const si=subInfo();
   $("#view").innerHTML=`<div class="head"><h1>حسابي</h1>${LIVE?(S.verified?'<span class="chip ok">محامٍ موثّق ✓</span>':'<span class="chip warn">بانتظار التوثيق</span>'):""}</div>
-  ${LIVE&&!S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">اكتب رقم الهوية النقابية واحفظه، وسيتحقق فريق «قضيتي» منه ويوثّق حسابك.</p>':""}
-  ${LIVE&&S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">إذا غيّرت اسمك أو رقم الهوية النقابية، يعود حسابك إلى «بانتظار التوثيق» حتى يتحقق فريق «قضيتي» من المعلومات الجديدة.</p>':""}
+  ${LIVE&&!S.verified?barCardHtml():""}
+  ${LIVE&&S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">إذا غيّرت اسمك أو رقم الهوية النقابية، يعود حسابك إلى «بانتظار التوثيق» حتى تصوّر هوية النقابة من جديد أو يتحقق فريق «قضيتي» من المعلومات الجديدة.</p>':""}
   <form class="card fg" id="pf" style="max-width:760px">
     <div class="full avrow">${avatarHtml(p.avatar_url,p.full_name,"avbig")}<div style="display:grid;gap:6px"><b>صورتك الشخصية</b><span class="sm mute">تظهر في دليل المحامين. الصورة الواضحة والرسمية تعزز ثقة الناس.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="min-height:40px">${p.avatar_url?"تغيير الصورة":"إضافة صورة"}<input type="file" accept="image/*" id="avIn" hidden></label>${p.avatar_url?'<button type="button" class="btn line" data-avdel style="min-height:40px">حذف</button>':""}</div></div></div>
@@ -1781,7 +1820,7 @@ function viewSettings(){
   <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل الخروج</button></div>
   <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
   $("#p_specs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
-  if(LIVE){ dirStats(); loadRef(); oLinkFill(); } docSettings();
+  if(LIVE){ dirStats(); loadRef(); oLinkFill(); if(!S.verified) barCardInit(); } docSettings();
   const hc=$("#p_hidecl"); if(hc) hc.onchange=async()=>{ const v=hc.checked; const {error}=await sb.from("profiles").update({hide_client_in_push:v}).eq("user_id",S.user.id); if(error){ hc.checked=!v; toast("لم يُحفظ: "+ERR(error)); return; } S.profile={...S.profile,hide_client_in_push:v}; toast(v?"لن يظهر اسم الموكل في الإشعار":"سيظهر اسم الموكل في الإشعار"); };
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
@@ -1940,7 +1979,7 @@ function viewStudentSettings(){
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px"><h3 style="margin:0">هل تخرجت ولديك هوية نقابية؟</h3>
-    <p class="sm mute" style="margin:0">حوّل حسابك إلى حساب محامٍ مع الاحتفاظ بكل بياناتك. بعدها يتحقق فريق «قضيتي» من رقم الهوية ويوثّق حسابك.</p>
+    <p class="sm mute" style="margin:0">حوّل حسابك إلى حساب محامٍ مع الاحتفاظ بكل بياناتك. بعدها صوّر هوية النقابة من «حسابي» ليوثّق التطبيق حسابك مباشرة.</p>
     <button class="btn ghost" data-act="stuup" style="justify-self:start">حوّل حسابي إلى محامٍ</button></div>
   <div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--acc)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a></div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">ثبّت «قضيتي» على هاتفك</h3>
@@ -1961,7 +2000,7 @@ function viewStudentSettings(){
 }
 function stuUpgrade(){
   modal(`<h2>حوّل حسابك إلى محامٍ<button class="x" data-close aria-label="إغلاق">×</button></h2>
-    <p style="margin:0">اكتب رقم الهوية النقابية. ستبقى جميع بياناتك، وسيتحقق فريق «قضيتي» من الرقم ويوثّق حسابك.</p>
+    <p style="margin:0">اكتب رقم الهوية النقابية. ستبقى جميع بياناتك، وبعدها صوّر هوية النقابة من «حسابي» ليوثّق التطبيق حسابك مباشرة.</p>
     <div><label for="u_bar">رقم الهوية النقابية</label><input id="u_bar" dir="ltr"></div>
     <button class="btn acc" id="u_go">حوّل حسابي</button>`);
   $("#u_go").onclick=async()=>{ const b=$("#u_bar").value.trim(); if(!b){ $("#u_bar").focus(); return toast("اكتب رقم الهوية النقابية"); }

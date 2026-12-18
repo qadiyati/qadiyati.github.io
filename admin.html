@@ -143,7 +143,7 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
       <div id="pub"></div></details>
     <div class="seg" id="kind" style="margin:18px 0 4px;max-width:640px"><button data-k="all" class="on">كل الحسابات <span id="kAll"></span></button><button data-k="solo">👤 المحامون الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button><button data-k="student">🎓 الطلاب <span id="kStu"></span></button></div>
     <div class="tools" id="lawTools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
-      <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
+      <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="card">🪪 صورة هوية للمراجعة</option><option value="cardauto">موثّقون تلقائياً (30 يوماً)</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div id="list"></div>
     <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
     <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
@@ -259,6 +259,8 @@ async function load(){
   if(a.error){ toast("خطأ: "+a.error.message); return; }
   if(!can("stats")) A={buckets:[],cur:{},prev:{},unit:"day"}; else if(b.error){ toast(/admin_activity/.test(b.error.message)?"نفّذ ملف stats.sql في Supabase أولاً":"خطأ: "+b.error.message); A={buckets:[],cur:{},prev:{},unit:"day"}; } else A=b.data;
   D=A.buckets||[]; L=a.data||[]; T=c.data||[];
+  CARDREV=new Set(); CARDAUTO=new Set();
+  if(can("verify")){ const cr=await sb.rpc("admin_card_list"); if(!cr.error) for(const x of cr.data||[]){ if(x.status==="review") CARDREV.add(x.user_id); else CARDAUTO.add(x.user_id); } }
   if(can("training")) loadTrain();
   if(can("students_view")){ const r=await sb.rpc("admin_students"); STUD=r.error?[]:(r.data||[]); const sid=new Set(STUD.map(x=>x.user_id)); L=L.filter(l=>!sid.has(l.user_id)); } else STUD=[];
   if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; const q=await sb.rpc("admin_referrals"); REFS=q.error?null:(q.data||[]); }
@@ -406,7 +408,7 @@ function filtered(){
   const stuQ=s=>!q||[s.full_name,s.email,s.university,s.governorate,s.phone].some(v=>String(v??"").toLowerCase().includes(q));
   const stu=(KIND==="student"||(KIND==="all"&&fv==="all"))?STUD.filter(stuQ).map(s=>({...s,_stu:true})):[];
   if(KIND==="student") return stu;
-  return L.filter(l=>(KIND==="all"?true:KIND==="office"?!!l.office_name:!l.office_name) && (fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||health(l)===fv||sm(l)===fv)
+  return L.filter(l=>(KIND==="all"?true:KIND==="office"?!!l.office_name:!l.office_name) && (fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||(fv==="card"&&CARDREV.has(l.user_id))||(fv==="cardauto"&&CARDAUTO.has(l.user_id))||health(l)===fv||sm(l)===fv)
     && (!q||[l.full_name,l.email,l.bar_no,l.governorate,l.phone].some(v=>String(v??"").toLowerCase().includes(q)))).concat(stu);
 }
 function renderList(){
@@ -417,7 +419,7 @@ function renderList(){
     <td data-l="الحساب">${seeP?`${seeD?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button>`:`<b>${esc(l.full_name||"بدون اسم")}</b>`}<div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>${phoneLinks(l.phone)}`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:`<div class="sm" style="margin-top:2px">👤 محامٍ فرد</div>`}</td>
     <td data-l="رقم النقابة">${seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
     <td data-l="المحافظة">${esc(l.governorate||"—")}</td>
-    <td data-l="التوثيق">${l.verified?`<span class="chip ok">موثّق ✓</span>`:`<span class="chip warn">بانتظار</span>`}${can("verify")?`<div style="margin-top:6px"><button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button></div>`:""}</td>
+    <td data-l="التوثيق">${l.verified?`<span class="chip ok">موثّق ✓</span>`:`<span class="chip warn">بانتظار</span>`}${CARDREV.has(l.user_id)?` <span class="chip warn">🪪 صورة للمراجعة</span>`:CARDAUTO.has(l.user_id)&&l.verified?` <span class="chip">تلقائي</span>`:""}${can("verify")?`<div style="margin-top:6px"><button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button></div>`:""}</td>
     <td data-l="النشاط"><span class="chip ${HL[h][0]}">${HL[h][1]}</span></td>
     <td data-l="الاشتراك">${subChip(l)}${(can("subs_grant")||can("subs_stop"))&&!subOf(l).owner?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc sm" data-ext="${esc(l.user_id)}">${subOf(l).active&&!subOf(l).trial?"تمديد":"تفعيل"}</button>`:""}${subOf(l).active&&can("subs_stop")?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف</button>`:""}</div>`:""}</td>
     <td data-l="القضايا" class="num">${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span></td>
@@ -447,11 +449,41 @@ function stuRow(s,seeP){ return `<tr>
     <td data-l="التسجيل" class="mute sm">${ago(s.signed_up)}</td></tr>`; }
 const bars=(rows,names)=>{ const tot=rows.reduce((t,r)=>t+Number(r.n),0); if(!tot) return '<div class="mute sm">لا توجد بيانات بعد</div>';
   return rows.map(r=>`<div class="brow"><span>${esc(names[r.k]||r.k)}</span><div class="tr"><i style="width:${pct(r.n,tot)}%"></i></div><b>${r.n} <span class="mute sm">${pct(r.n,tot)}%</span></b></div>`).join(""); };
+/* صور هوية النقابة (التوثيق التلقائي): المحاولات، فتح الصورة برابط دقيقتين، توثيق أو رفض */
+var CARDREV=new Set(), CARDAUTO=new Set();
+const CST={auto_verified:["ok","وُثّق تلقائياً"],review:["warn","بانتظار المراجعة"],approved:["ok","وثّقه الفريق"],rejected:["","رُفض"],superseded:["","استُبدلت بصورة أحدث"]};
+async function cardChecks(id){
+  const box=$("#cardChecks"); if(!box||detailId!==id) return;
+  const {data,error}=await sb.rpc("admin_card_checks",{p_user:id}); if(detailId!==id) return;
+  if(error){ box.innerHTML=`<div class="mute sm">${esc(ERR(error))}</div>`; return; }
+  if(!data?.length){ box.innerHTML=""; return; }
+  box.innerHTML=`<div class="card" style="margin:12px 0"><h3 style="margin:0 0 8px">صور هوية النقابة</h3>${data.map(c=>{ const st=CST[c.status]||["",c.status];
+    return `<div style="border-top:1px solid var(--line);padding:8px 0;display:grid;gap:4px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="chip ${st[0]}">${st[1]}</span><span class="mute sm">${ago(c.created_at)}</span>${c.number?`<span class="sm">الرقم المقروء: <b dir="ltr">${esc(c.number)}</b></span>`:""}</div>
+    ${c.name_on_card?`<div class="sm">الاسم المقروء: ${esc(c.name_on_card)}</div>`:""}${c.reason?`<div class="sm mute">${esc(c.reason)}</div>`:""}
+    ${c.ocr_text?`<details class="sm"><summary>النص المقروء كاملاً</summary><pre style="white-space:pre-wrap;margin:4px 0">${esc(c.ocr_text)}</pre></details>`:""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${c.has_image?`<button class="btn ghost sm" data-cimg="${c.id}">عرض الصورة</button>`:'<span class="mute sm">حُذفت الصورة</span>'}
+    ${c.status==="review"?`<button class="btn acc sm" data-cdec="${c.id}" data-ok="1">توثيق المحامي</button><button class="btn red sm" data-cdec="${c.id}" data-ok="0">رفض الصورة</button>`:""}
+    ${c.status==="auto_verified"?`<button class="btn red sm" data-cdec="${c.id}" data-ok="0">إلغاء التوثيق التلقائي</button>`:""}</div></div>`; }).join("")}</div>`;
+}
+async function cardImage(cid){
+  const {data:path,error}=await sb.rpc("admin_card_image",{p_id:+cid}); if(error) return toast(/image_removed/.test(error.message)?"حُذفت الصورة بعد انتهاء مدة الحفظ":ERR(error));
+  const {data:u,error:e2}=await sb.storage.from("bar-cards").createSignedUrl(path,120); if(e2) return toast(ERR(e2));
+  const z=document.createElement("div"); z.id="zoom"; z.innerHTML=`<img src="${esc(u.signedUrl)}" alt="">`; z.onclick=()=>z.remove(); document.body.appendChild(z);
+}
+async function cardDecide(t){
+  const d=t.dataset, ok=d.ok==="1";
+  if(d.sure!=="1"){ d.sure="1"; t.textContent=ok?"متأكد؟ توثيق":"متأكد؟"; return; }
+  t.disabled=true; const {data:r,error}=await sb.rpc("admin_card_decide",{p_id:+d.cdec,p_approve:ok}); t.disabled=false;
+  if(error) return toast(ERR(error));
+  toast(ok?(r==="ok_founder"?"تم التوثيق ✓ وأُضيف إلى أول 50 محامياً: سنة مجانية من اليوم":"تم التوثيق ✓"):"سُجّل الرفض");
+  const id=detailId; await load(); if(id) openDetail(id);
+}
 async function openDetail(id){
   const l=L.find(x=>x.user_id===id); if(!l) return;
   detailId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0);
   $("#detail").innerHTML='<div class="empty">جارِ التحميل…</div>';
   const {data:d,error}=await sb.rpc("admin_lawyer_detail",{p_user:id});
+  if(can("verify")) setTimeout(()=>cardChecks(id),0);
   if(detailId!==id) return;
   if(error){ $("#detail").innerHTML=`<button class="back" data-back>→ رجوع</button><div class="empty">${esc(ERR(error))}</div>`; return; }
   const t=d.totals||{}, h=health(l), max=Math.max(1,...(d.daily||[]).map(x=>+x.n)), todayIdx=29;
@@ -460,6 +492,7 @@ async function openDetail(id){
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${l.verified?`<span class="chip ok">موثّق ✓ ${l.verified_at?fDay(l.verified_at):""}</span>`:`<span class="chip warn">بانتظار التوثيق</span>`}<span class="chip ${HL[h][0]}">${HL[h][1]}</span><span class="chip">سجّل ${ago(l.signed_up)}</span>${subChip(l)}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${can("subs_grant")&&!subOf(l).owner?`<button class="btn acc" data-ext="${esc(l.user_id)}">${subOf(l).active&&!subOf(l).trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}
     ${can("verify")?`<button class="btn ${l.verified?"red":"acc"}" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق المحامي"}</button>`:""}${delBtn(l.user_id)}</div></div>
+  ${can("verify")?'<div id="cardChecks"></div>':""}
   <div class="stats">
     <div class="card stat hl"><div class="k">القضايا</div><div class="v">${l.cases_count}</div><div class="s">${l.active_cases} فعّالة</div></div>
     <div class="card stat"><div class="k">مواعيد قادمة</div><div class="v">${l.upcoming}</div><div class="s">${l.hearings_30d} موعد أُضيف خلال 30 يوماً</div></div>
@@ -678,8 +711,10 @@ document.addEventListener("change",async e=>{ const b=e.target.closest('#team in
   const ps=[...document.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i=>i.value);
   const {error}=await sb.rpc("admin_set_perms",{p_user:g,p_perms:ps}); if(error){ toast(ERR(error)); return load(); } const t=T.find(x=>x.user_id===g); if(t) t.perms=ps; toast("تم حفظ الصلاحيات"); });
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-out],[data-refresh],[data-open],[data-back],[data-ver],[data-rm],[data-dis],[data-reset],[data-ext],[data-stop],[data-oext],[data-ostop],[data-zoom],[data-delav],[data-dellogo],[data-sopen],[data-smsg],[data-aopen],[data-ahold],[data-oopen],[data-delacc]"); if(!t) return; const d=t.dataset;
+  const t=e.target.closest("[data-out],[data-refresh],[data-open],[data-back],[data-ver],[data-rm],[data-dis],[data-reset],[data-ext],[data-stop],[data-oext],[data-ostop],[data-zoom],[data-delav],[data-dellogo],[data-cimg],[data-cdec],[data-sopen],[data-smsg],[data-aopen],[data-ahold],[data-oopen],[data-delacc]"); if(!t) return; const d=t.dataset;
   if(d.delacc) return openDel(d.delacc);
+  if(d.cimg) return cardImage(d.cimg);
+  if(d.cdec) return cardDecide(t);
   if(d.oopen) return openOffDetail(d.oopen);
   if(d.sopen) return openStuDetail(d.sopen);
   if(d.aopen){ t.disabled=true; const {data:{session}}=await sb.auth.getSession();

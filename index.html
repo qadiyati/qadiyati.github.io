@@ -126,7 +126,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <p class="sm mute hidden" id="finOut" style="margin:0;text-align:center">ليس هذا حسابك؟ <button type="button" class="back" id="finOutBtn" style="color:var(--acc);font-size:inherit;padding:0">خروج</button></p>
       <p class="sm mute" id="demoNote" style="margin:0;text-align:center"></p>
       <p class="sm mute" style="margin:6px 0 0;text-align:center">بالتسجيل توافق على <a href="privacy.html" target="_blank" style="color:inherit">سياسة الخصوصية</a></p>
-      <p class="sm" style="margin:0;text-align:center"><a href="join.html" style="color:var(--acc)">تعرّف على قضيتي ومزاياه</a></p>
+      <p class="sm noStore" style="margin:0;text-align:center"><a href="join.html" style="color:var(--acc)">تعرّف على قضيتي ومزاياه</a></p>
       <p class="sm mute" style="margin:0;text-align:center">تبحث عن محامٍ أو عن نص قانون؟ <a href="lawyers.html" style="color:var(--acc)">افتح «قضيتي - قانونك ببساطة»</a></p>
     </form>
   </div>
@@ -327,6 +327,8 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="docs.js?v=2"></script>
 <script src="lawoff.js?v=2"></script>
 <script>
+/* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
+const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="play"||q==="ios"){ sessionStorage.setItem("qd_store",q); return q; } if((document.referrer||"").startsWith("android-app://")||window.Capacitor){ sessionStorage.setItem("qd_store","app"); return "app"; } return sessionStorage.getItem("qd_store")||""; }catch(e){ return ""; } })();
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
 /* ===== الإعداد: بيانات Supabase (اتركها فارغة = وضع تجريبي) ===== */
@@ -839,7 +841,7 @@ function viewOffice(){
   const sel=S.omember, selCases=sel?oc.filter(c=>c.user_id===sel):[];
   $("#view").innerHTML=`<div class="head"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-oact="addlaw">+ إضافة محامٍ</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
-  <div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال حتى "+fShort(o.paid_until):"المكتب بلا اشتراك. يعمل المحامون على تجربتهم الشخصية إلى أن تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>
+  ${STORE?(paid?`<div class="subbar info"><span>حساب المكتب فعّال حتى ${fShort(o.paid_until)}</span></div>`:`<div class="subbar warn"><span>حساب المكتب غير مفعّل بعد. يعمل المحامون على حساباتهم الشخصية.</span></div>`):`<div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال حتى "+fShort(o.paid_until):"المكتب بلا اشتراك. يعمل المحامون على تجربتهم الشخصية إلى أن تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>`}
   ${refHome()}${asstCard()}
   <div class="stats s4">
     <div class="stat"><b>${(o.members||[]).length}</b><span>محامٍ في المكتب</span></div>
@@ -917,11 +919,15 @@ function subBar(){
   if(STU()) return "";
   const i=subInfo(); if(i.none||i.owner||i.office) return "";
   if(!i.active) return `<div class="subbar end"><span>انتهى ${i.trial?"وقت التجربة المجانية":"اشتراكك"}. قضاياك ومواعيدك محفوظة ويمكنك عرضها، لكن الإضافة والتعديل يحتاجان اشتراكاً.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
+  if(STORE){ if(!i.active) return `<div class="subbar end"><span>انتهت فترة استخدام حسابك. قضاياك ومواعيدك محفوظة ويمكنك عرضها.</span></div>`; return i.days<=5?`<div class="subbar warn"><span>تنتهي فترة استخدام حسابك ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span></div>`:""; }
   if(i.days<=5) return `<div class="subbar warn"><span>${i.trial?"التجربة المجانية":"اشتراكك"} ينتهي ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span><button class="btn acc" data-act="paywall">${i.trial?"اشترك":"جدّد"}</button></div>`;
   if(i.trial && i.plan==="founder") return `<div class="subbar info"><span><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>أنت من أول 50 محامياً: سنة مجانية، المتبقي ${i.days} يوم</span></div>`;
   return i.trial?`<div class="subbar info"><span>تجربة مجانية: المتبقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الاشتراك</button></div>`:"";
 }
 function paywall(){
+  if(STORE){ const i=subInfo(); return modal(`<h2>حالة الحساب<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <p style="margin:0">${i.active?"حسابك فعّال حتى "+fShort(i.ends)+".":"حسابك غير مفعّل حالياً لإضافة القضايا والمواعيد وتعديلها. قضاياك ومواعيدك محفوظة ويمكنك عرضها."}</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-close>حسناً</button></div>`); }
   const i=subInfo();
   if(S.ws==="office" && S.office && S.office.role!=="manager" && !i.active){ modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">اشتراك «${esc(S.office.name)}» يدفعه مدير المكتب (${esc(S.office.manager||"")}). تواصل معه لتفعيله، ويمكنك مواصلة العمل على قضاياك الشخصية.</p><button class="btn ghost" data-close>حسناً</button>`); return; }
   if(S.ws==="office" && S.office && S.office.role==="manager"){
@@ -1651,10 +1657,10 @@ const officePrice = n => { n=Math.max(0,n|0); return Math.min(500000, 50000 + Ma
 const officeMonthly = n => { n=Math.max(0,n|0); return Math.min(125000, 10000 + Math.min(n,10)*5000 + Math.max(n-10,0)*2500); };
 const officeBreak = n => { n=Math.max(0,n|0); return "50,000 للمكتب، و20,000 لكل محامٍ × "+Math.min(n,10)+(n>10?"، و10,000 × "+(n-10)+" بعد العاشر":"")+(n>=35?"، والحد الأعلى 500,000":""); };
 const OFF_NOTE = `<span class="sm mute">يُحتسب الاشتراك حسب عدد المحامين الذي تكتبه هنا، لذا نرجو كتابة العدد الفعلي لمحامي مكتبك. وإذا أضفت محامياً لاحقاً، تُحدَّث باقة مكتبك حينها.</span>`;
-function offPriceHtml(n,paywall){ n=parseInt(n,10); if(!(n>=1&&n<=500)) return `<span class="sm mute">اكتب عدد المحامين ليظهر لك سعر اشتراك المكتب.</span>${OFF_NOTE}`;
+function offPriceHtml(n,paywall){ if(STORE) return ""; n=parseInt(n,10); if(!(n>=1&&n<=500)) return `<span class="sm mute">اكتب عدد المحامين ليظهر لك سعر اشتراك المكتب.</span>${OFF_NOTE}`;
   return `<b>اشتراك مكتبك السنوي: ${num(officePrice(n))} دينار</b><span class="sm mute">${officeBreak(n)}</span><span class="sm mute">أو شهري: ${num(officeMonthly(n))} دينار شهرياً (10,000 للمكتب و5,000 لكل محامٍ حتى 10، و2,500 بعدها، وبحد أعلى 125,000)</span>${paywall?"":`<span class="sm mute">بعد التسجيل سيتواصل معك فريق قضيتي لإتمام الدفع وتفعيل المكتب.</span>${OFF_NOTE}`}`; }
 /* لما المدير يضيف محامي زيادة على باقته: يشوف السعر الجديد قبل ما يضيف */
-function offUpgradeHtml(){ const o=S.office; if(!o) return ""; const now=(o.members||[]).filter(m=>m.role!=="manager").length, pkg=Math.max(now,o.lawyers_planned||0), next=now+1;
+function offUpgradeHtml(){ const o=S.office; if(!o||STORE) return ""; const now=(o.members||[]).filter(m=>m.role!=="manager").length, pkg=Math.max(now,o.lawyers_planned||0), next=now+1;
   if(next<=pkg) return `<div class="offPrice"><span class="sm mute">هذا المحامي ضمن باقة مكتبك (${pkg} محامين).</span></div>`;
   if(officePrice(next)===officePrice(pkg)) return `<div class="offPrice"><span class="sm mute">بلغ مكتبك الحد الأعلى للاشتراك (500,000 دينار سنوياً)، لذا لن تغيّر إضافة هذا المحامي السعر.</span></div>`;
   return `<div class="offPrice"><b>تصبح باقة مكتبك ${next} محامين: ${num(officePrice(next))} دينار سنوياً، أو ${num(officeMonthly(next))} شهرياً</b><span class="sm mute">بدل ${num(officePrice(pkg))} دينار لـ${pkg} محامين. تُحدَّث الباقة تلقائياً فور انضمام المحامي، وسيتواصل معك فريق قضيتي بشأن الفرق.</span></div>`; }
@@ -1696,7 +1702,7 @@ const REFK=()=>"qd_refc_"+(S.user?.id||"");
 function refCode(){ try{ return localStorage.getItem(REFK())||""; }catch(e){ return ""; } }
 function refTx(c){ return INVITE_TXT.replace("https://qadiyati.app/join.html","https://qadiyati.app/join.html?ref="+encodeURIComponent(c))+"\n(هذا رابط دعوتي الخاص: إذا اشتركت منه أحصل من «قضيتي» على طلبات مجانية لميزة الذكاء الاصطناعي حين تُطلق.)"; }
 async function refPrep(){ if(!LIVE||STU()||refCode()) return refCode(); const {data,error}=await sb.rpc("my_ref_code"); if(error||!data) return ""; try{ localStorage.setItem(REFK(),data); }catch(e){} return data; }
-function refOk(){ return LIVE&&!STU()&&(ORG()?!!(S.office&&S.office.role==="manager"):S.verified); }
+function refOk(){ return LIVE&&!STORE&&!STU()&&(ORG()?!!(S.office&&S.office.role==="manager"):S.verified); }
 function refHome(){ if(!refOk()) return ""; setTimeout(refPrep,0);
   return `<div class="onb"><div class="oh"><h3>ادعُ صديقك المحامي لاستخدام «قضيتي»</h3></div>
   <div class="sm" style="line-height:1.8;margin:6px 0 10px">${REF_PITCH}</div>
@@ -1780,9 +1786,9 @@ function viewSettings(){
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-    <div><h3 style="margin:0 0 4px">الاشتراك</h3>${si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
-    ${si.owner?"":`<button class="btn ghost" data-act="paywall">الاشتراك</button>`}</div>`}
-  ${LIVE?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px" id="inviteCard">
+    <div><h3 style="margin:0 0 4px">${STORE?"حالة الحساب":"الاشتراك"}</h3>${STORE&&!si.owner?(si.active?`<span class="chip ok">فعّال حتى ${fShort(si.ends)}</span>`:'<span class="chip acc">غير مفعّل</span>'):si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
+    ${si.owner?"":STORE?`<a class="btn ghost" href="${supWa("السلام عليكم")}" target="_blank" rel="noopener">تواصل معنا</a>`:`<button class="btn ghost" data-act="paywall">الاشتراك</button>`}</div>`}
+  ${LIVE&&!STORE?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px" id="inviteCard">
     <h3 style="margin:0">ادعُ صديقك المحامي لاستخدام «قضيتي»</h3>
     <p class="sm" style="margin:0">${REF_PITCH}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="refBtns"><button class="btn acc" data-refshare>أرسل رابطك</button></div>
@@ -2248,9 +2254,9 @@ function pwEyes(root){ (root||document).querySelectorAll(".pwEye").forEach(b=>{ 
 function pwCheck(){ const v=$("#aPass").value, r={len:v.length>=6,mix:/\d/.test(v)&&/[^\d\s]/.test(v),nosp:v.length>0&&!/\s/.test(v)}; $("#pwRules").querySelectorAll("li").forEach(li=>li.classList.toggle("ok",!!r[li.dataset.r])); const v2=$("#aPass2").value, n=$("#pw2Note"); n.className="pw2Note"+(v2?(v2===v?" ok":" bad"):""); n.textContent=!v2?"":(v2===v?"✓ متطابقة":"غير متطابقة مع كلمة المرور"); }
 pwEyes(); $("#aPass").addEventListener("input",pwCheck); $("#aPass2").addEventListener("input",pwCheck);
 let ATYPE="lawyer";
-$("#aOffPrice").innerHTML=offPriceHtml("");
+$("#aOffPrice").innerHTML=offPriceHtml(""); if(STORE){ document.querySelectorAll(".noStore").forEach(x=>x.remove()); $("#aTypeNote").textContent=$("#aTypeNote").textContent.replace(" جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.",""); }
 document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("offN")){ const box=e.target.closest("div").parentElement.querySelector(".offPrice"); if(box) box.innerHTML=offPriceHtml(e.target.value); } });
-document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; setTimeout(refNoteUpd,0); setTimeout(stuStep,0); document.querySelectorAll("#aType button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); $("#officeField").classList.toggle("hidden",mode!=="up"||ATYPE!=="office"); $("#stuField").classList.toggle("hidden",mode!=="up"||ATYPE!=="student"); $("#aTypeNote").textContent=ATYPE==="student"?(mode==="up"?"لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. وبعد التخرج تحوّل حسابك إلى حساب محامٍ وتبقى بياناتك.":"الدخول إلى فرص التدريب ومكتبة القوانين."):ATYPE==="office"?(mode==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، ويعمل كل محامٍ بحسابه.":"الدخول إلى لوحة المكتب. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."):(mode==="up"?"حساب شخصي لقضاياك ومواعيدك، مع ملف موثّق في دليل المحامين. جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.":"الدخول إلى قضاياك ومواعيدك. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."); $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; $("#aName").placeholder=ATYPE==="student"?"اسمك الكامل":"المحامي ..."; });
+document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; setTimeout(refNoteUpd,0); setTimeout(stuStep,0); document.querySelectorAll("#aType button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); $("#officeField").classList.toggle("hidden",mode!=="up"||ATYPE!=="office"); $("#stuField").classList.toggle("hidden",mode!=="up"||ATYPE!=="student"); $("#aTypeNote").textContent=ATYPE==="student"?(mode==="up"?"لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. وبعد التخرج تحوّل حسابك إلى حساب محامٍ وتبقى بياناتك.":"الدخول إلى فرص التدريب ومكتبة القوانين."):ATYPE==="office"?(mode==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، ويعمل كل محامٍ بحسابه.":"الدخول إلى لوحة المكتب. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."):(mode==="up"?"حساب شخصي لقضاياك ومواعيدك، مع ملف موثّق في دليل المحامين."+(STORE?"":" جرّبه 30 يوماً مجاناً، بدون بطاقة دفع."):"الدخول إلى قضاياك ومواعيدك. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."); $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; $("#aName").placeholder=ATYPE==="student"?"اسمك الكامل":"المحامي ..."; });
 $("#aStage").innerHTML=stageOpts(""); $("#aGov").innerHTML=govOpts(""); $("#uniList").innerHTML=UNIS.map(u=>`<option value="${u}">`).join("");
 if(STU_ON()) $("#aTypeStu").classList.remove("hidden");
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}

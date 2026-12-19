@@ -83,9 +83,9 @@
     const b = [];
     b.push(para(`إلى/ ${court}`, { b: 1, sz: 30 }));
     if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 30, after: 200 }));
-    b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? " - يسكن " + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
+    b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? (/ة$/.test(p1) ? " - تسكن " : " - يسكن ") + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
     if (v.lw) b.push(para(`${/ة$/.test(p1) ? "وكيلها" : "وكيله"} المحامي/ ${v.lw}`));
-    b.push(para(`${p2}/ ${v.on}${v.oad ? " - يسكن " + v.oad : ""}`));
+    b.push(para(`${p2}/ ${v.on}${v.oad ? (/ة$/.test(p2) ? " - تسكن " : " - يسكن ") + v.oad : ""}`));
     if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
     const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x))); };
     sec("", d.facts); sec("", d.grounds); sec("", d.requests);

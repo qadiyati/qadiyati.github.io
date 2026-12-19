@@ -80,32 +80,37 @@
 
   /* ---------- ملف الوورد (يُبنى على الجهاز) ---------- */
   const X = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const para = (t, o = {}) => `<w:p><w:pPr><w:bidi/>${o.c ? '<w:jc w:val="center"/>' : ""}<w:spacing w:after="${o.after ?? 120}" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rtl/>${o.b ? "<w:b/><w:bCs/>" : ""}<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="${o.sz || 28}"/><w:szCs w:val="${o.sz || 28}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+  // OOXML element order matters (Word ignores misplaced rtl/bidi): pPr = bidi, spacing, ind, jc; rPr = rFonts, b, bCs, sz, szCs, rtl, lang.
+  const RPR = o => `<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/>${o.b ? "<w:b/><w:bCs/>" : ""}<w:sz w:val="${o.sz || 28}"/><w:szCs w:val="${o.sz || 28}"/><w:rtl/><w:lang w:val="ar-IQ" w:bidi="ar-IQ"/></w:rPr>`;
+  const para = (t, o = {}) => `<w:p><w:pPr><w:bidi/><w:spacing w:before="0" w:after="${o.after ?? 120}" w:line="360" w:lineRule="auto"/>${o.ind ? '<w:ind w:firstLine="567"/>' : ""}<w:jc w:val="${o.c ? "center" : "both"}"/>${RPR(o)}</w:pPr><w:r>${RPR(o)}<w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
   const live = (name, lab) => /^(شركة|مصرف|بنك|دائرة|وزارة|مديرية|هيئة|مؤسسة|جامعة|مكتب)\s/.test(String(name || "").trim()) ? " - عنوانها " : /ة$/.test(lab) ? " - تسكن " : " - يسكن ";
   function docxXml(d, v, kind) {
     const lab = x => String(x || "").replace(/[^\u0600-\u06FF ]/g, "").trim().slice(0, 30);
     const [p1, p2] = [lab(d.plaintiff_label) || (PARTY[kind] || ["المدعي"])[0], lab(d.defendant_label) || (PARTY[kind] || [, "المدعى عليه"])[1]];
     const court = (v.court || d.court || "").replace(/^(السيد\s+)?(قاضي\s+)?/, "");
     const b = [];
-    b.push(para(`إلى/ ${court}`, { b: 1, sz: 30 }));
+    b.push(para(`إلى/ ${court}`, { b: 1, sz: 32 }));
     if (d.via && String(d.via).trim()) b.push(para(`بواسطة/ ${String(d.via).replace(/^بواسطة\s*\/?\s*/, "")}`, { b: 1 }));
-    if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 30, after: 200 }));
+    if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 32, after: 240 }));
     b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? live(v.cn, p1) + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
     if (v.lw) b.push(para(`${/ة$/.test(p1) ? "وكيلها" : "وكيله"} المحامي/ ${v.lw}`));
     b.push(para(`${p2}/ ${v.on}${v.oad ? live(v.on, p2) + v.oad : ""}`));
     if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
-    const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x))); };
+    const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x, { j: 1, ind: 1 }))); };
     sec("", d.facts); sec("", d.grounds); sec("", d.basis); sec("", d.requests);
     b.push(para("مع التقدير", { b: 1, c: 1, after: 240 }));
     b.push(para(v.lw ? `المحامي الوكيل/ ${v.lw}` : `${p1}`)); b.push(para("التوقيع:")); b.push(para(`التاريخ: ${new Date().toLocaleDateString("ar-IQ-u-nu-latn")}`));
-    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b.join("")}<w:sectPr><w:bidi/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
   }
   async function docxBlob(d, v, kind) {
     const t = s => new Blob([s], { type: "text/xml" });
     return window.QDocs._zip([
-      { path: "[Content_Types].xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>') },
+      { path: "[Content_Types].xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>') },
       { path: "_rels/.rels", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>') },
       { path: "word/document.xml", blob: t(docxXml(d, v, kind)) },
+      { path: "word/_rels/document.xml.rels", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>') },
+      { path: "word/styles.xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:rtl/><w:lang w:val="ar-IQ" w:bidi="ar-IQ"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:bidi/><w:spacing w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:bidi/><w:jc w:val="both"/></w:pPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:rtl/></w:rPr></w:style></w:styles>') },
+      { path: "word/settings.xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:themeFontLang w:val="en-US" w:bidi="ar-IQ"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>') },
     ]).then(z => new Blob([z], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
   }
   function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }

@@ -81,6 +81,7 @@
   /* ---------- ملف الوورد (يُبنى على الجهاز) ---------- */
   const X = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const para = (t, o = {}) => `<w:p><w:pPr><w:bidi/>${o.c ? '<w:jc w:val="center"/>' : ""}<w:spacing w:after="${o.after ?? 120}" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rtl/>${o.b ? "<w:b/><w:bCs/>" : ""}<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="${o.sz || 28}"/><w:szCs w:val="${o.sz || 28}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+  const live = (name, lab) => /^(شركة|مصرف|بنك|دائرة|وزارة|مديرية|هيئة|مؤسسة|جامعة|مكتب)\s/.test(String(name || "").trim()) ? " - عنوانها " : /ة$/.test(lab) ? " - تسكن " : " - يسكن ";
   function docxXml(d, v, kind) {
     const lab = x => String(x || "").replace(/[^\u0600-\u06FF ]/g, "").trim().slice(0, 30);
     const [p1, p2] = [lab(d.plaintiff_label) || (PARTY[kind] || ["المدعي"])[0], lab(d.defendant_label) || (PARTY[kind] || [, "المدعى عليه"])[1]];
@@ -89,9 +90,9 @@
     b.push(para(`إلى/ ${court}`, { b: 1, sz: 30 }));
     if (d.via && String(d.via).trim()) b.push(para(`بواسطة/ ${String(d.via).replace(/^بواسطة\s*\/?\s*/, "")}`, { b: 1 }));
     if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 30, after: 200 }));
-    b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? (/ة$/.test(p1) ? " - تسكن " : " - يسكن ") + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
+    b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? live(v.cn, p1) + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
     if (v.lw) b.push(para(`${/ة$/.test(p1) ? "وكيلها" : "وكيله"} المحامي/ ${v.lw}`));
-    b.push(para(`${p2}/ ${v.on}${v.oad ? (/ة$/.test(p2) ? " - تسكن " : " - يسكن ") + v.oad : ""}`));
+    b.push(para(`${p2}/ ${v.on}${v.oad ? live(v.on, p2) + v.oad : ""}`));
     if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
     const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x))); };
     sec("", d.facts); sec("", d.grounds); sec("", d.basis); sec("", d.requests);

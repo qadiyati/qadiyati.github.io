@@ -49,11 +49,12 @@
     if (!session) throw new Error(ERR.auth);
     const r = await fetch(E.url + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
+    if (j.error === "not_open") { const q = await quota(); if (q) A.q = q; }
     if (!r.ok || !j.ok) throw new Error((j.error === "not_open" && A.q ? closedTxt(A.q) : ERR[j.error]) || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
     if (j.quota) A.q = { ...(A.q || {}), ...j.quota };
     return j;
   }
-  const closedTxt = q => q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
+  const closedTxt = q => q.reason === "daily" ? "وصلت حد الاستخدام اليومي لحسابك، ويرجع يشتغل باجر." : q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
   const balTxt = q => !q ? "" : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً${q.role === "student" ? " تجريبياً" : ""}.`) : closedTxt(q);
   function paintBal() {
     const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);

@@ -4,8 +4,13 @@
    - الحدود (30 للمحامي، 5 للطالب) وسقف الصرف تُطبّق بالخادم (الدالة assist)، والواجهة تعرضها فقط. */
 (function () {
   "use strict";
-  const KINDS = [["nafaqa", "عريضة دعوى نفقة"], ["civil", "عريضة دعوى مدنية"], ["tafreeq", "عريضة دعوى تفريق"], ["hadana", "حضانة أو مشاهدة"], ["istinaf", "لائحة استئنافية"], ["tamyeez", "لائحة تمييزية"], ["ghiyabi", "اعتراض على حكم غيابي"], ["hajz", "طلب حجز احتياطي"], ["other", "غير ذلك"]];
-  const PARTY = { istinaf: ["المستأنف", "المستأنف عليه"], tamyeez: ["المميز", "المميز عليه"], ghiyabi: ["المعترض", "المعترض عليه"], hajz: ["طالب الحجز", "المطلوب الحجز عليه"] };
+  const KGROUPS = [["عرائض الدعاوى", [["nafaqa", "عريضة دعوى نفقة"], ["tafreeq", "عريضة دعوى تفريق"], ["hadana", "عريضة دعوى حضانة أو ضم محضون"], ["mushahada", "عريضة دعوى مشاهدة واصطحاب"], ["mahr", "عريضة دعوى مهر"], ["tasdeeq", "تصديق عقد زواج خارج المحكمة"], ["taa", "عريضة دعوى مطاوعة"], ["civil", "عريضة دعوى مدنية (مطالبة بمبلغ أو حق)"], ["takhliya", "عريضة دعوى تخلية مأجور"], ["izala", "عريضة دعوى إزالة شيوع"], ["manea", "عريضة دعوى منع معارضة"]]],
+    ["الطلبات", [["hajz", "طلب حجز احتياطي"], ["waqf", "طلب وقف تنفيذ"], ["idkhal", "طلب إدخال شخص ثالث"], ["tajeel", "طلب تأجيل أو إمهال"], ["tasheeh", "طلب تصحيح خطأ مادي في حكم"]]],
+    ["اللوائح والطعون", [["jawabiya", "لائحة جوابية"], ["khitamiya", "لائحة ختامية"], ["ghiyabi", "اعتراض على حكم غيابي"], ["ghair", "اعتراض الغير"], ["istinaf", "لائحة استئنافية"], ["tamyeez", "لائحة تمييزية"], ["iada", "طلب إعادة المحاكمة"], ["tasheehT", "طلب تصحيح القرار التمييزي"]]],
+    ["", [["other", "غير ذلك"]]]];
+  const KINDS = KGROUPS.flatMap(g => g[1]);
+  const COURT_PH = { istinaf: "مثال: محكمة استئناف بغداد/الكرخ الاتحادية بصفتها الاستئنافية", tamyeez: "مثال: محكمة التمييز الاتحادية / الهيئة الشخصية", tasheehT: "مثال: محكمة التمييز الاتحادية" };
+  const PARTY = { istinaf: ["المستأنف", "المستأنف عليه"], tamyeez: ["المميز", "المميز عليه"], ghiyabi: ["المعترض", "المعترض عليه"], ghair: ["المعترض", "المعترض عليه"], hajz: ["طالب الحجز", "المطلوب الحجز عليه"], jawabiya: ["المدعى عليه", "المدعي"], iada: ["طالب إعادة المحاكمة", "المطلوب إعادة المحاكمة ضده"], tasheehT: ["طالب التصحيح", "المطلوب التصحيح ضده"], taa: ["المدعي", "المدعى عليها"] };
   const PH = [["cn", "[اسم الموكل]", "اسم الموكل الكامل"], ["cjob", "[مهنة الموكل]", "مهنة الموكل"], ["cad", "[عنوان الموكل]", "عنوان سكن الموكل"], ["cid", "[رقم هوية الموكل]", "رقم هوية الموكل"], ["cph", "[هاتف الموكل]", "هاتف الموكل"], ["on", "[اسم الخصم]", "اسم الخصم الكامل"], ["oad", "[عنوان الخصم]", "عنوان سكن الخصم"], ["lw", "[اسم المحامي]", "اسم المحامي الوكيل"]];
   // Any other bracket the model writes for a party is mapped back to the right field, so nothing prints as a placeholder.
   const SYN = [[/محام|وكيل/, "lw"], [/هوي|جنسي/, "cid"], [/هاتف|موبايل|جوال/, "cph"], [/مهن|وظيف|عمل/, "cjob"], [/عنوان|سكن|محل\s*الإقامة/, "AD"], [/اسم|مدعي|موكل|مستأنف|مميز|معترض|طالب|خصم|عليه/, "NM"]];
@@ -82,13 +87,14 @@
     const court = (v.court || d.court || "").replace(/^(السيد\s+)?(قاضي\s+)?/, "");
     const b = [];
     b.push(para(`إلى/ ${court}`, { b: 1, sz: 30 }));
+    if (d.via && String(d.via).trim()) b.push(para(`بواسطة/ ${String(d.via).replace(/^بواسطة\s*\/?\s*/, "")}`, { b: 1 }));
     if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 30, after: 200 }));
     b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? (/ة$/.test(p1) ? " - تسكن " : " - يسكن ") + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
     if (v.lw) b.push(para(`${/ة$/.test(p1) ? "وكيلها" : "وكيله"} المحامي/ ${v.lw}`));
     b.push(para(`${p2}/ ${v.on}${v.oad ? (/ة$/.test(p2) ? " - تسكن " : " - يسكن ") + v.oad : ""}`));
     if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
     const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x))); };
-    sec("", d.facts); sec("", d.grounds); sec("", d.requests);
+    sec("", d.facts); sec("", d.grounds); sec("", d.basis); sec("", d.requests);
     b.push(para("مع التقدير", { b: 1, c: 1, after: 240 }));
     b.push(para(v.lw ? `المحامي الوكيل/ ${v.lw}` : `${p1}`)); b.push(para("التوقيع:")); b.push(para(`التاريخ: ${new Date().toLocaleDateString("ar-IQ-u-nu-latn")}`));
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b.join("")}<w:sectPr><w:bidi/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
@@ -113,9 +119,9 @@
     <div class="asst-win"><div class="wh"><span>المساعد القانوني</span></div><div class="wb live">
       <div class="asst-balrow"><b>${isOrg ? "طلبات المكتب" : "طلباتك"}</b><span id="asBal">جارِ التحقق…</span></div>
       <label class="lk" for="as_kind">نوع الوثيقة</label>
-      <div class="fg"><select id="as_kind">${KINDS.map(([k, l]) => `<option value="${k}" ${A.kind === k ? "selected" : ""}>${l}</option>`).join("")}</select><input id="as_kt" placeholder="غير ذلك: اكتب نوع الوثيقة" maxlength="80" ${A.kind === "other" ? "" : "hidden"}></div>
+      <div class="fg"><select id="as_kind">${KGROUPS.map(([g, ks]) => { const o = ks.map(([k, l]) => `<option value="${k}" ${A.kind === k ? "selected" : ""}>${l}</option>`).join(""); return g ? `<optgroup label="${g}">${o}</optgroup>` : o; }).join("")}</select><input id="as_kt" placeholder="غير ذلك: اكتب نوع الوثيقة" maxlength="80" ${A.kind === "other" ? "" : "hidden"}></div>
       <label class="lk" for="as_court">المحكمة</label>
-      <input id="as_court" maxlength="120" placeholder="مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية">
+      <input id="as_court" maxlength="120" placeholder="${COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"}">
       <div class="lk">بيانات الأطراف والمحامي · تبقى في جهازك وتُطبع في الوثيقة</div>
       <div class="fg">${PH.map(([k, , l]) => `<input id="as_${k}" placeholder="${l}${k === "cn" || k === "on" || k === "lw" ? "" : " (اختياري)"}" aria-label="${l}" autocomplete="off" ${k === "cid" || k === "cph" ? 'inputmode="numeric" dir="ltr"' : ""}>`).join("")}</div>
       <label class="lk" for="as_txt">ما الوثيقة التي تحتاجها؟ اشرح الوقائع والطلب</label>
@@ -126,7 +132,7 @@
     <div class="asst-priv"><b>بيانات هوية موكليك لا تخرج من «قضيتي»</b><br>الاسم ورقم الهوية والعنوان والهاتف واسم الخصم لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كتبت أحدها في خانة الطلب يستبدله التطبيق برمز قبل الإرسال. اشرح الوقائع دون ذكر ما يكشف هوية الموكل. نص الطلب (بلا هوية) يُرسل إلى مزوّد الذكاء الاصطناعي (Anthropic) لإعداد المسودة، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</div>
     <p class="sm mute" style="line-height:1.9">المساعد أداة صياغة للمحامي، يعتمد على مواد القوانين الموجودة في «قضيتي» ويذكرها برقمها. المسودة تحتاج مراجعتك وتوقيعك، وقد تحتوي أخطاء، ولا يقدّم استشارة قانونية ولا يضمن نتيجة أي دعوى.</p>
     </div>`;
-    $("#as_kind").onchange = e => { A.kind = e.target.value; $("#as_kt").hidden = A.kind !== "other"; };
+    $("#as_kind").onchange = e => { A.kind = e.target.value; $("#as_kt").hidden = A.kind !== "other"; $("#as_court").placeholder = COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"; };
     const lw = $("#as_lw"); if (lw && !lw.value) lw.value = (E.S && E.S.profile && E.S.profile.full_name) || "";
     $("#as_go").onclick = () => draft();
     quota().then(q => { A.q = q; paintBal(); });
@@ -154,8 +160,8 @@
       ${gaps ? `<p class="sm" style="color:var(--acc)">في الوثيقة ${gaps} مكان مكتوب فيه [يُكمل] لمعلومة لم تذكرها. أضفها في شرح الطلب وأعد الصياغة، أو أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
       ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${unsent.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
       <details><summary class="sm" style="cursor:pointer">معاينة النص</summary><div style="display:grid;gap:8px;margin-top:8px">
-        ${d.court ? `<div><b>المحكمة:</b> ${esc(d.court)}</div>` : ""}${d.subject ? `<div><b>الموضوع:</b> ${esc(d.subject)}</div>` : ""}
-        ${sec("", d.facts)}${sec("", d.grounds)}${sec("", d.requests)}</div></details>
+        ${d.court ? `<div><b>المحكمة:</b> ${esc(d.court)}</div>` : ""}${d.via ? `<div><b>بواسطة:</b> ${esc(d.via)}</div>` : ""}${d.subject ? `<div><b>الموضوع:</b> ${esc(d.subject)}</div>` : ""}
+        ${sec("", d.facts)}${sec("", d.grounds)}${sec("", d.basis)}${sec("", d.requests)}</div></details>
       <label class="lk" for="as_note">لم تعجبك المسودة؟ اكتب ملاحظتك</label>
       <textarea id="as_note" rows="2" maxlength="1000" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
       <button type="button" class="btn ghost" id="as_rw">إعادة صياغة</button>

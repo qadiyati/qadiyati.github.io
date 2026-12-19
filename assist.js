@@ -53,7 +53,7 @@
     return j;
   }
   const closedTxt = q => q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
-  const balTxt = q => !q ? "" : q.open ? `استخدمت ${q.used} من ${q.limit} طلباً${q.role === "student" ? " تجريبياً" : ""}.` : closedTxt(q);
+  const balTxt = q => !q ? "" : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً${q.role === "student" ? " تجريبياً" : ""}.`) : closedTxt(q);
   function paintBal() {
     const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);
     if (A.q && !A.q.open) document.querySelectorAll(".asst-v .wb.live button.acc").forEach(b => { b.disabled = true; b.title = closedTxt(A.q); });

@@ -6,7 +6,17 @@
   "use strict";
   const KINDS = [["nafaqa", "عريضة دعوى نفقة"], ["civil", "عريضة دعوى مدنية"], ["tafreeq", "عريضة دعوى تفريق"], ["hadana", "حضانة أو مشاهدة"], ["istinaf", "لائحة استئنافية"], ["tamyeez", "لائحة تمييزية"], ["ghiyabi", "اعتراض على حكم غيابي"], ["hajz", "طلب حجز احتياطي"], ["other", "غير ذلك"]];
   const PARTY = { istinaf: ["المستأنف", "المستأنف عليه"], tamyeez: ["المميز", "المميز عليه"], ghiyabi: ["المعترض", "المعترض عليه"], hajz: ["طالب الحجز", "المطلوب الحجز عليه"] };
-  const PH = [["cn", "[اسم الموكل]", "اسم الموكل"], ["cid", "[رقم هوية الموكل]", "رقم الهوية"], ["cad", "[عنوان الموكل]", "العنوان"], ["cph", "[هاتف الموكل]", "رقم الهاتف"], ["on", "[اسم الخصم]", "اسم الخصم"]];
+  const PH = [["cn", "[اسم الموكل]", "اسم الموكل الكامل"], ["cjob", "[مهنة الموكل]", "مهنة الموكل"], ["cad", "[عنوان الموكل]", "عنوان سكن الموكل"], ["cid", "[رقم هوية الموكل]", "رقم هوية الموكل"], ["cph", "[هاتف الموكل]", "هاتف الموكل"], ["on", "[اسم الخصم]", "اسم الخصم الكامل"], ["oad", "[عنوان الخصم]", "عنوان سكن الخصم"], ["lw", "[اسم المحامي]", "اسم المحامي الوكيل"]];
+  // Any other bracket the model writes for a party is mapped back to the right field, so nothing prints as a placeholder.
+  const SYN = [[/محام|وكيل/, "lw"], [/هوي|جنسي/, "cid"], [/هاتف|موبايل|جوال/, "cph"], [/مهن|وظيف|عمل/, "cjob"], [/عنوان|سكن|محل\s*الإقامة/, "AD"], [/اسم|مدعي|موكل|مستأنف|مميز|معترض|طالب|خصم|عليه/, "NM"]];
+  const OPP = /خصم|عليه|مدعى/;
+  function canon(t) {
+    return String(t || "").replace(/\[([^\[\]]{2,40})\]/g, (m, x) => {
+      if (/يُ?كمل/.test(x) || PH.some(p => p[1] === m)) return m;
+      for (const [r, k] of SYN) if (r.test(x)) { const key = k === "AD" ? (OPP.test(x) ? "oad" : "cad") : k === "NM" ? (OPP.test(x) ? "on" : "cn") : k; return PH.find(p => p[0] === key)[1]; }
+      return m;
+    });
+  }
   const ERR = {
     limit: "استخدمت كل طلباتك المتاحة حالياً.",
     paused: "الخدمة متوقفة مؤقتاً، جرّب لاحقاً.",
@@ -27,14 +37,14 @@
 
   /* ---------- الخصوصية: رموز بدل الهوية ---------- */
   const rx = v => v.trim().split("").map(ch => /\s/.test(ch) ? "\\s+" : /[اأإآ]/.test(ch) ? "[اأإآ]" : /[هة]/.test(ch) ? "[هة]" : /[يى]/.test(ch) ? "[يى]" : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("");
-  function vals() { const o = {}; for (const [k] of PH) { const e = $("#as_" + k); o[k] = e ? e.value.trim() : ""; } return o; }
+  function vals() { const o = {}; for (const [k] of PH) { const e = $("#as_" + k); o[k] = e ? e.value.trim() : ""; } const c = $("#as_court"); o.court = c ? c.value.trim() : ""; return o; }
   function redact(text, v) {
     let t = String(text || "");
     for (const [k, ph] of PH) if (v[k] && v[k].length >= 2) t = t.replace(new RegExp(rx(v[k]), "g"), ph);
     for (const [k, ph] of [["cn", "[اسم الموكل]"], ["on", "[اسم الخصم]"]]) { const f = (v[k] || "").split(/\s+/)[0]; if (f && f.length >= 3) t = t.replace(new RegExp("(^|[^\\u0600-\\u06FF])" + rx(f) + "(?![\\u0600-\\u06FF])", "g"), "$1" + ph); }
     return t;
   }
-  function restore(s, v) { let t = String(s || ""); for (const [k, ph] of PH) if (v[k]) t = t.split(ph).join(v[k]); return t; }
+  function restore(s, v) { let t = canon(s); for (const [k, ph] of PH) if (v[k]) t = t.split(ph).join(v[k]); return t; }
   const restoreAll = (o, v) => typeof o === "string" ? restore(o, v) : Array.isArray(o) ? o.map(x => restoreAll(x, v)) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, restoreAll(x, v)])) : o;
   const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
@@ -66,28 +76,28 @@
   /* ---------- ملف الوورد (يُبنى على الجهاز) ---------- */
   const X = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const para = (t, o = {}) => `<w:p><w:pPr><w:bidi/>${o.c ? '<w:jc w:val="center"/>' : ""}<w:spacing w:after="${o.after ?? 120}" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rtl/>${o.b ? "<w:b/><w:bCs/>" : ""}<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="${o.sz || 28}"/><w:szCs w:val="${o.sz || 28}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
-  function docxXml(d, v, kind, lawyer) {
+  function docxXml(d, v, kind) {
     const [p1, p2] = PARTY[kind] || ["المدعي", "المدعى عليه"];
-    const court = (d.court || "[يُكمل]").replace(/^(السيد\s+)?(قاضي\s+)?/, "");
+    const court = (v.court || d.court || "").replace(/^(السيد\s+)?(قاضي\s+)?/, "");
     const b = [];
-    b.push(para(`السيد قاضي ${court} المحترم`, { b: 1, sz: 30 }));
+    b.push(para(`إلى/ ${court}`, { b: 1, sz: 30 }));
     if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 30, after: 200 }));
-    b.push(para(`${p1}/ ${v.cn || "[اسم الموكل]"}${v.cad ? " - يسكن " + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
-    b.push(para(`وكيله المحامي/ ${lawyer || "[يُكمل]"}`));
-    b.push(para(`${p2}/ ${v.on || "[اسم الخصم]"} - يسكن [يُكمل]`));
-    if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1 }));
-    const list = (h, a, num) => { if (!a || !a.length) return; b.push(para(h, { b: 1, after: 60 })); a.forEach((x, i) => b.push(para(`${num ? (i + 1) + "- " : "• "}${x}`))); };
-    list("الوقائع:", d.facts, 1); list("الأسباب:", d.grounds, 1); list("الطلبات:", d.requests, 1); list("الأسباب الثبوتية والمرفقات:", d.evidence, 0); list("السند القانوني:", d.cited, 0);
+    b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? " - يسكن " + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
+    if (v.lw) b.push(para(`وكيله المحامي/ ${v.lw}`));
+    b.push(para(`${p2}/ ${v.on}${v.oad ? " - يسكن " + v.oad : ""}`));
+    if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
+    const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x))); };
+    sec("", d.facts); sec("أسباب الطعن:", d.grounds); sec("", d.requests); sec("الأسباب الثبوتية:", d.evidence);
     b.push(para("مع التقدير", { b: 1, c: 1, after: 240 }));
-    b.push(para(`${p1} بواسطة وكيله المحامي`)); b.push(para("التوقيع:")); b.push(para("التاريخ:     /     /"));
+    b.push(para(v.lw ? `المحامي الوكيل/ ${v.lw}` : `${p1}`)); b.push(para("التوقيع:")); b.push(para(`التاريخ: ${new Date().toLocaleDateString("ar-IQ-u-nu-latn")}`));
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b.join("")}<w:sectPr><w:bidi/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   }
-  async function docxBlob(d, v, kind, lawyer) {
+  async function docxBlob(d, v, kind) {
     const t = s => new Blob([s], { type: "text/xml" });
     return window.QDocs._zip([
       { path: "[Content_Types].xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>') },
       { path: "_rels/.rels", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>') },
-      { path: "word/document.xml", blob: t(docxXml(d, v, kind, lawyer)) },
+      { path: "word/document.xml", blob: t(docxXml(d, v, kind)) },
     ]).then(z => new Blob([z], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
   }
   function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
@@ -103,8 +113,10 @@
       <div class="asst-balrow"><b>${isOrg ? "طلبات المكتب" : "طلباتك"}</b><span id="asBal">جارِ التحقق…</span></div>
       <label class="lk" for="as_kind">نوع الوثيقة</label>
       <div class="fg"><select id="as_kind">${KINDS.map(([k, l]) => `<option value="${k}" ${A.kind === k ? "selected" : ""}>${l}</option>`).join("")}</select><input id="as_kt" placeholder="غير ذلك: اكتب نوع الوثيقة" maxlength="80" ${A.kind === "other" ? "" : "hidden"}></div>
-      <div class="lk">بيانات الموكل والخصم · تبقى في جهازك</div>
-      <div class="fg">${PH.map(([k, , l]) => `<input id="as_${k}" placeholder="${l}" aria-label="${l}" autocomplete="off" ${k === "cid" || k === "cph" ? 'inputmode="numeric" dir="ltr"' : ""}>`).join("")}</div>
+      <label class="lk" for="as_court">المحكمة</label>
+      <input id="as_court" maxlength="120" placeholder="مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية">
+      <div class="lk">بيانات الأطراف والمحامي · تبقى في جهازك وتُطبع في الوثيقة</div>
+      <div class="fg">${PH.map(([k, , l]) => `<input id="as_${k}" placeholder="${l}${k === "cn" || k === "on" || k === "lw" ? "" : " (اختياري)"}" aria-label="${l}" autocomplete="off" ${k === "cid" || k === "cph" ? 'inputmode="numeric" dir="ltr"' : ""}>`).join("")}</div>
       <label class="lk" for="as_txt">ما الوثيقة التي تحتاجها؟ اشرح الوقائع والطلب</label>
       <textarea id="as_txt" rows="6" maxlength="4000" placeholder="مثال: عريضة دعوى نفقة أمام محكمة الأحوال الشخصية في الكرخ، الزوج لا ينفق منذ ستة أشهر، والزوجة مع طفلين عمرهما 3 و5 سنوات… (تستطيع استخدام مايك الكيبورد للكتابة بصوتك)"></textarea>
       <button class="btn acc" id="as_go" type="button">إنشاء ملف وورد</button>
@@ -114,6 +126,7 @@
     <p class="sm mute" style="line-height:1.9">المساعد أداة صياغة للمحامي، يعتمد على مواد القوانين الموجودة في «قضيتي» ويذكرها برقمها. المسودة تحتاج مراجعتك وتوقيعك، وقد تحتوي أخطاء، ولا يقدّم استشارة قانونية ولا يضمن نتيجة أي دعوى.</p>
     </div>`;
     $("#as_kind").onchange = e => { A.kind = e.target.value; $("#as_kt").hidden = A.kind !== "other"; };
+    const lw = $("#as_lw"); if (lw && !lw.value) lw.value = (E.S && E.S.profile && E.S.profile.full_name) || "";
     $("#as_go").onclick = () => draft();
     quota().then(q => { A.q = q; paintBal(); });
   }
@@ -121,10 +134,11 @@
     const v = vals(), txt = $("#as_txt").value.trim(), btn = $("#as_go");
     if (txt.length < 15) { tst("اكتب تفاصيل القضية والطلب أولاً"); return $("#as_txt").focus(); }
     if (A.kind === "other" && !$("#as_kt").value.trim()) { tst("اكتب نوع الوثيقة"); return $("#as_kt").focus(); }
+    for (const [id, m] of [["as_court", "اكتب اسم المحكمة"], ["as_cn", "اكتب اسم الموكل"], ["as_on", "اكتب اسم الخصم"], ["as_lw", "اكتب اسم المحامي الوكيل"]]) if (!$("#" + id).value.trim()) { tst(m); return $("#" + id).focus(); }
     busy(btn, true, "إنشاء ملف وورد");
     try {
       A.doc = rid(); A.rewrites = 0;
-      const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), text: redact(txt, v), doc_ref: A.doc });
+      const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(txt, v), doc_ref: A.doc });
       A.out = j.out; A.arts = j.articles || []; paintBal(); showDraft(j.unsent);
     } catch (e) { $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
     busy(btn, false, "إنشاء ملف وورد");
@@ -132,19 +146,21 @@
   function showDraft(unsent) {
     const v = vals(), d = restoreAll(A.out, v), kl = (KINDS.find(k => k[0] === A.kind) || [, "وثيقة"])[1];
     const name = (A.kind === "other" ? ($("#as_kt").value.trim() || "وثيقة") : kl) + (v.cn ? " - " + v.cn : "") + ".docx";
-    const sec = (h, a) => a && a.length ? `<div class="lk">${h}</div><ol style="margin:0;padding-inline-start:20px;line-height:1.9">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "";
+    const sec = (h, a) => a && a.length ? `${h ? `<div class="lk">${h}</div>` : ""}${a.map(x => `<p style="margin:0 0 6px;line-height:1.9">${esc(x)}</p>`).join("")}` : "";
+    const gaps = (JSON.stringify(d).match(/\[يُ?كمل\]/g) || []).length;
     $("#as_out").innerHTML = `<div class="asst-out" style="display:grid;gap:10px">
       <div class="asst-file">${IC}<span>${esc(name)}</span><button type="button" class="btn ghost" id="as_dl">تنزيل</button></div>
+      ${gaps ? `<p class="sm" style="color:var(--acc)">في الوثيقة ${gaps} مكان مكتوب فيه [يُكمل] لمعلومة لم تذكرها. أضفها في شرح الطلب وأعد الصياغة، أو أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
       ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${unsent.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
       <details><summary class="sm" style="cursor:pointer">معاينة النص</summary><div style="display:grid;gap:8px;margin-top:8px">
         ${d.court ? `<div><b>المحكمة:</b> ${esc(d.court)}</div>` : ""}${d.subject ? `<div><b>الموضوع:</b> ${esc(d.subject)}</div>` : ""}
-        ${sec("الوقائع", d.facts)}${sec("الأسباب", d.grounds)}${sec("الطلبات", d.requests)}${sec("الأسباب الثبوتية", d.evidence)}${sec("السند القانوني", d.cited)}</div></details>
+        ${sec("", d.facts)}${sec("أسباب الطعن", d.grounds)}${sec("", d.requests)}${sec("الأسباب الثبوتية", d.evidence)}</div></details>
       ${A.arts.length ? `<p class="sm mute" style="margin:0">المواد المرسلة للمساعد: ${A.arts.map(a => esc(a.label + " من " + a.law)).join("، ")}</p>` : ""}
       <label class="lk" for="as_note">لم تعجبك المسودة؟ اكتب ملاحظتك</label>
       <textarea id="as_note" rows="2" maxlength="1000" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
       <button type="button" class="btn ghost" id="as_rw">إعادة صياغة</button>
       <p class="sm mute" style="margin:0">يعيد المساعد كتابة المسودة نفسها حسب ملاحظتك، وتبقى بيانات هوية الموكل برموز. أول إعادة صياغة للوثيقة نفسها لا تُحسب من طلباتك، وما بعدها يُحسب طلباً جديداً.</p></div>`;
-    $("#as_dl").onclick = async () => { try { save(await docxBlob(d, v, A.kind, (E.S && E.S.profile && E.S.profile.full_name) || ""), name); } catch (e) { tst("تعذّر إنشاء الملف"); } };
+    $("#as_dl").onclick = async () => { try { save(await docxBlob(d, v, A.kind), name); } catch (e) { tst("تعذّر إنشاء الملف"); } };
     $("#as_rw").onclick = () => rewrite();
   }
   async function rewrite() {

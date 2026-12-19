@@ -87,7 +87,7 @@
     b.push(para(`${p2}/ ${v.on}${v.oad ? " - يسكن " + v.oad : ""}`));
     if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
     const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x))); };
-    sec("", d.facts); sec("أسباب الطعن:", d.grounds); sec("", d.requests); sec("الأسباب الثبوتية:", d.evidence);
+    sec("", d.facts); sec("", d.grounds); sec("", d.requests);
     b.push(para("مع التقدير", { b: 1, c: 1, after: 240 }));
     b.push(para(v.lw ? `المحامي الوكيل/ ${v.lw}` : `${p1}`)); b.push(para("التوقيع:")); b.push(para(`التاريخ: ${new Date().toLocaleDateString("ar-IQ-u-nu-latn")}`));
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b.join("")}<w:sectPr><w:bidi/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
@@ -154,8 +154,7 @@
       ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${unsent.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
       <details><summary class="sm" style="cursor:pointer">معاينة النص</summary><div style="display:grid;gap:8px;margin-top:8px">
         ${d.court ? `<div><b>المحكمة:</b> ${esc(d.court)}</div>` : ""}${d.subject ? `<div><b>الموضوع:</b> ${esc(d.subject)}</div>` : ""}
-        ${sec("", d.facts)}${sec("أسباب الطعن", d.grounds)}${sec("", d.requests)}${sec("الأسباب الثبوتية", d.evidence)}</div></details>
-      ${A.arts.length ? `<p class="sm mute" style="margin:0">المواد المرسلة للمساعد: ${A.arts.map(a => esc(a.label + " من " + a.law)).join("، ")}</p>` : ""}
+        ${sec("", d.facts)}${sec("", d.grounds)}${sec("", d.requests)}</div></details>
       <label class="lk" for="as_note">لم تعجبك المسودة؟ اكتب ملاحظتك</label>
       <textarea id="as_note" rows="2" maxlength="1000" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
       <button type="button" class="btn ghost" id="as_rw">إعادة صياغة</button>

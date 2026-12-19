@@ -44,7 +44,7 @@
     for (const [k, ph] of [["cn", "[اسم الموكل]"], ["on", "[اسم الخصم]"]]) { const f = (v[k] || "").split(/\s+/)[0]; if (f && f.length >= 3) t = t.replace(new RegExp("(^|[^\\u0600-\\u06FF])" + rx(f) + "(?![\\u0600-\\u06FF])", "g"), "$1" + ph); }
     return t;
   }
-  function restore(s, v) { let t = canon(s); for (const [k, ph] of PH) if (v[k]) t = t.split(ph).join(v[k]); return t; }
+  function restore(s, v) { let t = canon(s); for (const [k, ph] of PH) t = t.split(ph).join(v[k] || "[يُكمل]"); return t; }
   const restoreAll = (o, v) => typeof o === "string" ? restore(o, v) : Array.isArray(o) ? o.map(x => restoreAll(x, v)) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, restoreAll(x, v)])) : o;
   const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
@@ -77,13 +77,14 @@
   const X = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const para = (t, o = {}) => `<w:p><w:pPr><w:bidi/>${o.c ? '<w:jc w:val="center"/>' : ""}<w:spacing w:after="${o.after ?? 120}" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rtl/>${o.b ? "<w:b/><w:bCs/>" : ""}<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="${o.sz || 28}"/><w:szCs w:val="${o.sz || 28}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
   function docxXml(d, v, kind) {
-    const [p1, p2] = PARTY[kind] || ["المدعي", "المدعى عليه"];
+    const lab = x => String(x || "").replace(/[^\u0600-\u06FF ]/g, "").trim().slice(0, 30);
+    const [p1, p2] = [lab(d.plaintiff_label) || (PARTY[kind] || ["المدعي"])[0], lab(d.defendant_label) || (PARTY[kind] || [, "المدعى عليه"])[1]];
     const court = (v.court || d.court || "").replace(/^(السيد\s+)?(قاضي\s+)?/, "");
     const b = [];
     b.push(para(`إلى/ ${court}`, { b: 1, sz: 30 }));
     if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 30, after: 200 }));
     b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? " - يسكن " + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
-    if (v.lw) b.push(para(`وكيله المحامي/ ${v.lw}`));
+    if (v.lw) b.push(para(`${/ة$/.test(p1) ? "وكيلها" : "وكيله"} المحامي/ ${v.lw}`));
     b.push(para(`${p2}/ ${v.on}${v.oad ? " - يسكن " + v.oad : ""}`));
     if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
     const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x))); };

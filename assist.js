@@ -20,7 +20,8 @@
   };
   const A = { q: null, out: null, arts: [], doc: null, kind: "nafaqa", rewrites: 0 };
   const $ = s => document.querySelector(s);
-  const tst = m => { try { toast(m); } catch (e) {} };
+  let E = {}; // app context passed from index.html: sb, url, key, S, toast
+  const tst = m => { try { E.toast(m); } catch (e) {} };
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
 
@@ -39,14 +40,14 @@
 
   /* ---------- الاتصال بالخادم ---------- */
   async function quota() {
-    if (typeof sb === "undefined" || !sb) return null;
-    const { data, error } = await sb.rpc("assist_quota");
+    if (!E.sb) return null;
+    const { data, error } = await E.sb.rpc("assist_quota");
     return error ? null : data;
   }
   async function call(body) {
-    const { data: { session } } = await sb.auth.getSession();
+    const { data: { session } } = await E.sb.auth.getSession();
     if (!session) throw new Error(ERR.auth);
-    const r = await fetch(SUPABASE_URL + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
+    const r = await fetch(E.url + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error((j.error === "not_open" && A.q ? closedTxt(A.q) : ERR[j.error]) || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
     if (j.quota) A.q = { ...(A.q || {}), ...j.quota };
@@ -92,6 +93,7 @@
 
   /* ---------- المحامي ---------- */
   function lawyerView(ctx) {
+    E = ctx.env || {};
     const isOrg = ctx.org;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
     <div class="head"><h1>المساعد القانوني</h1></div>
@@ -141,7 +143,7 @@
       <textarea id="as_note" rows="2" maxlength="1000" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
       <button type="button" class="btn ghost" id="as_rw">إعادة صياغة</button>
       <p class="sm mute" style="margin:0">يعيد المساعد كتابة المسودة نفسها حسب ملاحظتك، وتبقى بيانات هوية الموكل برموز. أول إعادة صياغة للوثيقة نفسها لا تُحسب من طلباتك، وما بعدها يُحسب طلباً جديداً.</p></div>`;
-    $("#as_dl").onclick = async () => { try { save(await docxBlob(d, v, A.kind, (typeof S !== "undefined" && S.profile && S.profile.full_name) || ""), name); } catch (e) { tst("تعذّر إنشاء الملف"); } };
+    $("#as_dl").onclick = async () => { try { save(await docxBlob(d, v, A.kind, (E.S && E.S.profile && E.S.profile.full_name) || ""), name); } catch (e) { tst("تعذّر إنشاء الملف"); } };
     $("#as_rw").onclick = () => rewrite();
   }
   async function rewrite() {
@@ -155,7 +157,8 @@
   }
 
   /* ---------- الطالب ---------- */
-  function studentView() {
+  function studentView(ctx) {
+    E = (ctx && ctx.env) || {};
     const box = (id, t, d, body) => `<div class="asst-win"><div class="wh"><span>${t}</span></div><div class="wb live"><p class="sm mute" style="margin:0;line-height:1.8">${d}</p>${body}<div id="${id}_out" aria-live="polite"></div></div></div>`;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
     <div class="head"><h1>مساعد الطالب</h1></div>

@@ -199,7 +199,7 @@ const PGROUPS = [
   ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب"}],
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
-  ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور"}],
+  ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور",ai_usage:"يرى استخدام الذكاء الاصطناعي لكل حساب بالدولار"}],
   ["القوانين",{laws:"يستورد القوانين"}]];
 const PERMS = Object.assign({},...PGROUPS.map(g=>g[1]));
 const STG = {"1":"المرحلة الأولى","2":"المرحلة الثانية","3":"المرحلة الثالثة","4":"المرحلة الرابعة","grad":"خريج"};
@@ -482,6 +482,7 @@ async function openDetail(id){
   const l=L.find(x=>x.user_id===id); if(!l) return;
   detailId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0);
   $("#detail").innerHTML='<div class="empty">جارِ التحميل…</div>';
+  aiBox([id],()=>detailId!==id);
   const {data:d,error}=await sb.rpc("admin_lawyer_detail",{p_user:id});
   if(can("verify")) setTimeout(()=>cardChecks(id),0);
   if(detailId!==id) return;
@@ -568,6 +569,7 @@ async function openStuDetail(id){
   const s0=STUD.find(x=>x.user_id===id)||{};
   detailId=null; stuId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0);
   $("#detail").innerHTML='<div class="empty">جارِ التحميل…</div>';
+  aiBox([id],()=>stuId!==id);
   const {data:s,error}=await sb.rpc("admin_student_detail",{p_user:id});
   if(stuId!==id) return;
   if(error||!s){ $("#detail").innerHTML=`<button class="back" data-back>→ رجوع</button><div class="empty">${esc(error?ERR(error):"لم يُعثر على الطالب")}</div>`; return; }
@@ -620,6 +622,7 @@ async function openOffDetail(id){
   const {data:o,error}=await sb.rpc("admin_office_detail",{p_office:id});
   if(offId!==id) return;
   if(error||!o){ $("#detail").innerHTML=`<button class="back" data-back>→ رجوع</button><div class="empty">${esc(error?(/no_office/.test(error.message||"")?"لم يُعثر على المكتب":ERR(error)):"لم يُعثر على المكتب")}</div>`; return; }
+  aiBox((o.members||[]).map(m=>m.user_id).filter(Boolean),()=>offId!==id);
   const paid=o.paid_until&&new Date(o.paid_until)>Date.now(), ms=o.members||[], c=o.cases||{}, ch=o.chats||{}, inv=o.invites||{}, tr=o.training||[], pays=o.payments;
   const ver=ms.filter(m=>m.verified).length, seeD=can("lawyers_detail"), inL=new Set(L.map(l=>l.user_id));
   const mon=Math.min(125000,10000+Math.min(o.lawyers||0,10)*5000+Math.max((o.lawyers||0)-10,0)*2500);
@@ -679,6 +682,15 @@ async function loadDelLog(){ const el=$("#dlogL"); if(!el||role!=="owner") retur
   if(error){ el.innerHTML=`<div class="mute">${esc(ERR(error))}</div>`; return; }
   el.innerHTML=(data||[]).length?(data||[]).map(r=>`<div class="brow" style="grid-template-columns:1fr">${fDay(r.deleted_at)} · ${ATY[r.account_type]||"حساب"} · ${esc(r.full_name||"—")} <span dir="ltr">${esc(r.email||"")}</span>${r.note?` · ${esc(r.note)}`:""}<span class="mute"> · بواسطة <span dir="ltr">${esc(r.deleted_by)}</span></span></div>`).join("")+'<div class="mute" style="margin-top:6px">يُمسح الاسم والبريد من السجل بعد 60 يوماً، ويبقى التاريخ ونوع الحساب.</div>':'<div class="mute">لم يُحذف أي حساب بعد</div>'; }
 $("#dlog").addEventListener("toggle",()=>{ if($("#dlog").open) loadDelLog(); });
+/* استخدام الذكاء الاصطناعي لكل حساب بالدولار (من سجل الكلفة، بلا نص الطلبات) */
+async function aiBox(ids, stale){
+  if(!can("ai_usage")||!ids.length) return;
+  const {data:a,error}=await sb.rpc("admin_ai_usage",{p_users:ids}); if(error||!a) return;
+  for(let i=0;i<20&&!$("#detail .stats");i++) await new Promise(r=>setTimeout(r,150));
+  const st=$("#detail .stats"); if(!st||stale()) return;
+  const usd=x=>"$"+Number(x||0).toFixed(4);
+  st.insertAdjacentHTML("beforeend",`<div class="card stat"><div class="k">الذكاء الاصطناعي</div><div class="v">${usd(a.usd)}</div><div class="s">${a.requests} طلب · هذا الشهر ${usd(a.month_usd)}${a.last?" · آخر طلب "+fDay(a.last):""}</div></div>`);
+}
 const closeDetail=()=>{ detailId=null; stuId=null; offId=null; $("#detail").classList.add("hidden"); $("#overview").classList.remove("hidden"); };
 
 const boxes=(sel,g)=>PGROUPS.map(([gt,ps])=>`<div class="pg"><div class="mute sm">${gt}</div><div class="perms">${Object.entries(ps).map(([k,t])=>`<label><input type="checkbox" value="${k}" data-g="${g}" ${sel.includes(k)?"checked":""}>${t}</label>`).join("")}</div></div>`).join("");

@@ -193,7 +193,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .asst-card{padding:14px 16px;margin-bottom:14px}.asst-card b{font-size:16px}
 .asst-v{max-width:760px}.asst-v .aisoon{cursor:default}.asst-steps{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}.asst-steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;line-height:1.8}.asst-steps li:before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;border:2px solid #c9a227}
 .asst-kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.asst-kinds span{border:1px solid #c9a22799;border-radius:999px;padding:4px 12px;font-size:13.5px;background:var(--card)}
-.asst-win{border:1.5px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;margin-bottom:14px;position:relative}.asst-win .wh{background:linear-gradient(135deg,#1b2a41,#5a2230);color:#fff;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.asst-win .wh i{font-style:normal;background:#c9a227;color:#1b2a41;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.asst-win .wb{padding:14px;display:grid;gap:10px;opacity:.6}.asst-win .wb input,.asst-win .wb textarea{width:100%}.asst-win .lk{font-size:13px;font-weight:700;color:var(--acc)}
+.asst-win{border:1.5px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;margin-bottom:14px;position:relative}.asst-win .wh{background:linear-gradient(135deg,#1b2a41,#5a2230);color:#fff;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.asst-win .wh i{font-style:normal;background:#c9a227;color:#1b2a41;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.asst-win .wb{padding:14px;display:grid;gap:10px;opacity:.6}.asst-win .wb input,.asst-win .wb textarea{width:100%}.asst-win .wb.live{opacity:1}.asst-win .wb select{width:100%}.asst-opts{display:flex;flex-wrap:wrap;gap:8px}.asst-opts button{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font:inherit;cursor:pointer;color:inherit}.asst-win .lk{font-size:13px;font-weight:700;color:var(--acc)}
 .asst-balrow{display:grid;gap:2px;background:rgba(201,162,39,.12);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.8}
 .asst-out{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line,#d9d9d9)}
 .asst-file{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:8px 10px}
@@ -325,6 +325,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="docs.js?v=2"></script>
+<script src="assist.js?v=1"></script>
 <script src="lawoff.js?v=2"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
@@ -1831,56 +1832,11 @@ function viewSettings(){
   $("#pf").onsubmit=async e=>{ e.preventDefault(); const n={...S.profile,full_name:$("#p_name").value.trim(),bar_no:$("#p_bar").value.trim(),phone:$("#p_phone").value.trim(),governorate:$("#p_gov").value,area:$("#p_area").value.trim(),bio:$("#p_bio").value.trim(),listed:$("#p_listed").checked,specialties:[...document.querySelectorAll("#p_specs .on")].map(b=>b.textContent),office:$("#p_office").value.trim()};
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
 }
-/* ===== المساعد القانوني (قريباً: الواجهة فقط، لا اتصال بأي ذكاء اصطناعي) ===== */
+/* ===== المساعد القانوني ومساعد الطالب (assist.js + الدالة assist) ===== */
 const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
-function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني، قريباً"><span class="ai-tag">قريباً</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span>${(ORG()||S.office)?`<span class="ai-s asst-bal">رصيد طلبات مشترك لمحامي المكتب</span>`:""}</span></button>`; }
-function viewAssist(){
-  if(STU()) return go("training");
-  const dis='disabled aria-disabled="true"';
-  $("#view").innerHTML=`<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
-  <div class="head"><h1>المساعد القانوني</h1></div>
-  <div class="aisoon" role="note"><span class="ai-tag">قريباً</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>مساعدك في صياغة العرائض والطلبات</b><span class="ai-s">ترسل ما تحتاجه مع كل التفاصيل، ويُكمل لك المساعد العريضة أو الاستمارة أو الطلب، ويعطيك ملف وورد جاهزاً للمراجعة.</span></span></div>
-  <ol class="asst-steps">
-    <li><span><b>اكتب بيانات الموكل واشرح القضية بصوتك</b><br><span class="sm mute">اختر نوع الوثيقة أو اكتب نوعك في «غير ذلك»، فيطلب منك التطبيق ما تشترطه المحكمة لهذا النوع. يتحول كلامك إلى نص تراجعه قبل الإرسال، ويمكنك الكتابة أيضاً.</span></span></li>
-    <li><span><b>يُعدّ المساعد المسودة</b><br><span class="sm mute">بصياغة قانونية مرتبة، مع الإشارة إلى النصوص القانونية ذات الصلة.</span></span></li>
-    <li><span><b>تستلم ملف وورد على جهازك</b><br><span class="sm mute">تراجعه وتعدّله كما تريد، ثم توقّعه وتقدّمه بنفسك.</span></span></li>
-  </ol>
-  <div class="asst-kinds">${["عريضة دعوى مدنية","دعوى نفقة","دعوى تفريق","حضانة أو مشاهدة","لائحة استئنافية","لائحة تمييزية","اعتراض على حكم غيابي","طلب حجز احتياطي","غير ذلك"].map(k=>`<span>${k}</span>`).join("")}</div>
-  <div class="asst-win" aria-label="معاينة نافذة المساعد، غير متاحة بعد"><div class="wh"><span>المساعد القانوني</span><i>قريباً</i></div><div class="wb">
-    <div class="asst-balrow">${(ORG()||S.office)?`<b>رصيد المكتب</b><span>رصيد طلبات واحد يستخدمه كل محامي المكتب.${ORG()?" ترى استخدام كل محامٍ وتحدّد له حداً إن أردت.":""}</span>`:`<b>رصيدك</b><span>يظهر رصيد طلباتك هنا عند الإطلاق.</span>`}</div>
-    <div class="lk">نوع الوثيقة</div>
-    <div class="fg"><select ${dis}><option>عريضة دعوى نفقة</option></select><input ${dis} placeholder="غير ذلك: اكتب نوع الوثيقة"></div>
-    <div class="lk">بيانات الموكل · تبقى في جهازك</div>
-    <div class="fg"><input ${dis} placeholder="اسم الموكل"><input ${dis} placeholder="رقم الهوية"><input ${dis} placeholder="العنوان"><input ${dis} placeholder="رقم الهاتف"></div>
-    <div class="lk" style="display:flex;justify-content:space-between;align-items:center">ما الوثيقة التي تحتاجها؟<button type="button" class="btn ghost" ${dis} aria-label="اشرح القضية بصوتك" style="min-height:36px;padding:4px 12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> اشرح بصوتك</button></div>
-    <textarea ${dis} rows="4" placeholder="اضغط «اشرح بصوتك» أو اكتب. مثال: عريضة دعوى نفقة أمام محكمة الأحوال الشخصية في الكرخ، الزوج لا ينفق منذ ستة أشهر…"></textarea>
-    <button class="btn acc" ${dis}>إنشاء ملف وورد</button>
-    <div class="asst-out"><div class="asst-file">${ASST_IC}<span>عريضة دعوى نفقة.docx</span><button type="button" class="btn ghost" ${dis}>تنزيل</button></div>
-      <div class="lk">لم تعجبك المسودة؟ اكتب ملاحظتك</div>
-      <textarea ${dis} rows="2" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
-      <button type="button" class="btn ghost" ${dis}>إعادة صياغة</button>
-      <p class="sm mute" style="margin:0">يعيد المساعد كتابة المسودة نفسها حسب ملاحظتك، وتبقى بيانات هوية الموكل برموز.</p></div>
-  </div></div>
-  <div class="asst-priv"><b>بيانات هوية موكليك لا تخرج من «قضيتي»</b><br>اسم الموكل ورقم هويته وعنوانه وهاتفه لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كتبت اسم الموكل في خانة الطلب يستبدله التطبيق برمز قبل الإرسال. اشرح الوقائع دون ذكر ما يكشف هوية الموكل، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</div>
-  ${refOk()?`<p class="sm" style="line-height:1.9">رصيد طلباتك المجانية من عرض «ادعُ صديقك المحامي» محفوظ في حسابك، وتستخدمه هنا عند الإطلاق.</p>`:""}
-  <p class="sm mute" style="line-height:1.9">الميزة غير متاحة بعد، ونعمل عليها حالياً، ولم يُحدَّد موعد إطلاقها. المساعد أداة صياغة للمحامي، والمسودة تحتاج مراجعتك وتوقيعك، ولا يقدّم استشارة قانونية ولا يضمن نتيجة أي دعوى.</p>
-  </div>`;
-}
-function viewSAssist(){
-  if(!STU()) return go("assist");
-  const dis='disabled aria-disabled="true"';
-  const box=(n,t,d,b)=>`<div class="asst-win"><div class="wh"><span>${n}. ${t}</span><i>قريباً</i></div><div class="wb"><p class="sm mute" style="margin:0 0 10px;line-height:1.8">${d}</p>${b}</div></div>`;
-  $("#view").innerHTML=`<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
-  <div class="head"><h1>مساعد الطالب</h1></div>
-  <div class="aisoon" role="note"><span class="ai-tag">قريباً</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>مساعدك في دراسة القانون</b><span class="ai-s">يعتمد على القوانين العراقية الموجودة في «قضيتي»، ويذكر لك رقم كل مادة يستند إليها.</span></span></div>
-  <div class="asst-balrow"><b>رصيدك</b><span>يظهر رصيد طلباتك هنا عند الإطلاق.</span></div>
-  ${box(1,"اشرحها لي","تحت كل مادة في قسم القوانين: شرح مبسّط، ومثال من الواقع، والمواد المرتبطة بها، وقرارات التمييز المتعلقة بها إن وُجدت.",`<div class="asst-file">${ASST_IC}<span>المادة 46 · قانون المرافعات المدنية</span><button type="button" class="btn ghost" ${dis}>اشرحها لي</button></div>`)}
-  ${box(2,"اختبرني","اختر قانوناً أو فصلاً، فيعطيك أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.",`<div class="lk">ما مدة الطعن بالاستئناف في قانون المرافعات المدنية؟</div><div class="asst-opts"><button type="button" ${dis}>7 أيام</button><button type="button" ${dis}>15 يوماً</button><button type="button" ${dis}>30 يوماً</button></div>`)}
-  ${box(3,"حل سؤال امتحان","اكتب السؤال أو أرفق صورته، حتى لو كان أسئلة اختيار من متعدد، فيحلّه لك خطوة بخطوة مع المواد.",`<textarea ${dis} rows="3" placeholder="اكتب السؤال هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" ${dis}><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> أرفق صورة السؤال</button><button type="button" class="btn acc" ${dis}>حلّ السؤال</button></div><p class="sm mute" style="margin:8px 0 0">تُصغَّر الصورة على جهازك قبل الإرسال، ولا تُحفظ بعد الإجابة.</p>`)}
-  ${box(4,"بحث التخرج","يقترح لك عناوين، وإذا اخترت عنوانك ينفتح لك حوار حتى 5 رسائل: يساعدك في الخطة والمواد والمصادر ويراجع ما تكتبه، ولا يكتب البحث بدلاً منك.",`<button type="button" class="btn ghost" ${dis}>اقترح لي عنواناً</button>`)}
-  <p class="sm mute" style="line-height:1.9">الإجابات للتعلّم والمراجعة، وقد تخطئ، فارجع دائماً إلى نص المادة ومحاضرات أساتذتك. لا تستخدمه أثناء الامتحان، ولا يقدّم استشارة قانونية. الميزة غير متاحة بعد، ونعمل عليها حالياً، ولم يُحدَّد موعد إطلاقها.</p>
-  </div>`;
-}
+function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني"><span class="ai-tag">جديد</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span></span></button>`; }
+function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG()}); }
+function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.studentView(); }
 /* ===== فرص التدريب ===== */
 const TR={list:null,gov:"*"};
 const stageName = k => (STAGES.find(s=>s[0]===k)||[,""])[1];
@@ -1888,7 +1844,7 @@ const TRST={sent:["تم التقديم",""],accepted:["مقبول","ok"],decline
 async function viewTraining(){
   $("#view").innerHTML=`<div class="head"><h1>فرص التدريب</h1><select id="trGov" aria-label="المحافظة" style="max-width:220px"><option value="*">كل المحافظات</option>${GOVS.map(g=>`<option ${TR.gov===g?"selected":""}>${g}</option>`).join("")}</select></div>
     <p class="sm mute" style="max-width:760px;margin:-8px 0 14px">فرص تدريب تنشرها مكاتب المحاماة، ويراجعها فريق «قضيتي» قبل النشر. التقديم مجاني، والتدريب اتفاق بينك وبين المكتب. «قضيتي» غير تابع لنقابة المحامين ولا يمنح شهادات تدريب.</p>
-    <button type="button" class="aisoon" data-act="sassist" aria-label="مساعد الطالب، قريباً"><span class="ai-tag">قريباً</span><span class="ai-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg></span><span style="min-width:0;position:relative"><b>مساعد الطالب</b><span class="ai-s">يشرح لك المواد، ويختبرك، ويحلّ معك أسئلة الامتحانات، ويرافقك في بحث التخرج.</span></span></button>
+    <button type="button" class="aisoon" data-act="sassist" aria-label="مساعد الطالب"><span class="ai-tag">جديد</span><span class="ai-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg></span><span style="min-width:0;position:relative"><b>مساعد الطالب</b><span class="ai-s">يشرح لك المواد، ويختبرك، ويساعدك في حل المسائل والقضايا القانونية.</span></span></button>
     <div id="trList"><div class="empty">جارِ التحميل…</div></div>`;
   $("#trGov").onchange=e=>{ TR.gov=e.target.value; trRender(); };
   if(!LIVE){ TR.list=[]; return trRender(); }
@@ -2361,7 +2317,6 @@ document.addEventListener("click",async e=>{
     case "assist": closeM(); return go("assist");
     case "asstBack": return go(STU()?"training":ORG()?"office":"today");
     case "sassist": closeM(); return go("sassist");
-    case "aisoon": return modal(`<h2>قريباً في «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="line-height:1.9">مساعد بالذكاء الاصطناعي يساعدك في إعداد البحوث القانونية: اختيار الموضوع، وتنظيم الخطة، والوصول إلى النصوص القانونية ذات الصلة.</p><p class="sm mute">الميزة غير متاحة بعد، ونعمل عليها حالياً. المساعد لا يقدّم استشارة قانونية ولا يغني عن المحامي.</p><button class="btn acc" data-close>حسناً</button>`);
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");
     case "delacc": return modal(`<h2>حذف الحساب نهائياً<button class="x" data-close aria-label="إغلاق">×</button></h2>

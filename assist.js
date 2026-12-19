@@ -11,7 +11,7 @@
     limit: "استخدمت كل طلباتك المتاحة حالياً.",
     paused: "الخدمة متوقفة مؤقتاً، جرّب لاحقاً.",
     not_open: "الميزة قيد التجربة الأخيرة، وتُفتح لكل المستخدمين قريباً.",
-    not_allowed: "تُفتح الميزة للمحامي بعد توثيق حسابه، ولطلاب القانون المسجلين.",
+    not_allowed: "تتفعل الميزة عند توثيق حسابك.",
     busy: "طلبك السابق قيد الإعداد، انتظر لحظة ثم حاول.",
     refusal: "لم يستطع المساعد إكمال هذا الطلب. أعد صياغته وحاول.",
     too_long: "الطلب طويل جداً. اختصره وحاول مرة ثانية.",
@@ -48,12 +48,16 @@
     if (!session) throw new Error(ERR.auth);
     const r = await fetch(SUPABASE_URL + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) throw new Error(ERR[j.error] || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
+    if (!r.ok || !j.ok) throw new Error((j.error === "not_open" && A.q ? closedTxt(A.q) : ERR[j.error]) || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
     if (j.quota) A.q = { ...(A.q || {}), ...j.quota };
     return j;
   }
-  const balTxt = q => !q ? "" : q.open ? `استخدمت ${q.used} من ${q.limit} طلباً${q.role === "student" ? " تجريبياً" : ""}.` : ERR.not_open;
-  function paintBal() { const e = $("#asBal"); if (e) e.textContent = balTxt(A.q); }
+  const closedTxt = q => q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
+  const balTxt = q => !q ? "" : q.open ? `استخدمت ${q.used} من ${q.limit} طلباً${q.role === "student" ? " تجريبياً" : ""}.` : closedTxt(q);
+  function paintBal() {
+    const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);
+    if (A.q && !A.q.open) document.querySelectorAll(".asst-v .wb.live button.acc").forEach(b => { b.disabled = true; b.title = closedTxt(A.q); });
+  }
   function busy(btn, on, label) { if (!btn) return; btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = on ? "جارِ الإعداد…" : label; }
   function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#+\s*(.+)$/gm, "<b>$1</b>").replace(/\n/g, "<br>"); }
 

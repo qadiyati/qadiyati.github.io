@@ -1,5 +1,5 @@
 // قضيتي: يخلي التطبيق يفتح بسرعة ويشتغل حتى لو النت ضعيف
-const CACHE = "qadiyati-v127";
+const CACHE = "qadiyati-v128";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
   "./fonts/IBMPlexSansArabic-Regular.woff2",
@@ -13,6 +13,8 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
+  const fresh = /\.(html|js|json)$/.test(u.pathname) || u.pathname.endsWith("/");
+  const req = !fresh ? e.request : e.request.mode === "navigate" ? new Request(e.request.url, { cache: "no-cache", credentials: "same-origin" }) : new Request(e.request, { cache: "no-cache" });
+  e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
 });
 self.addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil(self.clients.matchAll({type: "window"}).then(cs => cs[0] ? cs[0].focus() : self.clients.openWindow("./index.html#today"))); });

@@ -98,7 +98,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .offPrice{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}.offPrice b{color:var(--ink)}
 .msg{font-size:14px;padding:10px 12px;border-radius:10px}.msg.err{background:var(--acc2);color:var(--acc)}.msg.ok{background:var(--ok2);color:var(--ok)}
 @media(max-width:820px){#auth{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:100svh}.aside{padding:calc(14px + env(safe-area-inset-top)) 20px 14px;gap:2px;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:12px}.aside h1{font-size:26px}.aside p{font-size:14px;flex:1 1 200px}.seal,.aside ul{display:none}.abox{align-items:flex-start;padding:16px 16px 28px}.acard{gap:12px}.acard h2{font-size:22px}}
-@media(max-width:820px){#auth .aside{flex-direction:column;align-items:center;text-align:center;flex-wrap:nowrap}.aside .auth-logo{margin:0 0 6px}}
+@media(max-width:820px){#auth .aside{min-height:96px;padding:12px 16px;flex-direction:row;justify-content:center;align-items:center;text-align:start;column-gap:10px}.aside .auth-logo{width:48px;height:48px;border-radius:12px;margin:0}.aside h1{font-size:24px}.aside p,.aside ul{display:none}.abox{padding:14px 16px 24px}.acard{gap:10px}.acard h2{font-size:21px}}
 .auth-logo{width:64px;height:64px}
 .auth-feedback{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5}
 @media(max-width:820px){
@@ -273,6 +273,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .ccard{background:var(--card);border:1px solid var(--cl);border-inline-start:4px solid transparent;box-shadow:var(--sh);border-radius:14px;padding:14px 16px;cursor:pointer;display:grid;gap:6px;position:relative}
 .ccard.st-on{border-inline-start-color:var(--ink)}.ccard.st-wait{border-inline-start-color:var(--acc)}.ccard.st-end{border-inline-start-color:var(--mute);opacity:.75}
+.ccard.st-on::after,.ccard.st-wait::after,.ccard.st-end::after{position:absolute;top:10px;inset-inline-end:10px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px}.ccard.st-on::after{content:"فعّال";background:var(--soft);color:var(--ink)}.ccard.st-wait::after{content:"بانتظار النتيجة";background:var(--acc2);color:var(--acc)}.ccard.st-end::after{content:"منتهي";background:var(--soft);color:var(--mute)}
 .ccard:hover{border-color:var(--ink)}
 .ccard .no{font-size:13px;color:var(--mute)}
 .ccard h3{margin:0;font-size:17px;line-height:1.35}
@@ -428,7 +429,7 @@ function toast(t,kind){
   const e=$("#toast");
   kind=kind||(/^(تعذّر|حدث خطأ)/.test(t)?"err":/^(تم|حُفظ|حُذف)/.test(t)?"ok":"");
   e.textContent=t; e.className="toast"+(kind?" "+kind:"");
-  e.classList.remove("hidden"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.add("hidden"),2600);
+  e.classList.remove("hidden"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.add("hidden"),3600);
 }
 function skel(n=3){
   return `<div class="skel-status" role="status" aria-live="polite" aria-busy="true"><span class="sr">جارِ التحميل</span>${Array.from({length:n},()=>`<div class="sk" aria-hidden="true"></div>`).join("")}</div>`;

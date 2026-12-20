@@ -357,7 +357,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="docs.js?v=2"></script>
-<script src="assist.js?v=5"></script>
+<script src="assist.js?v=13"></script>
 <script src="lawoff.js?v=2"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
@@ -703,7 +703,7 @@ async function boot(){
   whoLabel();
   let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support", wantInv=h==="invite"; if(wantProfile||wantSup||wantInv) h="settings";
   if(lawHash(h)) h="laws"; // من إشعار «تعديل قانوني»: يفتح القانون مباشرة
-  if(STU()){ go(["training","laws","settings"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
+  if(STU()){ go(["training","laws","settings","sassist"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   if(wantInv) setTimeout(refFocus,300); // من إشعار «ادعُ صديقك المحامي»
@@ -716,7 +716,7 @@ async function boot(){
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
 function go(v){
-  if(STU() && !["training","laws","settings"].includes(v)) v="training";
+  if(STU() && !["training","laws","settings","sassist"].includes(v)) v="training";
   if(!STU() && v==="training") v=ORG()?"office":"today";
   if(v==="agenda") v="today";
   S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }

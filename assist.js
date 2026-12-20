@@ -132,6 +132,8 @@
       <div class="fg">${PH.map(([k, , l]) => `<input id="as_${k}" placeholder="${l}${k === "cn" || k === "on" || k === "lw" ? "" : " (اختياري)"}" aria-label="${l}" autocomplete="off" ${k === "cid" || k === "cph" ? 'inputmode="numeric" dir="ltr"' : ""}>`).join("")}</div>
       <label class="lk" for="as_txt">ما الوثيقة التي تحتاجها؟ اشرح الوقائع والطلب</label>
       <textarea id="as_txt" rows="6" maxlength="4000" placeholder="مثال: عريضة دعوى نفقة أمام محكمة الأحوال الشخصية في الكرخ، الزوج لا ينفق منذ ستة أشهر، والزوجة مع طفلين عمرهما 3 و5 سنوات… (تستطيع استخدام مايك الكيبورد للكتابة بصوتك)"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="as_doc" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" hidden> أرفق مستند نصي</label><button type="button" class="btn ghost" id="as_doc_clear" hidden>إزالة المستند</button></div>
+      <p class="sm mute" id="as_docn" style="margin:0">يدعم ملفات نصية حتى 100 ك.ب، ولا يُرسل اسمها ولا تُحفظ على الخادم.</p>
       <button class="btn acc" id="as_go" type="button">إنشاء ملف وورد</button>
       <div id="as_out" aria-live="polite"></div>
     </div></div>
@@ -140,6 +142,9 @@
     </div>`;
     $("#as_kind").onchange = e => { A.kind = e.target.value; $("#as_kt").hidden = A.kind !== "other"; $("#as_court").placeholder = COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"; };
     const lw = $("#as_lw"); if (lw && !lw.value) lw.value = (E.S && E.S.profile && E.S.profile.full_name) || "";
+    let docText = "";
+    $("#as_doc").onchange = async e => { const f=e.target.files[0]; if(!f) return; if(f.size>100*1024){ e.target.value=""; tst("حجم المستند أكبر من 100 ك.ب"); return; } try{ docText=(await f.text()).slice(0,12000); $("#as_docn").textContent="أُرفق المستند: "+f.name; $("#as_doc_clear").hidden=false; }catch(x){ docText=""; tst("تعذّر قراءة المستند"); } };
+    $("#as_doc_clear").onclick=()=>{ docText=""; $("#as_doc").value=""; $("#as_docn").textContent="يدعم ملفات نصية حتى 100 ك.ب، ولا يُرسل اسمها ولا تُحفظ على الخادم."; $("#as_doc_clear").hidden=true; };
     $("#as_go").onclick = () => draft();
     quota().then(q => { A.q = q; paintBal(); });
   }
@@ -151,7 +156,8 @@
     busy(btn, true, "إنشاء ملف وورد");
     try {
       A.doc = rid(); A.rewrites = 0;
-      const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(txt, v), doc_ref: A.doc });
+      const fullText = docText ? txt+"\n\nمحتوى المستند المرفق:\n"+docText : txt;
+      const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(fullText, v), doc_ref: A.doc });
       A.out = j.out; A.arts = j.articles || []; paintBal(); showDraft(j.unsent);
     } catch (e) { $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
     busy(btn, false, "إنشاء ملف وورد");
@@ -195,12 +201,13 @@
     <div class="asst-balrow"><b>طلباتك التجريبية</b><span id="asBal">جارِ التحقق…</span></div>
     ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيشرحه لك بمثال من الواقع مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
     ${box("sq", "اختبرني", "اكتب قانوناً أو موضوعاً، فيعطيك 5 أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.", `<input id="sq_in" maxlength="200" placeholder="مثال: الطعن بالاستئناف في قانون المرافعات"><button class="btn acc" type="button" id="sq_go">اختبرني</button>`)}
-    ${box("ss", "ساعدني في حل مسألة أو قضية", "اكتب المسألة القانونية أو وقائع القضية، أو أرفق صورتها، فيساعدك خطوة بخطوة: الوقائع المهمة، والتكييف القانوني، والمواد التي تنطبق، وطريقة الوصول إلى الحل.", `<textarea id="ss_in" rows="4" maxlength="3000" placeholder="اكتب المسألة أو القضية هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="ss_img" accept="image/*" hidden> أرفق صورة</label><button type="button" class="btn acc" id="ss_go">ساعدني في الحل</button></div><p class="sm mute" id="ss_imgn" style="margin:0">تُصغَّر الصورة على جهازك قبل الإرسال، ولا تُحفظ بعد الإجابة.</p>`)}
+    ${box("ss", "ساعدني في حل مسألة أو قضية", "اكتب المسألة القانونية أو وقائع القضية، أو أرفق صورتها أو ملفاً نصياً، فيساعدك خطوة بخطوة: الوقائع المهمة، والتكييف القانوني، والمواد التي تنطبق، وطريقة الوصول إلى الحل.", `<textarea id="ss_in" rows="4" maxlength="3000" placeholder="اكتب المسألة أو القضية هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="ss_img" accept="image/*,.txt,.md,.csv" hidden> أرفق صورة أو مستند نصي</label><button type="button" class="btn ghost" id="ss_doc_clear" hidden>إزالة المرفق</button><button type="button" class="btn acc" id="ss_go">ساعدني في الحل</button></div><p class="sm mute" id="ss_imgn" style="margin:0">تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة.</p>`)}
     <div class="asst-priv"><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي</b><br>المساعد يشرح ويوجّه ويدلّك على النصوص القانونية، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي».</div>
     <p class="sm mute" style="line-height:1.9">الإجابات للتعلّم والمراجعة، وقد تخطئ، فارجع دائماً إلى نص المادة ومحاضرات أساتذتك. المساعد لا يقدّم استشارة قانونية.</p>
     </div>`;
-    let img = null;
-    $("#ss_img").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await shrink(f); $("#ss_imgn").textContent = "أُرفقت الصورة: " + f.name; } catch (x) { img = null; tst("تعذّرت قراءة الصورة"); } };
+    let img = null, docText = "";
+    $("#ss_img").onchange = async e => { const f = e.target.files[0]; if (!f) return; if(f.size>100*1024){ e.target.value=""; tst("حجم المرفق أكبر من 100 ك.ب"); return; } img=null; docText=""; if(f.type.startsWith("image/")){ try { img = await shrink(f); $("#ss_imgn").textContent = "أُرفقت الصورة: " + f.name; $("#ss_doc_clear").hidden=false; } catch (x) { tst("تعذّرت قراءة الصورة"); } }else{ try{ docText=(await f.text()).slice(0,12000); $("#ss_imgn").textContent="أُرفق المستند: "+f.name; $("#ss_doc_clear").hidden=false; }catch(x){ tst("تعذّر قراءة المستند"); } } };
+    $("#ss_doc_clear").onclick=()=>{ img=null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent="تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة."; };
     const run = async (id, body, render) => {
       const btn = $("#" + id + "_go"), lbl = btn.textContent, out = $("#" + id + "_out");
       busy(btn, true, lbl);
@@ -215,7 +222,7 @@
       let right = 0, done = 0;
       out.querySelectorAll(".asst-opts").forEach(g => g.onclick = e => { const b = e.target.closest("button"); if (!b || g.dataset.done) return; g.dataset.done = 1; done++; const a = +g.dataset.a, k = +b.dataset.k; if (k === a) right++; g.querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.k === a) x.style.cssText = "background:#1e7a46;color:#fff"; else if (x === b) x.style.cssText = "background:#8a2a35;color:#fff"; }); if (done === Q.length) $("#sq_score").textContent = `نتيجتك: ${right} من ${Q.length}`; });
     }); };
-    $("#ss_go").onclick = () => { const t = $("#ss_in").value.trim(); if (t.length < 10 && !img) return $("#ss_in").focus(); run("ss", { mode: "solve", text: t, image: img || undefined }, (j, out) => { textOut(j, out); img = null; $("#ss_imgn").textContent = "تُصغَّر الصورة على جهازك قبل الإرسال، ولا تُحفظ بعد الإجابة."; }); };
+    $("#ss_go").onclick = () => { const t = $("#ss_in").value.trim(), fullText=docText?(t+"\n\nمحتوى المستند المرفق:\n"+docText):t; if (fullText.length < 10 && !img) return $("#ss_in").focus(); run("ss", { mode: "solve", text: fullText, image: img || undefined }, (j, out) => { textOut(j, out); img = null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent = "تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة."; }); };
     quota().then(q => { A.q = q; paintBal(); });
   }
   function shrink(file) {

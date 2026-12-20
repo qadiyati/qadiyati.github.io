@@ -602,7 +602,7 @@ const ONAME={google:"جوجل",apple:"أبل"}, OICON={google:'<svg class="oIc" 
 let OPROV=null;
 async function oProviders(){ if(OPROV) return OPROV; if(!LIVE) return {}; try{ const c=JSON.parse(sessionStorage.getItem("qd_oprov")||"null"); if(c&&Date.now()-c.t<6e5) return OPROV=c.p; }catch(e){}
   try{ const r=await fetch(SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:SUPABASE_ANON_KEY}}); const j=await r.json(); OPROV={google:!!j?.external?.google}; try{ sessionStorage.setItem("qd_oprov",JSON.stringify({t:Date.now(),p:OPROV})); }catch(e){} return OPROV; }catch(e){ return {}; } }
-async function oShow(){ const P=await oProviders(); let any=false; document.querySelectorAll(".oBtn").forEach(b=>{ const on=!!P[b.dataset.op]; b.classList.toggle("hidden",!on); any=any||on; }); $("#oAuth").classList.toggle("hidden",!any||FIN); }
+async function oShow(){ const P=await oProviders(); let any=false; document.querySelectorAll(".oBtn").forEach(b=>{ const on=b.dataset.op==="google"?LIVE:!!P[b.dataset.op]; b.classList.toggle("hidden",!on); any=any||on; }); $("#oAuth").classList.toggle("hidden",!any||FIN); }
 /* بيانات نوع الحساب نفسها اللي يرسلها التسجيل بالبريد */
 function aMeta(){ const offN=parseInt($("#aOffN").value,10); return ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:($("#aStuPh").value||"").replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,ref:REFC()||undefined,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}; }
 function aMiss(needName){ const offN=parseInt($("#aOffN").value,10);

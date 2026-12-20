@@ -142,9 +142,9 @@
     </div>`;
     $("#as_kind").onchange = e => { A.kind = e.target.value; $("#as_kt").hidden = A.kind !== "other"; $("#as_court").placeholder = COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"; };
     const lw = $("#as_lw"); if (lw && !lw.value) lw.value = (E.S && E.S.profile && E.S.profile.full_name) || "";
-    let docText = "";
-    $("#as_doc").onchange = async e => { const f=e.target.files[0]; if(!f) return; if(f.size>100*1024){ e.target.value=""; tst("حجم المستند أكبر من 100 ك.ب"); return; } try{ docText=(await f.text()).slice(0,12000); $("#as_docn").textContent="أُرفق المستند: "+f.name; $("#as_doc_clear").hidden=false; }catch(x){ docText=""; tst("تعذّر قراءة المستند"); } };
-    $("#as_doc_clear").onclick=()=>{ docText=""; $("#as_doc").value=""; $("#as_docn").textContent="يدعم ملفات نصية حتى 100 ك.ب، ولا يُرسل اسمها ولا تُحفظ على الخادم."; $("#as_doc_clear").hidden=true; };
+    A.docText = "";
+    $("#as_doc").onchange = async e => { const f=e.target.files[0]; if(!f) return; if(f.size>100*1024){ e.target.value=""; tst("حجم المستند أكبر من 100 ك.ب"); return; } try{ A.docText=(await f.text()).slice(0,12000); $("#as_docn").textContent="أُرفق المستند: "+f.name; $("#as_doc_clear").hidden=false; }catch(x){ A.docText=""; tst("تعذّر قراءة المستند"); } };
+    $("#as_doc_clear").onclick=()=>{ A.docText=""; $("#as_doc").value=""; $("#as_docn").textContent="يدعم ملفات نصية حتى 100 ك.ب، ولا يُرسل اسمها ولا تُحفظ على الخادم."; $("#as_doc_clear").hidden=true; };
     $("#as_go").onclick = () => draft();
     quota().then(q => { A.q = q; paintBal(); });
   }
@@ -156,7 +156,7 @@
     busy(btn, true, "إنشاء ملف وورد");
     try {
       A.doc = rid(); A.rewrites = 0;
-      const fullText = docText ? txt+"\n\nمحتوى المستند المرفق:\n"+docText : txt;
+      const fullText = A.docText ? txt+"\n\nمحتوى المستند المرفق:\n"+A.docText : txt;
       const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(fullText, v), doc_ref: A.doc });
       A.out = j.out; A.arts = j.articles || []; paintBal(); showDraft(j.unsent);
     } catch (e) { $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }

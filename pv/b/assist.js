@@ -1,0 +1,233 @@
+/* قضيتي: المساعد القانوني (المحامي) + مساعد الطالب
+   - بيانات هوية الموكل (الاسم، رقم الهوية، العنوان، الهاتف، اسم الخصم) لا تخرج من الجهاز: تُبدّل برموز قبل الإرسال وتُرجع بعد الرد.
+   - ملف الوورد يُبنى على الجهاز. «قضيتي» لا يحفظ نص الطلب ولا الناتج؛ الخادم يعدّ الطلبات وكلفتها فقط.
+   - الحدود (30 للمحامي، 5 للطالب) وسقف الصرف تُطبّق بالخادم (الدالة assist)، والواجهة تعرضها فقط. */
+(function () {
+  "use strict";
+  const KGROUPS = [["عرائض الدعاوى", [["nafaqa", "عريضة دعوى نفقة"], ["tafreeq", "عريضة دعوى تفريق"], ["hadana", "عريضة دعوى حضانة أو ضم محضون"], ["mushahada", "عريضة دعوى مشاهدة واصطحاب"], ["mahr", "عريضة دعوى مهر"], ["tasdeeq", "تصديق عقد زواج خارج المحكمة"], ["taa", "عريضة دعوى مطاوعة"], ["civil", "عريضة دعوى مدنية (مطالبة بمبلغ أو حق)"], ["takhliya", "عريضة دعوى تخلية مأجور"], ["izala", "عريضة دعوى إزالة شيوع"], ["manea", "عريضة دعوى منع معارضة"]]],
+    ["الطلبات", [["hajz", "طلب حجز احتياطي"], ["waqf", "طلب وقف تنفيذ"], ["idkhal", "طلب إدخال شخص ثالث"], ["tajeel", "طلب تأجيل أو إمهال"], ["tasheeh", "طلب تصحيح خطأ مادي في حكم"]]],
+    ["اللوائح والطعون", [["jawabiya", "لائحة جوابية"], ["khitamiya", "لائحة ختامية"], ["ghiyabi", "اعتراض على حكم غيابي"], ["ghair", "اعتراض الغير"], ["istinaf", "لائحة استئنافية"], ["tamyeez", "لائحة تمييزية"], ["iada", "طلب إعادة المحاكمة"], ["tasheehT", "طلب تصحيح القرار التمييزي"]]],
+    ["", [["other", "غير ذلك"]]]];
+  const KINDS = KGROUPS.flatMap(g => g[1]);
+  const COURT_PH = { istinaf: "مثال: محكمة استئناف بغداد/الكرخ الاتحادية بصفتها الاستئنافية", tamyeez: "مثال: محكمة التمييز الاتحادية / الهيئة الشخصية", tasheehT: "مثال: محكمة التمييز الاتحادية" };
+  const PARTY = { istinaf: ["المستأنف", "المستأنف عليه"], tamyeez: ["المميز", "المميز عليه"], ghiyabi: ["المعترض", "المعترض عليه"], ghair: ["المعترض", "المعترض عليه"], hajz: ["طالب الحجز", "المطلوب الحجز عليه"], jawabiya: ["المدعى عليه", "المدعي"], iada: ["طالب إعادة المحاكمة", "المطلوب إعادة المحاكمة ضده"], tasheehT: ["طالب التصحيح", "المطلوب التصحيح ضده"], taa: ["المدعي", "المدعى عليها"] };
+  const PH = [["cn", "[اسم الموكل]", "اسم الموكل الكامل"], ["cjob", "[مهنة الموكل]", "مهنة الموكل"], ["cad", "[عنوان الموكل]", "عنوان سكن الموكل"], ["cid", "[رقم هوية الموكل]", "رقم هوية الموكل"], ["cph", "[هاتف الموكل]", "هاتف الموكل"], ["on", "[اسم الخصم]", "اسم الخصم الكامل"], ["oad", "[عنوان الخصم]", "عنوان سكن الخصم"], ["lw", "[اسم المحامي]", "اسم المحامي الوكيل"]];
+  // Any other bracket the model writes for a party is mapped back to the right field, so nothing prints as a placeholder.
+  const SYN = [[/محام|وكيل/, "lw"], [/هوي|جنسي/, "cid"], [/هاتف|موبايل|جوال/, "cph"], [/مهن|وظيف|عمل/, "cjob"], [/عنوان|سكن|محل\s*الإقامة/, "AD"], [/اسم|مدعي|موكل|مستأنف|مميز|معترض|طالب|خصم|عليه/, "NM"]];
+  const OPP = /خصم|عليه|مدعى/;
+  function canon(t) {
+    return String(t || "").replace(/\[([^\[\]]{2,40})\]/g, (m, x) => {
+      if (/يُ?كمل/.test(x) || PH.some(p => p[1] === m)) return m;
+      for (const [r, k] of SYN) if (r.test(x)) { const key = k === "AD" ? (OPP.test(x) ? "oad" : "cad") : k === "NM" ? (OPP.test(x) ? "on" : "cn") : k; return PH.find(p => p[0] === key)[1]; }
+      return m;
+    });
+  }
+  const ERR = {
+    limit: "استخدمت كل طلباتك المتاحة حالياً.",
+    paused: "الخدمة متوقفة مؤقتاً، جرّب لاحقاً.",
+    not_open: "الميزة قيد التجربة الأخيرة، وتُفتح لكل المستخدمين قريباً.",
+    not_allowed: "تتفعل الميزة عند توثيق حسابك.",
+    busy: "طلبك السابق قيد الإعداد، انتظر لحظة ثم حاول.",
+    refusal: "لم يستطع المساعد إكمال هذا الطلب. أعد صياغته وحاول.",
+    too_long: "الطلب طويل جداً. اختصره وحاول مرة ثانية.",
+    no_articles: "لم أجد مواد مطابقة في مكتبة «قضيتي». اكتب اسم القانون ورقم المادة، مثل: المرافعات 187.",
+    auth: "سجّل الدخول مرة ثانية ثم حاول.",
+  };
+  const A = { q: null, out: null, arts: [], doc: null, kind: "nafaqa", rewrites: 0 };
+  const $ = s => document.querySelector(s);
+  let E = {}; // app context passed from index.html: sb, url, key, S, toast
+  const tst = m => { try { E.toast(m); } catch (e) {} };
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
+
+  /* ---------- الخصوصية: رموز بدل الهوية ---------- */
+  const rx = v => v.trim().split("").map(ch => /\s/.test(ch) ? "\\s+" : /[اأإآ]/.test(ch) ? "[اأإآ]" : /[هة]/.test(ch) ? "[هة]" : /[يى]/.test(ch) ? "[يى]" : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("");
+  function vals() { const o = {}; for (const [k] of PH) { const e = $("#as_" + k); o[k] = e ? e.value.trim() : ""; } const c = $("#as_court"); o.court = c ? c.value.trim() : ""; return o; }
+  function redact(text, v) {
+    let t = String(text || "");
+    for (const [k, ph] of PH) if (v[k] && v[k].length >= 2) t = t.replace(new RegExp(rx(v[k]), "g"), ph);
+    for (const [k, ph] of [["cn", "[اسم الموكل]"], ["on", "[اسم الخصم]"]]) { const f = (v[k] || "").split(/\s+/)[0]; if (f && f.length >= 3) t = t.replace(new RegExp("(^|[^\\u0600-\\u06FF])" + rx(f) + "(?![\\u0600-\\u06FF])", "g"), "$1" + ph); }
+    return t;
+  }
+  function restore(s, v) { let t = canon(s); for (const [k, ph] of PH) t = t.split(ph).join(v[k] || "[يُكمل]"); return t; }
+  const restoreAll = (o, v) => typeof o === "string" ? restore(o, v) : Array.isArray(o) ? o.map(x => restoreAll(x, v)) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, restoreAll(x, v)])) : o;
+  const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+  /* ---------- الاتصال بالخادم ---------- */
+  async function quota() {
+    if (!E.sb) return null;
+    const { data, error } = await E.sb.rpc("assist_quota");
+    return error ? null : data;
+  }
+  async function call(body) {
+    const { data: { session } } = await E.sb.auth.getSession();
+    if (!session) throw new Error(ERR.auth);
+    const r = await fetch(E.url + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (j.error === "not_open") { const q = await quota(); if (q) A.q = q; }
+    if (!r.ok || !j.ok) throw new Error((j.error === "not_open" && A.q ? closedTxt(A.q) : ERR[j.error]) || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
+    if (j.quota) A.q = { ...(A.q || {}), ...j.quota };
+    return j;
+  }
+  const closedTxt = q => q.reason === "daily" ? "وصلت حد الاستخدام اليومي لحسابك، ويرجع يشتغل باجر." : q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
+  const balTxt = q => !q ? "" : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً${q.role === "student" ? " تجريبياً" : ""}.`) : closedTxt(q);
+  function paintBal() {
+    const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);
+    if (A.q && !A.q.open) document.querySelectorAll(".asst-v .wb.live button.acc").forEach(b => { b.disabled = true; b.title = closedTxt(A.q); });
+  }
+  function busy(btn, on, label) { if (!btn) return; btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = on ? "جارِ الإعداد…" : label; }
+  function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#+\s*(.+)$/gm, "<b>$1</b>").replace(/\n/g, "<br>"); }
+
+  /* ---------- ملف الوورد (يُبنى على الجهاز) ---------- */
+  const X = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // OOXML element order matters (Word ignores misplaced rtl/bidi): pPr = bidi, spacing, ind, jc; rPr = rFonts, b, bCs, sz, szCs, rtl, lang.
+  const RPR = o => `<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/>${o.b ? "<w:b/><w:bCs/>" : ""}<w:sz w:val="${o.sz || 28}"/><w:szCs w:val="${o.sz || 28}"/><w:rtl/><w:lang w:val="ar-IQ" w:bidi="ar-IQ"/></w:rPr>`;
+  const para = (t, o = {}) => `<w:p><w:pPr><w:bidi/><w:spacing w:before="0" w:after="${o.after ?? 120}" w:line="360" w:lineRule="auto"/>${o.ind ? '<w:ind w:firstLine="567"/>' : ""}<w:jc w:val="${o.c ? "center" : "both"}"/>${RPR(o)}</w:pPr><w:r>${RPR(o)}<w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+  const live = (name, lab) => /^(شركة|مصرف|بنك|دائرة|وزارة|مديرية|هيئة|مؤسسة|جامعة|مكتب)\s/.test(String(name || "").trim()) ? " - عنوانها " : /ة$/.test(lab) ? " - تسكن " : " - يسكن ";
+  function docxXml(d, v, kind) {
+    const lab = x => String(x || "").replace(/[^\u0600-\u06FF ]/g, "").trim().slice(0, 30);
+    const [p1, p2] = [lab(d.plaintiff_label) || (PARTY[kind] || ["المدعي"])[0], lab(d.defendant_label) || (PARTY[kind] || [, "المدعى عليه"])[1]];
+    const court = (v.court || d.court || "").replace(/^(السيد\s+)?(قاضي\s+)?/, "");
+    const b = [];
+    b.push(para(`إلى/ ${court}`, { b: 1, sz: 32 }));
+    if (d.via && String(d.via).trim()) b.push(para(`بواسطة/ ${String(d.via).replace(/^بواسطة\s*\/?\s*/, "")}`, { b: 1 }));
+    if (d.title) b.push(para(d.title, { b: 1, c: 1, sz: 32, after: 240 }));
+    b.push(para(`${p1}/ ${v.cn}${v.cjob ? " - " + v.cjob : ""}${v.cad ? live(v.cn, p1) + v.cad : ""}${v.cid ? " - رقم الهوية " + v.cid : ""}${v.cph ? " - هاتف " + v.cph : ""}`));
+    if (v.lw) b.push(para(`${/ة$/.test(p1) ? "وكيلها" : "وكيله"} المحامي/ ${v.lw}`));
+    b.push(para(`${p2}/ ${v.on}${v.oad ? live(v.on, p2) + v.oad : ""}`));
+    if (d.subject) b.push(para(`الموضوع/ ${d.subject}`, { b: 1, after: 200 }));
+    const sec = (h, a) => { if (!a || !a.length) return; if (h) b.push(para(h, { b: 1, after: 60 })); a.forEach(x => b.push(para(x, { j: 1, ind: 1 }))); };
+    sec("", d.facts); sec("", d.grounds); sec("", d.basis); sec("", d.requests);
+    b.push(para("مع التقدير", { b: 1, c: 1, after: 240 }));
+    b.push(para(v.lw ? `المحامي الوكيل/ ${v.lw}` : `${p1}`)); b.push(para("التوقيع:")); b.push(para(`التاريخ: ${new Date().toLocaleDateString("ar-IQ-u-nu-latn")}`));
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
+  }
+  async function docxBlob(d, v, kind) {
+    const t = s => new Blob([s], { type: "text/xml" });
+    return window.QDocs._zip([
+      { path: "[Content_Types].xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>') },
+      { path: "_rels/.rels", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>') },
+      { path: "word/document.xml", blob: t(docxXml(d, v, kind)) },
+      { path: "word/_rels/document.xml.rels", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>') },
+      { path: "word/styles.xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:rtl/><w:lang w:val="ar-IQ" w:bidi="ar-IQ"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:bidi/><w:spacing w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:bidi/><w:jc w:val="both"/></w:pPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:rtl/></w:rPr></w:style></w:styles>') },
+      { path: "word/settings.xml", blob: t('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:themeFontLang w:val="en-US" w:bidi="ar-IQ"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>') },
+    ]).then(z => new Blob([z], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+  }
+  function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+
+  /* ---------- المحامي ---------- */
+  function lawyerView(ctx) {
+    E = ctx.env || {};
+    const isOrg = ctx.org;
+    $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
+    <div class="head"><h1>المساعد القانوني</h1></div>
+    <p class="sm mute" style="line-height:1.9;margin-top:-6px">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك المساعد مسودة العريضة أو الطلب بملف وورد تراجعه وتعدّله وتوقّعه بنفسك.</p>
+    <div class="asst-win"><div class="wh"><span>المساعد القانوني</span></div><div class="wb live">
+      <div class="asst-balrow"><b>${isOrg ? "طلبات المكتب" : "طلباتك"}</b><span id="asBal">جارِ التحقق…</span></div>
+      <label class="lk" for="as_kind">نوع الوثيقة</label>
+      <div class="fg"><select id="as_kind">${KGROUPS.map(([g, ks]) => { const o = ks.map(([k, l]) => `<option value="${k}" ${A.kind === k ? "selected" : ""}>${l}</option>`).join(""); return g ? `<optgroup label="${g}">${o}</optgroup>` : o; }).join("")}</select><input id="as_kt" placeholder="غير ذلك: اكتب نوع الوثيقة" maxlength="80" ${A.kind === "other" ? "" : "hidden"}></div>
+      <label class="lk" for="as_court">المحكمة</label>
+      <input id="as_court" maxlength="120" placeholder="${COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"}">
+      <div class="lk">بيانات الأطراف والمحامي · تبقى في جهازك وتُطبع في الوثيقة</div>
+      <div class="fg">${PH.map(([k, , l]) => `<input id="as_${k}" placeholder="${l}${k === "cn" || k === "on" || k === "lw" ? "" : " (اختياري)"}" aria-label="${l}" autocomplete="off" ${k === "cid" || k === "cph" ? 'inputmode="numeric" dir="ltr"' : ""}>`).join("")}</div>
+      <label class="lk" for="as_txt">ما الوثيقة التي تحتاجها؟ اشرح الوقائع والطلب</label>
+      <textarea id="as_txt" rows="6" maxlength="4000" placeholder="مثال: عريضة دعوى نفقة أمام محكمة الأحوال الشخصية في الكرخ، الزوج لا ينفق منذ ستة أشهر، والزوجة مع طفلين عمرهما 3 و5 سنوات… (تستطيع استخدام مايك الكيبورد للكتابة بصوتك)"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="as_doc" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" hidden> أرفق مستند نصي</label><button type="button" class="btn ghost" id="as_doc_clear" hidden>إزالة المستند</button></div>
+      <p class="sm mute" id="as_docn" style="margin:0">يدعم ملفات نصية حتى 100 ك.ب، ولا يُرسل اسمها ولا تُحفظ على الخادم.</p>
+      <button class="btn acc" id="as_go" type="button">إنشاء ملف وورد</button>
+      <div id="as_out" aria-live="polite"></div>
+    </div></div>
+    <div class="asst-priv"><b>بيانات هوية موكليك لا تخرج من «قضيتي»</b><br>الاسم ورقم الهوية والعنوان والهاتف واسم الخصم لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كتبت أحدها في خانة الطلب يستبدله التطبيق برمز قبل الإرسال. اشرح الوقائع دون ذكر ما يكشف هوية الموكل. نص الطلب (بلا هوية) يُرسل إلى مزوّد الذكاء الاصطناعي (Anthropic) لإعداد المسودة، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</div>
+    <p class="sm mute" style="line-height:1.9">المساعد أداة صياغة للمحامي، يعتمد على مواد القوانين الموجودة في «قضيتي» ويذكرها برقمها. المسودة تحتاج مراجعتك وتوقيعك، وقد تحتوي أخطاء، ولا يقدّم استشارة قانونية ولا يضمن نتيجة أي دعوى.</p>
+    </div>`;
+    $("#as_kind").onchange = e => { A.kind = e.target.value; $("#as_kt").hidden = A.kind !== "other"; $("#as_court").placeholder = COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"; };
+    const lw = $("#as_lw"); if (lw && !lw.value) lw.value = (E.S && E.S.profile && E.S.profile.full_name) || "";
+    A.docText = "";
+    $("#as_doc").onchange = async e => { const f=e.target.files[0]; if(!f) return; if(f.size>100*1024){ e.target.value=""; tst("حجم المستند أكبر من 100 ك.ب"); return; } try{ A.docText=(await f.text()).slice(0,12000); $("#as_docn").textContent="أُرفق المستند: "+f.name; $("#as_doc_clear").hidden=false; }catch(x){ A.docText=""; tst("تعذّر قراءة المستند"); } };
+    $("#as_doc_clear").onclick=()=>{ A.docText=""; $("#as_doc").value=""; $("#as_docn").textContent="يدعم ملفات نصية حتى 100 ك.ب، ولا يُرسل اسمها ولا تُحفظ على الخادم."; $("#as_doc_clear").hidden=true; };
+    $("#as_go").onclick = () => draft();
+    quota().then(q => { A.q = q; paintBal(); });
+  }
+  async function draft() {
+    const v = vals(), txt = $("#as_txt").value.trim(), btn = $("#as_go");
+    if (txt.length < 15) { tst("اكتب تفاصيل القضية والطلب أولاً"); return $("#as_txt").focus(); }
+    if (A.kind === "other" && !$("#as_kt").value.trim()) { tst("اكتب نوع الوثيقة"); return $("#as_kt").focus(); }
+    for (const [id, m] of [["as_court", "اكتب اسم المحكمة"], ["as_cn", "اكتب اسم الموكل"], ["as_on", "اكتب اسم الخصم"], ["as_lw", "اكتب اسم المحامي الوكيل"]]) if (!$("#" + id).value.trim()) { tst(m); return $("#" + id).focus(); }
+    busy(btn, true, "إنشاء ملف وورد");
+    try {
+      A.doc = rid(); A.rewrites = 0;
+      const fullText = A.docText ? txt+"\n\nمحتوى المستند المرفق:\n"+A.docText : txt;
+      const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(fullText, v), doc_ref: A.doc });
+      A.out = j.out; A.arts = j.articles || []; paintBal(); showDraft(j.unsent);
+    } catch (e) { $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
+    busy(btn, false, "إنشاء ملف وورد");
+  }
+  function showDraft(unsent) {
+    const v = vals(), d = restoreAll(A.out, v), kl = (KINDS.find(k => k[0] === A.kind) || [, "وثيقة"])[1];
+    const name = (A.kind === "other" ? ($("#as_kt").value.trim() || "وثيقة") : kl) + (v.cn ? " - " + v.cn : "") + ".docx";
+    const sec = (h, a) => a && a.length ? `${h ? `<div class="lk">${h}</div>` : ""}${a.map(x => `<p style="margin:0 0 6px;line-height:1.9">${esc(x)}</p>`).join("")}` : "";
+    const gaps = (JSON.stringify(d).match(/\[يُ?كمل\]/g) || []).length;
+    $("#as_out").innerHTML = `<div class="asst-out" style="display:grid;gap:10px">
+      <div class="asst-file">${IC}<span>${esc(name)}</span><button type="button" class="btn ghost" id="as_dl">تنزيل</button></div>
+      ${gaps ? `<p class="sm" style="color:var(--acc)">في الوثيقة ${gaps} مكان مكتوب فيه [يُكمل] لمعلومة لم تذكرها. أضفها في شرح الطلب وأعد الصياغة، أو أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
+      ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${unsent.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
+      <details><summary class="sm" style="cursor:pointer">معاينة النص</summary><div style="display:grid;gap:8px;margin-top:8px">
+        ${d.court ? `<div><b>المحكمة:</b> ${esc(d.court)}</div>` : ""}${d.via ? `<div><b>بواسطة:</b> ${esc(d.via)}</div>` : ""}${d.subject ? `<div><b>الموضوع:</b> ${esc(d.subject)}</div>` : ""}
+        ${sec("", d.facts)}${sec("", d.grounds)}${sec("", d.basis)}${sec("", d.requests)}</div></details>
+      <label class="lk" for="as_note">لم تعجبك المسودة؟ اكتب ملاحظتك</label>
+      <textarea id="as_note" rows="2" maxlength="1000" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
+      <button type="button" class="btn ghost" id="as_rw">إعادة صياغة</button>
+      <p class="sm mute" style="margin:0">يعيد المساعد كتابة المسودة نفسها حسب ملاحظتك، وتبقى بيانات هوية الموكل برموز. أول إعادة صياغة للوثيقة نفسها لا تُحسب من طلباتك، وما بعدها يُحسب طلباً جديداً.</p></div>`;
+    $("#as_dl").onclick = async () => { try { save(await docxBlob(d, v, A.kind), name); } catch (e) { tst("تعذّر إنشاء الملف"); } };
+    $("#as_rw").onclick = () => rewrite();
+  }
+  async function rewrite() {
+    const v = vals(), note = $("#as_note").value.trim(), btn = $("#as_rw");
+    if (note.length < 3) { tst("اكتب ملاحظتك أولاً"); return $("#as_note").focus(); }
+    busy(btn, true, "إعادة صياغة");
+    try {
+      const j = await call({ mode: "rewrite", kind: A.kind, prev_draft: A.out, note: redact(note, v), prev_articles: A.arts, doc_ref: A.doc });
+      A.out = j.out; A.rewrites++; paintBal(); showDraft(j.unsent);
+    } catch (e) { tst(e.message); busy(btn, false, "إعادة صياغة"); }
+  }
+
+  /* ---------- الطالب ---------- */
+  function studentView(ctx) {
+    E = (ctx && ctx.env) || {};
+    const box = (id, t, d, body) => `<div class="asst-win"><div class="wh"><span>${t}</span></div><div class="wb live"><p class="sm mute" style="margin:0;line-height:1.8">${d}</p>${body}<div id="${id}_out" aria-live="polite"></div></div></div>`;
+    $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
+    <div class="head"><h1>مساعد الطالب</h1></div>
+    <p class="sm mute" style="line-height:1.9;margin-top:-6px">مساعدك في فهم القانون، يعتمد على القوانين العراقية الموجودة في «قضيتي» ويذكر لك رقم كل مادة يستند إليها.</p>
+    <div class="asst-balrow"><b>طلباتك التجريبية</b><span id="asBal">جارِ التحقق…</span></div>
+    ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيشرحه لك بمثال من الواقع مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
+    ${box("sq", "اختبرني", "اكتب قانوناً أو موضوعاً، فيعطيك 5 أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.", `<input id="sq_in" maxlength="200" placeholder="مثال: الطعن بالاستئناف في قانون المرافعات"><button class="btn acc" type="button" id="sq_go">اختبرني</button>`)}
+    ${box("ss", "ساعدني في حل مسألة أو قضية", "اكتب المسألة القانونية أو وقائع القضية، أو أرفق صورتها أو ملفاً نصياً، فيساعدك خطوة بخطوة: الوقائع المهمة، والتكييف القانوني، والمواد التي تنطبق، وطريقة الوصول إلى الحل.", `<textarea id="ss_in" rows="4" maxlength="3000" placeholder="اكتب المسألة أو القضية هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="ss_img" accept="image/*,.txt,.md,.csv" hidden> أرفق صورة أو مستند نصي</label><button type="button" class="btn ghost" id="ss_doc_clear" hidden>إزالة المرفق</button><button type="button" class="btn acc" id="ss_go">ساعدني في الحل</button></div><p class="sm mute" id="ss_imgn" style="margin:0">تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة.</p>`)}
+    <div class="asst-priv"><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي</b><br>المساعد يشرح ويوجّه ويدلّك على النصوص القانونية، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي».</div>
+    <p class="sm mute" style="line-height:1.9">الإجابات للتعلّم والمراجعة، وقد تخطئ، فارجع دائماً إلى نص المادة ومحاضرات أساتذتك. المساعد لا يقدّم استشارة قانونية.</p>
+    </div>`;
+    let img = null, docText = "";
+    $("#ss_img").onchange = async e => { const f = e.target.files[0]; if (!f) return; if(!f.type.startsWith("image/") && f.size>100*1024){ e.target.value=""; tst("حجم الملف النصي أكبر من 100 ك.ب"); return; } if(f.type.startsWith("image/") && f.size>20*1024*1024){ e.target.value=""; tst("حجم الصورة كبير جداً"); return; } img=null; docText=""; if(f.type.startsWith("image/")){ try { img = await shrink(f); $("#ss_imgn").textContent = "أُرفقت الصورة: " + f.name; $("#ss_doc_clear").hidden=false; } catch (x) { tst("تعذّرت قراءة الصورة"); } }else{ try{ docText=(await f.text()).slice(0,12000); $("#ss_imgn").textContent="أُرفق المستند: "+f.name; $("#ss_doc_clear").hidden=false; }catch(x){ tst("تعذّر قراءة المستند"); } } };
+    $("#ss_doc_clear").onclick=()=>{ img=null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent="تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة."; };
+    const run = async (id, body, render) => {
+      const btn = $("#" + id + "_go"), lbl = btn.textContent, out = $("#" + id + "_out");
+      busy(btn, true, lbl);
+      try { const j = await call(body); paintBal(); render(j, out); } catch (e) { out.innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
+      busy(btn, false, lbl);
+    };
+    const textOut = (j, out) => { out.innerHTML = `<div style="line-height:1.9;background:var(--soft);border-radius:12px;padding:12px">${md(j.out.text)}</div>${j.unsent && j.unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: ذُكر رقم مادة لم يُرسل نصها (${j.unsent.map(esc).join("، ")}). تحقق منها.</p>` : ""}`; };
+    $("#sx_go").onclick = () => { const t = $("#sx_in").value.trim(); if (t.length < 3) return $("#sx_in").focus(); run("sx", { mode: "explain", text: t }, textOut); };
+    $("#sq_go").onclick = () => { const t = $("#sq_in").value.trim(); if (t.length < 3) return $("#sq_in").focus(); run("sq", { mode: "quiz", text: t }, (j, out) => {
+      const Q = (j.out.questions || []).slice(0, 5);
+      out.innerHTML = Q.map((q, i) => `<div style="margin:10px 0"><div class="lk" style="color:inherit">${i + 1}. ${esc(q.q)}</div><div class="asst-opts" data-a="${Number(q.a)}">${(q.o || []).map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`).join("") + `<p class="sm mute" id="sq_score"></p>`;
+      let right = 0, done = 0;
+      out.querySelectorAll(".asst-opts").forEach(g => g.onclick = e => { const b = e.target.closest("button"); if (!b || g.dataset.done) return; g.dataset.done = 1; done++; const a = +g.dataset.a, k = +b.dataset.k; if (k === a) right++; g.querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.k === a) x.style.cssText = "background:#1e7a46;color:#fff"; else if (x === b) x.style.cssText = "background:#8a2a35;color:#fff"; }); if (done === Q.length) $("#sq_score").textContent = `نتيجتك: ${right} من ${Q.length}`; });
+    }); };
+    $("#ss_go").onclick = () => { const t = $("#ss_in").value.trim(), fullText=docText?(t+"\n\nمحتوى المستند المرفق:\n"+docText):t; if (fullText.length < 10 && !img) return $("#ss_in").focus(); run("ss", { mode: "solve", text: fullText, image: img || undefined }, (j, out) => { textOut(j, out); img = null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent = "تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة."; }); };
+    quota().then(q => { A.q = q; paintBal(); });
+  }
+  function shrink(file) {
+    return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const s = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.8).split(",")[1]); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); }; im.src = u; });
+  }
+
+  window.QAssist = { lawyerView, studentView, _redact: redact, _restore: restore, _docx: docxBlob };
+})();

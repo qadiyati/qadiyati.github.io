@@ -1013,7 +1013,7 @@ function onbCard(){
   if(hide||done===st.length) return "";
   return `<div class="onb"><div class="oh"><h3>ابدأ مع قضيتي بأربع خطوات</h3><button class="x2" onclick="onbHide()">إخفاء</button></div>
   <div class="sm mute">أنجزت ${done} من ${st.length}</div><div class="pb"><i style="width:${Math.round(done/st.length*100)}%"></i></div>
-  <ol>${st.map((x,i)=>`<li class="${x.ok?"ok":""}" ${x.ok?"":`tabindex="0" onclick="onbGo('${x.k}')"`}><div class="n">${x.ok?"✓":i+1}</div><div><b>${x.t}</b><span>${x.d}</span></div>${x.ok?"":`<span class="go">ابدأ ←</span>`}</li>`).join("")}</ol></div>`;
+  <ol>${st.map((x,i)=>`<li class="${x.ok?"ok":(i===st.findIndex(y=>!y.ok)?"cur":"")}" ${x.ok?"":`tabindex="0" onclick="onbGo('${x.k}')"`}><div class="n">${x.ok?"✓":i+1}</div><div><b>${x.t}</b><span>${x.d}</span></div>${x.ok?"":`<span class="go">ابدأ ←</span>`}</li>`).join("")}</ol></div>`;
 }
 function dirCard(){
   const p=S.profile||{}; if(!LIVE||!S.verified||STU()||ORG()||(p.listed&&p.phone)||onbCard()) return "";
@@ -2450,11 +2450,15 @@ const allowed=!standalone && Date.now()-hid>14*864e5 && matchMedia("(max-width: 
 const hide=()=>{ box.classList.add("hidden"); try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} };
 document.getElementById("instNo").onclick=hide;
 let ev=null;
-addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowed) return; go.classList.remove("hidden"); setTimeout(()=>box.classList.remove("hidden"),3500); });
+/* اقتراح الإضافة للشاشة الرئيسية ما يطلع فوق نافذة مفتوحة، ولا أثناء الكتابة، ولا على شاشة الدخول */
+const busy=()=>{ const a=document.activeElement, m=document.getElementById("modal"), au=document.getElementById("auth");
+  return (a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) || (m&&!m.classList.contains("hidden")) || (au&&!au.classList.contains("hidden")) || document.querySelector(".ntf:not(.hidden)"); };
+const showInst=()=>{ if(busy()) return setTimeout(showInst,5000); box.classList.remove("hidden"); };
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowed) return; go.classList.remove("hidden"); setTimeout(showInst,15000); });
 go.onclick=async()=>{ if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(e){} ev=null; hide(); };
 addEventListener("appinstalled",()=>box.classList.add("hidden"));
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة في الأسفل، واختر «إضافة إلى الشاشة الرئيسية»."; setTimeout(()=>box.classList.remove("hidden"),3500); }
+if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة في الأسفل، واختر «إضافة إلى الشاشة الرئيسية»."; setTimeout(showInst,15000); }
 }
 </script>
 <style>
@@ -2490,6 +2494,8 @@ body{overscroll-behavior-y:none}
   .nav{font-size:12px}
   .sm{font-size:14px}
 }
+.onb li.cur{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:14px}
+.onb li.cur .go{background:var(--acc);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
 .first{display:flex;gap:14px;align-items:center;padding:18px;border-radius:18px;background:var(--ink);color:#fff;margin:0 0 16px;cursor:pointer;box-shadow:var(--sh)}
 .first .fi{flex:none;width:48px;height:48px;border-radius:14px;background:var(--gold);color:#1b2a41;display:grid;place-items:center}
 .first .fi svg{width:26px;height:26px;stroke-width:2.4}

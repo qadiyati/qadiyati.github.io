@@ -59,11 +59,19 @@
     const { data, error } = await E.sb.rpc("assist_quota");
     return error ? null : data;
   }
+  // محاولة ثانية تلقائية مرة وحدة إذا انقطع الاتصال أو تعثّر الخادم (الطلب الفاشل لا يُحسب من الرصيد)
   async function call(body) {
+    try { return await call1(body); }
+    catch (e) { if (!e.retry) throw e; await new Promise(r => setTimeout(r, e.retry)); return await call1(body); }
+  }
+  async function call1(body) {
     const { data: { session } } = await E.sb.auth.getSession();
     if (!session) throw new Error(ERR.auth);
-    const r = await fetch(E.url + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(body) });
+    let r;
+    try { r = await fetch(E.url + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(body) }); }
+    catch (e) { const x = new Error("تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول."); if (navigator.onLine !== false) x.retry = 2500; throw x; }
     const j = await r.json().catch(() => ({}));
+    if (!r.ok && ["api", "error", "busy"].includes(j.error) || r.status >= 520 || (r.status === 503 && !j.error)) { const x = new Error(ERR[j.error] || "تعذّر الاتصال بالمساعد. حاول مرة أخرى بعد قليل."); x.retry = j.error === "busy" ? 6000 : 2500; throw x; }
     if (j.error === "not_open") { const q = await quota(); if (q) A.q = q; }
     if (!r.ok || !j.ok) throw new Error((j.error === "not_open" && A.q ? closedTxt(A.q) : ERR[j.error]) || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
     if (j.quota) A.q = { ...(A.q || {}), ...j.quota };
@@ -76,6 +84,14 @@
     if (A.q && !A.q.open) document.querySelectorAll(".asst-v .wb.live button.acc").forEach(b => { b.disabled = true; b.title = closedTxt(A.q); });
   }
   function busy(btn, on, label) { if (!btn) return; btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = on ? "جارِ الإعداد…" : label; }
+  // سطر تقدّم يتبدّل كل بضع ثوانٍ أثناء الانتظار، حتى يعرف المحامي أن العمل جارٍ
+  function progress(el, steps) {
+    if (!el) return () => {};
+    let i = 0; const draw = () => { el.innerHTML = `<div class="as-prog" role="status" aria-live="polite"><span class="as-dot"></span>${esc(steps[Math.min(i, steps.length - 1)])}</div>`; };
+    draw(); const t = setInterval(() => { i++; if (i < steps.length) draw(); }, 4500);
+    if (!document.getElementById("asProgCss")) { const st = document.createElement("style"); st.id = "asProgCss"; st.textContent = ".as-prog{display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;background:var(--soft);font-size:15px;color:var(--ink)}.as-dot{width:12px;height:12px;border-radius:50%;background:var(--gold);flex:none;animation:asP 1s ease-in-out infinite alternate}@keyframes asP{from{opacity:.3;transform:scale(.7)}to{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.as-dot{animation:none}}"; document.head.appendChild(st); }
+    return () => clearInterval(t);
+  }
   function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#+\s*(.+)$/gm, "<b>$1</b>").replace(/\n/g, "<br>"); }
 
   /* ---------- ملف الوورد (يُبنى على الجهاز) ---------- */
@@ -154,12 +170,13 @@
     if (A.kind === "other" && !$("#as_kt").value.trim()) { tst("اكتب نوع الوثيقة"); return $("#as_kt").focus(); }
     for (const [id, m] of [["as_court", "اكتب اسم المحكمة"], ["as_cn", "اكتب اسم الموكل"], ["as_on", "اكتب اسم الخصم"], ["as_lw", "اكتب اسم المحامي الوكيل"]]) if (!$("#" + id).value.trim()) { tst(m); return $("#" + id).focus(); }
     busy(btn, true, "إنشاء ملف وورد");
+    const prog = progress($("#as_out"), ["يقرأ تفاصيل قضيتك…", "يجمع المواد القانونية المناسبة…", "يكتب الوقائع والطلبات…", "يراجع الصياغة…"]);
     try {
       A.doc = rid(); A.rewrites = 0;
       const fullText = A.docText ? txt+"\n\nمحتوى المستند المرفق:\n"+A.docText : txt;
       const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(fullText, v), doc_ref: A.doc });
-      A.out = j.out; A.arts = j.articles || []; paintBal(); showDraft(j.unsent);
-    } catch (e) { $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
+      prog(); A.out = j.out; A.arts = j.articles || []; paintBal(); showDraft(j.unsent);
+    } catch (e) { prog(); $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
     busy(btn, false, "إنشاء ملف وورد");
   }
   function showDraft(unsent) {

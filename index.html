@@ -143,7 +143,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div id="oAuth" class="hidden" style="display:grid;gap:8px"><button type="button" class="btn line oBtn hidden" data-op="google"><svg class="oIc" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-3.9 7-9.8 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>المتابعة بحساب جوجل</button><div class="oOr sm mute">أو بالبريد الإلكتروني</div></div>
       <div id="emailField"><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email" inputmode="email"></div>
       <div id="passField"><label for="aPass">كلمة المرور</label><div class="pw"><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password" aria-describedby="pwRules"><button type="button" class="pwEye" data-pw="aPass" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div>
-        <ul class="pwRules hidden" id="pwRules" aria-live="polite"><li data-r="len">6 أحرف أو أكثر</li><li data-r="mix">يُفضّل مزج حروف وأرقام</li><li data-r="nosp">دون مسافات</li></ul></div>
+        <ul class="pwRules hidden" id="pwRules" aria-live="polite"><li data-r="len">8 أحرف أو أكثر</li><li data-r="mix">يُفضّل مزج حروف وأرقام</li><li data-r="nosp">دون مسافات</li></ul></div>
       <div id="pass2Field" class="hidden"><label for="aPass2">تأكيد كلمة المرور</label><div class="pw"><input id="aPass2" type="password" dir="ltr" autocomplete="new-password" aria-describedby="pw2Note"><button type="button" class="pwEye" data-pw="aPass2" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div><div class="pw2Note" id="pw2Note" aria-live="polite"></div></div>
       <label id="remRow" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin:-2px 0"><input type="checkbox" id="aRem" style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> تذكّرني على هذا الجهاز</label>
       <div id="aMsg" class="msg auth-feedback hidden" role="alert" aria-live="assertive"></div>
@@ -357,7 +357,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="docs.js?v=2"></script>
-<script src="assist.js?v=14"></script>
+<script src="assist.js?v=15"></script>
 <script src="lawoff.js?v=2"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
@@ -668,7 +668,7 @@ async function oLinkFill(){ const el=$("#oLink"); if(!el) return; const P=await 
   el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">الدخول بحساب جوجل</h3><p class="sm mute" style="margin:0 0 10px">اربط حسابك وادخل بعدها بضغطة واحدة. اسمك في «قضيتي» يبقى كما هو وتقدر تعدّله متى تريد.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${ks.map(k=>ids.includes(k)?`<span class="chip">${OICON[k]} مربوط بحساب ${ONAME[k]} ✓</span>`:`<button class="btn line oBtn" data-olink="${k}">${OICON[k]}ربط حساب ${ONAME[k]}</button>`).join("")}</div></div>`;
   el.querySelectorAll("[data-olink]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const {error}=await sb.auth.linkIdentity({provider:b.dataset.olink,options:{redirectTo:location.href.split("#")[0]+"#settings"}}); if(error){ b.disabled=false; toast(/manual linking/i.test(error.message)?"ربط الحسابات غير مفعّل بعد، جرّب لاحقاً":"تعذّر الربط: "+ERR(error)); } }); }
 function showAuth(){ $("#loading").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); $("#demoNote").textContent=LIVE?"":"وضع تجريبي: اكتب أي بريد وكلمة مرور لتجربة التطبيق."; let seenB=false; try{ seenB=localStorage.getItem("qd_seen")==="1"; }catch(e){} if(/[?&]signup=1/.test(location.search)||(!seenB&&location.hash!=="#profile")) setMode("up"); if(/[?&]student=1\b/.test(location.search)&&$("#aTypeStu")) $("#aTypeStu").click(); oShow(); }
-function setMode(m){ mode=m; setTimeout(refNoteUpd,0); document.querySelectorAll(".tabs button[data-m]").forEach(b=>{ b.classList.toggle("on",b.dataset.m===m); b.setAttribute("aria-pressed",b.dataset.m===m); }); $("#aPass").autocomplete=m==="up"?"new-password":"current-password"; $("#pwRules").classList.toggle("hidden",m!=="up"); $("#pass2Field").classList.toggle("hidden",m!=="up"); $("#aPass2").required=m==="up"; if(m!=="up") $("#aPass2").value=""; pwCheck(); $("#typeField").classList.remove("hidden"); $("#aTypeNote").textContent=ATYPE==="office"?(m==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، ويعمل كل محامٍ بحسابه.":"الدخول إلى لوحة المكتب. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."):(m==="up"?"حساب شخصي لقضاياك ومواعيدك، مع ملف موثّق في دليل المحامين. جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.":"الدخول إلى قضاياك ومواعيدك. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."); $("#officeField").classList.toggle("hidden",m!=="up"||ATYPE!=="office"); $("#stuField").classList.toggle("hidden",m!=="up"||ATYPE!=="student"); if(ATYPE==="student") $("#aTypeNote").textContent=m==="up"?"لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. وبعد التخرج تحوّل حسابك إلى حساب محامٍ وتبقى بياناتك.":"الدخول إلى فرص التدريب ومكتبة القوانين."; $("#nameField").classList.toggle("hidden",m!=="up"); setTimeout(stuStep,0); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك في قضيتي"; $("#aMsg").classList.add("hidden"); }
+function setMode(m){ mode=m; setTimeout(refNoteUpd,0); document.querySelectorAll(".tabs button[data-m]").forEach(b=>{ b.classList.toggle("on",b.dataset.m===m); b.setAttribute("aria-pressed",b.dataset.m===m); }); $("#aPass").autocomplete=m==="up"?"new-password":"current-password"; $("#pwRules").classList.toggle("hidden",m!=="up"); $("#forgot").classList.toggle("hidden",m==="up"||FIN); $("#pass2Field").classList.toggle("hidden",m!=="up"); $("#aPass2").required=m==="up"; if(m!=="up") $("#aPass2").value=""; pwCheck(); $("#typeField").classList.remove("hidden"); $("#aTypeNote").textContent=ATYPE==="office"?(m==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، ويعمل كل محامٍ بحسابه.":"الدخول إلى لوحة المكتب. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."):(m==="up"?"حساب شخصي لقضاياك ومواعيدك، مع ملف موثّق في دليل المحامين. جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.":"الدخول إلى قضاياك ومواعيدك. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."); $("#officeField").classList.toggle("hidden",m!=="up"||ATYPE!=="office"); $("#stuField").classList.toggle("hidden",m!=="up"||ATYPE!=="student"); if(ATYPE==="student") $("#aTypeNote").textContent=m==="up"?"لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. وبعد التخرج تحوّل حسابك إلى حساب محامٍ وتبقى بياناتك.":"الدخول إلى فرص التدريب ومكتبة القوانين."; $("#nameField").classList.toggle("hidden",m!=="up"); setTimeout(stuStep,0); $("#aBtn").textContent=m==="up"?"إنشاء الحساب":"دخول"; $("#aTitle").textContent=m==="up"?"افتح حسابك":"أهلاً بك في قضيتي"; $("#aMsg").classList.add("hidden"); }
 const amsg=(t,ok)=>{ const m=$("#aMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); };
 /* رسائل الخطأ بالعربي: النص الأصلي (إنكليزي من الخادم) يروح للكونسول بس */
 const ERR=e=>{ const s=String(e?.message||e||""); if(/[\u0621-\u064A]/.test(s)) return s; console.warn(e);
@@ -693,9 +693,11 @@ async function boot(){
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
   if(LIVE){ const seen=()=>sb.rpc("touch_seen").then(()=>{},()=>{}); seen(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.user) seen(); }); } // آخر ظهور: وقت فتح التطبيق فقط
   if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
+  // طلبات المكتب والرسائل تنطلق مع تحميل القضايا بنفس الوقت بدل ما تنتظر وحدة الثانية (فتح أسرع على النت الضعيف)
+  const preOff=LIVE?sb.rpc("office_info").then(r=>r,e=>({error:e})):null, preConv=LIVE?sb.from("conversations").select("*").order("last_at",{ascending:false}).then(r=>r,e=>({error:e})):null;
   try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+ERR(e)); }
   if(STU()) setAcct("lawyer");
-  try{ await loadOffice(); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(); listenConvs(); }catch(e){ console.warn(e); }
+  try{ await loadOffice(preOff); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(preConv); listenConvs(); }catch(e){ console.warn(e); }
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
   if(STU() && !S.profile.phone && S.user.user_metadata?.phone){ S.profile.phone=String(S.user.user_metadata.phone).slice(0,20); DB.saveProfile(S.profile).catch(()=>{}); }
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
@@ -751,9 +753,9 @@ async function ensureOffice(){
     <div class="offPrice">${offPriceHtml("")}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-oact="create">أنشئ المكتب</button><button class="btn line" data-act="asLawyer">العودة لحساب المحامي</button></div>`),300);
 }
-async function loadOffice(){
+async function loadOffice(pre){
   S.office=null;
-  if(LIVE){ const {data,error}=await sb.rpc("office_info"); if(!error) S.office=data||null; }
+  if(LIVE){ const {data,error}=await (pre||sb.rpc("office_info")); if(!error) S.office=data||null; }
   { let w="office"; try{ w=localStorage.getItem("qd_ws")||"office"; }catch(e){} S.ws = !S.office ? "personal" : (ORG() ? "office" : (S.office.role==="member" ? "office" : "personal")); }
   $("#navOffice").classList.toggle("hidden",!(ORG() && S.office && S.office.role==="manager"));
   const org=ORG(), stu=STU(); ["today","cases","messages"].forEach(v=>document.querySelectorAll(`.nav[data-v="${v}"]`).forEach(b=>b.classList.toggle("hidden",stu||(org&&v!=="messages")))); $("#navTrain").classList.toggle("hidden",!stu);
@@ -789,9 +791,9 @@ function transferModal(caseId){
 /* ===== الرسائل ===== */
 S.convs=[]; let chChan=null, cvChan=null;
 const fT=d=>new Date(d).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
-async function loadConvs(){
+async function loadConvs(pre){
   if(!LIVE) return;
-  const {data,error}=await sb.from("conversations").select("*").order("last_at",{ascending:false});
+  const {data,error}=await (pre||sb.from("conversations").select("*").order("last_at",{ascending:false}));
   if(error){ S.convErr=error.message; return; }
   S.convs=(data||[]).filter(c=>c.client_id!==S.user.id&&!(c.kind==="training"&&!c.last_text)); msgBadge();
 }
@@ -1011,7 +1013,7 @@ function onbCard(){
   if(hide||done===st.length) return "";
   return `<div class="onb"><div class="oh"><h3>ابدأ مع قضيتي بأربع خطوات</h3><button class="x2" onclick="onbHide()">إخفاء</button></div>
   <div class="sm mute">أنجزت ${done} من ${st.length}</div><div class="pb"><i style="width:${Math.round(done/st.length*100)}%"></i></div>
-  <ol>${st.map((x,i)=>`<li class="${x.ok?"ok":""}" ${x.ok?"":`tabindex="0" onclick="onbGo('${x.k}')"`}><div class="n">${x.ok?"✓":i+1}</div><div><b>${x.t}</b><span>${x.d}</span></div>${x.ok?"":`<span class="go">ابدأ ←</span>`}</li>`).join("")}</ol></div>`;
+  <ol>${st.map((x,i)=>`<li class="${x.ok?"ok":(i===st.findIndex(y=>!y.ok)?"cur":"")}" ${x.ok?"":`tabindex="0" onclick="onbGo('${x.k}')"`}><div class="n">${x.ok?"✓":i+1}</div><div><b>${x.t}</b><span>${x.d}</span></div>${x.ok?"":`<span class="go">ابدأ ←</span>`}</li>`).join("")}</ol></div>`;
 }
 function dirCard(){
   const p=S.profile||{}; if(!LIVE||!S.verified||STU()||ORG()||(p.listed&&p.phone)||onbCard()) return "";
@@ -1036,6 +1038,10 @@ function viewToday(){
   const later=up.filter(h=>new Date(h.starts_at)-now>=7*DAY).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).slice(0,5);
   const hr=new Date().getHours(), hello=hr<12?"صباح الخير":"مساء الخير";
   const nc=nx?caseOf(nx.case_id)||{}:null, nd=nx?new Date(nx.starts_at):null;
+  if(!WC().length && !WH().length && !pend.length){ $("#view").innerHTML=`
+  <div class="head"><div><div class="mute sm">${fDate(now)}</div><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1></div></div>
+  ${onbCard()||`<div class="first tap" data-fab role="button" tabindex="0"><span class="fi" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>أضف أول قضية</b><span>اكتب عنوانها والمحكمة وموعد الجلسة القادمة، ونذكّرك قبلها.</span></span></div>`}
+  ${dirCard()}${asstCard()}`; return; }
   $("#view").innerHTML=`
   <div class="head"><div><div class="mute sm">${fDate(now)}</div><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1></div></div>
   ${onbCard()}${dirCard()}${refHome()}${asstCard()}
@@ -1876,7 +1882,7 @@ function viewSettings(){
 const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
 function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني"><span class="ai-tag">جديد</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span></span></button>`; }
 function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG(),env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
-function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=14&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } QAssist.studentView({env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
+function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=15&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } QAssist.studentView({env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
 /* ===== فرص التدريب ===== */
 const TR={list:null,gov:"*"};
 const stageName = k => (STAGES.find(s=>s[0]===k)||[,""])[1];
@@ -2247,7 +2253,7 @@ function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.targe
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 const EYE='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', EYE_OFF='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function pwEyes(root){ (root||document).querySelectorAll(".pwEye").forEach(b=>{ if(b.dataset.on) return; b.dataset.on=1; b.innerHTML=EYE; b.onclick=()=>{ const i=document.getElementById(b.dataset.pw), show=i.type==="password"; i.type=show?"text":"password"; b.innerHTML=show?EYE_OFF:EYE; b.setAttribute("aria-pressed",show); b.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور"); i.focus(); }; }); }
-function pwCheck(){ const v=$("#aPass").value, r={len:v.length>=6,mix:/\d/.test(v)&&/[^\d\s]/.test(v),nosp:v.length>0&&!/\s/.test(v)}; $("#pwRules").querySelectorAll("li").forEach(li=>li.classList.toggle("ok",!!r[li.dataset.r])); const v2=$("#aPass2").value, n=$("#pw2Note"); n.className="pw2Note"+(v2?(v2===v?" ok":" bad"):""); n.textContent=!v2?"":(v2===v?"✓ متطابقة":"غير متطابقة مع كلمة المرور"); }
+function pwCheck(){ const v=$("#aPass").value, r={len:v.length>=8,mix:/\d/.test(v)&&/[^\d\s]/.test(v),nosp:v.length>0&&!/\s/.test(v)}; $("#pwRules").querySelectorAll("li").forEach(li=>li.classList.toggle("ok",!!r[li.dataset.r])); const v2=$("#aPass2").value, n=$("#pw2Note"); n.className="pw2Note"+(v2?(v2===v?" ok":" bad"):""); n.textContent=!v2?"":(v2===v?"✓ متطابقة":"غير متطابقة مع كلمة المرور"); }
 pwEyes(); $("#aPass").addEventListener("input",pwCheck); $("#aPass2").addEventListener("input",pwCheck);
 let ATYPE="lawyer";
 $("#aOffPrice").innerHTML=offPriceHtml(""); if(STORE){ document.querySelectorAll(".noStore").forEach(x=>x.remove()); $("#aTypeNote").textContent=$("#aTypeNote").textContent.replace(" جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.",""); }
@@ -2258,7 +2264,7 @@ if(STU_ON()) $("#aTypeStu").classList.remove("hidden");
 try{ $("#aRem").checked=REM.on(); const em=localStorage.getItem("qd_email"); if(em && REM.on()) $("#aEmail").value=em; }catch(e){}
 $("#authForm").onsubmit=async e=>{ e.preventDefault(); if(FIN) return finSubmit(); const b=$("#aBtn"), old=b.textContent;
   const em=$("#aEmail"), pw=$("#aPass"); if(!em.value.trim()||!em.checkValidity()){ em.focus(); return amsg("اكتب البريد الإلكتروني بشكل صحيح"); }
-  if(pw.value.length<6){ pw.focus(); return amsg(mode==="up"?"يجب أن تكون كلمة المرور 6 أحرف أو أكثر":"اكتب كلمة المرور"); } if(mode==="up"&&/\s/.test(pw.value)){ pw.focus(); return amsg("يجب ألا تحتوي كلمة المرور على فراغات"); }
+  if(pw.value.length<(mode==="up"?8:6)){ pw.focus(); return amsg(mode==="up"?"يجب أن تكون كلمة المرور 8 أحرف أو أكثر":"اكتب كلمة المرور"); } if(mode==="up"&&/\s/.test(pw.value)){ pw.focus(); return amsg("يجب ألا تحتوي كلمة المرور على فراغات"); }
   if(mode==="up"&&$("#aPass2").value!==pw.value){ $("#aPass2").focus(); return amsg("تأكيد كلمة المرور غير مطابق، اكتبها نفسها في الخانتين"); }
   b.disabled=true; b.textContent="لحظة…";
   const rem=$("#aRem").checked; REM.set(rem); setAcct(ATYPE); try{ if(rem) localStorage.setItem("qd_email",$("#aEmail").value.trim()); else localStorage.removeItem("qd_email"); }catch(e){}
@@ -2283,7 +2289,7 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); })
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
-  if(e.target.closest(".empty[data-fab]")) return $("#fab").click();
+  if(e.target.closest(".empty[data-fab],.first[data-fab]")) return $("#fab").click();
   const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-sharetxt],[data-conv],[data-avdel],[data-lawopen],[data-lawmore],[data-lawload],[data-lawgo],[data-decmore],[data-lawback],[data-lawart],[data-lawsmore],[data-lawoffdl],[data-lawshow],[data-fkind],[data-doc],[data-docact],[data-refshare]"); if(!t) return;
   const d=t.dataset;
   if(t.dataset.copytxt) return copy(t.dataset.copytxt);
@@ -2405,11 +2411,16 @@ document.addEventListener("input",e=>{ if(e.target.id==="q"){ S.q=e.target.value
 document.addEventListener("change",e=>{ if(e.target.id==="ft"){ S.ftype=e.target.value; renderCases(); } });
 setInterval(()=>{ if(S.user && !S.caseId && S.view==="today" && $("#modal").classList.contains("hidden")) viewToday(); },60000);
 
-if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator && location.protocol==="https:"){ /* التطبيق يفتح من النسخة المحفوظة فوراً؛ إذا نزل تحديث يتطبّق بهدوء: فوراً بأول ثواني الفتح، أو لما يرجع المستخدم للتطبيق وما عنده نافذة مفتوحة */
+  const t0=Date.now(); let had=!!navigator.serviceWorker.controller, pend=false;
+  const idle=()=>!document.querySelector(".modal:not(.hidden)")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had){ had=true; return; } if(Date.now()-t0<6000&&idle()) return location.reload(); pend=true; });
+  document.addEventListener("visibilitychange",()=>{ if(pend&&document.visibilityState==="visible"&&idle()) location.reload(); });
+  navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 if(LIVE) sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){ S.user=null; showAuth(); } if(ev==="PASSWORD_RECOVERY") setTimeout(newPassForm,600); });
 /* رابط «نسيت كلمة المرور»: يفتح نافذة كلمة مرور جديدة مباشرة */
 function newPassForm(){ modal(`<h2>كلمة مرور جديدة<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <form id="npf" style="display:grid;gap:12px"><div><label for="np1">اكتب كلمة المرور الجديدة (6 أحرف أو أكثر)</label><div class="pw"><input id="np1" type="password" required minlength="6" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np1" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div><div><label for="np2">اكتبها مرة أخرى للتأكيد</label><div class="pw"><input id="np2" type="password" required minlength="6" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np2" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div>
+  <form id="npf" style="display:grid;gap:12px"><div><label for="np1">اكتب كلمة المرور الجديدة (8 أحرف أو أكثر)</label><div class="pw"><input id="np1" type="password" required minlength="8" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np1" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div><div><label for="np2">اكتبها مرة أخرى للتأكيد</label><div class="pw"><input id="np2" type="password" required minlength="6" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np2" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div>
   <button class="btn acc">حفظ كلمة المرور</button></form>`);
   pwEyes($("#npf")); $("#npf").onsubmit=async e=>{ e.preventDefault(); if($("#np2").value!==$("#np1").value){ $("#np2").focus(); return toast("التأكيد لا يطابق كلمة المرور، اكتبها نفسها مرتين"); } const b=e.submitter||e.target.querySelector("button.acc,button[type=submit]")||{}; b.disabled=true; const {error}=await sb.auth.updateUser({password:$("#np1").value}); b.disabled=false; if(error) return toast("لم تُحفظ: "+error.message); closeM(); toast("تغيّرت كلمة المرور ✓"); }; }
 boot().catch(e=>{ console.error(e); showAuth(); });
@@ -2439,11 +2450,15 @@ const allowed=!standalone && Date.now()-hid>14*864e5 && matchMedia("(max-width: 
 const hide=()=>{ box.classList.add("hidden"); try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} };
 document.getElementById("instNo").onclick=hide;
 let ev=null;
-addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowed) return; go.classList.remove("hidden"); setTimeout(()=>box.classList.remove("hidden"),3500); });
+/* اقتراح الإضافة للشاشة الرئيسية ما يطلع فوق نافذة مفتوحة، ولا أثناء الكتابة، ولا على شاشة الدخول */
+const busy=()=>{ const a=document.activeElement, m=document.getElementById("modal"), au=document.getElementById("auth");
+  return (a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) || (m&&!m.classList.contains("hidden")) || (au&&!au.classList.contains("hidden")) || document.querySelector(".ntf:not(.hidden)"); };
+const showInst=()=>{ if(busy()) return setTimeout(showInst,5000); box.classList.remove("hidden"); };
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!allowed) return; go.classList.remove("hidden"); setTimeout(showInst,15000); });
 go.onclick=async()=>{ if(!ev) return; ev.prompt(); try{ await ev.userChoice; }catch(e){} ev=null; hide(); };
 addEventListener("appinstalled",()=>box.classList.add("hidden"));
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة في الأسفل، واختر «إضافة إلى الشاشة الرئيسية»."; setTimeout(()=>box.classList.remove("hidden"),3500); }
+if(allowed && ios){ document.getElementById("instTx").textContent="اضغط زر المشاركة في الأسفل، واختر «إضافة إلى الشاشة الرئيسية»."; setTimeout(showInst,15000); }
 }
 </script>
 <style>
@@ -2467,6 +2482,24 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 @media(hover:none){.ccard:hover,.hrow:hover{border-color:var(--cl)}.doc:hover{border-color:var(--line)}.nav:hover:not(.on){background:none}}
 .sec h3{display:flex;align-items:center;gap:8px}.sec h3::before{content:"";width:4px;height:1.05em;border-radius:2px;background:var(--gold)}
 @media(max-width:860px){.nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<style>
+/* ===== تقييم 8+: إحساس تطبيق، نصوص أوضح على الموبايل، أول خطوة واضحة (21 ك1) ===== */
+html{-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
+.btn,.nav,.chip,.fchip,.tabs button{-webkit-user-select:none;user-select:none}
+@media (hover:none){.btn:active,.tap:active,.ccard:active,.hrow:active{transform:scale(.985);transition:transform .08s}}
+.art .lt,.hrow .tm small,.bub small,.demo,.chip{font-size:13px}
+@media(max-width:820px){
+  .nav{font-size:12px}
+  .sm{font-size:14px}
+}
+.onb li.cur{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:14px}
+.onb li.cur .go{background:var(--acc);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
+.first{display:flex;gap:14px;align-items:center;padding:18px;border-radius:18px;background:var(--ink);color:#fff;margin:0 0 16px;cursor:pointer;box-shadow:var(--sh)}
+.first .fi{flex:none;width:48px;height:48px;border-radius:14px;background:var(--gold);color:#1b2a41;display:grid;place-items:center}
+.first .fi svg{width:26px;height:26px;stroke-width:2.4}
+.first b{display:block;font-size:18px;margin-bottom:2px}.first span span{font-size:14px;opacity:.85;line-height:1.6}
 </style>
 </body>
 </html>

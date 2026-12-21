@@ -142,7 +142,7 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
       <div id="pub"></div></details>
     <div class="seg" id="kind" style="margin:18px 0 4px;max-width:640px"><button data-k="all" class="on">كل الحسابات <span id="kAll"></span></button><button data-k="solo">👤 المحامون الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button><button data-k="student">🎓 الطلاب <span id="kStu"></span></button></div>
     <div class="tools" id="lawTools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
-      <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="card">🪪 صورة هوية للمراجعة</option><option value="cardauto">موثّقون تلقائياً (30 يوماً)</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
+      <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="card">🪪 صورة هوية للمراجعة</option><option value="cardauto">صور هوية مقبولة (30 يوماً)</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div id="list"></div>
     <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
     <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
@@ -450,7 +450,7 @@ const bars=(rows,names)=>{ const tot=rows.reduce((t,r)=>t+Number(r.n),0); if(!to
   return rows.map(r=>`<div class="brow"><span>${esc(names[r.k]||r.k)}</span><div class="tr"><i style="width:${pct(r.n,tot)}%"></i></div><b>${r.n} <span class="mute sm">${pct(r.n,tot)}%</span></b></div>`).join(""); };
 /* صور هوية النقابة (التوثيق التلقائي): المحاولات، فتح الصورة برابط دقيقتين، توثيق أو رفض */
 var CARDREV=new Set(), CARDAUTO=new Set();
-const CST={auto_verified:["ok","وُثّق تلقائياً"],review:["warn","بانتظار المراجعة"],approved:["ok","وثّقه الفريق"],rejected:["","رُفض"],superseded:["","استُبدلت بصورة أحدث"]};
+const CST={auto_verified:["ok","وُثّق تلقائياً"],review:["warn","بانتظار المراجعة"],approved:["ok","وثّقه الفريق"],rejected:["","رُفض"],superseded:["","استُبدلت بصورة أحدث"],on_file:["ok","أضافها محامٍ موثّق"]};
 async function cardChecks(id){
   const box=$("#cardChecks"); if(!box||detailId!==id) return;
   const {data,error}=await sb.rpc("admin_card_checks",{p_user:id}); if(detailId!==id) return;
@@ -461,7 +461,7 @@ async function cardChecks(id){
     ${c.name_on_card?`<div class="sm">الاسم المقروء: ${esc(c.name_on_card)}</div>`:""}${c.reason?`<div class="sm mute">${esc(c.reason)}</div>`:""}
     ${c.ocr_text?`<details class="sm"><summary>النص المقروء كاملاً</summary><pre style="white-space:pre-wrap;margin:4px 0">${esc(c.ocr_text)}</pre></details>`:""}
     <div style="display:flex;gap:6px;flex-wrap:wrap">${c.has_image?`<button class="btn ghost sm" data-cimg="${c.id}">عرض الصورة</button>`:'<span class="mute sm">حُذفت الصورة</span>'}
-    ${c.status==="review"?`<button class="btn acc sm" data-cdec="${c.id}" data-ok="1">توثيق المحامي</button><button class="btn red sm" data-cdec="${c.id}" data-ok="0">رفض الصورة</button>`:""}
+    ${c.status==="review"?`<button class="btn acc sm" data-cdec="${c.id}" data-ok="1">${(L.find(x=>x.user_id===id)||{}).verified?"قبول الصورة":"توثيق المحامي"}</button><button class="btn red sm" data-cdec="${c.id}" data-ok="0">رفض الصورة</button>`:""}
     ${c.status==="auto_verified"?`<button class="btn red sm" data-cdec="${c.id}" data-ok="0">إلغاء التوثيق التلقائي</button>`:""}</div></div>`; }).join("")}</div>`;
 }
 async function cardImage(cid){

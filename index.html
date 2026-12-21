@@ -1111,10 +1111,12 @@ function onbGo(k){
 function stripHidden(k){ try{ return !!(JSON.parse(localStorage.getItem("qd_strip_hide")||"{}")[k]); }catch(e){ return false; } }
 function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hide")||"{}"); o[k]=1; localStorage.setItem("qd_strip_hide",JSON.stringify(o)); }catch(e){} refresh(); }
 const hmItem=(cls,go,txt,hide,lab)=>`<div class="pst${cls?" "+cls:""}" role="listitem"><button type="button" class="pgo" ${go}>${txt}</button>${hide?`<button type="button" class="px" onclick="${hide}" aria-label="إخفاء ${lab}">×</button>`:""}</div>`;
+/* المساعد القانوني بأعلى «اليوم» بمكان التاريخ الكبير (طلب طارق) */
+function aiBar(){ return `<button type="button" class="ai-bar" data-act="assist" aria-label="المساعد القانوني">${ASST_IC}<span><b>المساعد القانوني</b><small>اكتب العريضة أو الطلب، ويجهز لك ملف وورد</small></span><i aria-hidden="true">←</i></button>`; }
 function homeStrip(o={}){
   const it=[], stu=STU(), org=ORG();
   it.push(hmItem("lec",'data-act="courses" aria-label="التطوير المهني: محاضرات حضورية وأونلاين"',`${LEC_IC}التطوير المهني`,"",""));
-  it.push(stu?hmItem("ai",'data-act="sassist" aria-label="مساعد الطالب"',`${STU_IC}مساعد الطالب`,"",""):hmItem("ai",'data-act="assist" aria-label="المساعد القانوني"',`${ASST_IC}المساعد القانوني<span class="pnew">جديد</span>`,"",""));
+  if(!o.noAi) it.push(stu?hmItem("ai",'data-act="sassist" aria-label="مساعد الطالب"',`${STU_IC}مساعد الطالب`,"",""):hmItem("ai",'data-act="assist" aria-label="المساعد القانوني"',`${ASST_IC}المساعد القانوني<span class="pnew">جديد</span>`,"",""));
   if(o.extra) it.push(o.extra);
   if(!stu&&!org&&!o.noOnb){ const st=onbSteps(), done=st.filter(x=>x.ok).length, nxt=st.find(x=>!x.ok);
     if(onbCard()&&nxt) it.push(hmItem("","onclick=\"onbGo('"+nxt.k+"')\"",`أكمل خطوات البدء <span class="pn">${done} من ${st.length}</span>`,"onbHide()","خطوات البدء")); }
@@ -1139,10 +1141,9 @@ function viewToday(){
   ${onb||`<div class="first tap" data-fab role="button" tabindex="0"><span class="fi" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>أضف أول قضية</b><span>اكتب عنوانها والمحكمة وموعد الجلسة القادمة، ونذكّرك قبلها.</span></span></div>`}</div>`; return; }
   const sec=(t,n)=>`<div class="sec"><h3>${t}</h3><span class="sm mute">${n?n+" موعد":"لا توجد مواعيد"}</span></div>`;
   $("#view").innerHTML=`<div class="hm">
-  ${hd}${homeStrip()}
+  ${hd}${homeStrip({noAi:true})}${aiBar()}
   ${nx?`<div class="next tap" tabindex="0" data-case="${esc(nx.case_id)}">
-    <div class="cal"><div class="m">${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><div class="d">${nd.getDate()}</div><div class="w">${nd.toLocaleDateString("ar-IQ",{weekday:"long"})}</div></div>
-    <div style="min-width:0"><div class="k">الموعد القادم · ${esc(nx.kind)}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>
+    <div style="min-width:0"><div class="k">الموعد القادم · ${esc(nx.kind)} · ${nd.toLocaleDateString("ar-IQ",{weekday:"long"})} ${nd.getDate()} ${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>
   </div>`:`<div class="empty tap" data-fab role="button" tabindex="0"><b>لا توجد مواعيد قادمة</b>أضف قضية أو معاملة وموعدها من زر + في الأسفل</div>`}
   <div class="hm-st" style="--n:3">
     <div><b>${active}</b><span>${anyTx?"قضية ومعاملة فعّالة":"قضية فعّالة"}</span></div>
@@ -2738,7 +2739,10 @@ body{overscroll-behavior-y:none}
 .pst .pgo svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pst.lec{border-color:var(--gold);background:var(--gold2)}
 .pst .pnew{background:var(--gold);color:#1b2a41;font-size:11px;font-weight:800;border-radius:999px;padding:0 7px;line-height:1.7}
-.hm .next{grid-template-columns:auto 1fr;gap:12px;padding:12px 14px;border-radius:16px;margin-bottom:10px;text-align:start}
+.hm .next{grid-template-columns:1fr;gap:12px;padding:12px 14px;border-radius:16px;margin-bottom:10px;text-align:start}
+.ai-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:760px;margin:0 0 10px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--gold);background:linear-gradient(135deg,#1b2a41,#243a5c);color:#fff;font:inherit;text-align:start;cursor:pointer}
+.ai-bar svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ai-bar span{flex:1;min-width:0;display:grid}.ai-bar b{font-size:15.5px}.ai-bar small{font-size:12.5px;opacity:.85}.ai-bar i{font-style:normal;color:var(--gold);font-weight:800}
 .hm .next::after{width:110px;height:110px;bottom:-40px}
 .hm .cal{width:62px;border-radius:10px;box-shadow:0 4px 0 #00000022}
 .hm .cal .m{font-size:11px;padding:2px 0}

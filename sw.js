@@ -1,9 +1,11 @@
 // قضيتي: يفتح فوراً من النسخة المحفوظة على الجهاز، ويحدّثها بالخلفية، ويشتغل حتى لو النت ضعيف
-const CACHE = "qadiyati-v132";
+const CACHE = "qadiyati-v133";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
   "./lawyers.html", "./lawyers-manifest.json", "./dir-icon-192.png",
   "./vendor/supabase-js-2.45.4/supabase.js",
+  // ملفات الميزات تنزل بعد فتح التطبيق (index.html: LAZY)؛ نحفظها مسبقاً حتى تشتغل بدون إنترنت. نفس أرقام النسخ
+  "./voice.js?v=6", "./docs.js?v=2", "./assist.js?v=18", "./lawoff.js?v=2",
   "./fonts/IBMPlexSansArabic-Regular.woff2",
   "./fonts/IBMPlexSansArabic-Medium.woff2",
   "./fonts/IBMPlexSansArabic-SemiBold.woff2",

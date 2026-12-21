@@ -252,6 +252,11 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .onb{background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:20px;padding:18px;margin-bottom:16px}
 .onb .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
 .onb h3{margin:0;font-size:18px}.onb .x2{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;min-height:44px}
+.pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px;padding:2px 0}.pstrip::-webkit-scrollbar{display:none}
+.pst{display:flex;align-items:center;flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:44px}
+.pst .pgo{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);padding:6px 14px;cursor:pointer;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:6px}
+.pst .pn{font-weight:400;color:var(--mute);font-size:13px}.pst .px{border:0;background:none;color:var(--mute);font-size:18px;width:36px;min-height:44px;cursor:pointer;padding:0;margin-inline-start:-10px}
+.pst.ai{border-color:var(--gold)}.pst.ai svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .onb .pb{height:6px;background:var(--soft);border-radius:10px;overflow:hidden;margin:10px 0 12px}.onb .pb i{display:block;height:100%;background:var(--acc);border-radius:10px}
 .onb ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .onb li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);cursor:pointer}
@@ -358,7 +363,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="docs.js?v=2"></script>
-<script src="assist.js?v=15"></script>
+<script src="assist.js?v=16"></script>
 <script src="lawoff.js?v=2"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
@@ -722,6 +727,7 @@ function go(v){
   if(STU() && !["training","courses","laws","settings","sassist"].includes(v)) v="training";
   if(!STU() && v==="training") v=ORG()?"office":"today";
   if(v==="agenda") v="today";
+  if(v!=="assist") S.asstCase=null;
   S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||v==="courses"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
@@ -1030,6 +1036,18 @@ function onbGo(k){
   if(k==="case") return $("#fab").click();
   if(k==="hearing"){ const c=WC()[0]||S.cases[0]; return c?openCase(c.id):$("#fab").click(); }
 }
+/* شريط مختصر تحت المعلومات المهمة: خطوات البدء، الدليل، دعوة صديق، المساعد. كل عنصر يُخفى وحده ويُحفظ إخفاؤه على الجهاز (عدا المساعد) */
+function stripHidden(k){ try{ return !!(JSON.parse(localStorage.getItem("qd_strip_hide")||"{}")[k]); }catch(e){ return false; } }
+function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hide")||"{}"); o[k]=1; localStorage.setItem("qd_strip_hide",JSON.stringify(o)); }catch(e){} refresh(); }
+function homeStrip(){
+  const it=[], st=onbSteps(), done=st.filter(x=>x.ok).length, nxt=st.find(x=>!x.ok);
+  const item=(cls,go,txt,hide,lab)=>`<div class="pst${cls?" "+cls:""}" role="listitem"><button type="button" class="pgo" ${go}>${txt}</button>${hide?`<button type="button" class="px" onclick="${hide}" aria-label="إخفاء ${lab}">×</button>`:""}</div>`;
+  if(onbCard()&&nxt) it.push(item("","onclick=\"onbGo('"+nxt.k+"')\"",`أكمل خطوات البدء <span class="pn">${done} من ${st.length}</span>`,"onbHide()","خطوات البدء"));
+  if(dirCard()) it.push(item("","onclick=\"go('settings')\"","أظهِر ملفك في دليل المحامين","dirHide()","تذكير دليل المحامين"));
+  if(refOk()&&!stripHidden("ref")){ setTimeout(refPrep,0); it.push(item("","onclick=\"go('settings');setTimeout(refFocus,300)\"","ادعُ صديقك المحامي","stripHide('ref')","دعوة صديق")); }
+  if(!STU()) it.push(item("ai",'data-act="assist"',`${ASST_IC}المساعد القانوني`,"",""));
+  return it.length?`<div class="pstrip" role="list" aria-label="اختصارات">${it.join("")}</div>`:"";
+}
 function viewToday(){
   const now=Date.now(), up=WH().filter(h=>!h.done && new Date(h.starts_at)>now-3*3600000).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
   const nx=up[0], tk=dayKey(now), tmK=dayKey(now+DAY);
@@ -1045,17 +1063,17 @@ function viewToday(){
   ${dirCard()}${asstCard()}`; return; }
   $("#view").innerHTML=`
   <div class="head"><div><div class="mute sm">${fDate(now)}</div><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1></div></div>
-  ${onbCard()}${dirCard()}${refHome()}${asstCard()}
   ${nx?`<div class="next tap" tabindex="0" data-case="${esc(nx.case_id)}">
     <div class="cal"><div class="m">${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><div class="d">${nd.getDate()}</div><div class="w">${nd.toLocaleDateString("ar-IQ",{weekday:"long"})}</div></div>
     <div><div class="k">الموعد القادم · ${esc(nx.kind)}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>
   </div>`:`<div class="empty tap" data-fab style="margin-bottom:16px" role="button" tabindex="0"><b>لا توجد مواعيد قادمة</b>أضف قضية أو معاملة وموعدها القادم من زر + في الأسفل</div>`}
+  ${pend.length?`<div class="sec"><h3>${anyTx?"مواعيد فائتة، سجّل ما حدث":"جلسات فائتة، سجّل ما حدث"}</h3></div><div class="hl">${pend.slice(0,6).map(hRow).join("")}</div>`:""}
   <div class="stats">
     <div class="stat"><b>${active}</b><span>${anyTx?"قضية ومعاملة فعّالة":"قضية فعّالة"}</span></div>
     <div class="stat"><b>${today.length+tom.length+week.length}</b><span>موعد خلال 7 أيام</span></div>
     <div class="stat ${pend.length?"alert":""}"><b>${pend.length}</b><span>${anyTx?"موعد ينتظر نتيجته":"جلسة تنتظر نتيجتها"}</span></div>
   </div>
-  ${pend.length?`<div class="sec"><h3>${anyTx?"مواعيد فائتة، سجّل ما حدث":"جلسات فائتة، سجّل ما حدث"}</h3></div><div class="hl">${pend.slice(0,6).map(hRow).join("")}</div>`:""}
+  ${homeStrip()}
   <div class="sec"><h3>اليوم</h3><span class="sm mute">${today.length} موعد</span></div>
   <div class="hl">${today.length?today.map(hRow).join(""):`<div class="empty">لا توجد مواعيد اليوم</div>`}</div>
   <div class="sec"><h3>غداً</h3><span class="sm mute">${tom.length} موعد</span></div>
@@ -1111,6 +1129,7 @@ function openCase(id,keep){
     ${ro?`<span class="chip warn" style="align-self:center">للاطلاع: ${KN(c)} مع ${esc(memberName(c.user_id))}</span>`:`<button class="btn acc" data-act="addH">${tx?"+ موعد مراجعة":"+ موعد / جلسة"}</button>
     <button class="btn ghost" data-act="addU">+ تحديث</button>
     ${c.client_phone?`<button class="btn ghost" data-act="notify">تبليغ الموكل</button>`:""}
+    ${!tx&&!STU()?`<button class="btn ghost" data-act="asstCase">اكتب عريضة</button>`:""}
     <button class="btn line" data-act="editC">تعديل</button>`}
     ${mgr?`<button class="btn line" data-otrans="${esc(c.id)}">نقل لمحامٍ آخر</button>`:""}
   </div>
@@ -1134,7 +1153,7 @@ function openCase(id,keep){
       </div>
     </div>
   </div>
-  ${docsCard(c,ro)}
+  ${docsCard(c,ro)}${asstDraftsCard(c,ro)}
   <div class="card" style="margin-top:14px"><h3 style="margin:0 0 12px">سجل ${KN(c)}</h3>
     ${tl.length?`<div class="tl">${tl.map(x=>`<div class="ti"><div class="dt">${fShort(x.d)} · ${rel(x.d)}</div><p>${esc(x.t)}</p></div>`).join("")}</div>`:`<div class="mute sm">لا توجد تحديثات بعد.</div>`}
   </div>`;
@@ -1570,7 +1589,7 @@ async function logoutFlow(force){
   }
   return doLogout(false);
 }
-async function doLogout(wipe){ closeM(); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); GTOK=null; try{ sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); }catch(e){} const uid=S.user?.id; await DB.signOut(); if(uid) wipeLocal(uid); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
+async function doLogout(wipe){ closeM(); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } if(S.user&&(wipe||(!STANDALONE&&!REM.on()))){ try{ localStorage.removeItem("qd_drafts_"+S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); GTOK=null; try{ sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); }catch(e){} const uid=S.user?.id; await DB.signOut(); if(uid) wipeLocal(uid); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
 
 /* ===== اشتراك التقويم ===== */
 function calAsk(delay){
@@ -1882,8 +1901,15 @@ function viewSettings(){
 /* ===== المساعد القانوني ومساعد الطالب (assist.js + الدالة assist) ===== */
 const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
 function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني"><span class="ai-tag">جديد</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span></span></button>`; }
-function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG(),env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
-function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=15&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } QAssist.studentView({env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
+const envA=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
+function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG(),env:envA(),prefill:S.asstCase||null}); }
+/* «اكتب عريضة» من ملف القضية: يفتح المساعد نفسه (بنفس الحدود والقفل) والمحكمة والموكل والخصم واسم المحامي معبّأة من الملف، وهوية الموكل تبقى بخاناتها المنفصلة */
+function asstFromCase(){ const c=caseOf(S.caseId); if(!c||STU()||TX(c)||!mineC(c)) return; const op=String(c.opponent||"").trim();
+  S.asstCase={caseId:c.id,from:S.view,title:c.title||"",court:c.court||"",cn:c.client_name||"",on:op&&op!=="—"?op:"",no:c.case_no||"",role:c.role||""}; closeM(); go("assist"); }
+/* مسودات العرائض المحفوظة على الجهاز لهذه القضية (تُفتح دون طلب جديد للذكاء الاصطناعي) */
+function asstDraftsCard(c,ro){ if(ro||STU()||TX(c)||!window.QAssist||!QAssist.drafts) return ""; let l=[]; try{ l=QAssist.drafts.list(envA(),c.id); }catch(e){} if(!l.length) return "";
+  return `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">مسودات العرائض</h3><div class="sm mute" style="margin-bottom:10px">محفوظة على هذا الجهاز فقط</div><div style="display:grid;gap:6px">${l.map(x=>`<button type="button" class="dr-row" data-act="drOpen" data-drid="${esc(x.id)}"><span>${esc(x.title)}</span><small>${fShort(x.t)}</small></button>`).join("")}</div></div>`; }
+function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=16&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } QAssist.studentView({env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
 /* ===== محاضرات التطوير ===== */
 /* حضوري (مدفوع أو مجاني) يظهر في كل النسخ: خدمة تُستهلك خارج التطبيق، والدفع خارج جوجل وأبل مسموح لها.
    أونلاين مدفوع يظهر في الموقع فقط، ويُخفى في نسخ المتاجر لأن محتواه رقمي ويحتاج دفع المتجر. */
@@ -2409,7 +2435,7 @@ document.addEventListener("click",async e=>{
   }
   if(d.delc||d.delh){
     if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة أخرى"; return; }
-    try{ if(d.delc){ const wasTx=TX(caseOf(d.delc)); await DB.del("cases",d.delc); S.cases=S.cases.filter(c=>c.id!==d.delc); S.hearings=S.hearings.filter(h=>h.case_id!==d.delc); S.updates=S.updates.filter(u=>u.case_id!==d.delc); if(window.QDocs&&S.user){ const dc=d.delc; QDocs.list(S.user.id,dc).then(l=>{ l.forEach(gForget); return QDocs.delCase(S.user.id,dc); }).then(()=>{ docCounts(); gSync({quiet:true}); }).catch(()=>{}); } closeM(); toast(wasTx?"حُذفت المعاملة ومستنداتها":"حُذفت القضية ومستنداتها"); go("cases"); }
+    try{ if(d.delc){ const wasTx=TX(caseOf(d.delc)); await DB.del("cases",d.delc); S.cases=S.cases.filter(c=>c.id!==d.delc); S.hearings=S.hearings.filter(h=>h.case_id!==d.delc); S.updates=S.updates.filter(u=>u.case_id!==d.delc); try{ if(window.QAssist&&QAssist.drafts) QAssist.drafts.delCase(envA(),d.delc); }catch(e){} if(window.QDocs&&S.user){ const dc=d.delc; QDocs.list(S.user.id,dc).then(l=>{ l.forEach(gForget); return QDocs.delCase(S.user.id,dc); }).then(()=>{ docCounts(); gSync({quiet:true}); }).catch(()=>{}); } closeM(); toast(wasTx?"حُذفت المعاملة ومستنداتها":"حُذفت القضية ومستنداتها"); go("cases"); }
          else { await DB.del("hearings",d.delh); S.hearings=S.hearings.filter(h=>h.id!==d.delh); closeM(); toast("حُذف الموعد"); refresh(); } }
     catch(err){ toast("لم يُحذف: "+ERR(err)); } return;
   }
@@ -2422,7 +2448,9 @@ document.addEventListener("click",async e=>{
     case "paywall": closeM(); return paywall();
     case "csv": return exportCsv();
     case "assist": closeM(); return go("assist");
-    case "asstBack": return go(STU()?"training":ORG()?"office":"today");
+    case "asstBack": { const a=S.asstCase; if(a&&caseOf(a.caseId)){ S.asstCase=null; S.view=a.from||"cases"; document.querySelectorAll(".nav[data-v]").forEach(b=>{ const on=b.dataset.v===S.view; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); return openCase(a.caseId); } return go(STU()?"training":ORG()?"office":"today"); }
+    case "asstCase": return asstFromCase();
+    case "drOpen": modal(`<h2>مسودة محفوظة<button class="x" data-close aria-label="إغلاق">×</button></h2><div id="drBox"></div>`); if(window.QAssist&&QAssist.drafts) QAssist.drafts.show(envA(),t.dataset.drid,$("#drBox"),()=>{ closeM(); refresh(); }); return;
     case "sassist": closeM(); return go("sassist");
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");
@@ -2442,7 +2470,7 @@ document.addEventListener("click",async e=>{
           try{ await sb.auth.signOut({scope:"local"}); }catch(e){}
         }
         try{ if(window.QDocs) await QDocs.delUser(S.user.id); }catch(e){}
-        try{ wipeLocal(S.user.id); ["qd_user",LKEY,"qd_mode","qd_email","qd_calasked",bakKey()].forEach(k=>{localStorage.removeItem(k); sessionStorage.removeItem(k);}); }catch(e){}
+        try{ wipeLocal(S.user.id); ["qd_user",LKEY,"qd_mode","qd_email","qd_calasked",bakKey(),"qd_drafts_"+S.user.id].forEach(k=>{localStorage.removeItem(k); sessionStorage.removeItem(k);}); }catch(e){}
         closeM(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); toast("حُذف حسابك وكل بياناته");
       }catch(err){ toast("لم يُحذف: "+ERR(err)); }
       return;

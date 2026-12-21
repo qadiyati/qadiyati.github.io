@@ -165,6 +165,7 @@ footer p{margin:0 0 8px;max-width:760px}
   <p><b style="color:var(--ink)">تنبيه:</b> «قضيتي» دليل يساعدك على الوصول إلى المحامي، وليس وسيطاً بينك وبينه. لا يقدّم استشارات قانونية، ولا يتقاضى أي عمولة، ويكون الاتفاق على الأتعاب والعمل مباشرة بينك وبين المحامي.</p>
   <p><a href="law/" style="color:var(--acc)">تصفح القوانين العراقية وقرارات مجلس قيادة الثورة بنصها الكامل</a></p>
   <p>يتحقّق فريق «قضيتي» من رقم الهوية النقابية لكل محامٍ يظهر في الدليل.</p>
+  <p>راسلت محامياً من جهاز آخر؟ <a href="#" data-restore style="color:var(--acc)">استرجع محادثتك برمز الاسترجاع</a></p>
   <p>«قضيتي» غير تابع لنقابة المحامين العراقيين ولا لأي جهة رسمية. <a href="privacy.html" style="color:var(--acc)">سياسة الخصوصية</a></p>
   <p>أنت محامٍ وتريد الظهور في الدليل؟ <a href="join.html" style="color:var(--acc)">تعرّف على «قضيتي للقانونيين»</a>، ثم فعّل خيار «أظهِرني في دليل المحامين» من حسابك.</p>
 </div></footer>
@@ -260,7 +261,7 @@ function openLawyer(id){
 }
 /* ===== المراسلة ===== */
 let chan=null, curConv=null, me=null;
-const ls={get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }};
+const ls={get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },del(k){ try{ localStorage.removeItem(k); }catch(e){} }};
 const fT=d=>new Date(d).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 async function session(){ const {data}=await sb.auth.getSession(); me=data.session?.user||null; return me; }
 function chatStart(target){
@@ -270,7 +271,7 @@ function chatStart(target){
   <form id="cs" style="display:grid;gap:10px">
     <label class="fld">الاسم الذي يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثال: أبو علي، أو اتركه فارغاً" value="${esc(ls.get("qd_vname")||"")}"></label>
     <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>لا نطلب رقم هاتفك، ولا يظهر للمحامي سوى الاسم الذي تكتبه هنا.</p>
-    <button class="btn call">ابدأ المراسلة</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
+    <button class="btn call">ابدأ المراسلة</button><button type="button" class="lnk" data-restore>راسلت محامياً من جهاز آخر؟ استرجع محادثتك</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
   mOpen();
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter||e.target.querySelector("button.call")||{}; if(b.disabled) return; b.disabled=true; b.textContent="لحظة…";
     const n=$("#c_n").value.trim()||"زائر", p=""; ls.set("qd_vname",n==="زائر"?"":n); ls.set("qd_vphone","");
@@ -288,12 +289,12 @@ async function openChat(id,title){
     <form class="send" id="sf"><textarea id="mt" rows="1" placeholder="اكتب رسالتك…" required maxlength="2000"></textarea><button class="btn call">إرسال</button></form></div>`;
   mOpen();
   const {data}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
-  renderMsgs(data||[]); sb.rpc("mark_read",{p_conv:id});
+  renderMsgs(data||[]); sb.rpc("mark_read",{p_conv:id}); if((data||[]).some(m=>m.from_client)) keepOffer();
   if(chan) sb.removeChannel(chan);
   chan=sb.channel("c-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(curConv!==id) return; addMsg(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const sb_=e.submitter||e.target.querySelector("button.call"); if(sb_&&sb_.disabled) return; const t=$("#mt").value.trim(); if(!t) return; if(sb_) sb_.disabled=true; $("#mt").value="";
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:true,sender:me.id}).select().single();
-    if(sb_){ sb_.disabled=false; } if(error){ $("#mt").value=t; alertNote("لم تُرسَل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(error.message); } else { addMsg(m); ntfShow(); } };
+    if(sb_){ sb_.disabled=false; } if(error){ $("#mt").value=t; alertNote("لم تُرسَل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(error.message); } else { addMsg(m); ntfShow(); keepOffer(); } };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){ e.preventDefault(); const f=$("#sf"); if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit",{cancelable:true})); } });
   QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:true,senderId:()=>me.id,onSent:addMsg,onErr:alertNote});
   $("#cdel").onclick=async e=>{ const b=e.currentTarget;
@@ -310,16 +311,49 @@ function bubble(m){ return `<div class="bub ${m.from_client?"me":"them"}">${QVoi
 function renderMsgs(arr){ seen.clear(); arr.forEach(m=>seen.add(m.id)); $("#msgs").innerHTML=arr.length?arr.map(bubble).join(""):`<div class="note">اكتب سؤالك باختصار أو سجّل رسالة صوتية، وسيظهر ردّ المحامي هنا عند وصوله. يمكنك العودة إلى المحادثة لاحقاً من زر «محادثاتي» أعلى الصفحة.</div>`; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
 function addMsg(m){ if(seen.has(m.id)||!$("#msgs")) return; seen.add(m.id); if($("#msgs .note")) $("#msgs").innerHTML=""; $("#msgs").insertAdjacentHTML("beforeend",bubble(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
 function alertNote(t){ $("#msgs")?.insertAdjacentHTML("beforeend",`<div class="note" style="color:var(--acc)">${esc(t)}</div>`); }
+/* ===== حفظ المحادثة برمز استرجاع =====
+   الزائر يراسل بلا حساب، فالمحادثة مربوطة بهذا المتصفح فقط. نعطيه رمزاً عشوائياً (80 بت) يكتبه على جهاز آخر فتنتقل محادثاته إليه.
+   الخادم يحفظ بصمة الرمز فقط، والرمز يُستعمل مرة واحدة، ولا يوضع في أي رابط. لا بريد ولا هاتف ولا حساب جوجل. */
+const KEY_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M16 7l3 3M14 9l2 2"/></svg>';
+const keyErr=m=>/not_guest/.test(m)?"أنت داخل بحساب في «قضيتي» على هذا المتصفح، والرمز خاص بمحادثات الزوّار. افتح الصفحة في متصفح آخر أو نافذة خاصة.":/rate_limited/.test(m)?"محاولات كثيرة. حاول مرة أخرى بعد ساعة.":/same_device/.test(m)?"هذه المحادثات موجودة على هذا الجهاز أصلاً. افتحها من زر «محادثاتي».":/no_chats/.test(m)?"لا توجد محادثة لحفظها بعد.":/chat_key|function|PGRST202|404/i.test(m)?"هذه الميزة غير متاحة حالياً، حاول لاحقاً.":"تعذّر ذلك. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";
+function keepOffer(){ const f=$("#sf"); if(!f||!me?.is_anonymous||ls.get("qd_ckey")||$("#keepin")||$(".keepbox")) return;
+  f.insertAdjacentHTML("beforebegin",`<button class="keepin" type="button" id="keepin" data-keep>${KEY_ICO}احفظ محادثتك لتفتحها من أي جهاز</button>`); }
+async function keepShow(btn,fresh){ const host=btn.closest(".keepbox")||btn; btn.disabled=true;
+  let k=fresh?"":ls.get("qd_ckey"), err="";
+  if(!k){ try{ const {data,error}=await sb.rpc("chat_key_new"); if(error) throw error; k=String(data||""); if(!/^[A-Z0-9-]{19}$/.test(k)) throw new Error("bad"); ls.set("qd_ckey",k); }catch(e){ console.warn("key",e); err=keyErr(String(e.message||e)); } }
+  if(!k){ btn.disabled=false; host.insertAdjacentHTML("afterend",`<div class="note" style="color:var(--acc)">${esc(err)}</div>`); return; }
+  host.outerHTML=`<div class="keepbox" role="group" aria-label="رمز الاسترجاع"><b>${KEY_ICO} رمز استرجاع محادثاتك</b>
+    <div class="kc"><code id="kcode">${esc(k)}</code><button type="button" class="btn" data-keepcopy style="min-height:40px;padding:6px 14px">نسخ</button></div>
+    <p>احفظه في مكان آمن، مثل صورة للشاشة أو ملاحظاتك، ولا تشاركه مع أحد ولا حتى مع المحامي. من أي جهاز آخر: اضغط «استرجع محادثتك» واكتب الرمز، فتنتقل محادثاتك إليه.</p>
+    <button type="button" class="lnk" data-keepnew>إصدار رمز جديد (يُلغي هذا الرمز)</button></div>`; }
+async function keepCopy(b){ const t=$("#kcode")?.textContent||""; try{ await navigator.clipboard.writeText(t); b.textContent="نُسخ ✓"; }catch(e){ const r=document.createRange(); r.selectNodeContents($("#kcode")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="انسخه يدوياً"; } }
+function restoreShow(){
+  $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
+  <h3 style="margin:0;font-size:20px">استرجاع محادثة سابقة</h3>
+  <p class="note">اكتب رمز الاسترجاع الذي حفظته من جهازك السابق. تنتقل محادثاتك وردود المحامي إلى هذا الجهاز، ويتوقف الرمز القديم عن العمل.</p>
+  <form id="rf" style="display:grid;gap:10px"><label class="fld">رمز الاسترجاع<input id="r_c" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" required style="letter-spacing:1px;text-align:center"></label>
+  <button class="btn call">استرجاع</button><div id="r_err" class="note hidden" style="color:var(--acc)"></div></form>`;
+  mOpen(); $("#r_c").focus();
+  $("#rf").onsubmit=async e=>{ e.preventDefault(); const b=e.target.querySelector("button.call"); if(b.disabled) return; const c=$("#r_c").value.trim(); if(!c) return; b.disabled=true; b.textContent="لحظة…"; $("#r_err").classList.add("hidden");
+    try{
+      if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
+      const {data:n,error}=await sb.rpc("chat_key_claim",{p_code:c}); if(error) throw error;
+      if(n<0){ b.disabled=false; b.textContent="استرجاع"; $("#r_err").textContent="الرمز غير صحيح أو استُعمل من قبل. اكتبه كما هو، بالأحرف الإنجليزية والأرقام."; $("#r_err").classList.remove("hidden"); return; }
+      ls.del("qd_ckey"); pushReg(); return showMine(n?"انتقلت محادثاتك إلى هذا الجهاز ✓ الرمز القديم لم يعد يعمل، فاحفظ رمزاً جديداً من الأسفل.":"لا توجد محادثات مرتبطة بهذا الرمز.");
+    }catch(err){ const m=String(err.message||err); console.warn(m); b.disabled=false; b.textContent="استرجاع"; $("#r_err").textContent=/[ء-ي]/.test(m)&&!/[a-z_]{6}/.test(m)?m:keyErr(m); $("#r_err").classList.remove("hidden"); } };
+}
 async function refreshMine(){
   try{ if(!sb || !await session()) return; }catch(e){ return; }
-  const {data}=await sb.rpc("my_chats"); const list=data||[], un=list.reduce((t,c)=>t+(+c.unread||0),0);
+  const {data,error}=await sb.rpc("my_chats"); const list=data||[], un=list.reduce((t,c)=>t+(+c.unread||0),0); if(!error&&!list.length) ls.del("qd_ckey");
   $("#myChatsBtn").classList.toggle("hidden",!list.length); $("#myUnread").textContent=un; $("#myUnread").classList.toggle("hidden",!un);
   return list;
 }
-async function showMine(){
+async function showMine(msg){
   const list=await refreshMine()||[];
-  $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button><h3 style="margin:0;font-size:20px">محادثاتي</h3>
-  <div class="clist2">${list.map(c=>`<button class="citem" data-open="${esc(c.id)}" data-title="${esc(c.title)}"><b>${esc(c.title)}</b>${+c.unread?`<b class="n">${c.unread}</b>`:`<span class="sm" style="font-size:12px;color:var(--mute)">${fT(c.last_at)}</span>`}<span class="t" style="grid-column:1/-1">${esc(c.last_text||"")}</span></button>`).join("")||'<div class="note">لا توجد محادثات بعد.</div>'}</div>`;
+  $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button><h3 style="margin:0;font-size:20px">محادثاتي</h3>${msg?`<p class="note" style="color:var(--ok);background:var(--ok2)">${esc(msg)}</p>`:""}
+  <div class="clist2">${list.map(c=>`<button class="citem" data-open="${esc(c.id)}" data-title="${esc(c.title)}"><b>${esc(c.title)}</b>${+c.unread?`<b class="n">${c.unread}</b>`:`<span class="sm" style="font-size:12px;color:var(--mute)">${fT(c.last_at)}</span>`}<span class="t" style="grid-column:1/-1">${esc(c.last_text||"")}</span></button>`).join("")||'<div class="note">لا توجد محادثات بعد.</div>'}</div>
+  ${list.length&&me?.is_anonymous?`<button class="keepin" type="button" data-keep>${KEY_ICO}${ls.get("qd_ckey")?"عرض رمز الاسترجاع":"احفظ محادثاتك لتفتحها من أي جهاز"}</button>`:""}
+  ${me&&!me.is_anonymous?"":`<button type="button" class="lnk" data-restore>لديّ محادثة سابقة من جهاز آخر</button>`}`;
   mOpen();
 }
 /* النافذة تاخذ خطوة بالسجل: زر الرجوع بالهاتف يسكّرها بدل ما يطلع من الصفحة */
@@ -335,6 +369,9 @@ document.addEventListener("click",e=>{
   const co=e.target.closest("[data-chatoff]"); if(co) return chatStart({office:co.dataset.chatoff,title:co.dataset.oname});
   const op=e.target.closest("[data-open]"); if(op) return openChat(op.dataset.open,op.dataset.title);
   if(e.target.closest("#myChatsBtn")) return showMine();
+  const kp=e.target.closest("[data-keep],[data-keepnew]"); if(kp) return keepShow(kp,kp.hasAttribute("data-keepnew"));
+  const kc=e.target.closest("[data-keepcopy]"); if(kc) return keepCopy(kc);
+  if(e.target.closest("[data-restore]")){ e.preventDefault(); return restoreShow(); }
   if(e.target.closest("[data-reset]")){ $("#gov").value=""; $("#q").value=""; spec=""; $("#spec").value=""; try{ localStorage.removeItem("qd_gov"); }catch(_){} chips(); return render(); }
   const c=e.target.closest("[data-spec]"); if(c){ spec=c.dataset.spec; $("#spec").value=spec; chips(); logFilter(); return render(); }
   if(e.target.closest("[data-close]")||(e.target.id==="modal"&&!curConv)) return closeM();
@@ -527,6 +564,12 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .ntfin{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed #c9a227;background:transparent;color:inherit;border-radius:12px;padding:8px;margin:6px 0;font:inherit;font-size:14px;cursor:pointer}
 .lnews{margin-top:10px}.lnewsb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed #c9a227;background:transparent;color:inherit;border-radius:12px;padding:9px;font:inherit;font-size:14px;cursor:pointer}.lnewsb svg,.lnews-on svg{width:18px;height:18px;stroke:#c9a227;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.lnews-on{display:flex;align-items:center;gap:6px;font-size:13px}.lnews-on span{flex:1}.lnews-on button{border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}.lnews-n{font-size:12px;opacity:.75;margin-top:4px;text-align:center}
 .ntfin svg{width:18px;height:18px;stroke:#c9a227;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.keepin{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed #c9a227;background:transparent;color:inherit;border-radius:12px;padding:8px;margin:6px 0;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.keepin svg,.keepbox svg{width:18px;height:18px;stroke:#c9a227;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.keepbox{border:1px solid #c9a227;border-radius:14px;padding:10px 12px;margin:6px 0;display:grid;gap:6px;font-size:14px;line-height:1.7}.keepbox p{margin:0;color:var(--mute);font-size:13px}
+.keepbox .kc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.keepbox code{font:700 19px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;color:var(--ink);user-select:all;direction:ltr;unicode-bidi:isolate}
+.lnk{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;min-height:44px;text-decoration:underline;text-align:start}
+.keepbox .lnk{min-height:36px;padding:2px 0;font-size:13px}
 @keyframes ntfIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 @keyframes ntfRing{0%,55%,100%{transform:rotate(0)}8%,24%{transform:rotate(14deg)}16%,32%{transform:rotate(-14deg)}}
 @media (prefers-reduced-motion:reduce){.ntf-c,.ntf-bell svg{animation:none}}

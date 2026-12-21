@@ -337,6 +337,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .ws button{flex:1;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;font-weight:600;color:var(--mute);min-height:42px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ws button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
 .otab{width:100%;border-collapse:collapse}.otab th{font-size:13px;color:var(--mute);font-weight:500;text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}.otab td{padding:10px 6px;border-bottom:1px solid var(--line)}.otab tr:last-child td{border:0}.otab tr.on td{background:var(--soft)}.otab .n{font-weight:700;white-space:nowrap}
+.owk-per{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.owk-day{margin-bottom:16px}.owk-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:2px solid var(--gold);margin-bottom:6px}.owk-law{font-weight:700;font-size:14px;margin:10px 2px 6px;padding-inline-start:8px;border-inline-start:3px solid var(--gold)}.owk-late{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}.owk-late summary{cursor:pointer;min-height:32px;line-height:32px}.owk-late .hl{margin-top:10px}
 @media(max-width:700px){.otab,.otab tbody{display:block}.otab thead{display:none}.otab tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}.otab tr.on{background:var(--soft)}.otab tr.on td{background:none}.otab td,.otab tr:last-child td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}.otab td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px;font-weight:400;margin-bottom:2px;white-space:normal}.otab td:first-child,.otab td:last-child{grid-column:1/-1}.otab td:first-child{font-size:16px;font-weight:700}.otab td:first-child::before,.otab td:not([data-l])::before{content:none}.otab td:empty{display:none}.otab td:last-child .btn{width:100%}}
 .convs{display:grid;gap:8px}.conv{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:14px;cursor:pointer;text-align:start;width:100%}
 .conv:hover{border-color:var(--ink)}.conv .av{width:44px;height:44px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-weight:700;grid-row:span 2}
@@ -885,7 +886,8 @@ function viewOffice(){
   const o=S.office; if(!o||o.role!=="manager") return go("today");
   const oc=S.cases.filter(c=>c.office_id===o.id), ids=new Set(oc.map(c=>c.id));
   const oh=S.hearings.filter(h=>ids.has(h.case_id)), op=S.fee_payments.filter(p=>ids.has(p.case_id));
-  const now=Date.now(), mk=dayKey(now).slice(0,7), wk=oh.filter(h=>!h.done&&new Date(h.starts_at)>now-3*3600000&&new Date(h.starts_at)-now<7*DAY).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+  const now=Date.now(), mk=dayKey(now).slice(0,7), t0=new Date(dayKey(now)+"T00:00").getTime(), byT=(a,b)=>new Date(a.starts_at)-new Date(b.starts_at);
+  const wk=oh.filter(h=>{ const t=new Date(h.starts_at).getTime(); return t>=t0&&t<t0+7*DAY; }).sort(byT), late=oh.filter(h=>!h.done&&new Date(h.starts_at)<now-3*3600000).sort(byT).reverse();
   const sumM=a=>a.filter(p=>dayKey(p.paid_at).startsWith(mk)).reduce((t,p)=>t+Number(p.amount||0),0), sum=a=>a.reduce((t,p)=>t+Number(p.amount||0),0);
   const paid=o.paid_until&&new Date(o.paid_until)>now;
   const rows=(o.members||[]).map(m=>{ const mc=oc.filter(c=>c.user_id===m.user_id), mids=new Set(mc.map(c=>c.id)), mp=op.filter(p=>mids.has(p.case_id)), mh=oh.filter(h=>mids.has(h.case_id));
@@ -899,7 +901,7 @@ function viewOffice(){
   <div class="stats s4">
     <div class="stat"><b>${(o.members||[]).length}</b><span>محامٍ في المكتب</span></div>
     <div class="stat"><b>${oc.filter(c=>!ENDED.includes(c.status)).length}</b><span>قضية فعّالة</span></div>
-    <div class="stat"><b>${wk.length}</b><span>موعد خلال 7 أيام</span></div>
+    <div class="stat"><b>${wk.length}</b><span>جلسة هذا الأسبوع</span></div>
     <div class="stat"><b style="font-size:20px">${num(sumM(op))}</b><span>د.ع مستلمة هذا الشهر</span></div>
   </div>
   <div class="sec"><h3>المحامون</h3><span class="sm mute">اضغط على محامٍ لعرض قضاياه</span></div>
@@ -910,10 +912,33 @@ function viewOffice(){
     <td>${r.m.role!=="manager"?`<button class="btn danger" data-orm="${esc(r.m.user_id)}" style="min-height:34px;padding:4px 10px;font-size:13px">إخراج</button>`:""}</td></tr>`).join("")}</tbody></table></div>
   ${sel?`<div class="sec"><h3>قضايا ${esc(memberName(sel))} في المكتب</h3><button class="back" data-omem="">إغلاق ×</button></div>
     ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}"><div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">لا توجد قضايا مكتب لدى هذا المحامي</div>`}`:""}
-  <div class="sec"><h3>مواعيد المكتب خلال 7 أيام</h3></div>
-  <div class="hl">${wk.length?wk.map(h=>hRow(h).replace('<div class="sub">','<div class="sub"><b style="display:inline;color:var(--acc)">'+esc(memberName(caseOf(h.case_id)?.user_id))+'</b> · ')).join(""):`<div class="empty">لا توجد مواعيد</div>`}</div>
+  <div class="sec"><h3>جلسات هذا الأسبوع</h3><span class="sm mute">من اليوم إلى 7 أيام</span></div>
+  ${owWeek(wk)}${owLate(late)}
   ${LIVE&&STU_ON()?'<div id="trOffice"></div>':""}`;
   if(LIVE&&STU_ON()) trOffice();
+}
+
+/* جلسات الأسبوع للمدير: نفس مواعيد قضايا المكتب اللي يقرأها المدير أصلاً (سياسة hearings office read)،
+   مرتبة باليوم ثم المحامي. بلا اسم الموكل ولا الخصم ولا الملاحظات. */
+const owOwner = h => caseOf(h.case_id)?.user_id || "";
+const owN = n => n===1?"جلسة واحدة":n===2?"جلستان":n<=10?n+" جلسات":n+" جلسة";
+function owRow(h,late){ const c=caseOf(h.case_id)||{}, past=new Date(h.starts_at)<Date.now()-3*3600000;
+  return `<div class="hrow tap" tabindex="0" data-case="${esc(h.case_id)}"><div class="tm">${late?esc(rel(h.starts_at)):fTime(h.starts_at)}<small>${late?fTime(h.starts_at):esc(h.kind||"")}</small></div>
+    <div><b>${esc(c.title||KN(c))}</b><div class="sub">${late?esc(h.kind||"")+" · ":""}${esc(c.court||h.place||"")}</div></div>
+    ${h.done?'<span class="chip ok">تمت</span>':past?'<span class="chip acc">بلا نتيجة</span>':""}</div>`; }
+const owByLaw = hs => { const m=new Map(); hs.forEach(h=>{ const u=owOwner(h); if(!m.has(u)) m.set(u,[]); m.get(u).push(h); }); return [...m.entries()]; };
+function owWeek(wk){
+  if(!wk.length) return `<div class="empty">لا توجد جلسات للمكتب هذا الأسبوع</div>`;
+  const per=owByLaw(wk).sort((a,b)=>b[1].length-a[1].length).map(([u,hs])=>`<span class="chip">${esc(memberName(u))} · ${hs.length}</span>`).join("");
+  const days=[...new Set(wk.map(h=>dayKey(h.starts_at)))];
+  return `<div class="owk-per">${per}</div>`+days.map(d=>{ const dh=wk.filter(h=>dayKey(h.starts_at)===d), r=rel(dh[0].starts_at);
+    return `<div class="owk-day"><div class="owk-dh"><b>${(r==="اليوم"||r==="غداً")?r+" · ":""}${fDate(dh[0].starts_at)}</b><span class="sm mute">${owN(dh.length)}</span></div>
+      ${owByLaw(dh).map(([u,hs])=>`<div class="owk-law">${esc(memberName(u))} <span class="sm mute">(${hs.length})</span></div><div class="hl">${hs.map(h=>owRow(h)).join("")}</div>`).join("")}</div>`; }).join("");
+}
+function owLate(late){
+  if(!late.length) return "";
+  return `<div class="sec"><h3>جلسات تنتظر نتيجة</h3><span class="chip acc">${late.length}</span></div><p class="sm mute" style="margin:-4px 0 8px">مرّ موعدها ولم تُسجَّل نتيجتها بعد</p>`+
+    owByLaw(late).sort((a,b)=>b[1].length-a[1].length).map(([u,hs])=>`<details class="owk-late"><summary><b>${esc(memberName(u))}</b> <span class="chip acc">${hs.length}</span></summary><div class="hl">${hs.map(h=>owRow(h,true)).join("")}</div></details>`).join("");
 }
 
 /* ===== الصور ===== */

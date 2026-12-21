@@ -2,6 +2,7 @@
    - بيانات هوية الموكل (الاسم، رقم الهوية، العنوان، الهاتف، اسم الخصم) لا تخرج من الجهاز: تُبدّل برموز قبل الإرسال وتُرجع بعد الرد.
    - ملف الوورد يُبنى على الجهاز. «قضيتي» لا يحفظ نص الطلب ولا الناتج على الخادم؛ الخادم يعدّ الطلبات وكلفتها فقط.
    - «مسوداتي»: آخر 20 مسودة ناجحة تُحفظ على جهاز المحامي فقط (localStorage، مفتاح لكل مستخدم) لتُفتح دون طلب جديد للذكاء الاصطناعي.
+   - «إجاباتي»: آخر 20 إجابة ناجحة للطالب (شرح، اختبار مع إجاباته، حل مسألة) تُحفظ نصاً فقط على جهازه (مفتاح qd_stu_ لكل مستخدم)، دون أي صورة أو مرفق، وتُفتح دون طلب جديد.
    - الحدود (30 للمحامي، 5 للطالب) وسقف الصرف تُطبّق بالخادم (الدالة assist)، والواجهة تعرضها فقط. */
 (function () {
   "use strict";
@@ -79,10 +80,14 @@
     return j;
   }
   const closedTxt = q => q.reason === "daily" ? "وصلت حد الاستخدام اليومي لحسابك، ويرجع يشتغل باجر." : q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
-  const balTxt = q => !q ? "" : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً${q.role === "student" ? " تجريبياً" : ""}.`) : closedTxt(q);
+  // الطالب: كم طلباً تجريبياً بقي، بسطر واحد. كل أدوات الطالب بالكلفة نفسها (طلب واحد) والخادم هو من يعدّ.
+  const leftOf = q => Math.max(0, (+q.limit || 0) - (+q.used || 0));
+  const stuLine = (q, pre) => !q ? "" : !q.open ? closedTxt(q) : q.limit >= 100000 ? "طلباتك بلا حد لحسابك." : leftOf(q) ? `${pre ? "طلباتك التجريبية: " : ""}بقي ${leftOf(q)} من ${q.limit}. كل أداة تستهلك طلباً واحداً، وفتح «إجاباتي» لا يُحسب.` : `استخدمت طلباتك التجريبية كلها (${q.limit}). يمكنك مراجعة «إجاباتي» متى شئت.`;
+  const balTxt = q => !q ? "" : q.role === "student" ? stuLine(q) : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً.`) : closedTxt(q);
   function paintBal() {
     const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);
-    if (A.q && !A.q.open) document.querySelectorAll(".asst-v .wb.live button.acc").forEach(b => { b.disabled = true; b.title = closedTxt(A.q); });
+    const off = A.q && (!A.q.open || (A.q.role === "student" && A.q.limit < 100000 && !leftOf(A.q)));
+    if (off) document.querySelectorAll(".asst-v .wb.live button.acc").forEach(b => { b.disabled = true; b.title = A.q.open ? ERR.limit : closedTxt(A.q); });
   }
   function busy(btn, on, label) { if (!btn) return; btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = on ? "جارِ الإعداد…" : label; }
   // سطر تقدّم يتبدّل كل بضع ثوانٍ أثناء الانتظار، حتى يعرف المحامي أن العمل جارٍ
@@ -138,13 +143,16 @@
   function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 
   /* ---------- مسوداتي: على الجهاز فقط ---------- */
-  const DR = {
-    key() { const u = E.S && E.S.user && E.S.user.id; return u ? "qd_drafts_" + u : ""; },
+  // مخزن على الجهاز لكل مستخدم: «مسوداتي» للمحامي (qd_drafts_) و«إجاباتي» للطالب (qd_stu_)، آخر 20 فقط
+  const store = pre => ({
+    key() { const u = E.S && E.S.user && E.S.user.id; return u ? pre + u : ""; },
     all() { const k = this.key(); if (!k) return []; try { const a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
     write(a) { const k = this.key(); if (!k) return; for (const n of [20, 10, 3]) { try { localStorage.setItem(k, JSON.stringify(a.slice(0, n))); return; } catch (e) {} } },
     put(x) { this.write([x, ...this.all().filter(y => y.id !== x.id)]); },
+    upd(id, f) { const a = this.all(), i = a.findIndex(y => y.id === id); if (i < 0) return; a[i] = f(a[i]); this.write(a); },
     del(id) { this.write(this.all().filter(y => y.id !== id)); },
-  };
+  });
+  const DR = store("qd_drafts_"), SR = store("qd_stu_");
   const kindLabel = (k, kt) => k === "other" ? (String(kt || "").trim() || "وثيقة") : (KINDS.find(x => x[0] === k) || [, "وثيقة"])[1];
   const fDay = t => new Date(t).toLocaleDateString("ar-IQ-u-nu-latn", { day: "numeric", month: "long", year: "numeric" });
   function keepDraft(unsent) {
@@ -278,42 +286,109 @@
   }
 
   /* ---------- الطالب ---------- */
+  /* ---------- إجاباتي (الطالب): على الجهاز فقط، بلا صور ---------- */
+  const plainMd = t => String(t || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
+  const MODEN = { explain: "شرح", quiz: "اختبار", solve: "حل مسألة" };
+  const short = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n) + "…" : t; };
+  const textHtml = (text, unsent) => `<div style="line-height:1.9;background:var(--soft);border-radius:12px;padding:12px">${md(text)}</div>${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: ذُكر رقم مادة لم يُرسل نصها (${unsent.map(esc).join("، ")}). تحقق منها.</p>` : ""}`;
+  const scoreOf = x => { const Q = x.q || [], p = x.p || []; let r = 0, d = 0; Q.forEach((q, i) => { if (p[i] != null) { d++; if (+p[i] === +q.a) r++; } }); return { r, d, n: Q.length }; };
+  // أسئلة الاختبار: تُصحَّح على الجهاز، وتُحفظ إجابة الطالب مع كل لمسة
+  function quizInto(out, x, onPick) {
+    const Q = x.q || [], p = x.p || (x.p = Q.map(() => null));
+    const paint = (g, i) => { const a = +Q[i].a, k = p[i]; if (k == null) return; g.dataset.done = 1; g.querySelectorAll("button").forEach(b => { b.disabled = true; const n = +b.dataset.k; if (n === a) b.style.cssText = "background:var(--gold);color:#1b2a41;border-color:var(--gold);font-weight:700"; else if (n === +k) b.style.cssText = "background:#8a2a35;color:#fff;border-color:#8a2a35"; }); };
+    const sc = () => { const s = scoreOf(x), e = out.querySelector(".sq-score"); if (e) e.textContent = s.d === s.n ? `نتيجتك: ${s.r} من ${s.n}` : s.d ? `أجبت ${s.d} من ${s.n}` : ""; };
+    out.innerHTML = Q.map((q, i) => `<div style="margin:10px 0"><div class="lk" style="color:inherit">${i + 1}. ${esc(q.q)}</div><div class="asst-opts" data-i="${i}">${(q.o || []).map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`).join("") + `<p class="sm mute sq-score"></p>`;
+    out.querySelectorAll(".asst-opts").forEach(g => { const i = +g.dataset.i; paint(g, i); g.onclick = e => { const b = e.target.closest("button"); if (!b || g.dataset.done) return; p[i] = +b.dataset.k; paint(g, i); sc(); if (onPick) onPick(p); }; });
+    sc();
+  }
+  function stuPlain(x) {
+    if (x.mode !== "quiz") return x.title + "\n\n" + plainMd(x.text);
+    return x.title + "\n\n" + (x.q || []).map((q, i) => `${i + 1}. ${q.q}\n` + (q.o || []).map((o, k) => `- ${o}${k === +q.a ? " (الإجابة الصحيحة)" : ""}${x.p && x.p[i] === k && k !== +q.a ? " (إجابتي)" : ""}`).join("\n")).join("\n\n");
+  }
+  function keepStu(x) { SR.put(x); paintMine(); return x; }
+  const keptRow = id => `<div class="sm mute" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">حُفظت في «إجاباتي» على هذا الجهاز <button type="button" class="btn ghost sm" data-sr="cp" data-id="${esc(id)}">نسخ</button></div>`;
+  // يفتح إجابة محفوظة دون أي اتصال بالخادم ودون أن تُحسب من الطلبات
+  function showMine(id, box) {
+    const x = SR.all().find(y => y.id === id); if (!box) return;
+    if (!x) { box.innerHTML = `<p class="sm mute">الإجابة غير موجودة على هذا الجهاز.</p>`; return; }
+    box.innerHTML = `<div class="asst-out" style="display:grid;gap:10px"><b>${esc(x.title)}</b><p class="sm mute" style="margin:0">محفوظة على هذا الجهاز · ${esc(fDay(x.t))}</p><div class="mine-body"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-sr="cp" data-id="${esc(x.id)}">نسخ النص</button><button type="button" class="btn line" data-sr="del">حذف</button><button type="button" class="btn line" data-sr="close">إغلاق</button></div></div>`;
+    const body = box.querySelector(".mine-body");
+    if (x.mode === "quiz") quizInto(body, x, p => { SR.upd(x.id, y => ({ ...y, p })); paintMine(); }); else body.innerHTML = textHtml(x.text, x.u);
+    const del = box.querySelector('[data-sr="del"]');
+    del.onclick = () => { if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "متأكد؟ اضغط مرة أخرى"; return; } SR.del(x.id); tst("حُذفت الإجابة"); box.innerHTML = ""; paintMine(); };
+    box.querySelector('[data-sr="close"]').onclick = () => { box.innerHTML = ""; };
+  }
+  function paintMine(open) {
+    const el = $("#as_mine"); if (!el) return;
+    const l = SR.all(); if (!l.length) { el.innerHTML = ""; return; }
+    const was = el.querySelector("details") && el.querySelector("details").open;
+    el.innerHTML = `<details class="asst-drafts"${open || was ? " open" : ""}><summary><b>إجاباتي</b> <span class="sm mute">(${l.length})</span></summary>
+      <p class="sm mute" style="margin:6px 0 8px">آخر 20 إجابة تُحفظ على هذا الجهاز فقط، دون أي صورة أو مرفق. فتحها لا يُحسب من طلباتك.</p>
+      <div class="dr-list">${l.map(x => { const s = x.mode === "quiz" ? scoreOf(x) : null; return `<button type="button" class="dr-row" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${s && s.d === s.n ? `${s.r} من ${s.n} · ` : ""}${esc(fDay(x.t))}</small></button>`; }).join("")}</div></details>`;
+    el.querySelectorAll(".dr-row").forEach(b => b.onclick = () => { const o = $("#as_mine_out"); showMine(b.dataset.id, o); if (o && o.scrollIntoView) o.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  }
+  // نسخ أي إجابة محفوظة (من نتيجة جديدة أو من «إجاباتي»)
+  document.addEventListener("click", e => { const b = e.target.closest('[data-sr="cp"]'); if (!b) return; const x = SR.all().find(y => y.id === b.dataset.id); if (x) copyTxt(stuPlain(x)); });
+
+  /* ---------- الطالب ---------- */
   function studentView(ctx) {
     E = (ctx && ctx.env) || {};
+    const pre = (ctx && ctx.prefill) || null; // من «مادة اليوم»: {mode, label, text}
     const box = (id, t, d, body) => `<div class="asst-win"><div class="wh"><span>${t}</span></div><div class="wb live"><p class="sm mute" style="margin:0;line-height:1.8">${d}</p>${body}<div id="${id}_out" aria-live="polite"></div></div></div>`;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
     <div class="head"><h1>مساعد الطالب</h1></div>
     <p class="sm mute" style="line-height:1.9;margin-top:-6px">مساعدك في فهم القانون، يعتمد على القوانين العراقية الموجودة في «قضيتي» ويذكر لك رقم كل مادة يستند إليها.</p>
     <div class="asst-balrow"><b>طلباتك التجريبية</b><span id="asBal">جارِ التحقق…</span></div>
+    <div id="as_mine"></div><div id="as_mine_out"></div>
     ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيشرحه لك بمثال من الواقع مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
     ${box("sq", "اختبرني", "اكتب قانوناً أو موضوعاً، فيعطيك 5 أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.", `<input id="sq_in" maxlength="200" placeholder="مثال: الطعن بالاستئناف في قانون المرافعات"><button class="btn acc" type="button" id="sq_go">اختبرني</button>`)}
     ${box("ss", "ساعدني في حل مسألة أو قضية", "اكتب المسألة القانونية أو وقائع القضية، أو أرفق صورتها أو ملفاً نصياً، فيساعدك خطوة بخطوة: الوقائع المهمة، والتكييف القانوني، والمواد التي تنطبق، وطريقة الوصول إلى الحل.", `<textarea id="ss_in" rows="4" maxlength="3000" placeholder="اكتب المسألة أو القضية هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="ss_img" accept="image/*,.txt,.md,.csv" hidden> أرفق صورة أو مستند نصي</label><button type="button" class="btn ghost" id="ss_doc_clear" hidden>إزالة المرفق</button><button type="button" class="btn acc" id="ss_go">ساعدني في الحل</button></div><p class="sm mute" id="ss_imgn" style="margin:0">تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة.</p>`)}
-    <div class="asst-priv"><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي</b><br>المساعد يشرح ويوجّه ويدلّك على النصوص القانونية، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي».</div>
+    <div class="asst-priv"><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي</b><br>المساعد يشرح ويوجّه ويدلّك على النصوص القانونية، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي». تُحفظ نصوص الإجابات فقط في «إجاباتي» على جهازك.</div>
     <p class="sm mute" style="line-height:1.9">الإجابات للتعلّم والمراجعة، وقد تخطئ، فارجع دائماً إلى نص المادة ومحاضرات أساتذتك. المساعد لا يقدّم استشارة قانونية.</p>
     </div>`;
+    paintMine(ctx && ctx.openMine);
     let img = null, docText = "";
+    const IMGN = "تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة.";
     $("#ss_img").onchange = async e => { const f = e.target.files[0]; if (!f) return; if(!f.type.startsWith("image/") && f.size>100*1024){ e.target.value=""; tst("حجم الملف النصي أكبر من 100 ك.ب"); return; } if(f.type.startsWith("image/") && f.size>20*1024*1024){ e.target.value=""; tst("حجم الصورة كبير جداً"); return; } img=null; docText=""; if(f.type.startsWith("image/")){ try { img = await shrink(f); $("#ss_imgn").textContent = "أُرفقت الصورة: " + f.name; $("#ss_doc_clear").hidden=false; } catch (x) { tst("تعذّرت قراءة الصورة"); } }else{ try{ docText=(await f.text()).slice(0,12000); $("#ss_imgn").textContent="أُرفق المستند: "+f.name; $("#ss_doc_clear").hidden=false; }catch(x){ tst("تعذّر قراءة المستند"); } } };
-    $("#ss_doc_clear").onclick=()=>{ img=null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent="تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة."; };
+    $("#ss_doc_clear").onclick=()=>{ img=null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent=IMGN; };
     const run = async (id, body, render) => {
       const btn = $("#" + id + "_go"), lbl = btn.textContent, out = $("#" + id + "_out");
       busy(btn, true, lbl);
-      try { const j = await call(body); paintBal(); render(j, out); } catch (e) { out.innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
-      busy(btn, false, lbl);
+      try { const j = await call(body); render(j, out); } catch (e) { out.innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
+      busy(btn, false, lbl); paintBal();
     };
-    const textOut = (j, out) => { out.innerHTML = `<div style="line-height:1.9;background:var(--soft);border-radius:12px;padding:12px">${md(j.out.text)}</div>${j.unsent && j.unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: ذُكر رقم مادة لم يُرسل نصها (${j.unsent.map(esc).join("، ")}). تحقق منها.</p>` : ""}`; };
-    $("#sx_go").onclick = () => { const t = $("#sx_in").value.trim(); if (t.length < 3) return $("#sx_in").focus(); run("sx", { mode: "explain", text: t }, textOut); };
-    $("#sq_go").onclick = () => { const t = $("#sq_in").value.trim(); if (t.length < 3) return $("#sq_in").focus(); run("sq", { mode: "quiz", text: t }, (j, out) => {
-      const Q = (j.out.questions || []).slice(0, 5);
-      out.innerHTML = Q.map((q, i) => `<div style="margin:10px 0"><div class="lk" style="color:inherit">${i + 1}. ${esc(q.q)}</div><div class="asst-opts" data-a="${Number(q.a)}">${(q.o || []).map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`).join("") + `<p class="sm mute" id="sq_score"></p>`;
-      let right = 0, done = 0;
-      out.querySelectorAll(".asst-opts").forEach(g => g.onclick = e => { const b = e.target.closest("button"); if (!b || g.dataset.done) return; g.dataset.done = 1; done++; const a = +g.dataset.a, k = +b.dataset.k; if (k === a) right++; g.querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.k === a) x.style.cssText = "background:#1e7a46;color:#fff"; else if (x === b) x.style.cssText = "background:#8a2a35;color:#fff"; }); if (done === Q.length) $("#sq_score").textContent = `نتيجتك: ${right} من ${Q.length}`; });
+    // نص «مادة اليوم» يُرسل كاملاً حتى يجد المساعد المادة نفسها، ويظهر للطالب اسمها فقط
+    const sendOf = (inp, t) => pre && pre.label && t === pre.label && inp === pre.mode ? pre.text : t;
+    const textDone = (mode, title) => (j, out) => { const x = keepStu({ id: rid(), t: Date.now(), mode, title, text: String(j.out.text || ""), u: j.unsent || [] }); out.innerHTML = textHtml(x.text, x.u) + keptRow(x.id); };
+    $("#sx_go").onclick = () => { const t = $("#sx_in").value.trim(); if (t.length < 3) return $("#sx_in").focus(); run("sx", { mode: "explain", text: sendOf("explain", t) }, textDone("explain", MODEN.explain + ": " + short(t, 70))); };
+    $("#sq_go").onclick = () => { const t = $("#sq_in").value.trim(); if (t.length < 3) return $("#sq_in").focus(); run("sq", { mode: "quiz", text: sendOf("quiz", t) }, (j, out) => {
+      const Q = (j.out.questions || []).slice(0, 5).filter(q => q && q.q && Array.isArray(q.o) && q.o.length);
+      if (!Q.length) { out.innerHTML = `<p class="sm" style="color:var(--acc)">لم تصل الأسئلة كاملة. جرّب موضوعاً أوضح.</p>`; return; }
+      const x = keepStu({ id: rid(), t: Date.now(), mode: "quiz", title: MODEN.quiz + ": " + short(t, 70), q: Q, p: Q.map(() => null) });
+      const qb = document.createElement("div"); out.innerHTML = ""; out.appendChild(qb); out.insertAdjacentHTML("beforeend", keptRow(x.id));
+      quizInto(qb, x, p => { SR.upd(x.id, y => ({ ...y, p })); paintMine(); });
     }); };
-    $("#ss_go").onclick = () => { const t = $("#ss_in").value.trim(), fullText=docText?(t+"\n\nمحتوى المستند المرفق:\n"+docText):t; if (fullText.length < 10 && !img) return $("#ss_in").focus(); run("ss", { mode: "solve", text: fullText, image: img || undefined }, (j, out) => { textOut(j, out); img = null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent = "تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة."; }); };
+    $("#ss_go").onclick = () => { const t = $("#ss_in").value.trim(), fullText=docText?(t+"\n\nمحتوى المستند المرفق:\n"+docText):t; if (fullText.length < 10 && !img) return $("#ss_in").focus();
+      const title = MODEN.solve + ": " + (t.length >= 3 ? short(t, 70) : img ? "مسألة من صورة" : "مسألة من مستند مرفق");
+      run("ss", { mode: "solve", text: fullText, image: img || undefined }, (j, out) => { textDone("solve", title)(j, out); img = null; docText=""; $("#ss_img").value=""; $("#ss_doc_clear").hidden=true; $("#ss_imgn").textContent = IMGN; }); };
     quota().then(q => { A.q = q; paintBal(); });
+    if (pre && (pre.mode === "explain" || pre.mode === "quiz") && pre.label) {
+      const id = pre.mode === "explain" ? "sx" : "sq", inp = $("#" + id + "_in"), w = inp.closest(".asst-win");
+      inp.value = pre.label; if (w && w.scrollIntoView) setTimeout(() => w.scrollIntoView({ behavior: "smooth", block: "start" }), 120); // بعد رجوع الصفحة لأعلاها
+      if (pre.go) $("#" + id + "_go").click();
+    }
   }
+  // للشاشة الرئيسية للطالب: سطر الطلبات المتبقية وعدد «إجاباتي»، دون فتح المساعد
+  const student = {
+    quota(env) { if (env) E = env; return quota().then(q => { if (q) A.q = q; return q; }); },
+    line: q => stuLine(q, true),
+    count(env) { if (env) E = env; return SR.all().length; },
+    wipe(env) { if (env) E = env; const k = SR.key(); if (k) try { localStorage.removeItem(k); } catch (e) {} },
+  };
   function shrink(file) {
     return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const s = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.8).split(",")[1]); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); }; im.src = u; });
   }
 
-  window.QAssist = { lawyerView, studentView, drafts, _redact: redact, _restore: restore, _docx: docxBlob, _plain: plainText };
+  window.QAssist = { lawyerView, studentView, drafts, student, _redact: redact, _restore: restore, _docx: docxBlob, _plain: plainText };
 })();

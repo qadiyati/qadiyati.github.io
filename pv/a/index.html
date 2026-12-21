@@ -2027,7 +2027,7 @@ async function viewTraining(){
     <div id="trList">${skel(2)}</div>`;
   $("#trGov").onchange=e=>{ TR.gov=e.target.value; trRender(); };
   $("#stuLaw").onsubmit=e=>{ e.preventDefault(); const q=$("#stuLawQ").value.trim(); if(!q) return $("#stuLawQ").focus(); LW.kind="law"; LW.law=""; LW.hist=[]; LW.q=q; LW.arts=[]; LW.off=0; go("laws"); };
-  if(LIVE) maddaRender(); else stuBalFill();
+  maddaRender();
   if(!LIVE){ TR.list=[]; return trRender(); }
   const {data,error}=await sb.rpc("training_list"); TR.list=error?[]:(data||[]); if(S.view==="training") trRender();
 }

@@ -145,6 +145,7 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
       <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="card">🪪 صورة هوية للمراجعة</option><option value="cardauto">صور هوية مقبولة (30 يوماً)</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div id="list"></div>
     <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
+    <details class="card rep hidden" style="margin-top:14px" id="crsCard"><summary><div><h3>🎓 محاضرات التطوير <span class="chip" id="crsN">0</span></h3><div class="rsum" id="crsSum">…</div></div><span class="mute sm rmore">المحاضرات</span></summary><div class="lbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg"><button class="on" data-crsf="pay">بانتظار الدفع</button><button data-crsf="live">منشورة</button><button data-crsf="all">الكل</button></div><button class="btn sm acc" data-crs="new">+ محاضرة</button></div><div id="crsList"></div></details>
     <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="payCard"><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div><span class="mute sm rmore">السجل</span></summary><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة"></div><div id="pays"></div><div class="lmore" id="payMore"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="refCard"><summary><div><h3>🎁 ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div><span class="mute sm rmore">الإحالات</span></summary><div class="mute sm" style="margin:8px 0">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></details>
@@ -195,7 +196,7 @@ const PGROUPS = [
   ["المحامون والمكاتب",{lawyers_view:"يعرض قائمة المحامين والمكاتب",lawyers_phones:"يرى أرقام هواتف المحامين",lawyers_ids:"يرى رقم النقابة",lawyers_detail:"يفتح تفاصيل نشاط المحامي",offices_detail:"يفتح ملف المكتب ومحاميه",photos:"يحذف الصور والشعارات"}],
   ["طلاب القانون",{students_view:"يعرض قائمة الطلاب",students_detail:"يفتح ملف الطالب",students_phones:"يرى أرقام هواتف الطلاب",students_message:"يراسل الطلاب من فريق قضيتي",photo_archive:"يفتح الصور القديمة المحفوظة للتحقق من البلاغات"}],
   
-  ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب"}],
+  ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب",courses:"يدير محاضرات التطوير ويؤكد دفعاتها"}],
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
   ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور",ai_usage:"يرى استخدام الذكاء الاصطناعي لكل حساب بالدولار"}],
@@ -261,6 +262,7 @@ async function load(){
   CARDREV=new Set(); CARDAUTO=new Set();
   if(can("verify")){ const cr=await sb.rpc("admin_card_list"); if(!cr.error) for(const x of cr.data||[]){ if(x.status==="review") CARDREV.add(x.user_id); else CARDAUTO.add(x.user_id); } }
   if(can("training")) loadTrain();
+  if(can("courses")) loadCourses();
   if(can("students_view")){ const r=await sb.rpc("admin_students"); STUD=r.error?[]:(r.data||[]); const sid=new Set(STUD.map(x=>x.user_id)); L=L.filter(l=>!sid.has(l.user_id)); } else STUD=[];
   if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; const q=await sb.rpc("admin_referrals"); REFS=q.error?null:(q.data||[]); }
   if(can("lawyers_view")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
@@ -290,6 +292,59 @@ async function loadPub(){
     </div>`;
 }
 $("#pubSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pubDays=+b.dataset.d; $("#pubSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); loadPub(); });
+/* ===== محاضرات التطوير (الإدارة) ===== */
+let CRS=[], crsEdit=null, crsF="pay";
+const CGOV=["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
+const CRSS={draft:["مسودة",""],live:["منشور","ok"],closed:["مغلق",""]}, CRRS={pending_payment:["بانتظار الدفع","warn"],confirmed:["مؤكد","ok"],cancelled:["ألغى",""],declined:["مرفوض",""]};
+async function loadCourses(){ const box=$("#crsCard"); if(!box) return; const r=await sb.rpc("admin_courses"); if(r.error){ box.classList.add("hidden"); return; } CRS=r.data||[]; box.classList.remove("hidden"); renderCourses(); }
+function renderCourses(){
+  const pend=CRS.reduce((n,c)=>n+c.regs.filter(r=>r.status==="pending_payment").length,0), live=CRS.filter(c=>c.status==="live").length;
+  $("#crsN").textContent=pend; $("#crsN").className="chip"+(pend?" warn":"");
+  $("#crsSum").innerHTML=`<b>${pend}</b> بانتظار تأكيد الدفع · <b>${live}</b> منشور · ${CRS.length} الكل`;
+  const F=crsF==="pay"?CRS.filter(c=>c.regs.some(r=>r.status==="pending_payment")):crsF==="live"?CRS.filter(c=>c.status==="live"):CRS;
+  $("#crsList").innerHTML=(crsEdit!==null?crsForm(CRS.find(c=>c.id===crsEdit)||{}):"")+`<div class="mute sm" style="margin:6px 0">قبل النشر: لا ذكر لهاتف المدرّب أو مكتبه ولا دعوة لتوكيله، المحتوى تعليمي لا استشارة، لا كلمة «معتمد» ولا ربط بالنقابة، والسعر والموعد والمكان مكتوبة كاملة. الأونلاين المدفوع يظهر في الموقع فقط ويختفي من نسخ المتاجر تلقائياً. الدفع بالتحويل يرتّبه فريق قضيتي على واتساب، ولا يُكتب رقم الحساب في المحاضرة. سياسة الإلغاء العامة تظهر للمستخدم تلقائياً؛ اكتب في التفاصيل أي شرط مختلف لمحاضرة بعينها. الحجز الذي لم يُدفع خلال 48 ساعة يمكن رفضه لتحرير المقعد.</div>`
+    +(F.length?F.map(c=>{ const s=CRSS[c.status]||["",""], act=c.regs.filter(r=>r.status==="pending_payment"||r.status==="confirmed"); return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:5px">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(c.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
+    <div class="mute sm">${c.kind==="inperson"?"حضوري · "+esc(c.governorate||"")+(c.place?" · "+esc(c.place):""):"أونلاين"} · ${+c.price>0?num(c.price)+" دينار":"مجاني"}${c.starts_at?" · "+fdt(c.starts_at):""}${c.trainer?" · "+esc(c.trainer):""} · ${act.length}${c.seats?"/"+c.seats:""} مسجّل</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-crs="edit" data-id="${esc(c.id)}">تعديل</button>${c.status!=="live"?`<button class="btn sm" data-crs="st" data-to="live" data-id="${esc(c.id)}">نشر</button>`:`<button class="btn sm ghost" data-crs="st" data-to="closed" data-id="${esc(c.id)}">إغلاق التسجيل</button>`}</div>
+    ${c.regs.length?`<details><summary class="sm" style="cursor:pointer">المسجّلون (${c.regs.length})</summary>${c.regs.map(r=>{ const rs=CRRS[r.status]||["",""]; return `<div style="border-top:1px dashed var(--line);padding:8px 0;display:grid;gap:4px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(r.name||"")}</b> <span class="mute sm">${r.student?"طالب":"محامٍ"} · ${fdt(r.created_at)}</span></span><span class="chip ${rs[1]}">${rs[0]}${r.paid_amount?" · "+num(r.paid_amount):""}</span></div>
+      ${phoneLinks(r.phone)}${r.admin_note?`<div class="sm mute">${esc(r.admin_note)}</div>`:""}
+      ${r.status==="pending_payment"?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="cra_${esc(r.id)}" type="number" inputmode="numeric" dir="ltr" style="max-width:140px" value="${+c.price||""}" aria-label="المبلغ المستلم"><input id="crn_${esc(r.id)}" maxlength="300" placeholder="ملاحظة (اختياري)" style="flex:1;min-width:140px"><button class="btn sm acc" data-crs="reg" data-to="confirmed" data-id="${esc(r.id)}">وصل المبلغ، أكّد</button><button class="btn sm ghost" data-crs="reg" data-to="declined" data-id="${esc(r.id)}">رفض الحجز</button></div>`:r.status==="confirmed"?`<div><button class="btn sm ghost" data-crs="reg" data-to="cancelled" data-id="${esc(r.id)}">إلغاء التسجيل</button></div>`:""}</div>`; }).join("")}</details>`:""}</div>`; }).join(""):`<div class="mute sm">لا محاضرات في هذه القائمة.</div>`);
+}
+function crsForm(c){ const dt=c.starts_at?new Date(new Date(c.starts_at).getTime()-new Date(c.starts_at).getTimezoneOffset()*6e4).toISOString().slice(0,16):""; return `<div class="card" style="display:grid;gap:8px;margin:8px 0;background:var(--soft)" id="crsFm">
+  <b>${c.id?"تعديل المحاضرة":"محاضرة جديدة"}</b>
+  <input id="cf_t" maxlength="140" placeholder="العنوان *" value="${esc(c.title)}">
+  <div class="seg" id="cf_k"><button type="button" data-k="inperson" class="${c.kind!=="online"?"on":""}">حضوري</button><button type="button" data-k="online" class="${c.kind==="online"?"on":""}">أونلاين</button></div>
+  <select id="cf_a"><option value="all">للجميع (طلاب ومحامون)</option><option value="students" ${c.audience==="students"?"selected":""}>لطلاب القانون فقط</option><option value="lawyers" ${c.audience==="lawyers"?"selected":""}>للمحامين فقط</option></select>
+  <input id="cf_tr" maxlength="120" placeholder="اسم المدرّب" value="${esc(c.trainer)}"><input id="cf_tb" maxlength="400" placeholder="نبذة قصيرة عن المدرّب (بدون هاتف أو عنوان مكتب)" value="${esc(c.trainer_bio)}">
+  <label class="sm">الموعد<input id="cf_d" type="datetime-local" dir="ltr" value="${dt}"></label>
+  <input id="cf_du" maxlength="80" placeholder="المدة، مثال: ساعتان، أو 4 لقاءات" value="${esc(c.duration)}">
+  <div id="cf_ip" style="display:grid;gap:8px"><select id="cf_g"><option value="">المحافظة *</option>${CGOV.map(g=>`<option ${c.governorate===g?"selected":""}>${g}</option>`).join("")}</select><input id="cf_p" maxlength="200" placeholder="المكان: القاعة والعنوان" value="${esc(c.place)}"></div>
+  <input id="cf_u" dir="ltr" placeholder="رابط الدخول للأونلاين https://… (يظهر للمسجّل المؤكد فقط)" value="${esc(c.online_url)}">
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="sm">الرسوم بالدينار (0 = مجاني)<input id="cf_pr" type="number" inputmode="numeric" min="0" dir="ltr" value="${+c.price||0}"></label><label class="sm">عدد المقاعد<input id="cf_s" type="number" inputmode="numeric" min="1" dir="ltr" value="${c.seats||""}"></label></div>
+  <textarea id="cf_x" rows="5" maxlength="3000" placeholder="التفاصيل: المحاور، لمن المحاضرة، ما يحتاج إحضاره، وأي شرط إلغاء مختلف عن السياسة العامة">${esc(c.details)}</textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-crs="save" data-id="${esc(c.id||"")}">حفظ كمسودة</button><button class="btn" data-crs="save" data-pub="1" data-id="${esc(c.id||"")}">حفظ ونشر</button><button class="btn ghost" data-crs="cancelEdit">إلغاء</button></div></div>`; }
+function crsKindUI(){ const k=$("#cf_k .on")?.dataset.k||"inperson"; $("#cf_ip")?.classList.toggle("hidden",k!=="inperson"); $("#cf_u")?.classList.toggle("hidden",k!=="online"); }
+document.addEventListener("click",async e=>{
+  const sf=e.target.closest("[data-crsf]"); if(sf){ crsF=sf.dataset.crsf; document.querySelectorAll("[data-crsf]").forEach(b=>b.classList.toggle("on",b===sf)); return renderCourses(); }
+  const kb=e.target.closest("#cf_k button"); if(kb){ $("#cf_k").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===kb)); return crsKindUI(); }
+  const t=e.target.closest("[data-crs]"); if(!t) return; const d=t.dataset;
+  if(d.crs==="new"||d.crs==="edit"){ crsEdit=d.id||""; $("#crsCard").open=true; renderCourses(); crsKindUI(); return $("#cf_t")?.focus(); }
+  if(d.crs==="cancelEdit"){ crsEdit=null; return renderCourses(); }
+  if(d.crs==="save"){ const k=$("#cf_k .on")?.dataset.k||"inperson", dv=$("#cf_d").value;
+    const p={id:d.id||"",title:$("#cf_t").value,kind:k,audience:$("#cf_a").value,trainer:$("#cf_tr").value,trainer_bio:$("#cf_tb").value,starts_at:dv?new Date(dv).toISOString():"",duration:$("#cf_du").value,
+      governorate:k==="inperson"?$("#cf_g").value:"",place:k==="inperson"?$("#cf_p").value:"",online_url:k==="online"?$("#cf_u").value:"",price:$("#cf_pr").value||"0",seats:$("#cf_s").value,status:d.pub?"live":(d.id?"":"draft")};
+    if(p.online_url&&!/^https:\/\//.test(p.online_url.trim())) return toast("رابط الأونلاين يبدأ بـ https://");
+    t.disabled=true; const {error}=await sb.rpc("admin_course_save",{p}); t.disabled=false;
+    if(error) return toast(/missing_place/.test(error.message)?"اختر المحافظة للمحاضرة الحضورية":/missing/.test(error.message)?"اكتب العنوان":ERR(error));
+    crsEdit=null; toast(d.pub?"نُشر ✓":"حُفظ ✓"); return loadCourses(); }
+  if(d.crs==="st"){ const c=CRS.find(x=>x.id===d.id); if(!c) return; const {error}=await sb.rpc("admin_course_save",{p:Object.assign({},c,{regs:undefined,status:d.to,price:String(c.price),seats:c.seats?String(c.seats):""})}); if(error) return toast(ERR(error)); toast(d.to==="live"?"نُشر ✓":"أُغلق التسجيل"); return loadCourses(); }
+  if(d.crs==="reg"){ if(d.to!=="confirmed"&&d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; }
+    const amt=d.to==="confirmed"?parseInt($("#cra_"+d.id)?.value||"0",10):null; if(d.to==="confirmed"&&!(amt>0)) return toast("اكتب المبلغ المستلم");
+    const {error}=await sb.rpc("admin_course_reg",{p_reg:d.id,p_status:d.to,p_amount:amt,p_note:$("#crn_"+d.id)?.value||null}); if(error) return toast(ERR(error));
+    toast(d.to==="confirmed"?"أُكّد التسجيل، ووصل إشعار للمستخدم":"تم"); return loadCourses(); }
+});
 let TRN=[];
 async function loadTrain(){
   const box=$("#trainCard"); if(!box) return; const r=await sb.rpc("admin_training"); if(r.error){ box.classList.add("hidden"); return; }

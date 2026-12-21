@@ -201,6 +201,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
     <button class="nav" data-v="cases"><svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>الملفات</span></button>
     <button class="nav" data-v="messages"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>الرسائل</span><b class="dot hidden" id="dotMsg"></b></button>
     <button class="nav hidden" data-v="training" id="navTrain"><svg class="i" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>فرص التدريب</span></button>
+    <button class="nav" data-v="courses" id="navCourses"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8l4 2-4 2z"/></svg><span>المحاضرات</span></button>
     <button class="nav" data-v="laws"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg><span>القوانين</span></button>
     <button class="nav hidden" data-v="office" id="navOffice"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg><span>المكتب</span></button>
     <button class="nav" data-v="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button>
@@ -705,7 +706,7 @@ async function boot(){
   whoLabel();
   let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support", wantInv=h==="invite"; if(wantProfile||wantSup||wantInv) h="settings";
   if(lawHash(h)) h="laws"; // من إشعار «تعديل قانوني»: يفتح القانون مباشرة
-  if(STU()){ go(["training","laws","settings","sassist"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
+  if(STU()){ go(["training","courses","laws","settings","sassist"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","courses","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   if(wantInv) setTimeout(refFocus,300); // من إشعار «ادعُ صديقك المحامي»
@@ -718,10 +719,10 @@ async function boot(){
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
 function go(v){
-  if(STU() && !["training","laws","settings","sassist"].includes(v)) v="training";
+  if(STU() && !["training","courses","laws","settings","sassist"].includes(v)) v="training";
   if(!STU() && v==="training") v=ORG()?"office":"today";
   if(v==="agenda") v="today";
-  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
+  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||v==="courses"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   const render=()=>{ VIEWS[v](); bar(); badge(); window.scrollTo(0,0); };
@@ -1883,6 +1884,66 @@ const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 
 function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني"><span class="ai-tag">جديد</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span></span></button>`; }
 function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG(),env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
 function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=15&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } QAssist.studentView({env:{sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast}}); }
+/* ===== محاضرات التطوير ===== */
+/* حضوري (مدفوع أو مجاني) يظهر في كل النسخ: خدمة تُستهلك خارج التطبيق، والدفع خارج جوجل وأبل مسموح لها.
+   أونلاين مدفوع يظهر في الموقع فقط، ويُخفى في نسخ المتاجر لأن محتواه رقمي ويحتاج دفع المتجر. */
+const CR_POLICY=`<ul class="sm" style="margin:8px 0 0;padding-inline-start:18px;line-height:1.9">
+<li>المحاضرة المجانية: تلغي تسجيلك من التطبيق متى شئت.</li>
+<li>المحاضرة المدفوعة قبل الدفع: مقعدك محجوز 48 ساعة، وتلغي الحجز من التطبيق بلا أي التزام. إذا لم يكتمل الدفع خلال 48 ساعة قد يُعطى المقعد لغيرك.</li>
+<li>بعد الدفع، إذا ألغيت قبل 48 ساعة أو أكثر من موعد المحاضرة: يُعاد المبلغ كاملاً.</li>
+<li>إذا ألغيت خلال أقل من 48 ساعة من الموعد، أو لم تحضر: لا يُعاد المبلغ، ويمكنك قبل الموعد أن تنقل مقعدك لزميل بالتواصل معنا.</li>
+<li>إذا ألغى فريق «قضيتي» المحاضرة أو غيّر موعدها ولم يناسبك الموعد الجديد: يُعاد المبلغ كاملاً.</li>
+<li>الإلغاء بعد الدفع والاسترداد بالتواصل مع فريق «قضيتي» على واتساب، ويُعاد المبلغ خلال 7 أيام بنفس طريقة الدفع.</li>
+<li>إذا ذُكرت في تفاصيل محاضرة شروط أخرى، تُطبَّق تلك الشروط عليها.</li></ul>`;
+const CR={list:null,f:"all"};
+const CRST={pending_payment:["محجوز، بانتظار الدفع","warn"],confirmed:["مسجّل ✓","ok"]};
+const crPrice=p=>+p>0?num(p)+" دينار":"مجاني";
+const crShow=x=>!(STORE && x.kind==="online" && +x.price>0);
+async function viewCourses(){
+  $("#view").innerHTML=`<div class="head"><h1>محاضرات التطوير</h1></div>
+    <p class="sm mute" style="max-width:760px;margin:-8px 0 12px">محاضرات تدريبية حضورية وأونلاين لتطوير طلاب القانون والمحامين، يقدّمها محامون وأكاديميون، منها مجاني ومنها مدفوع. المحتوى تعليمي وليس استشارة قانونية. «قضيتي» غير تابع لنقابة المحامين، وشهادة الحضور إن وُجدت شهادة مشاركة وليست اعتماداً رسمياً.</p>
+    <details style="max-width:760px;margin:-4px 0 12px"><summary class="sm" style="cursor:pointer;color:var(--acc);font-weight:600">سياسة الإلغاء والاسترداد</summary>${CR_POLICY}</details>
+    <div class="chips" id="crF" role="group" aria-label="تصفية المحاضرات" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px">${[["all","الكل"],["inperson","حضوري"],["online","أونلاين"],["free","مجاني"],["mine","تسجيلاتي"]].map(([k,t])=>`<button type="button" class="fchip ${CR.f===k?"on":""}" data-crf="${k}" aria-pressed="${CR.f===k}">${t}</button>`).join("")}</div>
+    <div id="crList">${skel(3)}</div>`;
+  if(!LIVE){ CR.list=[]; return crRender(); }
+  const {data,error}=await sb.rpc("courses_list"); CR.list=error?[]:(data||[]); CR.err=!!error; if(S.view==="courses") crRender();
+}
+function crRender(){
+  const box=$("#crList"); if(!box) return;
+  const all=(CR.list||[]).filter(crShow), f=CR.f, my=(S.student?.governorate||S.profile?.governorate||"");
+  const L=all.filter(x=>f==="mine"?CRST[x.my_status]:!x.closed&&(f==="all"||(f==="free"?!(+x.price>0):x.kind===f)))
+    .sort((a,b)=>(b.kind==="inperson"&&b.governorate===my)-(a.kind==="inperson"&&a.governorate===my));
+  const card=x=>{ const st=CRST[x.my_status], full=x.seats_left===0&&!st, ip=x.kind==="inperson";
+    return `<div class="card" style="max-width:760px;margin-bottom:10px;display:grid;gap:7px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip ${ip?"tx":""}">${ip?"حضوري":"أونلاين"}</span><span class="chip ${+x.price>0?"acc":"ok"}">${crPrice(x.price)}</span>${x.audience==="students"?'<span class="chip">لطلاب القانون</span>':x.audience==="lawyers"?'<span class="chip">للمحامين</span>':""}${st?`<span class="chip ${st[1]}">${st[0]}</span>`:""}</div>
+    <h3 style="margin:0">${esc(x.title)}</h3>
+    ${x.trainer?`<div class="sm"><b>${esc(x.trainer)}</b>${x.trainer_bio?` <span class="mute">· ${esc(x.trainer_bio)}</span>`:""}</div>`:""}
+    <div class="sm" style="display:grid;gap:3px">${x.starts_at?`<span>الموعد: <b>${fDate(x.starts_at)}، ${fTime(x.starts_at)}</b></span>`:""}${x.duration?`<span>المدة: <b>${esc(x.duration)}</b></span>`:""}${ip?`<span>المكان: <b>${esc(x.governorate||"")}${x.place?" · "+esc(x.place):""}</b></span>`:""}${x.seats_left!=null&&!x.closed?`<span>${x.seats_left?`المقاعد المتبقية: <b>${x.seats_left}</b>`:"<b>المقاعد مكتملة</b>"}</span>`:""}</div>
+    ${x.details?`<details><summary class="sm" style="cursor:pointer;color:var(--acc);font-weight:600">التفاصيل</summary><div style="white-space:pre-wrap;line-height:1.8;margin-top:6px">${esc(x.details)}</div></details>`:""}
+    ${x.my_status==="confirmed"&&x.online_url?`<a class="btn acc" href="${esc(x.online_url)}" target="_blank" rel="noopener" style="justify-self:start">ادخل المحاضرة</a>`:""}
+    ${x.my_status==="pending_payment"?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px">مقعدك محجوز. أكمل الدفع بالتواصل مع فريق قضيتي على واتساب، ونؤكد تسجيلك بعد وصول المبلغ.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn acc" href="${crWa(x)}" target="_blank" rel="noopener">تواصل لإكمال الدفع</a><button class="btn ghost" data-cr="cancel" data-id="${esc(x.id)}">إلغاء الحجز</button></div>`:""}
+    ${x.my_status==="confirmed"&&!(+x.price>0)&&!x.closed?`<button class="back" data-cr="cancel" data-id="${esc(x.id)}" style="font-size:13px;justify-self:start">إلغاء التسجيل</button>`:""}
+    ${!st&&!x.closed?(full?"":`<button class="btn acc" data-cr="reg" data-id="${esc(x.id)}" style="justify-self:start">${+x.price>0?"احجز مقعدك":"سجّل مجاناً"}</button>`):""}
+  </div>`; };
+  box.innerHTML=L.length?L.map(card).join(""):`<div class="empty"><b>${CR.err?"تعذّر تحميل المحاضرات":f==="mine"?"لم تسجّل في أي محاضرة بعد":"لا توجد محاضرات منشورة حالياً"}</b>${CR.err?"تحقق من الإنترنت وأعد المحاولة بعد قليل":f==="mine"?"":"نعلن هنا عن أول المحاضرات الحضورية والأونلاين قريباً، ونرسل لك إشعاراً عند نشرها."}</div>`;
+}
+const crWa=x=>"https://wa.me/"+SUPPORT_WA+"?text="+encodeURIComponent("مرحباً فريق قضيتي، حجزت مقعداً في محاضرة «"+x.title+"» ("+crPrice(x.price)+") وأريد إكمال الدفع.");
+function crRegForm(id){
+  const x=(CR.list||[]).find(o=>o.id===id); if(!x) return; const paid=+x.price>0, ip=x.kind==="inperson";
+  modal(`<h2>${paid?"حجز مقعد":"التسجيل"}: «${esc(x.title)}»<button class="x" data-close aria-label="إغلاق">×</button></h2>
+    <div class="sm" style="display:grid;gap:4px"><span>${ip?"حضوري":"أونلاين"}${x.starts_at?" · "+fDate(x.starts_at)+"، "+fTime(x.starts_at):""}</span>${ip?`<span>${esc(x.governorate||"")}${x.place?" · "+esc(x.place):""}</span>`:""}<span>الرسوم: <b>${crPrice(x.price)}</b></span></div>
+    <p class="sm mute" style="margin:0">${paid?"يُحجز مقعدك الآن، ويُؤكَّد بعد الدفع. يتم الدفع بالتواصل مع فريق قضيتي على واتساب، ولا يُطلب منك أي دفع داخل التطبيق. يُعاد المبلغ كاملاً إذا ألغيت حجزك قبل 48 ساعة من الموعد أو ألغى فريق قضيتي المحاضرة أو غيّر موعدها.":ip?"التسجيل مجاني. نحجز لك مقعداً ونذكّرك قبل الموعد.":"التسجيل مجاني. يظهر لك رابط الدخول هنا بعد التسجيل."} عند التسجيل يرى فريق قضيتي اسمك ورقم هاتفك المسجّل لتنظيم الحضور، ولا يظهران للمدرّب أو لأي مستخدم آخر.</p>
+    <button class="btn acc" data-cr="go" data-id="${esc(id)}">${paid?"احجز مقعدي":"سجّلني"}</button>`);
+}
+const CRERR=e=>{ const m=e?.message||""; if(/full/.test(m)) return "المقاعد مكتملة"; if(/not_available/.test(m)) return "المحاضرة غير متاحة حالياً"; if(/not_for_you/.test(m)) return "هذه المحاضرة لفئة أخرى من الحسابات"; if(/rate_limited/.test(m)) return "بلغت حد التسجيل اليوم، حاول غداً"; return ERR(e); };
+document.addEventListener("click",async e=>{
+  const fb=e.target.closest("[data-crf]"); if(fb){ CR.f=fb.dataset.crf; document.querySelectorAll("[data-crf]").forEach(b=>{ b.classList.toggle("on",b===fb); b.setAttribute("aria-pressed",b===fb); }); return crRender(); }
+  const t=e.target.closest("[data-cr]"); if(!t||!LIVE) return; const d=t.dataset, id=d.id;
+  if(d.cr==="reg") return crRegForm(id);
+  if(d.cr==="go"){ t.disabled=true; const {data:st,error}=await sb.rpc("course_register",{p_course:id}); t.disabled=false; if(error) return toast(CRERR(error));
+    closeM(); toast(st==="confirmed"?"تم تسجيلك ✓":"تم حجز مقعدك، أكمل الدفع لتأكيده"); return viewCourses(); }
+  if(d.cr==="cancel"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } const {error}=await sb.rpc("course_cancel",{p_course:id}); if(error) return toast(CRERR(error)); toast("أُلغي التسجيل"); return viewCourses(); }
+});
 /* ===== فرص التدريب ===== */
 const TR={list:null,gov:"*"};
 const stageName = k => (STAGES.find(s=>s[0]===k)||[,""])[1];
@@ -2246,7 +2307,7 @@ function lawOffUI(){ const el=$("#lawOffSt"); if(!el||!window.LawOff) return; co
   else if(s.ready) el.textContent=`✓ البحث بدون إنترنت جاهز على جهازك (${Math.round(s.bytes/1048576)} م.ب، آخر تحديث ${new Date(s.t*1000).toLocaleDateString("en-GB")})`;
   else el.innerHTML=`البحث بدون إنترنت يُنزَّل تلقائياً عند الاتصال بشبكة واي فاي (${s.need?Math.round(s.need/1048576):29} م.ب). <button class="fchip" data-lawoffdl>نزّله الآن</button>`; }
 if(window.LawOff) LawOff.onChange(lawOffUI);
-const VIEWS={assist:viewAssist,sassist:viewSAssist,training:viewTraining,today:viewToday,cases:viewCases,agenda:viewToday,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
+const VIEWS={courses:viewCourses,assist:viewAssist,sassist:viewSAssist,training:viewTraining,today:viewToday,cases:viewCases,agenda:viewToday,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }
 
 /* ===== الأحداث ===== */

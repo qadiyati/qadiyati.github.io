@@ -145,7 +145,7 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
       <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="card">🪪 صورة هوية للمراجعة</option><option value="cardauto">صور هوية مقبولة (30 يوماً)</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
     <div id="list"></div>
     <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
-    <details class="card rep hidden" style="margin-top:14px" id="crsCard"><summary><div><h3>🎓 محاضرات التطوير <span class="chip" id="crsN">0</span></h3><div class="rsum" id="crsSum">…</div></div><span class="mute sm rmore">المحاضرات</span></summary><div class="lbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg"><button class="on" data-crsf="pay">بانتظار الدفع</button><button data-crsf="live">منشورة</button><button data-crsf="all">الكل</button></div><button class="btn sm acc" data-crs="new">+ محاضرة</button></div><div id="crsList"></div></details>
+    <details class="card rep hidden" style="margin-top:14px" id="crsCard"><summary><div><h3>🎓 التدريب والتطوير: المحاضرات <span class="chip" id="crsN">0</span></h3><div class="rsum" id="crsSum">…</div></div><span class="mute sm rmore">المحاضرات</span></summary><div class="lbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg"><button class="on" data-crsf="pay">بانتظار الدفع</button><button data-crsf="live">منشورة</button><button data-crsf="all">الكل</button></div><button class="btn sm acc" data-crs="new">+ محاضرة</button></div><div id="crsList"></div></details>
     <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="payCard"><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div><span class="mute sm rmore">السجل</span></summary><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة"></div><div id="pays"></div><div class="lmore" id="payMore"></div></details>
     <details class="card rep hidden" style="margin-top:14px" id="refCard"><summary><div><h3>🎁 ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div><span class="mute sm rmore">الإحالات</span></summary><div class="mute sm" style="margin:8px 0">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></details>
@@ -196,7 +196,7 @@ const PGROUPS = [
   ["المحامون والمكاتب",{lawyers_view:"يعرض قائمة المحامين والمكاتب",lawyers_phones:"يرى أرقام هواتف المحامين",lawyers_ids:"يرى رقم النقابة",lawyers_detail:"يفتح تفاصيل نشاط المحامي",offices_detail:"يفتح ملف المكتب ومحاميه",photos:"يحذف الصور والشعارات"}],
   ["طلاب القانون",{students_view:"يعرض قائمة الطلاب",students_detail:"يفتح ملف الطالب",students_phones:"يرى أرقام هواتف الطلاب",students_message:"يراسل الطلاب من فريق قضيتي",photo_archive:"يفتح الصور القديمة المحفوظة للتحقق من البلاغات"}],
   
-  ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب",courses:"يدير محاضرات التطوير ويؤكد دفعاتها"}],
+  ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب",courses:"يدير محاضرات التدريب والتطوير ويؤكد دفعاتها"}],
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
   ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور",ai_usage:"يرى استخدام الذكاء الاصطناعي لكل حساب بالدولار"}],
@@ -292,7 +292,7 @@ async function loadPub(){
     </div>`;
 }
 $("#pubSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pubDays=+b.dataset.d; $("#pubSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); loadPub(); });
-/* ===== محاضرات التطوير (الإدارة) ===== */
+/* ===== التدريب والتطوير: المحاضرات (الإدارة) ===== */
 let CRS=[], crsEdit=null, crsF="pay";
 const CGOV=["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 const CRSS={draft:["مسودة",""],live:["منشور","ok"],closed:["مغلق",""]}, CRRS={pending_payment:["بانتظار الدفع","warn"],confirmed:["مؤكد","ok"],cancelled:["ألغى",""],declined:["مرفوض",""]};
@@ -357,9 +357,9 @@ function renderTrain(){
   const SN={pending:["بانتظار المراجعة","warn"],live:["منشورة","ok"],closed:["مغلقة",""]};
   const F=TRN.filter(x=>trF==="all"||x.status===trF), tot=F.length;
   $("#trMore").innerHTML=limBtns(tot,trLim,"tr");
-  $("#trList").innerHTML=`<div class="mute sm" style="margin-bottom:6px">قبل النشر: الفرصة مجانية ولا تتضمن طلب مبلغ، ولا دعاية للمكتب لجلب موكلين، ولا تفاصيل قضايا أو موكلين، ولا تذكر أن المتدرب يترافع أو يقدّم استشارة.</div>`+(tot?"":`<div class="mute sm">لا فرص في هذه القائمة.</div>`)+F.slice(0,trLim).map(x=>{ const s=SN[x.status]||["",""]; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:4px">
+  $("#trList").innerHTML=`<div class="mute sm" style="margin-bottom:6px">قبل النشر: الفرصة مجانية ولا تتضمن طلب مبلغ، ولا دعاية للمكتب لجلب موكلين، ولا تفاصيل قضايا أو موكلين، ولا تذكر أن الطالب المتدرب يترافع أو يقدّم استشارة، ولا تقدّم نفسها كبديل عن تمرين نقابة المحامين.</div>`+(tot?"":`<div class="mute sm">لا فرص في هذه القائمة.</div>`)+F.slice(0,trLim).map(x=>{ const s=SN[x.status]||["",""]; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:4px">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(x.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
-    <div class="mute sm">${esc(x.office||"")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""}${x.seats?" · "+x.seats+" مقعد":""} · ${x.apps} متقدم</div>
+    <div class="mute sm">${({lawyers:"للمحامين",all:"للطلاب والمحامين"})[x.audience]||"لطلاب القانون"} · ${esc(x.office||"")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""}${x.seats?" · "+x.seats+" مقعد":""} · ${x.apps} متقدم</div>
     ${x.details?`<div class="sm" style="white-space:pre-wrap">${esc(x.details)}</div>`:""}
     <div style="display:flex;gap:8px;flex-wrap:wrap">${x.status!=="live"?`<button class="btn" data-trv="${esc(x.id)}" data-to="live">نشر</button>`:""}<button class="btn ghost" data-trv="${esc(x.id)}" data-to="removed">${x.status==="pending"?"رفض":"حذف"}</button></div></div>`; }).join("");
 }

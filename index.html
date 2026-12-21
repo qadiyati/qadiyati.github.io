@@ -735,7 +735,7 @@ function showApp(){
   whoLabel();
   let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support", wantInv=h==="invite"; if(wantProfile||wantSup||wantInv) h="settings";
   if(lawHash(h)) h="laws"; // من إشعار «تعديل قانوني»: يفتح القانون مباشرة
-  if(STU()){ go(["training","courses","laws","settings","sassist"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","courses","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
+  if(STU()){ go(["training","courses","laws","settings","sassist"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("tchat-")){ go(ORG()?"office":"courses"); openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","courses","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   if(wantInv) setTimeout(refFocus,300); // من إشعار «ادعُ صديقك المحامي»
@@ -894,7 +894,7 @@ async function openTChat(cid){
   const {data:c,error}=await sb.from("conversations").select("*").eq("id",cid).eq("client_id",S.user.id).maybeSingle();
   if(error||!c) return toast("تعذّر فتح المراسلة");
   S.chatId=cid; window.scrollTo(0,0);
-  $("#view").innerHTML=`<div class="chat"><div><button class="back" data-v2="training">→ الرئيسية</button><h2 style="margin:0;font-size:22px">${esc((TR.list||[]).find(x=>x.office&&x.title===c.opp_title)?.office||"المكتب")}</h2>
+  $("#view").innerHTML=`<div class="chat"><div><button class="back" data-v2="${STU()?"training":"courses"}">${STU()?"→ الرئيسية":"→ رجوع"}</button><h2 style="margin:0;font-size:22px">${esc((TR.list||[]).find(x=>x.office&&x.title===c.opp_title)?.office||"المكتب")}</h2>
     <div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.opp_title?"بخصوص: "+esc(c.opp_title)+". ":""}رقم هاتفك لا يظهر للمكتب</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn ghost sm" id="tcBlock">${c.student_blocked?"السماح للمكتب بالرد":"إيقاف مراسلة المكتب"}</button><button type="button" class="btn ghost sm" id="tcReport">إبلاغ عن المكتب</button></div></div>
     ${c.student_blocked?`<div class="trnote off">أوقفت مراسلة هذا المكتب، فلا يستطيع الرد عليك.</div>`:""}
@@ -1106,7 +1106,7 @@ function onbGo(k){
   if(k==="case") return $("#fab").click();
   if(k==="hearing"){ const c=WC()[0]||S.cases[0]; return c?openCase(c.id):$("#fab").click(); }
 }
-/* صف اختصارات واحد مضغوط أعلى كل شاشة رئيسية: التطوير المهني أولاً، ثم المساعد، ثم التذكيرات (خطوات البدء، الدليل، دعوة صديق).
+/* صف اختصارات واحد مضغوط أعلى كل شاشة رئيسية: التدريب والتطوير أولاً، ثم المساعد، ثم التذكيرات (خطوات البدء، الدليل، دعوة صديق).
    كل تذكير يُخفى وحده ويُحفظ إخفاؤه على الجهاز (qd_onb_hide، qd_dir_hide، qd_strip_hide). o.noOnb: بلا شريحة خطوات البدء (البطاقة ظاهرة أو حساب مكتب)، o.extra: شرائح إضافية */
 function stripHidden(k){ try{ return !!(JSON.parse(localStorage.getItem("qd_strip_hide")||"{}")[k]); }catch(e){ return false; } }
 function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hide")||"{}"); o[k]=1; localStorage.setItem("qd_strip_hide",JSON.stringify(o)); }catch(e){} refresh(); }
@@ -1115,7 +1115,7 @@ const hmItem=(cls,go,txt,hide,lab)=>`<div class="pst${cls?" "+cls:""}" role="lis
 function aiBar(){ return `<button type="button" class="ai-bar" data-act="assist" aria-label="المساعد القانوني">${ASST_IC}<span><b>المساعد القانوني</b><small>اكتب العريضة أو الطلب، ويجهز لك ملف وورد</small></span><i aria-hidden="true">←</i></button>`; }
 function homeStrip(o={}){
   const it=[], stu=STU(), org=ORG();
-  it.push(hmItem("lec",'data-act="courses" aria-label="التطوير المهني: محاضرات حضورية وأونلاين"',`${LEC_IC}التطوير المهني`,"",""));
+  it.push(hmItem("lec",'data-act="courses" aria-label="التدريب والتطوير: محاضرات وفرص تدريب في المكاتب"',`${LEC_IC}التدريب والتطوير`,"",""));
   if(!o.noAi) it.push(stu?hmItem("ai",'data-act="sassist" aria-label="مساعد الطالب"',`${STU_IC}مساعد الطالب`,"",""):hmItem("ai",'data-act="assist" aria-label="المساعد القانوني"',`${ASST_IC}المساعد القانوني<span class="pnew">جديد</span>`,"",""));
   if(o.extra) it.push(o.extra);
   if(!stu&&!org&&!o.noOnb){ const st=onbSteps(), done=st.filter(x=>x.ok).length, nxt=st.find(x=>!x.ok);
@@ -1995,7 +1995,7 @@ function asstDraftsCard(c,ro){ if(ro||STU()||TX(c)) return "";
   if(!QAssist.drafts) return ""; let l=[]; try{ l=QAssist.drafts.list(envA(),c.id); }catch(e){} if(!l.length) return "";
   return `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">مسودات العرائض</h3><div class="sm mute" style="margin-bottom:10px">محفوظة على هذا الجهاز فقط</div><div style="display:grid;gap:6px">${l.map(x=>`<button type="button" class="dr-row" data-act="drOpen" data-drid="${esc(x.id)}"><span>${esc(x.title)}</span><small>${fShort(x.t)}</small></button>`).join("")}</div></div>`; }
 function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist) return asstWait("sassist",viewSAssist); const pre=S.stuPre||null, mine=!!S.stuMine; S.stuPre=null; S.stuMine=false; QAssist.studentView({env:envS(),prefill:pre,openMine:mine}); }
-/* ===== التطوير المهني (المحاضرات) ===== */
+/* ===== التدريب والتطوير: المحاضرات + فرص تدريب المكاتب (للطالب والمحامي) ===== */
 /* حضوري (مدفوع أو مجاني) يظهر في كل النسخ: خدمة تُستهلك خارج التطبيق، والدفع خارج جوجل وأبل مسموح لها.
    أونلاين مدفوع يظهر في الموقع فقط، ويُخفى في نسخ المتاجر لأن محتواه رقمي ويحتاج دفع المتجر. */
 const CR_POLICY=`<ul class="sm" style="margin:8px 0 0;padding-inline-start:18px;line-height:1.9">
@@ -2008,13 +2008,25 @@ const CR_POLICY=`<ul class="sm" style="margin:8px 0 0;padding-inline-start:18px;
 <li>إذا ذُكرت في تفاصيل محاضرة شروط أخرى، تُطبَّق تلك الشروط عليها.</li></ul>`;
 const STU_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg>';
 const LEC_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8l4 2-4 2z"/></svg>`;
-function lecCard(){ return `<button type="button" class="card lec-card" data-act="courses" aria-label="التطوير المهني: محاضرات حضورية وأونلاين"><span class="lec-ic">${LEC_IC}</span><span style="min-width:0"><b>التطوير المهني</b><span class="sm mute" style="display:block">محاضرات تدريبية حضورية وأونلاين لطلاب القانون والمحامين، منها مجاني.</span></span><span aria-hidden="true" style="margin-inline-start:auto;color:var(--acc);font-size:20px">‹</span></button>`; }
-const CR={list:null,f:"all"};
+function lecCard(){ return `<button type="button" class="card lec-card" data-act="courses" aria-label="التدريب والتطوير: محاضرات وفرص تدريب في المكاتب"><span class="lec-ic">${LEC_IC}</span><span style="min-width:0"><b>التدريب والتطوير</b><span class="sm mute" style="display:block">محاضرات حضورية وأونلاين، وفرص تدريب في مكاتب المحاماة.</span></span><span aria-hidden="true" style="margin-inline-start:auto;color:var(--acc);font-size:20px">‹</span></button>`; }
+const CR={list:null,f:"all",tab:"lec"};
 const CRST={pending_payment:["محجوز، بانتظار الدفع","warn"],confirmed:["مسجّل ✓","ok"]};
 const crPrice=p=>+p>0?num(p)+" دينار":"مجاني";
 const crShow=x=>!(STORE && x.kind==="online" && +x.price>0);
+const crTop=()=>`<div><button class="back" data-v2="${STU()?"training":ORG()?"office":"today"}">→ رجوع</button></div><div class="head"><h1>التدريب والتطوير</h1></div>
+    <div class="chips" role="group" aria-label="أقسام التدريب والتطوير" style="display:flex;gap:6px;margin:-6px 0 12px">${[["lec","المحاضرات"],["opp","فرص التدريب في المكاتب"]].map(([k,t])=>`<button type="button" class="fchip ${CR.tab===k?"on":""}" data-crt="${k}" aria-pressed="${CR.tab===k}">${t}</button>`).join("")}</div>`;
+async function viewCourseOpps(){
+  $("#view").innerHTML=`${crTop()}
+    <p class="sm mute" style="max-width:760px;margin:0 0 12px">فرص تدريب تنشرها مكاتب المحاماة ${STU()?"لطلاب القانون":"للمحامين"}، ويراجعها فريق «قضيتي» قبل النشر. التقديم مجاني، والتدريب اتفاق بينك وبين المكتب.${STU()?"":" هذه الفرص ليست بديلاً عن التمرين الذي تنظّمه نقابة المحامين."} «قضيتي» غير تابع لنقابة المحامين ولا يمنح شهادات تدريب.</p>
+    <select id="trGov" aria-label="المحافظة" style="max-width:220px;margin-bottom:12px"><option value="*">كل المحافظات</option>${GOVS.map(g=>`<option ${TR.gov===g?"selected":""}>${g}</option>`).join("")}</select>
+    <div id="trList">${skel(3)}</div>`;
+  $("#trGov").onchange=e=>{ TR.gov=e.target.value; trRender(); };
+  if(!LIVE){ TR.list=[]; return trRender(); }
+  const {data,error}=await sb.rpc("training_list"); TR.list=error?[]:(data||[]); if(S.view==="courses"&&CR.tab==="opp") trRender();
+}
 async function viewCourses(){
-  $("#view").innerHTML=`<div><button class="back" data-v2="${STU()?"training":ORG()?"office":"today"}">→ رجوع</button></div><div class="head"><h1>التطوير المهني</h1></div>
+  if(CR.tab==="opp") return viewCourseOpps();
+  $("#view").innerHTML=`${crTop()}
     <p class="sm mute" style="max-width:760px;margin:-8px 0 12px">محاضرات تدريبية حضورية وأونلاين لتطوير طلاب القانون والمحامين، يقدّمها محامون وأكاديميون، منها مجاني ومنها مدفوع. المحتوى تعليمي وليس استشارة قانونية. «قضيتي» غير تابع لنقابة المحامين، وشهادة الحضور إن وُجدت شهادة مشاركة وليست اعتماداً رسمياً.</p>
     <details style="max-width:760px;margin:-4px 0 12px"><summary class="sm" style="cursor:pointer;color:var(--acc);font-weight:600">سياسة الإلغاء والاسترداد</summary>${CR_POLICY}</details>
     <div class="chips" id="crF" role="group" aria-label="تصفية المحاضرات" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px">${[["all","الكل"],["inperson","حضوري"],["online","أونلاين"],["free","مجاني"],["mine","تسجيلاتي"]].map(([k,t])=>`<button type="button" class="fchip ${CR.f===k?"on":""}" data-crf="${k}" aria-pressed="${CR.f===k}">${t}</button>`).join("")}</div>
@@ -2051,6 +2063,7 @@ function crRegForm(id){
 }
 const CRERR=e=>{ const m=e?.message||""; if(/full/.test(m)) return "المقاعد مكتملة"; if(/not_available/.test(m)) return "المحاضرة غير متاحة حالياً"; if(/not_for_you/.test(m)) return "هذه المحاضرة لفئة أخرى من الحسابات"; if(/rate_limited/.test(m)) return "بلغت حد التسجيل اليوم، حاول غداً"; return ERR(e); };
 document.addEventListener("click",async e=>{
+  const tb=e.target.closest("[data-crt]"); if(tb){ CR.tab=tb.dataset.crt; return viewCourses(); }
   const fb=e.target.closest("[data-crf]"); if(fb){ CR.f=fb.dataset.crf; document.querySelectorAll("[data-crf]").forEach(b=>{ b.classList.toggle("on",b===fb); b.setAttribute("aria-pressed",b===fb); }); return crRender(); }
   const t=e.target.closest("[data-cr]"); if(!t||!LIVE) return; const d=t.dataset, id=d.id;
   if(d.cr==="reg") return crRegForm(id);
@@ -2061,6 +2074,7 @@ document.addEventListener("click",async e=>{
 /* ===== فرص التدريب ===== */
 const TR={list:null,gov:"*"};
 const stageName = k => (STAGES.find(s=>s[0]===k)||[,""])[1];
+const TRAUD={students:"لطلاب القانون",lawyers:"للمحامين",all:"للطلاب والمحامين"};
 const TRST={sent:["تم التقديم",""],accepted:["مقبول","ok"],declined:["لم يُقبل","warn"],withdrawn:["تم السحب",""]};
 /* ===== الشاشة الرئيسية للطالب: مادة اليوم، البحث في القوانين، المساعد، ثم فرص التدريب ===== */
 // «مادة اليوم» واحدة لكل الطلاب في اليوم نفسه (توقيت بغداد)، تتنقل بين قوانين المنهج الأساسية: [رقم القانون، آخر رقم مادة]
@@ -2135,8 +2149,8 @@ function trRender(){
 function trApplyForm(id){
   const x=(TR.list||[]).find(o=>o.id===id); if(!x) return;
   modal(`<h2>التقديم على «${esc(x.title)}»<button class="x" data-close aria-label="إغلاق">×</button></h2>
-    <div><label for="tr_note">عرّف بنفسك في سطرين</label><textarea id="tr_note" rows="4" maxlength="600" placeholder="مثال: طالب في المرحلة الثالثة، أرغب في التدرب على قضايا الأحوال الشخصية."></textarea></div>
-    <p class="sm mute" style="margin:0">عند التقديم نرسل إلى المكتب اسمك وجامعتك ومرحلتك ومحافظتك ونص تعريفك فقط. رقم هاتفك لا يظهر لأي مكتب. يمكنك مراسلة المكتب من التطبيق، أو الاتصال برقمه الظاهر على الفرصة.</p>
+    <div><label for="tr_note">عرّف بنفسك في سطرين</label><textarea id="tr_note" rows="4" maxlength="600" placeholder="${STU()?"مثال: طالب في المرحلة الثالثة، أرغب في التدرب على قضايا الأحوال الشخصية.":"مثال: محامٍ حديث الانتماء، أرغب في التدرب على دعاوى البداءة."}"></textarea></div>
+    <p class="sm mute" style="margin:0">عند التقديم نرسل إلى المكتب ${STU()?"اسمك وجامعتك ومرحلتك ومحافظتك":"اسمك ومحافظتك وهل حسابك موثّق"} ونص تعريفك فقط. رقم هاتفك لا يظهر لأي مكتب. يمكنك مراسلة المكتب من التطبيق، أو الاتصال برقمه الظاهر على الفرصة.</p>
     <button class="btn acc" data-tr="send" data-id="${esc(id)}">أرسل الطلب</button>`);
 }
 async function trOffice(){
@@ -2144,10 +2158,10 @@ async function trOffice(){
   const {data,error}=await sb.rpc("office_training"); if(error){ box.innerHTML=""; return; }
   const L=data||[], SN={pending:["بانتظار مراجعة فريق قضيتي","warn"],live:["منشورة","ok"],closed:["مغلقة",""]};
   TR.office=L;
-  box.innerHTML=`<div class="sec"><h3>فرص التدريب لطلاب القانون</h3><button class="btn ghost" data-tr="new">+ فرصة تدريب</button></div>
+  box.innerHTML=`<div class="sec"><h3>فرص التدريب</h3><button class="btn ghost" data-tr="new">+ فرصة تدريب</button></div>
     ${L.length?L.map(x=>{ const s=SN[x.status]||["",""], n=x.apps.length, nw=x.apps.filter(a=>a.status==="sent").length; return `<div class="card" style="margin-bottom:10px;display:grid;gap:6px">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(x.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
-      <div class="sm mute">${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""} · ${n} متقدم${nw?` · <b style="color:var(--acc)">${nw} جديد</b>`:""}</div>
+      <div class="sm mute">${TRAUD[x.audience]||TRAUD.students} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""} · ${n} متقدم${nw?` · <b style="color:var(--acc)">${nw} جديد</b>`:""}</div>
       ${x.review_note?`<div class="sm">ملاحظة الفريق: ${esc(x.review_note)}</div>`:""}
       <div style="display:flex;gap:8px;flex-wrap:wrap">${n?`<button class="btn acc" data-tr="apps" data-id="${esc(x.id)}">المتقدمون</button>`:""}<button class="btn ghost" data-tr="edit" data-id="${esc(x.id)}">تعديل</button>${x.status!=="closed"?`<button class="btn line" data-tr="close" data-id="${esc(x.id)}">إغلاق الفرصة</button>`:""}</div></div>`; }).join("")
       :`<div class="empty">انشر فرصة تدريب لتصلك طلبات طلاب القانون هنا. النشر مجاني، ويراجع فريق «قضيتي» الفرصة قبل ظهورها.</div>`}`;
@@ -2159,38 +2173,39 @@ function trPostForm(id){
     <div><label for="tp_g">المحافظة *</label><select id="tp_g">${govOpts(x.governorate||S.profile?.governorate||"")}</select></div>
     <div><label for="tp_a">المنطقة</label><input id="tp_a" maxlength="80" value="${esc(x.area)}" placeholder="مثال: الكرادة"></div>
     <div><label for="tp_d">المدة</label><input id="tp_d" maxlength="60" value="${esc(x.duration)}" placeholder="مثال: 3 أشهر، 3 أيام بالأسبوع"></div>
+    <div><label for="tp_au">لمن الفرصة *</label><select id="tp_au">${Object.entries(TRAUD).map(([k,t])=>`<option value="${k}" ${(x.audience||"students")===k?"selected":""}>${t}</option>`).join("")}</select></div>
     <div><label for="tp_s">عدد المقاعد</label><input id="tp_s" type="number" inputmode="numeric" min="1" max="50" dir="ltr" value="${x.seats||""}"></div>
     <div><label for="tp_x">التفاصيل والشروط</label><textarea id="tp_x" rows="5" maxlength="1500" placeholder="ماذا سيتعلم الطالب، وأي مرحلة تقبلون">${esc(x.details)}</textarea></div>
-    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للطالب، فلا تطلب أي مبلغ. يعمل المتدرب تحت إشرافك، ولا يقدّم مشورة قانونية ولا يترافع، ويلتزم بسرية القضايا. رقم هاتف مدير المكتب يظهر لكل الطلاب مع الفرصة. رقم الطالب لا يظهر لك؛ يبدأ الطالب المراسلة من التطبيق وتردّ عليه في «الرسائل». ${id?"بعد التعديل تعود الفرصة إلى المراجعة.":"يراجع فريق «قضيتي» الفرصة قبل النشر."}</p>
+    <p class="sm mute" style="margin:0">التدريب عن طريق «قضيتي» مجاني للمتدرب، فلا تطلب أي مبلغ. يعمل المتدرب تحت إشرافك ويلتزم بسرية القضايا، والطالب المتدرب لا يقدّم مشورة قانونية ولا يترافع. لا تعرض الفرصة كبديل عن التمرين الذي تنظّمه نقابة المحامين. رقم هاتف مدير المكتب يظهر مع الفرصة لكل من تظهر له. رقم المتدرب لا يظهر لك؛ يبدأ المتدرب المراسلة من التطبيق وتردّ عليه في «الرسائل». ${id?"بعد التعديل تعود الفرصة إلى المراجعة.":"يراجع فريق «قضيتي» الفرصة قبل النشر."}</p>
     <button class="btn acc" data-tr="post" data-id="${esc(id||"")}">${id?"حفظ":"أرسل للمراجعة"}</button>`);
 }
 function trAppsView(id){
   const x=(TR.office||[]).find(o=>o.id===id); if(!x) return;
   modal(`<h2>المتقدمون: ${esc(x.title)}<button class="x" data-close aria-label="إغلاق">×</button></h2>
     ${x.apps.map(a=>{ const st=TRST[a.status]||["",""]; return `<div class="card" style="display:grid;gap:6px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="display:flex;gap:8px;align-items:center">${a.photo?`<img class="avsm" src="${esc(a.photo)}" alt="">`:""}<b>${esc(a.name||"طالب")}</b></span><span class="chip ${st[1]}">${a.status==="sent"?"جديد":st[0]}</span></div>
-      <div class="sm mute">${esc(a.university||"")}${a.stage?" · "+esc(stageName(a.stage)):""}${a.governorate?" · "+esc(a.governorate):""}</div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="display:flex;gap:8px;align-items:center">${a.photo?`<img class="avsm" src="${esc(a.photo)}" alt="">`:""}<b>${esc(a.name||(a.kind==="lawyer"?"محامٍ":"طالب"))}</b></span><span class="chip ${st[1]}">${a.status==="sent"?"جديد":st[0]}</span></div>
+      <div class="sm mute">${a.kind==="lawyer"?`محامٍ${a.verified?" · موثّق":""}${a.governorate?" · "+esc(a.governorate):""}`:`${esc(a.university||"")}${a.stage?" · "+esc(stageName(a.stage)):""}${a.governorate?" · "+esc(a.governorate):""}`}</div>
       ${a.note?`<div style="white-space:pre-wrap">${esc(a.note)}</div>`:""}
       ${a.status==="accepted"?`<div class="sm mute">يتواصل معك الطالب من التطبيق أو على رقم المكتب، وتردّ على رسائله في «الرسائل».</div>`:""}
       <textarea id="tra_${esc(a.id)}" rows="2" maxlength="600" placeholder="ردك على الطالب (يظهر في حسابه)">${esc(a.reply)}</textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-tr="ans" data-ans="accepted" data-id="${esc(a.id)}">قبول</button><button class="btn ghost" data-tr="ans" data-ans="declined" data-id="${esc(a.id)}">اعتذار</button></div></div>`; }).join("")}`);
 }
-const TRERR = e => { const m=e?.message||""; if(/students_only/.test(m)) return "التقديم متاح لطلاب القانون فقط"; if(/not_available/.test(m)) return "الفرصة غير متاحة حالياً"; if(/rate_limited/.test(m)) return "بلغت حد التقديم اليوم، حاول غداً"; if(/too_many/.test(m)) return "لديك 10 فرص مفتوحة، أغلق إحداها أولاً"; if(/missing/.test(m)) return "اكتب العنوان واختر المحافظة"; if(/not_manager/.test(m)) return "متاح لمدير المكتب فقط"; return ERR(e); };
+const TRERR = e => { const m=e?.message||""; if(/students_only/.test(m)) return "التقديم متاح لطلاب القانون فقط"; if(/not_available/.test(m)) return "الفرصة غير متاحة حالياً"; if(/not_for_you/.test(m)) return "هذه الفرصة لفئة أخرى من الحسابات"; if(/rate_limited/.test(m)) return "بلغت حد التقديم اليوم، حاول غداً"; if(/too_many/.test(m)) return "لديك 10 فرص مفتوحة، أغلق إحداها أولاً"; if(/missing/.test(m)) return "اكتب العنوان واختر المحافظة"; if(/not_manager/.test(m)) return "متاح لمدير المكتب فقط"; return ERR(e); };
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-tr]"); if(!t||!LIVE) return; const d=t.dataset, id=d.id||null;
   if(d.tr==="apply") return trApplyForm(id);
   if(d.tr==="chat"){ t.disabled=true; const {data:cid,error}=await sb.rpc("training_chat",{p_opp:id}); t.disabled=false; if(error) return toast(TRERR(error)); return openTChat(cid); }
   if(d.tr==="send"){ t.disabled=true;
-    const {error}=await sb.rpc("training_apply",{p_opp:id,p_note:$("#tr_note").value}); if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("أُرسل طلبك ✓ وسيصلك رد المكتب هنا"); return viewTraining(); }
-  if(d.tr==="withdraw"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("training_withdraw",{p_opp:id}); if(error) return toast(TRERR(error)); toast("تم سحب طلبك"); return viewTraining(); }
+    const {error}=await sb.rpc("training_apply",{p_opp:id,p_note:$("#tr_note").value}); if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("أُرسل طلبك ✓ وسيصلك رد المكتب هنا"); return S.view==="courses"?viewCourses():viewTraining(); }
+  if(d.tr==="withdraw"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("training_withdraw",{p_opp:id}); if(error) return toast(TRERR(error)); toast("تم سحب طلبك"); return S.view==="courses"?viewCourses():viewTraining(); }
   if(d.tr==="new") return trPostForm(null);
   if(d.tr==="edit") return trPostForm(id);
   if(d.tr==="apps") return trAppsView(id);
   if(d.tr==="post"){ const s=parseInt($("#tp_s").value,10); t.disabled=true;
-    const {error}=await sb.rpc("training_post",{p_id:id||null,p_title:$("#tp_t").value,p_gov:$("#tp_g").value,p_area:$("#tp_a").value,p_duration:$("#tp_d").value,p_details:$("#tp_x").value,p_seats:s>=1?s:null});
-    if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("أُرسلت للمراجعة ✓ تظهر للطلاب بعد موافقة فريق قضيتي"); return trOffice(); }
+    const {error}=await sb.rpc("training_post2",{p_id:id||null,p_title:$("#tp_t").value,p_gov:$("#tp_g").value,p_area:$("#tp_a").value,p_duration:$("#tp_d").value,p_details:$("#tp_x").value,p_seats:s>=1?s:null,p_audience:$("#tp_au").value});
+    if(error){ t.disabled=false; return toast(TRERR(error)); } closeM(); toast("أُرسلت للمراجعة ✓ تظهر بعد موافقة فريق قضيتي"); return trOffice(); }
   if(d.tr==="close"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("training_close",{p_id:id}); if(error) return toast(TRERR(error)); toast("أُغلقت الفرصة"); return trOffice(); }
-  if(d.tr==="ans"){ const {error}=await sb.rpc("training_answer",{p_app:id,p_status:d.ans,p_reply:($("#tra_"+id)||{}).value||""}); if(error) return toast(TRERR(error)); toast(d.ans==="accepted"?"قُبل الطالب ✓ وسيرى ردك في حسابه":"أُرسل الاعتذار"); await trOffice(); const op=(TR.office||[]).find(o=>o.apps.some(a=>a.id===id)); return op?trAppsView(op.id):closeM(); }
+  if(d.tr==="ans"){ const {error}=await sb.rpc("training_answer",{p_app:id,p_status:d.ans,p_reply:($("#tra_"+id)||{}).value||""}); if(error) return toast(TRERR(error)); toast(d.ans==="accepted"?"قُبل الطلب ✓ وسيرى المتقدّم ردك في حسابه":"أُرسل الاعتذار"); await trOffice(); const op=(TR.office||[]).find(o=>o.apps.some(a=>a.id===id)); return op?trAppsView(op.id):closeM(); }
 });
 
 /* ===== حساب طالب القانون ===== */

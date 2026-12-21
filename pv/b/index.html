@@ -359,8 +359,8 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="docs.js?v=2"></script>
 <script src="assist.js?v=14"></script>
 <script src="lawoff.js?v=2"></script>
-<script>
-/* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
+<script>(()=>{const q=location.search;try{if(/demo=1/.test(q)){localStorage.setItem("qd_user",JSON.stringify({id:"demo",email:"demo@example.com"}));localStorage.setItem("qd_onb_hide","0");localStorage.setItem("qd_inst_hide",String(Date.now()));}if(/fresh=1/.test(q))localStorage.setItem("qd_demo_v1",JSON.stringify({cases:[],hearings:[],updates:[],fee_payments:[],profile:{full_name:"المحامي مروان"}}));if(/seed=1/.test(q))localStorage.removeItem("qd_demo_v1");}catch(e){}})();</script>
+<script>/* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
 const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="play"||q==="ios"){ sessionStorage.setItem("qd_store",q); return q; } if((document.referrer||"").startsWith("android-app://")||window.Capacitor){ sessionStorage.setItem("qd_store","app"); return "app"; } return sessionStorage.getItem("qd_store")||""; }catch(e){ return ""; } })();
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {

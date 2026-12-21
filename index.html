@@ -2234,7 +2234,7 @@ async function viewLaws(){
   $("#lawQ").oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ LW.q=e.target.value.trim(); lawsRender(); },350); };
   if(!LW.lists[LW.kind].loaded) listMore(true); else lawsRender();
 }
-const LTIER={1:["فيها العبارة نفسها","فيها الكلمة نفسها"],2:["الكلمات متقاربة","الكلمات متقاربة"],3:["فيها كل الكلمات لكن متباعدة","كلمات مشتقة منها"],4:["فيها بعض الكلمات","فيها بعض الكلمات"]};
+const LTIER={1:["فيها العبارة نفسها","فيها الكلمة نفسها"],2:["الكلمات متقاربة","الكلمات متقاربة"],3:["فيها كل الكلمات لكن متباعدة","كلمات مشتقة منها"],4:["فيها بعض الكلمات","فيها بعض الكلمات"],8:["المادة نفسها من كل القوانين","المادة نفسها من كل القوانين"],9:["الأقرب لمشكلتك","الأقرب لمشكلتك"]};
 async function lawSearchRpc(q,off){ if(!navigator.onLine) return {data:null,error:{message:"offline"}}; const p={q,max_results:30,only_law:LW.law?Number(LW.law):null,only_kind:LW.law?null:LW.kind};
   let r=await sb.rpc("law_search2",{...p,p_offset:off}); if(r.error&&!OFF.net(r.error)&&!off) r=await sb.rpc("law_search",p); return r; }
 function lawResHtml(items,q,prev){ const one=arNorm(q).replace(/["«»“”]/g," ").split(/\s+/).filter(w=>w.length>1&&!HI_STOP.has(w)).length<2; let out="",pt=prev;

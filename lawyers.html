@@ -320,25 +320,25 @@ function keepOffer(){ const f=$("#sf"); if(!f||!me?.is_anonymous||ls.get("qd_cke
   f.insertAdjacentHTML("beforebegin",`<button class="keepin" type="button" id="keepin" data-keep>${KEY_ICO}احفظ محادثتك لتفتحها من أي جهاز</button>`); }
 async function keepShow(btn,fresh){ const host=btn.closest(".keepbox")||btn; btn.disabled=true;
   let k=fresh?"":ls.get("qd_ckey"), err="";
-  if(!k){ try{ const {data,error}=await sb.rpc("chat_key_new"); if(error) throw error; k=String(data||""); if(!/^[A-Z0-9-]{19}$/.test(k)) throw new Error("bad"); ls.set("qd_ckey",k); }catch(e){ console.warn("key",e); err=keyErr(String(e.message||e)); } }
+  if(!k){ try{ const {data,error}=await sb.rpc("chat_key_new"); if(error) throw error; k=String(data||""); if(!/^[0-9-]{19}$/.test(k)) throw new Error("bad"); ls.set("qd_ckey",k); }catch(e){ console.warn("key",e); err=keyErr(String(e.message||e)); } }
   if(!k){ btn.disabled=false; host.insertAdjacentHTML("afterend",`<div class="note" style="color:var(--acc)">${esc(err)}</div>`); return; }
   host.outerHTML=`<div class="keepbox" role="group" aria-label="رمز الاسترجاع"><b>${KEY_ICO} رمز استرجاع محادثاتك</b>
     <div class="kc"><code id="kcode">${esc(k)}</code><button type="button" class="btn" data-keepcopy style="min-height:40px;padding:6px 14px">نسخ</button></div>
-    <p>احفظه في مكان آمن، مثل صورة للشاشة أو ملاحظاتك، ولا تشاركه مع أحد ولا حتى مع المحامي. من أي جهاز آخر: اضغط «استرجع محادثتك» واكتب الرمز، فتنتقل محادثاتك إليه.</p>
+    <p>احفظه في مكان آمن، مثل صورة للشاشة أو ملاحظاتك، ولا تشاركه مع أحد ولا حتى مع المحامي، لأن من يملك الرمز يستطيع فتح المحادثة كلها. من أي جهاز آخر: اضغط «استرجع محادثتك» واكتب الرمز، فتنتقل محادثاتك إليه.</p>
     <button type="button" class="lnk" data-keepnew>إصدار رمز جديد (يُلغي هذا الرمز)</button></div>`; }
 async function keepCopy(b){ const t=$("#kcode")?.textContent||""; try{ await navigator.clipboard.writeText(t); b.textContent="نُسخ ✓"; }catch(e){ const r=document.createRange(); r.selectNodeContents($("#kcode")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="انسخه يدوياً"; } }
 function restoreShow(){
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
   <h3 style="margin:0;font-size:20px">استرجاع محادثة سابقة</h3>
   <p class="note">اكتب رمز الاسترجاع الذي حفظته من جهازك السابق. تنتقل محادثاتك وردود المحامي إلى هذا الجهاز، ويتوقف الرمز القديم عن العمل.</p>
-  <form id="rf" style="display:grid;gap:10px"><label class="fld">رمز الاسترجاع<input id="r_c" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" required style="letter-spacing:1px;text-align:center"></label>
+  <form id="rf" style="display:grid;gap:10px"><label class="fld">رمز الاسترجاع<input id="r_c" dir="ltr" autocomplete="off" inputmode="numeric" spellcheck="false" maxlength="24" placeholder="0000-0000-0000-0000" required style="letter-spacing:1px;text-align:center"></label>
   <button class="btn call">استرجاع</button><div id="r_err" class="note hidden" style="color:var(--acc)"></div></form>`;
   mOpen(); $("#r_c").focus();
   $("#rf").onsubmit=async e=>{ e.preventDefault(); const b=e.target.querySelector("button.call"); if(b.disabled) return; const c=$("#r_c").value.trim(); if(!c) return; b.disabled=true; b.textContent="لحظة…"; $("#r_err").classList.add("hidden");
     try{
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
       const {data:n,error}=await sb.rpc("chat_key_claim",{p_code:c}); if(error) throw error;
-      if(n<0){ b.disabled=false; b.textContent="استرجاع"; $("#r_err").textContent="الرمز غير صحيح أو استُعمل من قبل. اكتبه كما هو، بالأحرف الإنجليزية والأرقام."; $("#r_err").classList.remove("hidden"); return; }
+      if(n<0){ b.disabled=false; b.textContent="استرجاع"; $("#r_err").textContent="الرمز غير صحيح أو استُعمل من قبل. اكتب أرقامه الستة عشر كما هي."; $("#r_err").classList.remove("hidden"); return; }
       ls.del("qd_ckey"); pushReg(); return showMine(n?"انتقلت محادثاتك إلى هذا الجهاز ✓ الرمز القديم لم يعد يعمل، فاحفظ رمزاً جديداً من الأسفل.":"لا توجد محادثات مرتبطة بهذا الرمز.");
     }catch(err){ const m=String(err.message||err); console.warn(m); b.disabled=false; b.textContent="استرجاع"; $("#r_err").textContent=/[ء-ي]/.test(m)&&!/[a-z_]{6}/.test(m)?m:keyErr(m); $("#r_err").classList.remove("hidden"); } };
 }

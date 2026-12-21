@@ -364,7 +364,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="docs.js?v=2"></script>
-<script src="assist.js?v=17"></script>
+<script src="assist.js?v=18"></script>
 <script src="lawoff.js?v=2"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
@@ -1906,11 +1906,11 @@ const envA=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
 function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG(),env:envA(),prefill:S.asstCase||null}); }
 /* «اكتب عريضة» من ملف القضية: يفتح المساعد نفسه (بنفس الحدود والقفل) والمحكمة والموكل والخصم واسم المحامي معبّأة من الملف، وهوية الموكل تبقى بخاناتها المنفصلة */
 function asstFromCase(){ const c=caseOf(S.caseId); if(!c||STU()||TX(c)||!mineC(c)) return; const op=String(c.opponent||"").trim();
-  S.asstCase={caseId:c.id,from:S.view,title:c.title||"",court:c.court||"",cn:c.client_name||"",on:op&&op!=="—"?op:"",no:c.case_no||"",role:c.role||""}; closeM(); go("assist"); }
+  S.asstCase={caseId:c.id,from:S.view,title:c.title||"",ct:c.case_type||"",court:c.court||"",cn:c.client_name||"",on:op&&op!=="—"?op:"",no:c.case_no||"",role:c.role||""}; closeM(); go("assist"); }
 /* مسودات العرائض المحفوظة على الجهاز لهذه القضية (تُفتح دون طلب جديد للذكاء الاصطناعي) */
 function asstDraftsCard(c,ro){ if(ro||STU()||TX(c)||!window.QAssist||!QAssist.drafts) return ""; let l=[]; try{ l=QAssist.drafts.list(envA(),c.id); }catch(e){} if(!l.length) return "";
   return `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">مسودات العرائض</h3><div class="sm mute" style="margin-bottom:10px">محفوظة على هذا الجهاز فقط</div><div style="display:grid;gap:6px">${l.map(x=>`<button type="button" class="dr-row" data-act="drOpen" data-drid="${esc(x.id)}"><span>${esc(x.title)}</span><small>${fShort(x.t)}</small></button>`).join("")}</div></div>`; }
-function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=17&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } const pre=S.stuPre||null, mine=!!S.stuMine; S.stuPre=null; S.stuMine=false; QAssist.studentView({env:envS(),prefill:pre,openMine:mine}); }
+function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=18&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } const pre=S.stuPre||null, mine=!!S.stuMine; S.stuPre=null; S.stuMine=false; QAssist.studentView({env:envS(),prefill:pre,openMine:mine}); }
 /* ===== محاضرات التطوير ===== */
 /* حضوري (مدفوع أو مجاني) يظهر في كل النسخ: خدمة تُستهلك خارج التطبيق، والدفع خارج جوجل وأبل مسموح لها.
    أونلاين مدفوع يظهر في الموقع فقط، ويُخفى في نسخ المتاجر لأن محتواه رقمي ويحتاج دفع المتجر. */

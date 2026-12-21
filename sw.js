@@ -1,5 +1,5 @@
 // قضيتي: يخلي التطبيق يفتح بسرعة ويشتغل حتى لو النت ضعيف
-const CACHE = "qadiyati-v128";
+const CACHE = "qadiyati-v129";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
   "./fonts/IBMPlexSansArabic-Regular.woff2",

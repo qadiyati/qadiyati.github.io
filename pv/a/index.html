@@ -337,6 +337,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .ws button{flex:1;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;font-weight:600;color:var(--mute);min-height:42px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ws button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
 .otab{width:100%;border-collapse:collapse}.otab th{font-size:13px;color:var(--mute);font-weight:500;text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}.otab td{padding:10px 6px;border-bottom:1px solid var(--line)}.otab tr:last-child td{border:0}.otab tr.on td{background:var(--soft)}.otab .n{font-weight:700;white-space:nowrap}
+.owk-per{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.owk-day{margin-bottom:16px}.owk-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:2px solid var(--gold);margin-bottom:6px}.owk-law{font-weight:700;font-size:14px;margin:10px 2px 6px;padding-inline-start:8px;border-inline-start:3px solid var(--gold)}.owk-late{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}.owk-late summary{cursor:pointer;min-height:32px;line-height:32px}.owk-late .hl{margin-top:10px}
 @media(max-width:700px){.otab,.otab tbody{display:block}.otab thead{display:none}.otab tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}.otab tr.on{background:var(--soft)}.otab tr.on td{background:none}.otab td,.otab tr:last-child td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}.otab td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px;font-weight:400;margin-bottom:2px;white-space:normal}.otab td:first-child,.otab td:last-child{grid-column:1/-1}.otab td:first-child{font-size:16px;font-weight:700}.otab td:first-child::before,.otab td:not([data-l])::before{content:none}.otab td:empty{display:none}.otab td:last-child .btn{width:100%}}
 .convs{display:grid;gap:8px}.conv{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:14px;cursor:pointer;text-align:start;width:100%}
 .conv:hover{border-color:var(--ink)}.conv .av{width:44px;height:44px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-weight:700;grid-row:span 2}
@@ -362,12 +363,8 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="loading" aria-busy="true" role="status"><span class="sr">جارِ التحميل</span><div class="skel-status" aria-hidden="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 
 
-<script src="voice.js?v=6"></script>
-<script src="docs.js?v=2"></script>
-<script src="assist.js?v=18"></script>
-<script src="lawoff.js?v=2"></script>
-<script>(()=>{const q=location.search;try{if(/demo=1/.test(q)){localStorage.setItem("qd_user",JSON.stringify({id:"demo",email:"demo@example.com"}));localStorage.setItem("qd_onb_hide","0");localStorage.setItem("qd_inst_hide",String(Date.now()));}if(/fresh=1/.test(q))localStorage.setItem("qd_demo_v1",JSON.stringify({cases:[],hearings:[],updates:[],fee_payments:[],profile:{full_name:"المحامي مروان"}}));if(/stu=1/.test(q)){localStorage.setItem("qd_demo_v1",JSON.stringify({cases:[],hearings:[],updates:[],fee_payments:[],profile:{full_name:"علي حسن"},student:{university:"جامعة بغداد",stage:"3",governorate:"بغداد"}}));localStorage.setItem("qd_madda",JSON.stringify({d:Math.floor((Date.now()+3*3600e3)/864e5),a:{law_id:17,article_label:"المادة ٢٠٤",article_no:204,heading:"احكام مشتركة للاعمال غير المشروعة",body:"كل تعد يصيب الغير باي ضرر اخر غير ما ذكر في المواد السابقة يستوجب التعويض.",law_title:"القانون المدني العراقي رقم (٤٠) لسنة ١٩٥١"}}));}if(/seed=1/.test(q))localStorage.removeItem("qd_demo_v1");if(/out=1/.test(q))localStorage.removeItem("qd_user");}catch(e){}})();</script>
-<script>/* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
+<script>
+/* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
 const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="play"||q==="ios"){ sessionStorage.setItem("qd_store",q); return q; } if((document.referrer||"").startsWith("android-app://")||window.Capacitor){ sessionStorage.setItem("qd_store","app"); return "app"; } return sessionStorage.getItem("qd_store")||""; }catch(e){ return ""; } })();
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
@@ -444,6 +441,15 @@ function skel(n=3){
 async function copy(t){ try{ await navigator.clipboard.writeText(t); toast("تم النسخ ✓"); }catch(e){ toast("انسخ النص يدوياً"); } }
 const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith("964")) s=s.slice(3); if(s.startsWith("0")) s=s.slice(1); return s ? "964"+s : ""; };
 
+/* ملفات الميزات الثانوية (الرسائل الصوتية، المستندات، المساعد، البحث بدون إنترنت) تنزل عند الحاجة، وبالخلفية بعد فتح التطبيق، حتى يفتح أسرع.
+   إذا غيّرت رقم نسخة أي ملف هنا غيّره كذلك بقائمة SHELL في sw.js */
+const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=18","QAssist"],lawoff:["lawoff.js?v=2","LawOff"]}, LZP={};
+const LZON={lawoff:()=>{ LawOff.onChange(lawOffUI); lawOffUI(); }};
+function lazy(n){ const [src,g]=LAZY[n]; if(window[g]) return Promise.resolve(true);
+  return LZP[n]||(LZP[n]=new Promise(res=>{ const s=document.createElement("script"); s.src=src;
+    s.onload=()=>{ const ok=!!window[g]; if(!ok) LZP[n]=null; else if(LZON[n]) try{ LZON[n](); }catch(e){} res(ok); };
+    s.onerror=()=>{ LZP[n]=null; s.remove(); res(false); }; document.head.appendChild(s); })); }
+const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,600);
 /* ===== طبقة البيانات ===== */
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
 /* تذكرني: إذا مفعّلة الجلسة تنحفظ بالجهاز، وإذا لا تنحفظ لحد ما يتسكّر المتصفح */
@@ -530,8 +536,9 @@ const DB = {
     }
     return local();
   },
+  wv:0, // يزيد مع كل حفظ أو حذف (حتى نعرف إذا صار تغيير أثناء تحميل البيانات)
   async save(table,row){
-    const now=new Date().toISOString();
+    DB.wv++; const now=new Date().toISOString();
     if(table==="cases") row.updated_at=now;
     if(LIVE){
       const exists=row.id && S[table].some(x=>x.id===row.id);
@@ -551,6 +558,7 @@ const DB = {
     const n={...row,id:row.id||uid(),created_at:now}; arr.push(n); ls.set(LKEY,d); return n;
   },
   async del(table,id){
+    DB.wv++;
     if(LIVE){ try{ if(!navigator.onLine) throw new Error("offline"); const {error}=await sb.from(table).delete().eq("id",id); if(error) throw error; return; }
       catch(e){ if(!OFF.net(e)) throw e; const q=OFF.q(), i=q.findIndex(o=>o.k==="ins"&&o.row.id===id); if(i>=0){ q.splice(i,1); OFF.setQ(q.filter(o=>!(o.row&&o.row.case_id===id&&o.k==="ins"))); } else OFF.push({k:"del",table,id}); return; } }
     const d=local(); d[table]=d[table].filter(x=>x.id!==id);
@@ -701,12 +709,28 @@ async function boot(){
   if(LIVE){ const seen=()=>sb.rpc("touch_seen").then(()=>{},()=>{}); seen(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.user) seen(); }); } // آخر ظهور: وقت فتح التطبيق فقط
   if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
   // طلبات المكتب والرسائل تنطلق مع تحميل القضايا بنفس الوقت بدل ما تنتظر وحدة الثانية (فتح أسرع على النت الضعيف)
+  // فتح فوري: نعرض آخر نسخة محفوظة لهذا الحساب بالجهاز، ونحدّثها بهدوء أول ما توصل البيانات الجديدة
+  const early=LIVE&&earlyPaint(), wasStu=STU(), wv=DB.wv;
   const preOff=LIVE?sb.rpc("office_info").then(r=>r,e=>({error:e})):null, preConv=LIVE?sb.from("conversations").select("*").order("last_at",{ascending:false}).then(r=>r,e=>({error:e})):null;
-  try{ Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+ERR(e)); }
+  try{ Object.assign(S, await DB.load()); if(early&&DB.wv!==wv) Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+ERR(e)); } // تغيير صار أثناء التحميل: نعيد القراءة حتى ما يختفي
   if(STU()) setAcct("lawyer");
   try{ await loadOffice(preOff); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(preConv); listenConvs(); }catch(e){ console.warn(e); }
+  S.convWait=false;
   if(!S.profile.full_name && S.user.user_metadata?.full_name){ S.profile.full_name=S.user.user_metadata.full_name; DB.saveProfile(S.profile).catch(()=>{}); }
   if(STU() && !S.profile.phone && S.user.user_metadata?.phone){ S.profile.phone=String(S.user.user_metadata.phone).slice(0,20); DB.saveProfile(S.profile).catch(()=>{}); }
+  if(early&&STU()===wasStu) softRefresh(); else showApp();
+  scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000);
+  // بعد ما يفتح التطبيق: عدّ المستندات وربط درايف، ثم ننزّل ملفات الميزات الثانوية واحد بعد الثاني حتى تكون جاهزة
+  idle(()=>{ docCounts(); gResume(); ["assist","lawoff","voice"].reduce((p,n)=>p.then(()=>lazy(n)),lazy("docs")); });
+  if(!STU()) calAsk();
+  pushSubscribe();
+  setTimeout(ntfCard,1200);
+  supportUnread().then(n=>{ if(n) toast("لديك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي في «حسابي»"); });
+  let jc=null; try{ jc=localStorage.getItem("qd_join"); }catch(e){}
+  if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
+}
+/* إظهار التطبيق وفتح الصفحة المطلوبة (من الرابط أو الإشعار) */
+function showApp(){
   $("#loading").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
   $("#demoBadge").classList.toggle("hidden",LIVE);
   whoLabel();
@@ -716,20 +740,30 @@ async function boot(){
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   if(wantInv) setTimeout(refFocus,300); // من إشعار «ادعُ صديقك المحامي»
-  scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000); docCounts(); gResume();
-  if(!STU()) calAsk();
-  pushSubscribe();
-  setTimeout(ntfCard,1200);
-  supportUnread().then(n=>{ if(n) toast("لديك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي في «حسابي»"); });
-  let jc=null; try{ jc=localStorage.getItem("qd_join"); }catch(e){}
-  if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
+}
+/* النسخة المحفوظة بهذا الجهاز لنفس الحساب فقط (مفتاح فيه رقم المستخدم). حساب المكتب ينتظر البيانات الجديدة. */
+function earlyPaint(){
+  if(!S.user||ORG()) return false; const ck=ls.get(OFF.ck()); if(!ck||!Array.isArray(ck.cases)) return false;
+  let d; try{ d=OFF.apply(JSON.parse(JSON.stringify(ck))); }catch(e){ return false; }
+  const h=location.hash.slice(1); if(h==="messages"||(h.startsWith("case-")&&!(d.cases||[]).some(c=>c.id===h.slice(5)))) return false;
+  Object.assign(S,d); S.office=ls.get(OFF.ck().replace("qd_cache_","qd_offc_"))||null; S.convWait=true;
+  try{ offApply(); showApp(); }catch(e){ console.warn(e); return false; }
+  return true;
+}
+/* وصلت البيانات الجديدة: نعيد رسم الصفحة الحالية بهدوء، إلا إذا المستخدم يكتب أو عنده نافذة مفتوحة (نؤجلها لحد ما تتسكر) */
+function softRefresh(){
+  whoLabel(); badge(); msgBadge();
+  const a=document.activeElement;
+  if(!$("#modal").classList.contains("hidden")||(a&&a.matches&&a.matches("input,textarea,select")&&$("#view").contains(a))){ S.stale=true; return; }
+  S.stale=false;
+  if(S.caseId||S.view==="today"||S.view==="cases") refresh(); else if(S.view==="messages"&&!S.chatId) viewMessages();
 }
 function go(v){
   if(STU() && !["training","courses","laws","settings","sassist"].includes(v)) v="training";
   if(!STU() && v==="training") v=ORG()?"office":"today";
   if(v==="agenda") v="today";
   if(v!=="assist") S.asstCase=null;
-  S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||v==="courses"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
+  S.stale=false; S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||v==="courses"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   const render=()=>{ VIEWS[v](); bar(); badge(); window.scrollTo(0,0); };
@@ -762,8 +796,11 @@ async function ensureOffice(){
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-oact="create">أنشئ المكتب</button><button class="btn line" data-act="asLawyer">العودة لحساب المحامي</button></div>`),300);
 }
 async function loadOffice(pre){
-  S.office=null;
-  if(LIVE){ const {data,error}=await (pre||sb.rpc("office_info")); if(!error) S.office=data||null; }
+  let o=null;
+  if(LIVE){ const {data,error}=await (pre||sb.rpc("office_info")); if(!error){ o=data||null; if(S.user) ls.set("qd_offc_"+S.user.id,o); } }
+  S.office=o; offApply();
+}
+function offApply(){
   { let w="office"; try{ w=localStorage.getItem("qd_ws")||"office"; }catch(e){} S.ws = !S.office ? "personal" : (ORG() ? "office" : (S.office.role==="member" ? "office" : "personal")); }
   $("#navOffice").classList.toggle("hidden",!(ORG() && S.office && S.office.role==="manager"));
   const org=ORG(), stu=STU(); ["today","cases","messages"].forEach(v=>document.querySelectorAll(`.nav[data-v="${v}"]`).forEach(b=>b.classList.toggle("hidden",stu||(org&&v!=="messages")))); $("#navTrain").classList.toggle("hidden",!stu);
@@ -816,7 +853,7 @@ function viewMessages(){
   if(!LIVE){ $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1></div><div class="empty"><b>تعمل المراسلة بعد الربط</b>يراسلك الناس عبر دليل المحامين</div>`; return; }
   const list=S.convs;
   $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1><span class="sm mute">من دليل المحامين وطلاب التدريب</span></div>
-  ${S.convErr&&!list.length?`<div class="empty"><b>تعذّر تحميل الرسائل</b>تحقق من الإنترنت وأعد المحاولة بعد قليل</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.kind==="training"?` <span class="chip" style="font-weight:500">طالب قانون · تدريب</span>`:c.office_id&&S.office?` <span class="chip" style="font-weight:500">للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
+  ${S.convWait&&!list.length?skel(3):S.convErr&&!list.length?`<div class="empty"><b>تعذّر تحميل الرسائل</b>تحقق من الإنترنت وأعد المحاولة بعد قليل</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.kind==="training"?` <span class="chip" style="font-weight:500">طالب قانون · تدريب</span>`:c.office_id&&S.office?` <span class="chip" style="font-weight:500">للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
   :`<div class="empty"><b>لا توجد رسائل بعد</b>عند ظهورك في دليل المحامين، يمكن للناس مراسلتك من هناك</div>`}`;
 }
 async function openConv(id){
@@ -832,7 +869,7 @@ async function openConv(id){
   const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
   if(lerr){ $("#msgs").innerHTML='<div class="mute sm">تعذّر تحميل الرسائل، تحقق من الإنترنت وأعد المحاولة</div>'; return; }
   seenM.clear(); (data||[]).forEach(m=>seenM.add(m.id));
-  $("#msgs").innerHTML=(data||[]).map(bub).join("")||'<div class="mute sm">لا توجد رسائل</div>'; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs"));
+  $("#msgs").innerHTML=(data||[]).map(bub).join("")||'<div class="mute sm">لا توجد رسائل</div>'; $("#msgs").scrollTop=1e9; vHyd();
   sb.rpc("mark_read",{p_conv:id}).then(()=>{ c.lawyer_unread=0; msgBadge(); });
   if(chChan) sb.removeChannel(chChan);
   chChan=sb.channel("m-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(S.chatId!==id) return; addM(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
@@ -840,14 +877,19 @@ async function openConv(id){
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:false,sender:S.user.id}).select().single();
     if(error){ $("#mt").value=t; toast(/student_blocked/.test(error.message)?"أوقف الطالب هذه المراسلة":/student_first/.test(error.message)?"تبدأ المراسلة من الطالب، وتردّ عليه بعد رسالته":"لم تُرسل: "+ERR(error)); } else addM(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
-  QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:false,senderId:()=>S.user.id,onSent:addM,onErr:toast});
+  const sf=$("#sf"); lazy("voice").then(ok=>{ if(ok&&S.chatId===id&&$("#sf")===sf) QVoice.attach({sb,form:sf,convId:id,fromClient:false,senderId:()=>S.user.id,onSent:addM,onErr:toast}); });
 }
 const seenM=new Set();
-const bub=m=>`<div class="bub ${m.from_client?"them":"me"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`;
-function addM(m){ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bub(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
+/* زر الإملاء الصوتي: يتركّب أول ما ينزل voice.js، إذا الحقل بعده مفتوح */
+function vDict(sel){ const ta=$(sel); if(ta) lazy("voice").then(ok=>{ if(ok&&QVoice.dictate&&ta.isConnected) QVoice.dictate(ta,{onErr:toast}); }); }
+/* نص الرسالة أو مشغّل الصوت (نفس QVoice.html)، حتى تظهر المحادثة قبل ما ينزل voice.js */
+const vHtml=m=>m.audio_path?`<audio controls preload="none" data-ap="${esc(m.audio_path)}"></audio>`:esc(m.body);
+const vHyd=()=>lazy("voice").then(ok=>{ if(ok&&$("#msgs")) QVoice.hydrate(sb,$("#msgs")); });
+const bub=m=>`<div class="bub ${m.from_client?"them":"me"}">${vHtml(m)}<small>${fT(m.created_at)}</small></div>`;
+function addM(m){ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bub(m)); $("#msgs").scrollTop=1e9; vHyd(); }
 
 /* ===== مراسلة الطالب للمكتب (الطالب يبدأ دائماً) ===== */
-const bubS=m=>`<div class="bub ${m.from_client?"me":"them"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`;
+const bubS=m=>`<div class="bub ${m.from_client?"me":"them"}">${vHtml(m)}<small>${fT(m.created_at)}</small></div>`;
 async function openTChat(cid){
   if(!LIVE) return;
   const {data:c,error}=await sb.from("conversations").select("*").eq("id",cid).eq("client_id",S.user.id).maybeSingle();
@@ -862,16 +904,16 @@ async function openTChat(cid){
   const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",cid).order("created_at");
   if(lerr){ $("#msgs").innerHTML='<div class="mute sm">تعذّر تحميل الرسائل، تحقق من الإنترنت وأعد المحاولة</div>'; return; }
   seenM.clear(); (data||[]).forEach(m=>seenM.add(m.id));
-  $("#msgs").innerHTML=(data||[]).map(bubS).join("")||'<div class="mute sm">ابدأ بالتعريف بنفسك وبسؤالك عن التدريب. يردّ المكتب عليك هنا.</div>'; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs"));
+  $("#msgs").innerHTML=(data||[]).map(bubS).join("")||'<div class="mute sm">ابدأ بالتعريف بنفسك وبسؤالك عن التدريب. يردّ المكتب عليك هنا.</div>'; $("#msgs").scrollTop=1e9; vHyd();
   sb.rpc("mark_read",{p_conv:cid});
-  const addS=m=>{ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bubS(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); };
+  const addS=m=>{ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bubS(m)); $("#msgs").scrollTop=1e9; vHyd(); };
   if(chChan) sb.removeChannel(chChan);
   chChan=sb.channel("m-"+cid).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+cid},p=>{ if(S.chatId!==cid) return; addS(p.new); sb.rpc("mark_read",{p_conv:cid}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
     const {data:m,error:se}=await sb.from("messages").insert({conv_id:cid,body:t,from_client:true,sender:S.user.id}).select().single();
     if(se){ $("#mt").value=t; toast("لم تُرسل: "+ERR(se)); } else addS(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
-  QVoice.attach({sb,form:$("#sf"),convId:cid,fromClient:true,senderId:()=>S.user.id,onSent:addS,onErr:toast});
+  const sf=$("#sf"); lazy("voice").then(ok=>{ if(ok&&S.chatId===cid&&$("#sf")===sf) QVoice.attach({sb,form:sf,convId:cid,fromClient:true,senderId:()=>S.user.id,onSent:addS,onErr:toast}); });
   $("#tcBlock").onclick=async()=>{ const on=!c.student_blocked; const {error:be}=await sb.rpc("training_chat_block",{p_conv:cid,p_on:on}); if(be) return toast("تعذّر الحفظ: "+ERR(be)); toast(on?"أوقفت مراسلة هذا المكتب":"يمكن للمكتب الرد عليك الآن"); openTChat(cid); };
   $("#tcReport").onclick=()=>{ modal(`<h2>إبلاغ عن المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
     <p class="sm mute" style="margin:0">يصل البلاغ إلى فريق «قضيتي» مع اسم المكتب وعنوان الفرصة فقط، ويمكنك أيضاً إيقاف مراسلة المكتب.</p>
@@ -885,7 +927,8 @@ function viewOffice(){
   const o=S.office; if(!o||o.role!=="manager") return go("today");
   const oc=S.cases.filter(c=>c.office_id===o.id), ids=new Set(oc.map(c=>c.id));
   const oh=S.hearings.filter(h=>ids.has(h.case_id)), op=S.fee_payments.filter(p=>ids.has(p.case_id));
-  const now=Date.now(), mk=dayKey(now).slice(0,7), wk=oh.filter(h=>!h.done&&new Date(h.starts_at)>now-3*3600000&&new Date(h.starts_at)-now<7*DAY).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+  const now=Date.now(), mk=dayKey(now).slice(0,7), t0=new Date(dayKey(now)+"T00:00").getTime(), byT=(a,b)=>new Date(a.starts_at)-new Date(b.starts_at);
+  const wk=oh.filter(h=>{ const t=new Date(h.starts_at).getTime(); return t>=t0&&t<t0+7*DAY; }).sort(byT), late=oh.filter(h=>!h.done&&new Date(h.starts_at)<now-3*3600000).sort(byT).reverse();
   const sumM=a=>a.filter(p=>dayKey(p.paid_at).startsWith(mk)).reduce((t,p)=>t+Number(p.amount||0),0), sum=a=>a.reduce((t,p)=>t+Number(p.amount||0),0);
   const paid=o.paid_until&&new Date(o.paid_until)>now;
   const rows=(o.members||[]).map(m=>{ const mc=oc.filter(c=>c.user_id===m.user_id), mids=new Set(mc.map(c=>c.id)), mp=op.filter(p=>mids.has(p.case_id)), mh=oh.filter(h=>mids.has(h.case_id));
@@ -899,7 +942,7 @@ function viewOffice(){
   <div class="stats s4">
     <div class="stat"><b>${(o.members||[]).length}</b><span>محامٍ في المكتب</span></div>
     <div class="stat"><b>${oc.filter(c=>!ENDED.includes(c.status)).length}</b><span>قضية فعّالة</span></div>
-    <div class="stat"><b>${wk.length}</b><span>موعد خلال 7 أيام</span></div>
+    <div class="stat"><b>${wk.length}</b><span>جلسة هذا الأسبوع</span></div>
     <div class="stat"><b style="font-size:20px">${num(sumM(op))}</b><span>د.ع مستلمة هذا الشهر</span></div>
   </div>
   <div class="sec"><h3>المحامون</h3><span class="sm mute">اضغط على محامٍ لعرض قضاياه</span></div>
@@ -910,10 +953,33 @@ function viewOffice(){
     <td>${r.m.role!=="manager"?`<button class="btn danger" data-orm="${esc(r.m.user_id)}" style="min-height:34px;padding:4px 10px;font-size:13px">إخراج</button>`:""}</td></tr>`).join("")}</tbody></table></div>
   ${sel?`<div class="sec"><h3>قضايا ${esc(memberName(sel))} في المكتب</h3><button class="back" data-omem="">إغلاق ×</button></div>
     ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}"><div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">لا توجد قضايا مكتب لدى هذا المحامي</div>`}`:""}
-  <div class="sec"><h3>مواعيد المكتب خلال 7 أيام</h3></div>
-  <div class="hl">${wk.length?wk.map(h=>hRow(h).replace('<div class="sub">','<div class="sub"><b style="display:inline;color:var(--acc)">'+esc(memberName(caseOf(h.case_id)?.user_id))+'</b> · ')).join(""):`<div class="empty">لا توجد مواعيد</div>`}</div>
+  <div class="sec"><h3>جلسات هذا الأسبوع</h3><span class="sm mute">من اليوم إلى 7 أيام</span></div>
+  ${owWeek(wk)}${owLate(late)}
   ${LIVE&&STU_ON()?'<div id="trOffice"></div>':""}`;
   if(LIVE&&STU_ON()) trOffice();
+}
+
+/* جلسات الأسبوع للمدير: نفس مواعيد قضايا المكتب اللي يقرأها المدير أصلاً (سياسة hearings office read)،
+   مرتبة باليوم ثم المحامي. بلا اسم الموكل ولا الخصم ولا الملاحظات. */
+const owOwner = h => caseOf(h.case_id)?.user_id || "";
+const owN = n => n===1?"جلسة واحدة":n===2?"جلستان":n<=10?n+" جلسات":n+" جلسة";
+function owRow(h,late){ const c=caseOf(h.case_id)||{}, past=new Date(h.starts_at)<Date.now()-3*3600000;
+  return `<div class="hrow tap" tabindex="0" data-case="${esc(h.case_id)}"><div class="tm">${late?esc(rel(h.starts_at)):fTime(h.starts_at)}<small>${late?fTime(h.starts_at):esc(h.kind||"")}</small></div>
+    <div><b>${esc(c.title||KN(c))}</b><div class="sub">${late?esc(h.kind||"")+" · ":""}${esc(c.court||h.place||"")}</div></div>
+    ${h.done?'<span class="chip ok">تمت</span>':past?'<span class="chip acc">بلا نتيجة</span>':""}</div>`; }
+const owByLaw = hs => { const m=new Map(); hs.forEach(h=>{ const u=owOwner(h); if(!m.has(u)) m.set(u,[]); m.get(u).push(h); }); return [...m.entries()]; };
+function owWeek(wk){
+  if(!wk.length) return `<div class="empty">لا توجد جلسات للمكتب هذا الأسبوع</div>`;
+  const per=owByLaw(wk).sort((a,b)=>b[1].length-a[1].length).map(([u,hs])=>`<span class="chip">${esc(memberName(u))} · ${hs.length}</span>`).join("");
+  const days=[...new Set(wk.map(h=>dayKey(h.starts_at)))];
+  return `<div class="owk-per">${per}</div>`+days.map(d=>{ const dh=wk.filter(h=>dayKey(h.starts_at)===d), r=rel(dh[0].starts_at);
+    return `<div class="owk-day"><div class="owk-dh"><b>${(r==="اليوم"||r==="غداً")?r+" · ":""}${fDate(dh[0].starts_at)}</b><span class="sm mute">${owN(dh.length)}</span></div>
+      ${owByLaw(dh).map(([u,hs])=>`<div class="owk-law">${esc(memberName(u))} <span class="sm mute">(${hs.length})</span></div><div class="hl">${hs.map(h=>owRow(h)).join("")}</div>`).join("")}</div>`; }).join("");
+}
+function owLate(late){
+  if(!late.length) return "";
+  return `<div class="sec"><h3>جلسات تنتظر نتيجة</h3><span class="chip acc">${late.length}</span></div><p class="sm mute" style="margin:-4px 0 8px">مرّ موعدها ولم تُسجَّل نتيجتها بعد</p>`+
+    owByLaw(late).sort((a,b)=>b[1].length-a[1].length).map(([u,hs])=>`<details class="owk-late"><summary><b>${esc(memberName(u))}</b> <span class="chip acc">${hs.length}</span></summary><div class="hl">${hs.map(h=>owRow(h,true)).join("")}</div></details>`).join("");
 }
 
 /* ===== الصور ===== */
@@ -1171,7 +1237,7 @@ function hCard(h,ro){
 
 /* ===== النوافذ ===== */
 function modal(html){ if($("#modal").classList.contains("hidden")) S._f=document.activeElement; $("#mbox").innerHTML=html; $("#modal").classList.remove("hidden"); document.body.style.overflow="hidden"; const h=$("#mbox").querySelector("h2,h3"); if(h){ h.id||(h.id="mboxT"); $("#mbox").setAttribute("aria-labelledby",h.id); } try{ $("#mbox").focus({preventScroll:true}); }catch(e){} }
-function closeM(){ $("#modal").classList.add("hidden"); document.body.style.overflow=""; if(typeof supChan!=="undefined"&&supChan&&sb){ sb.removeChannel(supChan); supChan=null; } try{ S._f?.focus?.({preventScroll:true}); }catch(e){} S._f=null; }
+function closeM(){ if(S.stale){ S.stale=false; setTimeout(softRefresh,0); } $("#modal").classList.add("hidden"); document.body.style.overflow=""; if(typeof supChan!=="undefined"&&supChan&&sb){ sb.removeChannel(supChan); supChan=null; } try{ S._f?.focus?.({preventScroll:true}); }catch(e){} S._f=null; }
 const opts=(arr,sel)=>arr.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
 
 function caseForm(c={}){
@@ -1198,7 +1264,7 @@ function caseForm(c={}){
     ${ed?"":`<div class="full card" style="background:var(--soft);border:0"><label for="c_first">${tx?"موعد المراجعة القادمة (اختياري)":"موعد الجلسة القادمة (اختياري)"}</label><input id="c_first" type="datetime-local" value="${esc(c._first||"")}"></div>`}
     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">${ed?"حفظ التعديلات":(tx?"حفظ المعاملة":"حفظ القضية")}</button><button type="button" class="btn ghost" data-close>إلغاء</button>${ed?`<button type="button" class="btn danger" data-delc="${esc(c.id)}" style="margin-inline-start:auto">حذف ${K}</button>`:""}</div>
   </form>`);
-  if(window.QVoice&&QVoice.dictate) QVoice.dictate($("#c_notes"),{onErr:toast});
+  vDict("#c_notes");
   /* تبديل قضية/معاملة: نحتفظ باللي انكتب ونعيد رسم الحقول */
   $("#c_kind").onclick=e=>{ const b=e.target.closest("button[data-k]"); if(!b||b.dataset.k===c.kind) return; const v=id=>($("#"+id)||{}).value;
     caseForm({...c,kind:b.dataset.k,title:v("c_title"),case_no:v("c_no"),court:v("c_court"),client_name:v("c_client"),client_phone:v("c_phone"),role:v("c_role")??c.role,opponent:v("c_opp")??c.opponent,fee_total:v("c_fee"),notes:v("c_notes"),case_type:"",status:"",_paid:v("c_paid"),_first:v("c_first"),_own:v("c_owner")}); };
@@ -1253,7 +1319,7 @@ function resultForm(h){
     <div class="full"><label for="r_status">${tx?"حالة المعاملة بعد المراجعة":"حالة القضية بعد الجلسة"}</label><select id="r_status">${STS.map(s=>`<option value="${s.k}" ${s.k===(tx?"t_open":"postponed")?"selected":""}>${s.t}</option>`).join("")}</select></div>
     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">حفظ</button><button type="button" class="btn ghost" data-close>إلغاء</button></div>
   </form>`);
-  if(window.QVoice&&QVoice.dictate) QVoice.dictate($("#r_txt"),{onErr:toast});
+  vDict("#r_txt");
   pickChips("#rk",t=>{ const m=tx?{"تأجيل المراجعة":"t_open","طُلبت نواقص":"t_wait","تم الإنجاز":"t_done","رُفضت":"t_stopped","أخرى":c.status||"t_open"}:{"تأجيل":"postponed","حجز للحكم":"reserved","صدور حكم":"judged","إحالة لخبير":"postponed","تبليغ الخصم":"postponed","أخرى":c.status||"open"}; $("#r_status").value=m[t]; if(t==="صدور حكم"||t==="تم الإنجاز"||t==="رُفضت"){ $("#r_next").value=""; } });
   $("#rf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter||e.target.querySelector("button.acc,button[type=submit]")||{}; if(b.disabled) return; b.disabled=true;
     const kind=$("#rk .on").textContent, txt=$("#r_txt").value.trim(), result=kind+(txt?": "+txt:""), nx=$("#r_next").value, st=$("#r_status").value;
@@ -1304,7 +1370,7 @@ function updateForm(caseId){
   modal(`<h2>تحديث جديد<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="uf" style="display:grid;gap:12px"><textarea id="u_txt" rows="4" required placeholder="مثال: تم تقديم لائحة جوابية، تم دفع الرسم…"></textarea>
   <div style="display:flex;gap:10px"><button class="btn acc">حفظ</button><button type="button" class="btn ghost" data-close>إلغاء</button></div></form>`);
-  $("#u_txt").focus(); if(window.QVoice&&QVoice.dictate) QVoice.dictate($("#u_txt"),{onErr:toast});
+  $("#u_txt").focus(); vDict("#u_txt");
   $("#uf").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter||e.target.querySelector("button.acc,button[type=submit]")||{}; if(b.disabled) return; b.disabled=true; try{ const u=await DB.save("updates",{case_id:caseId,body:$("#u_txt").value.trim()}); S.updates.unshift(u); await touch(caseId); closeM(); toast("تمت الإضافة"); refresh(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); b.disabled=false; } };
 }
 
@@ -1328,9 +1394,11 @@ const fSize = b => b>=1048576?(b/1048576).toFixed(1).replace(/\.0$/,"")+" ميغ
 const extOf = d => (String(d.name||"").match(/\.([a-z0-9]{1,5})$/i)||[,""])[1].toUpperCase() || (/pdf/.test(d.type)?"بي دي إف":/image/.test(d.type)?"صورة":"ملف");
 const bakKey = () => "qd_docbak_"+(S.user?.id||"");
 const lastBak = () => { try{ return +localStorage.getItem(bakKey())||0; }catch(e){ return 0; } };
-async function docCounts(){ if(!window.QDocs||!QDocs.supported()||!S.user) return; try{ Object.assign(DOCS,await QDocs.counts(S.user.id)); }catch(e){ return; } if(S.view==="cases"&&!S.caseId&&$("#clist")) renderCases(); }
+async function docCounts(){ if(!S.user||!(await lazy("docs"))||!QDocs.supported()||!S.user) return; try{ Object.assign(DOCS,await QDocs.counts(S.user.id)); }catch(e){ return; } if(S.view==="cases"&&!S.caseId&&$("#clist")) renderCases(); }
+/* المتصفح يدعم حفظ المستندات؟ (قبل ما ينزل docs.js نفحص نفس الشرط) */
+const DOCOK=()=>window.QDocs?QDocs.supported():("indexedDB" in window);
 function docsCard(c,ro){
-  if(!window.QDocs||!QDocs.supported()) return "";
+  if(!DOCOK()) return "";
   if(ro) return `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px">المستندات والأوليات</h3><div class="sm mute">مستندات هذا الملف محفوظة في هاتف المحامي المسؤول عنه فقط.</div></div>`;
   return `<div class="card" style="margin-top:14px;display:grid;gap:10px" id="docsCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">المستندات والأوليات</h3>
@@ -1340,7 +1408,8 @@ function docsCard(c,ro){
     <div id="docBak"></div></div>`;
 }
 async function renderDocs(caseId){
-  const box=$("#docList"); if(!box||!window.QDocs) return;
+  if(!$("#docList")) return; const lz=await lazy("docs"); const box=$("#docList"); if(!box||S.caseId!==caseId) return;
+  if(!lz){ box.innerHTML=`<div class="sm" style="color:var(--acc)">تعذّر فتح مخزن المستندات في هذا المتصفح.</div>`; return; }
   let list=[]; try{ list=await QDocs.list(S.user.id,caseId); }catch(e){ box.innerHTML=`<div class="sm" style="color:var(--acc)">تعذّر فتح مخزن المستندات في هذا المتصفح.</div>`; return; }
   if(S.caseId!==caseId||!$("#docList")) return;
   box.innerHTML=list.length?list.map(d=>`<button type="button" class="doc" data-doc="${esc(d.id)}">${d.thumb?`<img src="${esc(d.thumb)}" alt="">`:`<span class="dext">${esc(extOf(d))}</span>`}<b>${esc(d.name)}</b><span>${fSize(d.size)} · ${fShort(d.added)}</span></button>`).join("")
@@ -1357,7 +1426,7 @@ async function renderDocs(caseId){
 }
 async function docAdd(files){
   if(!files.length||!S.caseId) return; const cid=S.caseId; toast("جارِ حفظ "+(files.length===1?"المستند":nD(files.length))+"…");
-  try{ const r=await QDocs.add(S.user.id,cid,files);
+  try{ await lazy("docs"); const r=await QDocs.add(S.user.id,cid,files);
     if(r.added.length) toast((r.added.length===1?"تم حفظ المستند":"تم حفظ "+nD(r.added.length))+" على هذا الجهاز ✓"+(r.failed.length?" · تعذّر الحفظ: "+r.failed.join("، "):""));
     else toast("تعذّر الحفظ: "+r.failed.join("، "));
   }catch(e){ toast("تعذّر الحفظ: "+ERR(e)); }
@@ -1366,7 +1435,7 @@ async function docAdd(files){
 }
 let docURL=null;
 async function docView(id){
-  const d=await QDocs.get(id).catch(()=>null); if(!d) return toast("المستند غير موجود على هذا الجهاز");
+  await lazy("docs"); const d=await QDocs.get(id).catch(()=>null); if(!d) return toast("المستند غير موجود على هذا الجهاز");
   if(docURL) URL.revokeObjectURL(docURL); docURL=URL.createObjectURL(/^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(d.type)?d.blob:new Blob([d.blob],{type:"application/octet-stream"})); const img=/^image\/(jpeg|png|webp|gif)$/.test(d.type);
   modal(`<h2><span style="overflow-wrap:anywhere">${esc(d.name)}</span><button class="x" data-close aria-label="إغلاق">×</button></h2>
   ${img?`<img src="${docURL}" alt="${esc(d.name)}" style="width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:var(--soft)">`:`<div class="docbig"><span class="dext">${esc(extOf(d))}</span></div>`}
@@ -1382,7 +1451,7 @@ function saveFile(file){
 const IOS_APP = IOS && STANDALONE; /* تطبيق الشاشة الرئيسية بالآيفون ما يدعم التنزيل المباشر، فنستخدم «حفظ في الملفات» */
 const bakTo = () => { try{ return localStorage.getItem("qd_bakto")||"device"; }catch(e){ return "device"; } };
 function bakDone(n,to){ try{ localStorage.setItem(bakKey(),String(Date.now())); localStorage.setItem("qd_bakto",to); }catch(e){} if(S.caseId) renderDocs(S.caseId); else if(S.view==="settings") docSettings(); }
-async function bakZip(){ const r=await QDocs.backup(S.user.id,id=>caseOf(id)?.title||"ملف محذوف"); if(!r){ toast("لا توجد مستندات على هذا الجهاز"); return null; } return {n:r.n,file:new File([r.blob],"qadiyati-docs-"+dayKey(Date.now())+".zip",{type:"application/zip"})}; }
+async function bakZip(){ await lazy("docs"); const r=await QDocs.backup(S.user.id,id=>caseOf(id)?.title||"ملف محذوف"); if(!r){ toast("لا توجد مستندات على هذا الجهاز"); return null; } return {n:r.n,file:new File([r.blob],"qadiyati-docs-"+dayKey(Date.now())+".zip",{type:"application/zip"})}; }
 async function docBackup(to){
   to=to||"device"; if(to==="drive"&&GDRIVE_ID) return gLinked()?gSync({manual:true}):gLink();
   toast("جارِ تجهيز النسخة…");
@@ -1393,7 +1462,7 @@ async function docBackup(to){
 }
 async function docRestore(file){
   if(!file) return; toast("جارِ استرجاع المستندات…");
-  try{ const r=await QDocs.restore(S.user.id,file,id=>!!caseOf(id)&&mineC(caseOf(id)));
+  try{ await lazy("docs"); const r=await QDocs.restore(S.user.id,file,id=>!!caseOf(id)&&mineC(caseOf(id)));
     toast(r.added?"أُعيد "+nD(r.added)+" إلى ملفاتها ✓":r.same?"جميع المستندات موجودة على هذا الجهاز مسبقاً":"لا مستندات للاسترجاع");
     if(r.orphan) setTimeout(()=>toast((r.orphan===1?"مستند واحد لم يُسترجع":nD(r.orphan)+" لم تُسترجع")+" لأن ملف القضية حُذف أو ليس في حسابك"),2800);
     await docCounts(); if(S.view==="settings"&&!S.caseId) docSettings(); else if(S.caseId) renderDocs(S.caseId);
@@ -1444,7 +1513,7 @@ async function gServer(o){ if(!LIVE||!S.user||!GDRIVE_ID) return null;
     if(o) return await sb.from("drive_links").upsert({user_id:S.user.id,...o});
     const {data}=await sb.from("drive_links").select("email,last_sync,files").maybeSingle(); return data||null; }catch(e){ return null; } }
 const gName=d=>(String(caseOf(d.case_id)?.title||"ملف").replace(/[\\/:*?"<>|\u0000-\u001f]+/g," ").trim().slice(0,50)+" - "+d.name).slice(0,150);
-async function gPending(){ if(!window.QDocs||!S.user) return 0; const g=GD.get(); try{ const all=await QDocs.all(S.user.id); return all.filter(d=>!d.gd||d.gdn!==gName(d)).length+(g.dels||[]).length; }catch(e){ return 0; } }
+async function gPending(){ if(!S.user||!(await lazy("docs"))) return 0; const g=GD.get(); try{ const all=await QDocs.all(S.user.id); return all.filter(d=>!d.gd||d.gdn!==gName(d)).length+(g.dels||[]).length; }catch(e){ return 0; } }
 /* ربط لمرة وحدة: موافقة غوغل، ثم كل مستند ينرفع تلقائياً */
 function gLink(){ if(!navigator.onLine) return toast("تحتاج اتصالاً بالإنترنت لربط غوغل درايف"); const tok=gTok(); if(tok) return gLinkDone(tok); gAuth("link"); }
 async function gLinkDone(tok){
@@ -1463,7 +1532,7 @@ async function gUnlink(t){
 }
 /* المزامنة: ترفع الجديد، تغيّر اسم الملف إذا تغيّر، وتنقل المحذوف إلى سلة درايف (تبقى 30 يوماً) */
 async function gSync(o={}){
-  if(!gLinked()||!window.QDocs||!S.user||GBUSY||!navigator.onLine) return;
+  if(!gLinked()||!S.user||GBUSY||!navigator.onLine) return; if(!(await lazy("docs"))||GBUSY) return;
   const tok=gTok();
   if(!tok){ const g=GD.get(); if(g.relink||!(await gPending())) return;
     if(o.manual) return gAuth("sync");
@@ -1499,7 +1568,7 @@ async function gSync(o={}){
 function gForget(d){ if(d&&d.gd&&gLinked()){ const g=GD.get(); GD.set({dels:[...(g.dels||[]),d.gd].slice(-500)}); } }
 /* موبايل جديد: نرجّع المستندات من درايف المحامي إلى ملفاتها */
 async function driveRestore(){
-  const tok=gTok(); if(!tok) return gAuth("rest");
+  if(!(await lazy("docs"))) return; const tok=gTok(); if(!tok) return gAuth("rest");
   toast("جارِ البحث عن مستنداتك في غوغل درايف…");
   try{ const u=S.user.id, folder=await gFolder(tok,false); let files=[], zips=[], page="";
     if(folder){ do{ const q=encodeURIComponent(`'${folder}' in parents and trashed=false`);
@@ -1534,7 +1603,7 @@ function gResume(){
 /* عند فتح التطبيق: نقرأ الربط من حساب المحامي. موبايل جديد لحساب مربوط: موافقة غوغل ثم المستندات تنزل وحدها.
    حساب غير مربوط: نعرض الربط مرة وحدة بهذا الجهاز (يمكن تأجيله) */
 async function gBoot(){
-  if(!GDRIVE_ID||!window.QDocs||!QDocs.supported()||!S.user||STU()) return;
+  if(!GDRIVE_ID||!S.user||STU()) return; if(!(await lazy("docs"))||!QDocs.supported()||!S.user) return;
   const srv=await gServer(); const g=GD.get();
   if(srv){ GD.set({email:srv.email||g.email,srvFiles:srv.files||0});
     if(!g.linked){ GD.set({linked:true}); await docCounts();
@@ -1551,7 +1620,7 @@ function gOffer(n=0){ if(!S.user||gLinked()) return; if(!$("#modal").classList.c
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="gdlink">ربط غوغل درايف</button><button class="btn ghost" data-close>لاحقاً</button></div>`); }
 
 async function docSettings(){
-  const el=$("#docSet"); if(!el||!window.QDocs) return; await docCounts(); if(!$("#docSet")) return;
+  if(!$("#docSet")||!(await lazy("docs"))) return; const el=$("#docSet"); if(!el) return; await docCounts(); if(!$("#docSet")) return;
   const lb=lastBak(), per=await QDocs.persisted(), g=GD.get(), lk=gLinked(), pend=lk?await gPending():0;
   const info=DOCS.n?`${nD(DOCS.n)} · ${fSize(DOCS.bytes)}`:"لا توجد مستندات محفوظة على هذا الجهاز بعد";
   let st="";
@@ -1566,6 +1635,7 @@ async function docSettings(){
 }
 async function docAct(spec,t){
   const i=spec.indexOf(":"), act=i<0?spec:spec.slice(0,i), id=i<0?"":spec.slice(i+1);
+  await lazy("docs");
   if(act==="bak") return GDRIVE_ID?(gLinked()?gSync({manual:true}):gLink()):docBackup();
   if(act==="share"){ const d=await QDocs.get(id); if(d) saveFile(new File([d.blob],d.name,{type:d.type})); return; }
   if(act==="ren"){ const d=await QDocs.get(id); if(!d) return;
@@ -1577,20 +1647,21 @@ async function docAct(spec,t){
     gForget(await QDocs.get(id).catch(()=>null)); await QDocs.del(id); closeM(); setTimeout(()=>gSync({quiet:true}),500); toast("حُذف المستند من هذا الجهاز"); await docCounts(); if(S.caseId) renderDocs(S.caseId); return; }
 }
 document.addEventListener("change",e=>{ if(e.target.id==="docIn"){ const f=[...e.target.files]; e.target.value=""; docAdd(f); } if(e.target.id==="docRestIn2"){ const f=e.target.files[0]; e.target.value=""; closeM(); docRestore(f); } if(e.target.id==="docRestIn"){ const f=e.target.files[0]; e.target.value=""; docRestore(f); } });
-function wipeLocal(uid){ try{ ["qd_last_user","qd_cache_"+uid,"qd_outbox_"+uid,"qd_failed_"+uid].forEach(k=>{ localStorage.removeItem(k); sessionStorage.removeItem(k); }); }catch(e){} }
+function wipeLocal(uid){ try{ ["qd_last_user","qd_cache_"+uid,"qd_offc_"+uid,"qd_outbox_"+uid,"qd_failed_"+uid].forEach(k=>{ localStorage.removeItem(k); sessionStorage.removeItem(k); }); }catch(e){} }
 async function logoutFlow(force){
   /* تغييرات ما تزامنت بعد: نحاول نرفعها، وإذا ما صار ننبّه قبل الخروج حتى ما تضيع */
   if(!force&&LIVE&&OFF.q().length){ if(navigator.onLine) await OFF.flush(); const n=OFF.q().length;
     if(n) return modal(`<h2>لديك تغييرات غير متزامنة<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">${n} تغيير أجريته دون إنترنت ما زال محفوظاً على هذا الجهاز فقط. إذا خرجت الآن فسيضيع. انتظر عودة الإنترنت لتتم المزامنة.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-close>سأنتظر</button><button class="btn danger" data-act="outforce">اخرج دون حفظها</button></div>`); }
   /* متصفح مشترك (بدون «تذكّرني» ومو التطبيق المثبّت): نسأل إذا يمسح المستندات قبل الخروج */
+  if(LIVE&&!STANDALONE&&!REM.on()) await docCounts(); // نتأكد من عدد المستندات حتى لو docs.js بعده ما نزل
   if(window.QDocs&&LIVE&&DOCS.n&&!STANDALONE&&!REM.on()){
     return modal(`<h2>قبل الخروج<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">في هذا المتصفح ${nD(DOCS.n)} تخص ملفاتك. إذا لم يكن هذا جهازك الشخصي فاحذفها قبل الخروج، ويمكنك استرجاعها من نسختك الاحتياطية.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn danger" data-act="outwipe">احذفها واخرج</button><button class="btn ghost" data-act="outkeep">اخرج وأبقِها</button></div>`);
   }
   return doLogout(false);
 }
-async function doLogout(wipe){ closeM(); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } if(S.user&&(wipe||(!STANDALONE&&!REM.on()))){ try{ localStorage.removeItem("qd_drafts_"+S.user.id); localStorage.removeItem("qd_stu_"+S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); GTOK=null; try{ sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); }catch(e){} const uid=S.user?.id; await DB.signOut(); if(uid) wipeLocal(uid); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
+async function doLogout(wipe){ closeM(); if(wipe&&S.user) await lazy("docs"); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } if(S.user&&(wipe||(!STANDALONE&&!REM.on()))){ try{ localStorage.removeItem("qd_drafts_"+S.user.id); localStorage.removeItem("qd_stu_"+S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); GTOK=null; try{ sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); }catch(e){} const uid=S.user?.id; await DB.signOut(); if(uid) wipeLocal(uid); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
 
 /* ===== اشتراك التقويم ===== */
 function calAsk(delay){
@@ -1876,7 +1947,7 @@ function viewSettings(){
     <p class="sm mute" style="margin:0">لمرة واحدة فقط: كل جلسة تضيفها في «قضيتي» تُضاف تلقائياً إلى تقويم الهاتف (آيفون أو أندرويد) مع تنبيه قبل يوم وقبل ساعة. يظهر في التقويم الوقت والمكان وعنوان القضية فقط، دون اسم الموكل أو رقم الدعوى، فلا تكتب اسم موكل في عنوان القضية. الرابط خاص بك، فلا تشاركه.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-act="calsub">اشترك في التقويم</button><button class="btn ghost" data-act="calcopy">نسخ الرابط</button></div>
   </div>`:""}
-  ${window.QDocs&&QDocs.supported()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
+  ${DOCOK()?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px">
     <h3 style="margin:0">المستندات والأوليات</h3>
     <p class="sm mute" style="margin:0">${ICLIP}مستندات القضايا والمعاملات محفوظة على هذا الجهاز، ولا تُرفع إلى خوادم «قضيتي».${GDRIVE_ID?" اربط حسابك في غوغل درايف لتُنسخ إليه تلقائياً وترجع وحدها إذا غيّرت هاتفك.":" احفظ نسخة احتياطية لتستعيدها على أي جهاز إذا فقدت هاتفك أو مُسحت بيانات المتصفح."}</p>
     <div id="docSet"></div>
@@ -1903,14 +1974,18 @@ function viewSettings(){
 const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
 function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني"><span class="ai-tag">جديد</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span></span></button>`; }
 const envA=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
-function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG(),env:envA(),prefill:S.asstCase||null}); }
+/* المساعد ينزل عند فتحه أول مرة (أو بالخلفية بعد فتح التطبيق) */
+function asstWait(v,fn){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; lazy("assist").then(ok=>{ if(S.view!==v||S.caseId) return; if(ok) fn(); else $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }); }
+function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return asstWait("assist",viewAssist); QAssist.lawyerView({org:ORG(),env:envA(),prefill:S.asstCase||null}); }
 /* «اكتب عريضة» من ملف القضية: يفتح المساعد نفسه (بنفس الحدود والقفل) والمحكمة والموكل والخصم واسم المحامي معبّأة من الملف، وهوية الموكل تبقى بخاناتها المنفصلة */
 function asstFromCase(){ const c=caseOf(S.caseId); if(!c||STU()||TX(c)||!mineC(c)) return; const op=String(c.opponent||"").trim();
   S.asstCase={caseId:c.id,from:S.view,title:c.title||"",ct:c.case_type||"",court:c.court||"",cn:c.client_name||"",on:op&&op!=="—"?op:"",no:c.case_no||"",role:c.role||""}; closeM(); go("assist"); }
 /* مسودات العرائض المحفوظة على الجهاز لهذه القضية (تُفتح دون طلب جديد للذكاء الاصطناعي) */
-function asstDraftsCard(c,ro){ if(ro||STU()||TX(c)||!window.QAssist||!QAssist.drafts) return ""; let l=[]; try{ l=QAssist.drafts.list(envA(),c.id); }catch(e){} if(!l.length) return "";
+function asstDraftsCard(c,ro){ if(ro||STU()||TX(c)) return "";
+  if(!window.QAssist){ lazy("assist").then(ok=>{ const ph=[...document.querySelectorAll("[data-lzdr]")].find(x=>x.dataset.lzdr===c.id); if(ph) ph.outerHTML=ok&&S.caseId===c.id?asstDraftsCard(c,ro):""; }); return `<div data-lzdr="${esc(c.id)}" hidden></div>`; }
+  if(!QAssist.drafts) return ""; let l=[]; try{ l=QAssist.drafts.list(envA(),c.id); }catch(e){} if(!l.length) return "";
   return `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">مسودات العرائض</h3><div class="sm mute" style="margin-bottom:10px">محفوظة على هذا الجهاز فقط</div><div style="display:grid;gap:6px">${l.map(x=>`<button type="button" class="dr-row" data-act="drOpen" data-drid="${esc(x.id)}"><span>${esc(x.title)}</span><small>${fShort(x.t)}</small></button>`).join("")}</div></div>`; }
-function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=18&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } const pre=S.stuPre||null, mine=!!S.stuMine; S.stuPre=null; S.stuMine=false; QAssist.studentView({env:envS(),prefill:pre,openMine:mine}); }
+function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist) return asstWait("sassist",viewSAssist); const pre=S.stuPre||null, mine=!!S.stuMine; S.stuPre=null; S.stuMine=false; QAssist.studentView({env:envS(),prefill:pre,openMine:mine}); }
 /* ===== محاضرات التطوير ===== */
 /* حضوري (مدفوع أو مجاني) يظهر في كل النسخ: خدمة تُستهلك خارج التطبيق، والدفع خارج جوجل وأبل مسموح لها.
    أونلاين مدفوع يظهر في الموقع فقط، ويُخفى في نسخ المتاجر لأن محتواه رقمي ويحتاج دفع المتجر. */
@@ -1997,7 +2072,7 @@ const maddaRef=a=>(a.article_label+(a.law_title?" من "+a.law_title:"")).replac
 function maddaAsk(a){ let b=a.body.replace(/\s+/g," ").trim(); if(b.length>140){ const k=b.lastIndexOf(" ",140); b=b.slice(0,k>80?k:140); } return b+"\n"+maddaRef(a); }
 const envS=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
 // سطر واحد بعدد الطلبات التجريبية المتبقية، تحت «مادة اليوم» أو تحت بطاقة المساعد إن لم تظهر المادة
-function stuBalFill(){ if(!LIVE||!window.QAssist||!QAssist.student) return; QAssist.student.quota(envS()).then(q=>{ const e=$("#stuBal")||$("#stuBal2"); if(!e||!q) return; e.textContent=QAssist.student.line(q); e.hidden=false; }).catch(()=>{}); }
+function stuBalFill(){ if(!LIVE) return; if(!window.QAssist){ lazy("assist").then(ok=>{ if(ok&&window.QAssist) stuBalFill(); }); return; } if(!QAssist.student) return; QAssist.student.quota(envS()).then(q=>{ const e=$("#stuBal")||$("#stuBal2"); if(!e||!q) return; e.textContent=QAssist.student.line(q); e.hidden=false; }).catch(()=>{}); }
 async function maddaRender(){
   const box=$("#stuMadda"); if(!box) return; const a=await maddaGet(); const b=$("#stuMadda"); if(!b) return;
   if(!a){ b.remove(); return stuBalFill(); }
@@ -2015,16 +2090,18 @@ document.addEventListener("click",e=>{
   if(k==="mine"){ S.stuMine=true; return go("sassist"); }
 });
 async function viewTraining(){
-  let nMine=0; try{ if(window.QAssist&&QAssist.student) nMine=QAssist.student.count(envS()); }catch(e){}
+  const mineN=()=>{ try{ if(window.QAssist&&QAssist.student) return QAssist.student.count(envS()); }catch(e){} return 0; }, mineB=n=>n?`<button type="button" class="btn ghost" data-stu="mine" style="margin:-4px 0 6px">إجاباتي (${n})</button>`:"";
+  const nMine=mineN(), mineLz=!window.QAssist;
   $("#view").innerHTML=`<div class="head"><h1>الرئيسية</h1></div>
     ${true?`<div id="stuMadda" class="sk" style="max-width:760px;height:150px;margin-bottom:12px"></div>`:""}
     <form id="stuLaw" class="lawbar" style="max-width:760px" role="search"><input id="stuLawQ" type="search" enterkeyhint="search" aria-label="ابحث في القوانين" placeholder="ابحث في القوانين… مثل: مدة الطعن، العقوبات 406"><button class="btn ghost">ابحث</button></form>
     <button type="button" class="aisoon" data-act="sassist" aria-label="مساعد الطالب"><span class="ai-tag">جديد</span><span class="ai-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg></span><span style="min-width:0;position:relative"><b>مساعد الطالب</b><span class="ai-s">يشرح لك المواد، ويختبرك، ويساعدك في حل المسائل والقضايا القانونية.</span></span></button>
     <p class="sm mute" id="stuBal2" style="max-width:760px;margin:-8px 0 12px" hidden></p>
-    ${nMine?`<button type="button" class="btn ghost" data-stu="mine" style="margin:-4px 0 6px">إجاباتي (${nMine})</button>`:""}
+    ${mineLz?`<span id="stuMineLz" hidden></span>`:mineB(nMine)}
     <div class="sec" style="max-width:760px"><h3>فرص التدريب</h3><select id="trGov" aria-label="المحافظة" style="max-width:200px"><option value="*">كل المحافظات</option>${GOVS.map(g=>`<option ${TR.gov===g?"selected":""}>${g}</option>`).join("")}</select></div>
     <p class="sm mute" style="max-width:760px;margin:-4px 0 12px">فرص تدريب تنشرها مكاتب المحاماة، ويراجعها فريق «قضيتي» قبل النشر. التقديم مجاني، والتدريب اتفاق بينك وبين المكتب. «قضيتي» غير تابع لنقابة المحامين ولا يمنح شهادات تدريب.</p>
     <div id="trList">${skel(2)}</div>`;
+  if(mineLz) lazy("assist").then(()=>{ const ph=$("#stuMineLz"); if(ph) ph.outerHTML=mineB(mineN()); });
   $("#trGov").onchange=e=>{ TR.gov=e.target.value; trRender(); };
   $("#stuLaw").onsubmit=e=>{ e.preventDefault(); const q=$("#stuLawQ").value.trim(); if(!q) return $("#stuLawQ").focus(); LW.kind="law"; LW.law=""; LW.hist=[]; LW.q=q; LW.arts=[]; LW.off=0; go("laws"); };
   maddaRender();
@@ -2234,14 +2311,14 @@ async function viewLaws(){
   $("#lawQ").oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ LW.q=e.target.value.trim(); lawsRender(); },350); };
   if(!LW.lists[LW.kind].loaded) listMore(true); else lawsRender();
 }
-const LTIER={1:["فيها العبارة نفسها","فيها الكلمة نفسها"],2:["الكلمات متقاربة","الكلمات متقاربة"],3:["فيها كل الكلمات لكن متباعدة","كلمات مشتقة منها"],4:["فيها بعض الكلمات","فيها بعض الكلمات"]};
+const LTIER={1:["فيها العبارة نفسها","فيها الكلمة نفسها"],2:["الكلمات متقاربة","الكلمات متقاربة"],3:["فيها كل الكلمات لكن متباعدة","كلمات مشتقة منها"],4:["فيها بعض الكلمات","فيها بعض الكلمات"],8:["المادة نفسها من كل القوانين","المادة نفسها من كل القوانين"],9:["الأقرب لمشكلتك","الأقرب لمشكلتك"]};
 async function lawSearchRpc(q,off){ if(!navigator.onLine) return {data:null,error:{message:"offline"}}; const p={q,max_results:30,only_law:LW.law?Number(LW.law):null,only_kind:LW.law?null:LW.kind};
   let r=await sb.rpc("law_search2",{...p,p_offset:off}); if(r.error&&!OFF.net(r.error)&&!off) r=await sb.rpc("law_search",p); return r; }
 function lawResHtml(items,q,prev){ const one=arNorm(q).replace(/["«»“”]/g," ").split(/\s+/).filter(w=>w.length>1&&!HI_STOP.has(w)).length<2; let out="",pt=prev;
   items.forEach(a=>{ if(a.tier&&LTIER[a.tier]&&a.tier!==pt){ out+=`<div class="ltier">${LTIER[a.tier][one?1:0]}</div>`; pt=a.tier; } out+=artCard(a,q); }); return out; }
 async function lawNameHits(q){ try{ const r=lawRef(q,false); if(!r.name||r.name.split(" ").length>5) return []; const {data,error}=await sb.rpc("law_find",{q:r.name,only_kind:"law",max_results:3,p_no:r.no,p_year:r.year}); return error?[]:(data||[]); }catch(e){ return []; } }
 async function lawSearchMore(btn){ const s=LW.sr; if(!s||s.q!==LW.q||s.busy) return; s.busy=true; btn.disabled=true; btn.textContent="جارِ التحميل…";
-  let {data,error}=s.offl?{data:null,error:{message:"offline"}}:await lawSearchRpc(s.q,s.off); if(error&&LOFF.ok()){ try{ data=await LOFF.search(s.q,LW.kind,LW.law?Number(LW.law):null,s.off); error=null; }catch(e){} } s.busy=false; if(s!==LW.sr||!$("#lawRes")) return;
+  let {data,error}=s.offl?{data:null,error:{message:"offline"}}:await lawSearchRpc(s.q,s.off); if(error&&(await LOFF.wait(),LOFF.ok())){ try{ data=await LOFF.search(s.q,LW.kind,LW.law?Number(LW.law):null,s.off); error=null; }catch(e){} } s.busy=false; if(s!==LW.sr||!$("#lawRes")) return;
   if(error){ btn.disabled=false; btn.textContent="عرض نتائج أكثر"; toast("تعذّر التحميل"); return; }
   const items=data||[]; $("#lawRes").insertAdjacentHTML("beforeend",lawResHtml(items,s.q,s.tier)); s.off+=items.length; if(items.length) s.tier=items[items.length-1].tier||s.tier; s.more=items.length===30&&s.off<300;
   if(!s.more) { const m=$("#lawSMore"); if(m) m.remove(); } else { btn.disabled=false; btn.textContent="عرض نتائج أكثر"; } }
@@ -2254,7 +2331,7 @@ async function lawsRender(){
     const tok=LW.stok=(LW.stok||0)+1; box.innerHTML=skel();
     const on=navigator.onLine, hy=!LW.law&&on?lawDirectRef(q,true):null, namesP=!LW.law&&on&&!hy&&LW.kind==="law"?lawNameHits(q):null;
     let {data,error}=on?await lawSearchRpc(q,0):{data:null,error:{message:"offline"}};
-    let offl=false; if(error&&(OFF.net(error)||LOFF.ok())){ try{ data=await LOFF.search(q,LW.kind,LW.law?Number(LW.law):null,0); error=null; offl=true; }catch(e){} }
+    let offl=false; if(error&&(OFF.net(error)||(await LOFF.wait(),LOFF.ok()))){ try{ data=await LOFF.search(q,LW.kind,LW.law?Number(LW.law):null,0); error=null; offl=true; }catch(e){} }
     if(q!==LW.q||tok!==LW.stok||!$("#lawBody")) return;
     if(error) { box.innerHTML=`<div class="empty"><b>تعذّر البحث</b>${esc(error.message)}</div>`; return; }
     const items=data||[]; LW.sr={q,offl,off:items.length,more:(!offl||LOFF.ok())&&items.length===30,tier:items.length?items[items.length-1].tier||0:0};
@@ -2369,18 +2446,19 @@ const LOLD = {
 // البحث بدون إنترنت: كل القوانين والأنظمة والقرارات (lawoff.js)، والنسخة القديمة المحفوظة احتياط لحد ما ينزل الجديد
 const LOFF = {
   ok:()=>!!(window.LawOff&&LawOff.status().ready),
+  wait:()=>lazy("lawoff"),
   norm:t=>arNorm(t).replace(/(^|\s)ال/g,"$1"),
-  async all(s){ return LOFF.ok()?LawOff.laws():LOLD.all(s); },
-  async artsOf(id){ if(LOFF.ok()){ const a=await LawOff.artsOf(id); if(a.length) return a; } return LOLD.artsOf(id); },
-  async search(q,kind,onlyLaw,off){ if(LOFF.ok()) return LawOff.search(q,{kind,law:onlyLaw,offset:off||0}); return off?[]:LOLD.search(q,kind,onlyLaw); },
+  async all(s){ await LOFF.wait(); return LOFF.ok()?LawOff.laws():LOLD.all(s); },
+  async artsOf(id){ await LOFF.wait(); if(LOFF.ok()){ const a=await LawOff.artsOf(id); if(a.length) return a; } return LOLD.artsOf(id); },
+  async search(q,kind,onlyLaw,off){ await LOFF.wait(); if(LOFF.ok()) return LawOff.search(q,{kind,law:onlyLaw,offset:off||0}); return off?[]:LOLD.search(q,kind,onlyLaw); },
   saveLaw(){},
-  sync(){ if(LIVE&&window.LawOff) LawOff.sync(); }
+  sync(){ if(LIVE) LOFF.wait().then(ok=>{ if(ok) LawOff.sync(); }); }
 };
-function lawOffUI(){ const el=$("#lawOffSt"); if(!el||!window.LawOff) return; const s=LawOff.status(); if(!s.supported||!LIVE){ el.innerHTML=""; return; }
+function lawOffUI(){ const el=$("#lawOffSt"); if(!el) return; if(!window.LawOff){ lazy("lawoff"); return; } const s=LawOff.status(); if(!s.supported||!LIVE){ el.innerHTML=""; return; }
   if(s.busy&&s.total) el.textContent=`جارِ تنزيل القوانين للبحث بدون إنترنت… ${Math.round(100*s.done/s.total)}%`;
   else if(s.ready) el.textContent=`✓ البحث بدون إنترنت جاهز على جهازك (${Math.round(s.bytes/1048576)} م.ب، آخر تحديث ${new Date(s.t*1000).toLocaleDateString("en-GB")})`;
   else el.innerHTML=`البحث بدون إنترنت يُنزَّل تلقائياً عند الاتصال بشبكة واي فاي (${s.need?Math.round(s.need/1048576):29} م.ب). <button class="fchip" data-lawoffdl>نزّله الآن</button>`; }
-if(window.LawOff) LawOff.onChange(lawOffUI);
+/* يرتبط بـ LawOff.onChange أول ما ينزل lawoff.js (LZON بأعلى الملف) */
 const VIEWS={courses:viewCourses,assist:viewAssist,sassist:viewSAssist,training:viewTraining,today:viewToday,cases:viewCases,agenda:viewToday,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }
 
@@ -2438,7 +2516,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.lawart!==undefined){ const c=LW.dc&&LW.dc.cands.find(x=>String(x.id)===t.dataset.lawart); if(c) lawDirect(LW.dc.r,LW.dc.sel,LW.dc.back,c,LW.dc.cands); window.scrollTo(0,0); return; }
   if(t.dataset.lawload!==undefined) return lawsMore();
   if(t.dataset.lawsmore!==undefined) return lawSearchMore(t);
-  if(t.dataset.lawoffdl!==undefined){ if(!navigator.onLine) return toast("تحتاج إلى إنترنت للتنزيل"); LawOff.sync({force:true}); return; }
+  if(t.dataset.lawoffdl!==undefined){ if(!navigator.onLine) return toast("تحتاج إلى إنترنت للتنزيل"); LOFF.wait().then(ok=>{ if(ok) LawOff.sync({force:true}); }); return; }
   if(t.dataset.decmore!==undefined) return listMore(false);
   if(t.dataset.lawgo!==undefined) return lawsGoNo();
   if(d.ws){ if(d.ws!==S.ws) setWS(d.ws); return; }
@@ -2483,7 +2561,7 @@ document.addEventListener("click",async e=>{
   }
   if(d.delc||d.delh){
     if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة أخرى"; return; }
-    try{ if(d.delc){ const wasTx=TX(caseOf(d.delc)); await DB.del("cases",d.delc); S.cases=S.cases.filter(c=>c.id!==d.delc); S.hearings=S.hearings.filter(h=>h.case_id!==d.delc); S.updates=S.updates.filter(u=>u.case_id!==d.delc); try{ if(window.QAssist&&QAssist.drafts) QAssist.drafts.delCase(envA(),d.delc); }catch(e){} if(window.QDocs&&S.user){ const dc=d.delc; QDocs.list(S.user.id,dc).then(l=>{ l.forEach(gForget); return QDocs.delCase(S.user.id,dc); }).then(()=>{ docCounts(); gSync({quiet:true}); }).catch(()=>{}); } closeM(); toast(wasTx?"حُذفت المعاملة ومستنداتها":"حُذفت القضية ومستنداتها"); go("cases"); }
+    try{ if(d.delc){ const wasTx=TX(caseOf(d.delc)); await DB.del("cases",d.delc); S.cases=S.cases.filter(c=>c.id!==d.delc); S.hearings=S.hearings.filter(h=>h.case_id!==d.delc); S.updates=S.updates.filter(u=>u.case_id!==d.delc); { const dc0=d.delc; lazy("assist").then(ok=>{ try{ if(ok&&QAssist.drafts) QAssist.drafts.delCase(envA(),dc0); }catch(e){} }); } if(S.user){ const dc=d.delc; lazy("docs").then(ok=>{ if(!ok) throw 0; return QDocs.list(S.user.id,dc); }).then(l=>{ l.forEach(gForget); return QDocs.delCase(S.user.id,dc); }).then(()=>{ docCounts(); gSync({quiet:true}); }).catch(()=>{}); } closeM(); toast(wasTx?"حُذفت المعاملة ومستنداتها":"حُذفت القضية ومستنداتها"); go("cases"); }
          else { await DB.del("hearings",d.delh); S.hearings=S.hearings.filter(h=>h.id!==d.delh); closeM(); toast("حُذف الموعد"); refresh(); } }
     catch(err){ toast("لم يُحذف: "+ERR(err)); } return;
   }
@@ -2517,7 +2595,7 @@ document.addEventListener("click",async e=>{
           const {error}=await sb.rpc("delete_my_account"); if(error) throw error;
           try{ await sb.auth.signOut({scope:"local"}); }catch(e){}
         }
-        try{ if(window.QDocs) await QDocs.delUser(S.user.id); }catch(e){}
+        try{ await lazy("docs"); if(window.QDocs) await QDocs.delUser(S.user.id); }catch(e){}
         try{ wipeLocal(S.user.id); ["qd_user",LKEY,"qd_mode","qd_email","qd_calasked",bakKey(),"qd_drafts_"+S.user.id,"qd_stu_"+S.user.id].forEach(k=>{localStorage.removeItem(k); sessionStorage.removeItem(k);}); }catch(e){}
         closeM(); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); toast("حُذف حسابك وكل بياناته");
       }catch(err){ toast("لم يُحذف: "+ERR(err)); }
@@ -2578,8 +2656,8 @@ body:has(#auth:not(.hidden)) .inst{inset:auto 10px calc(10px + env(safe-area-ins
   <button class="go hidden" id="instGo">أضِفه</button>
   <button class="no" id="instNo" aria-label="إغلاق">×</button>
 </div>
-<script>
-{
+<script>(()=>{const q=location.search;try{if(/demo=1/.test(q)){localStorage.setItem("qd_user",JSON.stringify({id:"demo",email:"demo@example.com"}));localStorage.setItem("qd_onb_hide","0");localStorage.setItem("qd_inst_hide",String(Date.now()));}if(/fresh=1/.test(q))localStorage.setItem("qd_demo_v1",JSON.stringify({cases:[],hearings:[],updates:[],fee_payments:[],profile:{full_name:"المحامي مروان"}}));if(/stu=1/.test(q)){localStorage.setItem("qd_demo_v1",JSON.stringify({cases:[],hearings:[],updates:[],fee_payments:[],profile:{full_name:"علي حسن"},student:{university:"جامعة بغداد",stage:"3",governorate:"بغداد"}}));localStorage.setItem("qd_madda",JSON.stringify({d:Math.floor((Date.now()+3*3600e3)/864e5),a:{law_id:17,article_label:"المادة ٢٠٤",article_no:204,heading:"احكام مشتركة للاعمال غير المشروعة",body:"كل تعد يصيب الغير باي ضرر اخر غير ما ذكر في المواد السابقة يستوجب التعويض.",law_title:"القانون المدني العراقي رقم (٤٠) لسنة ١٩٥١"}}));}if(/seed=1/.test(q))localStorage.removeItem("qd_demo_v1");if(/out=1/.test(q))localStorage.removeItem("qd_user");}catch(e){}})();</script>
+<script>{
 const box=document.getElementById("inst"), go=document.getElementById("instGo");
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||document.referrer.startsWith("android-app://");
 const KEY="qd_inst_hide_app"; let hid=0; try{ hid=+localStorage.getItem(KEY)||0; }catch(e){}

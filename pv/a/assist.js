@@ -208,6 +208,7 @@
     const isOrg = ctx.org, pre = ctx.prefill || null;
     A.caseId = pre && pre.caseId || null; A.pre = "";
     if (pre && /^(مدعى عليه|مستأنف عليه)$/.test(pre.role || "")) A.kind = "jawabiya";
+    else if (pre) { const t = (pre.title || "") + " " + (pre.ct || ""); const M = [[/تخلي/, "takhliya"], [/نفق/, "nafaqa"], [/تفريق|طلاق/, "tafreeq"], [/حضان|ضم/, "hadana"], [/مشاهد|اصطحاب/, "mushahada"], [/مهر/, "mahr"], [/مطاوع/, "taa"], [/شيوع/, "izala"], [/منع معارض/, "manea"]].find(([r]) => r.test(t)); A.kind = M ? M[1] : /مدني|تجاري|عقار|عمل/.test(pre.ct || "") ? "civil" : "other"; }
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
     <div class="head"><h1>المساعد القانوني</h1></div>
     <p class="sm mute" style="line-height:1.9;margin-top:-6px">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك المساعد مسودة العريضة أو الطلب بملف وورد تراجعه وتعدّله وتوقّعه بنفسك.</p>

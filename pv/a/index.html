@@ -364,7 +364,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 
 <script src="voice.js?v=6"></script>
 <script src="docs.js?v=2"></script>
-<script src="assist.js?v=17"></script>
+<script src="assist.js?v=18"></script>
 <script src="lawoff.js?v=2"></script>
 <script>(()=>{const q=location.search;try{if(/demo=1/.test(q)){localStorage.setItem("qd_user",JSON.stringify({id:"demo",email:"demo@example.com"}));localStorage.setItem("qd_onb_hide","0");localStorage.setItem("qd_inst_hide",String(Date.now()));}if(/fresh=1/.test(q))localStorage.setItem("qd_demo_v1",JSON.stringify({cases:[],hearings:[],updates:[],fee_payments:[],profile:{full_name:"المحامي مروان"}}));if(/stu=1/.test(q)){localStorage.setItem("qd_demo_v1",JSON.stringify({cases:[],hearings:[],updates:[],fee_payments:[],profile:{full_name:"علي حسن"},student:{university:"جامعة بغداد",stage:"3",governorate:"بغداد"}}));localStorage.setItem("qd_madda",JSON.stringify({d:Math.floor((Date.now()+3*3600e3)/864e5),a:{law_id:17,article_label:"المادة ٢٠٤",article_no:204,heading:"احكام مشتركة للاعمال غير المشروعة",body:"كل تعد يصيب الغير باي ضرر اخر غير ما ذكر في المواد السابقة يستوجب التعويض.",law_title:"القانون المدني العراقي رقم (٤٠) لسنة ١٩٥١"}}));}if(/seed=1/.test(q))localStorage.removeItem("qd_demo_v1");if(/out=1/.test(q))localStorage.removeItem("qd_user");}catch(e){}})();</script>
 <script>/* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
@@ -1906,11 +1906,11 @@ const envA=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
 function viewAssist(){ if(STU()) return go("training"); if(!window.QAssist) return $("#view").innerHTML=`<div class="empty">حدّث الصفحة لتحميل المساعد.</div>`; QAssist.lawyerView({org:ORG(),env:envA(),prefill:S.asstCase||null}); }
 /* «اكتب عريضة» من ملف القضية: يفتح المساعد نفسه (بنفس الحدود والقفل) والمحكمة والموكل والخصم واسم المحامي معبّأة من الملف، وهوية الموكل تبقى بخاناتها المنفصلة */
 function asstFromCase(){ const c=caseOf(S.caseId); if(!c||STU()||TX(c)||!mineC(c)) return; const op=String(c.opponent||"").trim();
-  S.asstCase={caseId:c.id,from:S.view,title:c.title||"",court:c.court||"",cn:c.client_name||"",on:op&&op!=="—"?op:"",no:c.case_no||"",role:c.role||""}; closeM(); go("assist"); }
+  S.asstCase={caseId:c.id,from:S.view,title:c.title||"",ct:c.case_type||"",court:c.court||"",cn:c.client_name||"",on:op&&op!=="—"?op:"",no:c.case_no||"",role:c.role||""}; closeM(); go("assist"); }
 /* مسودات العرائض المحفوظة على الجهاز لهذه القضية (تُفتح دون طلب جديد للذكاء الاصطناعي) */
 function asstDraftsCard(c,ro){ if(ro||STU()||TX(c)||!window.QAssist||!QAssist.drafts) return ""; let l=[]; try{ l=QAssist.drafts.list(envA(),c.id); }catch(e){} if(!l.length) return "";
   return `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">مسودات العرائض</h3><div class="sm mute" style="margin-bottom:10px">محفوظة على هذا الجهاز فقط</div><div style="display:grid;gap:6px">${l.map(x=>`<button type="button" class="dr-row" data-act="drOpen" data-drid="${esc(x.id)}"><span>${esc(x.title)}</span><small>${fShort(x.t)}</small></button>`).join("")}</div></div>`; }
-function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=17&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } const pre=S.stuPre||null, mine=!!S.stuMine; S.stuPre=null; S.stuMine=false; QAssist.studentView({env:envS(),prefill:pre,openMine:mine}); }
+function viewSAssist(){ if(!STU()) return go("assist"); if(!window.QAssist){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; const sc=document.createElement("script"); sc.src="assist.js?v=18&r="+Date.now(); sc.onload=()=>{ if(S.view==="sassist") viewSAssist(); }; sc.onerror=()=>{ $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }; document.head.appendChild(sc); return; } const pre=S.stuPre||null, mine=!!S.stuMine; S.stuPre=null; S.stuMine=false; QAssist.studentView({env:envS(),prefill:pre,openMine:mine}); }
 /* ===== محاضرات التطوير ===== */
 /* حضوري (مدفوع أو مجاني) يظهر في كل النسخ: خدمة تُستهلك خارج التطبيق، والدفع خارج جوجل وأبل مسموح لها.
    أونلاين مدفوع يظهر في الموقع فقط، ويُخفى في نسخ المتاجر لأن محتواه رقمي ويحتاج دفع المتجر. */
@@ -2017,7 +2017,7 @@ document.addEventListener("click",e=>{
 async function viewTraining(){
   let nMine=0; try{ if(window.QAssist&&QAssist.student) nMine=QAssist.student.count(envS()); }catch(e){}
   $("#view").innerHTML=`<div class="head"><h1>الرئيسية</h1></div>
-    ${LIVE?`<div id="stuMadda" class="sk" style="max-width:760px;height:150px;margin-bottom:12px"></div>`:""}
+    ${true?`<div id="stuMadda" class="sk" style="max-width:760px;height:150px;margin-bottom:12px"></div>`:""}
     <form id="stuLaw" class="lawbar" style="max-width:760px" role="search"><input id="stuLawQ" type="search" enterkeyhint="search" aria-label="ابحث في القوانين" placeholder="ابحث في القوانين… مثل: مدة الطعن، العقوبات 406"><button class="btn ghost">ابحث</button></form>
     <button type="button" class="aisoon" data-act="sassist" aria-label="مساعد الطالب"><span class="ai-tag">جديد</span><span class="ai-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg></span><span style="min-width:0;position:relative"><b>مساعد الطالب</b><span class="ai-s">يشرح لك المواد، ويختبرك، ويساعدك في حل المسائل والقضايا القانونية.</span></span></button>
     <p class="sm mute" id="stuBal2" style="max-width:760px;margin:-8px 0 12px" hidden></p>

@@ -2574,8 +2574,8 @@ const LOFF = {
 };
 function lawOffUI(){ const el=$("#lawOffSt"); if(!el) return; if(!window.LawOff){ lazy("lawoff"); return; } const s=LawOff.status(); if(!s.supported||!LIVE){ el.innerHTML=""; return; }
   if(s.busy&&s.total) el.textContent=`جارِ تنزيل القوانين للبحث بدون إنترنت… ${Math.round(100*s.done/s.total)}%`;
-  else if(s.ready) el.textContent=`✓ البحث بدون إنترنت جاهز على جهازك (${Math.round(s.bytes/1048576)} م.ب، آخر تحديث ${new Date(s.t*1000).toLocaleDateString("en-GB")})`;
-  else el.innerHTML=`البحث بدون إنترنت يُنزَّل تلقائياً عند الاتصال بشبكة واي فاي (${s.need?Math.round(s.need/1048576):29} م.ب). <button class="fchip" data-lawoffdl>نزّله الآن</button>`; }
+  else if(s.ready) el.textContent=`✓ البحث بدون إنترنت جاهز على جهازك (${Math.round(s.bytes/1048576)}\u00a0م.ب، آخر تحديث ${new Date(s.t*1000).toLocaleDateString("en-GB")})`;
+  else el.innerHTML=`البحث بدون إنترنت يُنزَّل تلقائياً عند الاتصال بشبكة واي فاي (${s.need?Math.round(s.need/1048576):29}\u00a0م.ب). <button class="fchip" data-lawoffdl>نزّله الآن</button>`; }
 /* يرتبط بـ LawOff.onChange أول ما ينزل lawoff.js (LZON بأعلى الملف) */
 const VIEWS={courses:viewCourses,assist:viewAssist,sassist:viewSAssist,training:viewTraining,today:viewToday,cases:viewCases,agenda:viewToday,messages:viewMessages,office:viewOffice,settings:viewSettings,laws:viewLaws};
 function pickChips(sel,cb){ $(sel).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; $(sel).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cb&&cb(b.textContent); }); }

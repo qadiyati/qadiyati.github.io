@@ -8,174 +8,335 @@
 <link rel="icon" href="icon-192.png">
 <style>@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");font-weight:700;font-display:swap}</style>
 <style>
-:root{color-scheme:light dark;--bg:#f6f4ef;--card:#fff;--ink:#1b2a41;--mute:#66707e;--line:#e4e0d6;--acc:#8a2a35;--acc2:#f6e9ea;--soft:#eef1f5;--ok:#7a5a1f;--ok2:#f6edda;--warn:#8a2a35;--warn2:#fff}@supports not (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7ebf1;--mute:#98a2b0;--line:#26303d;--acc2:#3a1e23;--soft:#1d2632;--ok:#e0c48a;--ok2:#33291a;--warn:#e6a1a9;--warn2:#171e28}}}@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#66707e,#98a2b0);--line:light-dark(#e4e0d6,#26303d);--acc:#8a2a35;--acc2:light-dark(#f6e9ea,#3a1e23);--soft:light-dark(#eef1f5,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--warn:light-dark(#8a2a35,#e6a1a9);--warn2:light-dark(#fff,#171e28)}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ===== الألوان: نيلي، عنابي، ذهبي، أبيض. نفس نظام التطبيق: سطح واحد، حدود رفيعة، بلا ظلال ===== */
+:root{color-scheme:light dark;--gold:#c9a227;--bg:#f4f5f7;--card:#fff;--ink:#1b2a41;--mute:#5f6876;--line:#e2e6ec;--acc:#8a2a35;--acc2:#f7eaeb;--soft:#eceff3;--ok:#7a5a1f;--ok2:#f6edda;--warn:#8a2a35;--warn2:#fff;--rail:#1b2a41;--railink:#c6cedb;--r1:12px;--r2:10px;--r3:6px}
+@supports not (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7ebf1;--mute:#98a2b0;--line:#26303d;--acc2:#3a1e23;--soft:#1d2632;--ok:#e0c48a;--ok2:#33291a;--warn:#e6a1a9;--warn2:#171e28;--rail:#0b1017}}}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#f4f5f7,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e2e6ec,#26303d);--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--warn:light-dark(#8a2a35,#e6a1a9);--warn2:light-dark(#fff,#171e28);--rail:light-dark(#1b2a41,#0b1017)}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-.btn{border:0;border-radius:11px;padding:9px 15px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn.acc{background:var(--acc);color:#fff}.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}.btn.red{background:transparent;color:var(--acc);border:1px solid var(--acc)}
-input,select{border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px;background:var(--card);font-size:16px;width:100%}
-.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8a2a3555;outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0}
+.btn{border:0;border-radius:var(--r2);padding:9px 15px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.acc{background:var(--acc);color:#fff}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.sm{min-height:38px;padding:5px 12px;font-size:14px}.btn.red{background:transparent;color:var(--warn);border:1px solid currentColor}
+.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;min-height:44px;background:var(--card);font-size:16px;width:100%}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid #c9a227aa;outline-offset:2px}
 .hidden{display:none!important}.mute{color:var(--mute)}.sm{font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-main{max-width:1240px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 60px}
-.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft)}
-.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn);box-shadow:inset 0 0 0 1px currentColor}.chip.acc{background:var(--acc2);color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r1);padding:16px}
+.chip{display:inline-block;padding:2px 9px;border-radius:var(--r3);font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft)}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn);box-shadow:inset 0 0 0 1px currentColor}.chip.acc{background:var(--acc2);color:var(--warn)}.chip.red{background:var(--acc);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.avt{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#eee;cursor:zoom-in;vertical-align:middle;margin-inline-end:8px}
+.avt{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft);cursor:zoom-in;vertical-align:middle;margin-inline-end:8px}
 .avbig2{width:96px;height:96px;border-radius:14px;object-fit:cover;cursor:zoom-in}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:999;cursor:zoom-out}
 #zoom img{max-width:92vw;max-height:88vh;border-radius:12px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .hgrid figure{margin:0;display:grid;gap:4px;text-align:center}
-.hgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:zoom-in;background:#eee}
-.chip.red{background:var(--acc);color:#fff}
-</style>
-</head>
-<body>
-
-<style>
+.hgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:zoom-in;background:var(--soft)}
+/* الدخول */
 .center{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login{width:100%;max-width:380px;display:grid;gap:12px}.login h1{margin:0;font-size:28px}
-.msg{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--acc)}
-</style>
-<div id="loading" class="center mute">جارِ التحميل…</div>
-<div id="loginBox" class="center hidden"><form class="login card" id="lf"><h1>لوحة إدارة قضيتي</h1><p class="mute" style="margin:0">للإدارة فقط.</p>
-  <input id="le" type="email" placeholder="البريد الإلكتروني" required dir="ltr" autocomplete="email"><input id="lp" type="password" placeholder="كلمة المرور" required dir="ltr" autocomplete="current-password">
-  <div id="lm" class="msg hidden"></div><button class="btn">دخول</button></form></div>
-<div id="denied" class="center hidden"><div class="card login"><h1>ليست لديك صلاحية</h1><p id="dt" class="mute" style="margin:0"></p><button class="btn ghost" data-out>تسجيل الخروج</button></div></div>
+.login{width:100%;max-width:380px;display:grid;gap:12px}.login h1{font-size:24px}
+.msg{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--warn)}
 
-<style>
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.head h1{margin:0;font-size:clamp(26px,3.5vw,34px);line-height:1.15}
-.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.stat .k{font-size:13px;color:var(--mute)}.stat .v{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.2}.stat .s{font-size:12px;color:var(--mute)}
-.stat.hl{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stat.hl .k,.stat.hl .s{color:inherit;opacity:.75}
-.card h3{margin:0 0 4px;font-size:18px}
+/* ===== الهيكل: عمود أقسام ثابت على الحاسبة، وقائمة منسدلة على الموبايل ===== */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);color:var(--railink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 0 14px;overflow-y:auto}
+.brand{padding:0 20px 16px;display:flex;align-items:baseline;gap:8px;color:#fff}.brand b{font-size:21px}.brand span{font-size:13px;color:var(--gold)}
+#nav{display:grid;gap:2px}
+#nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 20px;border-inline-start:3px solid transparent;font-weight:500}
+#nav button:hover{background:#ffffff0f;color:#fff}
+#nav button.on{color:#fff;background:#ffffff14;border-inline-start-color:var(--gold);font-weight:600}
+#nav button:focus-visible{outline:3px solid #c9a227aa;outline-offset:-3px}
+.bdg{background:var(--acc);color:#fff;border-radius:99px;min-width:22px;height:22px;padding:0 7px;font-size:12px;font-weight:700;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+.railfoot{margin-top:auto;padding:14px 20px 0;display:grid;gap:8px;font-size:13px;border-top:1px solid #ffffff1f}
+.railfoot #who{overflow-wrap:anywhere}
+.railfoot div{display:flex;gap:6px;flex-wrap:wrap}
+.railfoot .rb{all:unset;cursor:pointer;padding:6px 10px;border:1px solid #ffffff33;border-radius:8px;color:#fff;font-size:13px;min-height:24px;display:inline-flex;align-items:center}
+.railfoot .rb:hover{background:#ffffff14}.railfoot .rb:focus-visible{outline:3px solid #c9a227aa}
+.col{display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:10px clamp(14px,3vw,36px);display:flex;gap:10px;align-items:center}
+.menu{display:none}
+.gs{position:relative;flex:1;max-width:620px}
+.gs input{padding-inline-start:38px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237c8594' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.gres{position:absolute;inset-inline:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:var(--r1);max-height:min(70vh,560px);overflow-y:auto;z-index:40;box-shadow:0 12px 32px #0b101733}
+.gres h4{font-size:12px;color:var(--mute);font-weight:600;padding:10px 14px 4px}
+.gres button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:8px 14px}
+.gres button b{display:block;font-weight:600}.gres button span{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gres button.cur,.gres button:hover{background:var(--soft)}
+.gres .gnone{padding:16px 14px;color:var(--mute);font-size:14px}
+main{width:100%;max-width:1080px;padding:20px clamp(14px,3vw,36px) 60px}
+.sech{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sech h1,.head h1{font-size:22px;font-weight:700;line-height:1.45}
+.sech p{margin:0;flex-basis:100%;color:var(--mute);font-size:14px}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin:20px 0 8px}
+
+/* ===== السجل: مجموعة واحدة بفواصل، وكل سطر ينفتح ===== */
+.reg{border:1px solid var(--line);border-radius:var(--r1);background:var(--card);overflow:hidden}
+.reg>*+*{border-top:1px solid var(--line)}
+.reg+.reg,.reg+.card,.card+.reg,.card+.card{margin-top:12px}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+.fold>summary,.arow>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;min-height:52px}
+.fold>summary::after,.arow>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translate(-2px,-2px);margin-inline:4px 2px;transition:transform .15s}
+.fold[open]>summary::after,.arow[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.fold>summary:hover,.arow>summary:hover{background:var(--soft)}
+.fold>summary>div:first-child,.arow>summary>.nm{flex:1}
+.fold>summary h3{font-size:16px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rsum{font-size:13px;color:var(--mute);margin-top:1px}.rsum b{color:var(--ink)}
+.fbody{padding:4px 14px 14px}
+.fold[open]>summary{border-bottom:1px solid var(--line)}
+.fold[open]>.fbody{padding-top:12px}
+.arow>summary{padding-block:9px}
+.arow .nm b{display:block;font-weight:600}.arow .nm small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow .tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}.arow .tags .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.arow[open]{background:color-mix(in srgb,var(--soft) 45%,var(--card))}
+.abody{padding:2px 14px 14px;display:grid;gap:12px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 16px;margin:0}
+.kv>div{display:grid;gap:1px;align-content:start}.kv>div.w{grid-column:span 2}.kv dt{font-size:12px;color:var(--mute)}.kv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:var(--line);vertical-align:1px}.dot.g{background:#2f8f5b}.dot.y{background:var(--gold)}
+.grp>summary h3 .chip{font-weight:600}
+.more{padding:10px;text-align:center}
+/* ما ينتظرك */
+.need{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:3.2ch 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 14px;min-height:52px}
+.need b{font-size:22px;font-weight:700;color:var(--warn);font-variant-numeric:tabular-nums;text-align:center;line-height:1}
+.need::after{content:"";width:8px;height:8px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
+.need:hover{background:var(--soft)}.need:focus-visible{outline:3px solid #c9a227aa;outline-offset:-3px}
+.calm{padding:14px;color:var(--mute)}
+/* الأرقام */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--card);border:1px solid var(--line);border-radius:var(--r1);overflow:hidden;margin-bottom:12px}
+.stats .stat{border:0;border-radius:0;padding:12px 14px;margin:0;box-shadow:0 0 0 1px var(--line)}
+.stat .k{font-size:13px;color:var(--mute)}.stat .v{font-size:24px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}.stat .s{font-size:12px;color:var(--mute)}
+@media(min-width:901px){#stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat.hl{background:var(--rail);color:#fff}.stat.hl .k,.stat.hl .s{color:#ffffffbf}
+.pubg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.pubg .stat{padding:12px}.publ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.publ h4{margin:6px 0 4px;font-size:15px}.publ ol{margin:0;padding-inline-start:20px}.publ li{padding:3px 0;font-size:14px}.publ li b{float:left;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--ink);border-radius:99px}.meter.hot i{background:var(--acc)}
+.aiov{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.aiov>div{display:grid;gap:5px}.aiov .wide{grid-column:1/-1}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
 .chart{display:flex;align-items:flex-end;gap:3px;height:170px;direction:ltr;border-bottom:1px solid var(--line)}
 .day{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}.day span{flex:1;border-radius:3px 3px 0 0}.day:hover{background:var(--soft)}
-.pubg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0}
-.pubg .stat{padding:12px}.publ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.publ h4{margin:6px 0 4px;font-size:15px}.publ ol{margin:0;padding-inline-start:20px}.publ li{padding:3px 0;font-size:14px}.publ li b{float:left;font-variant-numeric:tabular-nums}
-@media(max-width:760px){.pubg,.publ{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.publ{grid-template-columns:1fr}}
-.c1{background:var(--ink)}.c2{background:var(--acc)}.c3{background:#c9a26a}
+.c1{background:var(--ink)}.c2{background:var(--acc)}.c3{background:var(--gold)}
 .axis{display:flex;justify-content:space-between;direction:ltr;font-size:12px;color:var(--mute);margin-top:6px}
 .tip{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 10px}.tools input{flex:2 1 220px}.tools select{flex:1 1 160px;width:auto}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}.tools input{flex:2 1 220px}.tools select{flex:1 1 150px;width:auto}
+.quick{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
+.quick button{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:var(--r2);padding:5px 12px;font-size:14px;font-weight:500;min-height:36px;display:inline-flex;gap:6px;align-items:center}
+.quick button b{color:var(--warn);font-variant-numeric:tabular-nums}.quick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.quick button.on b{color:inherit}
+.quick button:focus-visible{outline:3px solid #c9a227aa}
 table{width:100%;border-collapse:collapse}
 th{font-size:13px;color:var(--mute);font-weight:500;text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-.num{font-weight:700;white-space:nowrap}
+.num{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .link{background:none;border:0;padding:0;cursor:pointer;font-weight:700;text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-.link:hover{color:var(--acc)}
+.link:hover{color:var(--warn)}
 .hidden-v{color:var(--mute);font-size:13px}
-.empty{text-align:center;padding:36px;color:var(--mute)}
-@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .hl{grid-column:1/-1}}
-@media(max-width:720px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}}
-</style>
-<style>
+.empty{text-align:center;padding:30px 16px;color:var(--mute)}
 .back{background:none;border:0;color:var(--mute);cursor:pointer;font-weight:600;padding:0;min-height:40px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .brow{display:grid;grid-template-columns:7.5em 1fr 4em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .brow .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.brow .tr i{display:block;height:100%;background:var(--ink);border-radius:6px}
 .brow b{text-align:left;white-space:nowrap}
-.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.line{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 14px}.line>div:first-child{flex:1;overflow-wrap:anywhere}.line>.btn{flex:none}
+.line .am{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.line.void{opacity:.55}.line.void .am{text-decoration:line-through}
 .perms{display:flex;gap:6px;flex-wrap:wrap}
-.perms label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:14px;min-height:36px;background:var(--card)}
+.perms label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:var(--r2);padding:5px 12px;cursor:pointer;font-size:14px;min-height:36px;background:var(--card)}
 .perms label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.perms input{width:15px;height:15px;min-height:0;accent-color:var(--acc)}.perms label.off{opacity:.45;cursor:not-allowed}
+.perms input{width:15px;height:15px;min-height:0;accent-color:var(--acc)}
 .pgs{display:grid;gap:10px}.pg{display:grid;gap:5px}.pg>.mute{font-weight:600}
-.ph{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ph a{text-decoration:none}
-.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:2px}
-.seg button{border:0;background:none;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--mute);min-height:38px;font-size:14px}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0001}
-.pk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 6px}
-.pk div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pk b{display:block;font-size:24px;line-height:1.2}.pk span{font-size:12px;color:var(--mute)}
-.pk em{font-style:normal;font-size:12px;font-weight:600;margin-inline-start:6px}.pk em.up{color:var(--ok)}.pk em.dn{color:var(--acc)}
-@media(max-width:760px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg button{flex:1;padding:7px 4px}}
-.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
-.modal form{background:var(--card);border-radius:18px;width:100%;max-width:480px;padding:20px;display:grid;gap:12px}
-.modal h2{margin:0;font-size:21px}
+.ph{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ph a{text-decoration:none;color:var(--ink)}.ph a.ok{color:var(--ok)}
+.seg{display:flex;background:var(--soft);border-radius:var(--r2);padding:4px;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--mute);min-height:36px;font-size:14px;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 6px}
+.pk div{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px}.pk b{display:block;font-size:22px;line-height:1.2}.pk span{font-size:12px;color:var(--mute)}
+.pk em{font-style:normal;font-size:12px;font-weight:600;margin-inline-start:6px}.pk em.up{color:var(--ok)}.pk em.dn{color:var(--warn)}
+.modal{position:fixed;inset:0;background:#0b1017aa;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal form{background:var(--card);border-radius:16px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;padding:20px;display:grid;gap:12px}
+.modal h2{font-size:20px}
 .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.opts label{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;display:grid;gap:2px;font-weight:600}
+.opts label{border:1px solid var(--line);border-radius:var(--r2);padding:10px 6px;text-align:center;cursor:pointer;display:grid;gap:2px;font-weight:600}
 .opts label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg)}.opts input{position:absolute;opacity:0;pointer-events:none}.opts small{font-weight:400;font-size:12px;opacity:.75}
 .fl{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
-@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;z-index:60}
-@media(max-width:760px){.g2{grid-template-columns:1fr}}
-.rep summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
-.rep summary::-webkit-details-marker{display:none}.rep summary h3{margin:0}
-.rsum{font-size:14px;color:var(--mute);margin-top:2px}.rsum b{color:var(--ink);font-size:16px}
-.lbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.lbar input{flex:1;min-width:180px;min-height:44px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--rail);color:#fff;padding:12px 20px;border-radius:12px;z-index:60;max-width:92vw}
+.lbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.lbar input{flex:1;min-width:180px}
 .lmore{display:flex;gap:8px;justify-content:center;margin-top:8px}.lmore:empty{display:none}
-.rep summary h3 .chip{vertical-align:2px;margin-inline-start:4px}
-.rmore{white-space:nowrap;color:var(--acc);font-weight:600}.rmore::after{content:" ▾"}.rep[open] .rmore::after{content:" ▴"}
-@media(max-width:520px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats .stat{padding:10px}.stats .stat .v{font-size:22px}.stats .stat .k{font-size:12px}.stats .stat .s{font-size:11px}.pk{gap:6px}.pk b{font-size:20px}}
 .sth{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center}
 .sth:hover{background:var(--soft)}.sth .lb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch}
-.smsgs{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:14px;max-height:380px;overflow-y:auto;margin:8px 0}
+.smsgs{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:var(--r1);max-height:380px;overflow-y:auto;margin:8px 0}
 .sb{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
-.sb small{display:block;font-size:11px;opacity:.6}.sb.l{align-self:flex-end;background:var(--card);border:1px solid var(--line)}.sb.a{align-self:flex-start;background:var(--ink);color:var(--bg)}
+.sb small{display:block;font-size:11px;opacity:.6}.sb.l{align-self:flex-end;background:var(--card);border:1px solid var(--line)}.sb.a{align-self:flex-start;background:var(--rail);color:#fff}
+.note{font-size:14px;color:var(--mute);background:var(--soft);border-radius:var(--r2);padding:10px 12px}
+.foot{font-size:13px;color:var(--mute);margin:18px 0 0}
+@media(max-width:900px){
+  .app{display:block}
+  .col{min-height:100vh}
+  .top{background:var(--rail);border:0;padding:8px 12px;gap:8px}
+  .menu{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:600;min-height:44px;padding:0 12px;border:1px solid #ffffff33;border-radius:var(--r2);max-width:58%;flex:none}
+  .menu .bdg{min-width:9px;width:9px;height:9px;padding:0;font-size:0;background:var(--gold)}
+  .gres{position:fixed;inset:62px 8px auto 8px;max-height:calc(100dvh - 80px)}
+  .lbar .seg{flex:1 1 100%}
+  .menu:focus-visible{outline:3px solid #c9a227aa}
+  .menu #menuT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .menu::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg) translate(-2px,-2px)}
+  .menu[aria-expanded=true]::after{transform:rotate(-135deg) translate(-2px,-2px)}
+  .gs input{border-color:transparent}
+  .rail{position:fixed;inset:60px 0 auto 0;height:auto;max-height:calc(100dvh - 60px);z-index:29;padding:6px 0 14px;display:none;box-shadow:0 18px 30px #0b101766}
+  .rail.open{display:flex}
+  .brand{display:none}
+  #nav button{min-height:48px}
+  main{padding:16px 12px 60px}
+  .g2,.publ,.aiov{grid-template-columns:1fr}
+  .arow .tags{max-width:46%}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats .stat.hl{grid-column:1/-1}
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg button{flex:1;padding-inline:6px}
+  .sb{max-width:92%}
+}
+#shade{position:fixed;inset:0;z-index:28;background:#0b101766}
 </style>
-<main id="dash" class="hidden">
-  <div id="overview">
-    <div class="head"><div><div class="mute sm" id="who"></div><h1>لوحة إدارة قضيتي</h1></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-refresh>تحديث</button><a class="btn ghost" href="index.html">التطبيق</a><button class="btn ghost" data-out>خروج</button></div></div>
-    <div class="stats" id="stats"></div>
-    <details class="card rep" style="margin-bottom:14px" id="supCard"><summary><div><h3>💬 رسائل المحامين <span class="chip" id="supN">0 جديدة</span></h3><div class="rsum" id="supSum">…</div></div><span class="mute sm rmore">الرسائل</span></summary>
-      <div class="mute sm" style="margin:8px 0">ملاحظات واستفسارات وطلبات اشتراك يرسلها المحامون من داخل التطبيق.</div>
-      <div class="lbar"><div class="seg" id="supF"><button data-supf="new">الجديدة</button><button class="on" data-supf="all">الكل</button></div><input id="supQ" type="search" placeholder="ابحث برسالة أو باسم أو بريد أو رقم هاتف"></div>
-      <div id="sups"></div><div class="lmore" id="supMore"></div></details>
-    <details class="card rep" id="actCard"><summary><div><h3>📈 النشاط</h3><div class="rsum" id="actSum">…</div></div><span class="mute sm rmore">التفاصيل</span></summary>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px"><div class="mute sm" id="pTitle">النشاط</div>
-        <div class="seg" id="seg"><button data-p="week">أسبوعي</button><button data-p="month" class="on">شهري</button><button data-p="quarter">ربع سنوي</button><button data-p="year">سنوي</button></div></div>
-      <div class="pk" id="pk"></div>
-      <div class="legend"><span><i class="c1"></i>محامون جدد</span><span><i class="c2"></i>قضايا مضافة</span><span><i class="c3"></i>مواعيد مضافة</span></div>
-      <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></details>
-    <details class="card rep" style="margin-top:14px" id="pubCard"><summary><div><h3>👥 الزيارات والظهور للجمهور</h3><div class="rsum" id="pubSum">…</div></div><span class="mute sm rmore">التفاصيل</span></summary>
-      <div style="display:flex;justify-content:flex-end;margin-top:10px">
-        <div class="seg" id="pubSeg"><button data-d="1">اليوم</button><button data-d="7" class="on">7 أيام</button><button data-d="30">30 يوم</button><button data-d="90">90 يوم</button></div></div>
-      <div class="mute sm">تطبيق الناس: أرقام مجمّعة دون هوية، لا نحفظ IP ولا الجهاز ولا نص البحث. تطبيق المحامين: عدد الحسابات المسجّلة التي فتحت التطبيق خلال المدة، دون حسابات فريق الإدارة.</div>
-      <div id="pub"></div></details>
-    <div class="seg" id="kind" style="margin:18px 0 4px;max-width:640px"><button data-k="all" class="on">كل الحسابات <span id="kAll"></span></button><button data-k="solo">👤 المحامون الأفراد <span id="kSolo"></span></button><button data-k="office">🏢 المكاتب <span id="kOff"></span></button><button data-k="student">🎓 الطلاب <span id="kStu"></span></button></div>
-    <div class="tools" id="lawTools"><input id="q" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة…">
-      <select id="f"><option value="all">الكل</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="card">🪪 صورة هوية للمراجعة</option><option value="cardauto">صور هوية مقبولة (30 يوماً)</option><option value="g">🟢 نشط</option><option value="y">🟡 متوقف</option><option value="r">🔴 لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="expired">منتهي الاشتراك</option></select></div>
-    <div id="list"></div>
-    <details class="card rep hidden" style="margin-top:14px" id="trainCard"><summary><div><h3>🎓 فرص التدريب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div><span class="mute sm rmore">الفرص</span></summary><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></details>
-    <details class="card rep hidden" style="margin-top:14px" id="crsCard"><summary><div><h3>🎓 التدريب والتطوير: المحاضرات <span class="chip" id="crsN">0</span></h3><div class="rsum" id="crsSum">…</div></div><span class="mute sm rmore">المحاضرات</span></summary><div class="lbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg"><button class="on" data-crsf="pay">بانتظار الدفع</button><button data-crsf="live">منشورة</button><button data-crsf="all">الكل</button></div><button class="btn sm acc" data-crs="new">+ محاضرة</button></div><div id="crsList"></div></details>
-    <details class="card rep" style="margin-top:14px" id="offCard"><summary><div><h3>🏢 مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div><span class="mute sm rmore">عرض</span></summary><div id="offs" style="margin-top:8px"></div></details>
-    <details class="card rep hidden" style="margin-top:14px" id="payCard"><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div><span class="mute sm rmore">السجل</span></summary><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة"></div><div id="pays"></div><div class="lmore" id="payMore"></div></details>
-    <details class="card rep hidden" style="margin-top:14px" id="refCard"><summary><div><h3>🎁 ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div><span class="mute sm rmore">الإحالات</span></summary><div class="mute sm" style="margin:8px 0">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></details>
-    <details class="card rep hidden" style="margin-top:14px" id="bcCard"><summary><div><h3>📣 إشعار لكل المستخدمين <span class="chip">تظهر لك وحدك</span></h3><div class="rsum">إشعار على هواتف المحامين والمكاتب والطلاب، مثل صدور تعديل على قانون</div></div><span class="mute sm rmore">فتح</span></summary>
-      <form id="bcF" style="display:grid;gap:10px;margin-top:10px">
-        <input id="bcT" maxlength="60" placeholder="العنوان (60 حرفاً على الأكثر)" required>
-        <textarea id="bcB" maxlength="140" rows="3" placeholder="نص الإشعار (140 حرفاً على الأكثر)، بدون أسماء أشخاص" required></textarea>
-        <div class="tools" style="margin:0"><input id="bcLq" placeholder="القانون الذي يفتحه الإشعار (اختياري): اكتب جزءاً من اسمه"><button type="button" class="btn ghost" id="bcLs">بحث</button></div>
-        <div id="bcLr" class="sm"></div>
-        <div class="sm" style="display:flex;gap:14px;flex-wrap:wrap"><label><input type="checkbox" class="bcA" value="lawyer" checked> المحامون</label><label><input type="checkbox" class="bcA" value="office" checked> المكاتب</label><label><input type="checkbox" class="bcA" value="student" checked> الطلاب</label><label><input type="checkbox" class="bcA" value="public" checked> تطبيق الناس (المشتركون بتنبيه القوانين)</label></div>
-        <div class="mute sm">يصل فقط لمن فعّل الإشعارات. الضغطة الأولى تعرض عدد المستلمين، والثانية ترسل. الحد 5 إشعارات عامة في اليوم.</div>
-        <button class="btn" id="bcGo">معاينة عدد المستلمين</button>
-      </form>
-      <div id="bcH" class="sm" style="margin-top:12px"></div>
-    </details>
-    <div class="card hidden" style="margin-top:14px" id="teamCard"><h3>فريق الإدارة <span class="chip">تظهر لك وحدك</span></h3><div class="mute sm" id="teamSub" style="margin-bottom:10px"></div>
-      <form id="addF" class="hidden" style="display:grid;gap:10px;margin-bottom:6px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required><button class="btn">إضافة</button></div><div class="pgs" id="np"></div></form>
-      <div id="team"></div>
-      <div id="delBox" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><h3>حذف حساب <span class="chip">لك وحدك</span></h3>
-        <div class="mute sm" style="margin-bottom:8px">ابحث بالبريد أو الاسم عن أي حساب: محامٍ أو مكتب أو طالب أو مستخدم. الحذف نهائي ولا يمكن التراجع عنه، ويُسجَّل في سجل الحذف أدناه.</div>
-        <form id="dqF" class="tools" style="margin:0"><input id="dq" placeholder="البريد أو الاسم (3 أحرف على الأقل)" minlength="3" required><button class="btn">بحث</button></form>
-        <div id="dres"></div>
-        <details id="dlog" style="margin-top:10px"><summary class="sm">سجل الحذف</summary><div id="dlogL" class="sm"><div class="mute">جارِ التحميل…</div></div></details></div></div>
-    <p class="sm mute">🔒 اللوحة تعرض أرقام الاستخدام فقط. محتوى القضايا وأسماء الموكلين سرية ولا تظهر هنا لأي أحد.</p>
+<style>
+.reg>.hidden+*{border-top:0}
+.g2+.card,.stats+.card{margin-top:12px}
+@media(max-width:720px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}}
+details.note>summary{font-weight:600;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="loading" class="center mute">جارِ التحميل…</div>
+<div id="loginBox" class="center hidden"><form class="login card" id="lf"><h1>لوحة إدارة قضيتي</h1><p class="mute" style="margin:0">للإدارة فقط.</p>
+  <input id="le" type="email" placeholder="البريد الإلكتروني" required dir="ltr" autocomplete="email" aria-label="البريد الإلكتروني"><input id="lp" type="password" placeholder="كلمة المرور" required dir="ltr" autocomplete="current-password" aria-label="كلمة المرور">
+  <div id="lm" class="msg hidden" role="alert"></div><button class="btn">دخول</button></form></div>
+<div id="denied" class="center hidden"><div class="card login"><h1>ليست لديك صلاحية</h1><p id="dt" class="mute" style="margin:0"></p><button class="btn ghost" data-out>تسجيل الخروج</button></div></div>
+
+<div id="dash" class="app hidden">
+  <aside class="rail" id="rail">
+    <div class="brand"><b>قضيتي</b><span>لوحة الإدارة</span></div>
+    <nav id="nav" aria-label="أقسام اللوحة"></nav>
+    <div class="railfoot"><span id="who"></span><div><button class="rb" data-refresh>تحديث</button><a class="rb" href="index.html">التطبيق</a><button class="rb" data-out>خروج</button></div></div>
+  </aside>
+  <div class="col">
+    <header class="top">
+      <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="rail"><span id="menuT">الرئيسية</span><span class="bdg hidden" id="menuN"></span></button>
+      <div class="gs" role="search"><input id="gq" type="search" placeholder="ابحث: اسم، بريد، هاتف، دفعة، رسالة" autocomplete="off" aria-label="بحث في كل اللوحة" aria-controls="gres"><div id="gres" class="gres hidden" role="listbox"></div></div>
+    </header>
+    <main>
+      <div id="overview">
+
+        <section data-sec="home">
+          <div class="sech"><h1>الرئيسية</h1></div>
+          <div class="lbl" style="margin-top:0">ينتظرك الآن</div>
+          <div class="reg" id="needs"><div class="calm">جارِ التحميل…</div></div>
+          <div class="lbl">الأرقام</div>
+          <div class="stats" id="stats"></div>
+          <div class="card hidden" id="aiOv"></div>
+          <p class="foot">اللوحة تعرض أرقام الاستخدام فقط. محتوى القضايا وأسماء الموكلين سرية ولا تظهر هنا لأي أحد.</p>
+        </section>
+
+        <section data-sec="accounts" class="hidden">
+          <div class="sech"><h1>الحسابات</h1><button class="btn ghost sm" id="expAcc">تنزيل القائمة</button></div>
+          <div class="tools" id="lawTools">
+            <input id="q" type="search" placeholder="ابحث بالاسم، البريد، رقم النقابة، المحافظة" aria-label="بحث في الحسابات">
+            <select id="kind" aria-label="نوع الحساب"><option value="all">كل الحسابات</option><option value="solo">المحامون الأفراد</option><option value="office">المكاتب ومحاموها</option><option value="student">طلاب القانون</option></select>
+            <select id="f" aria-label="حالة الحساب"><option value="all">كل الحالات</option><option value="pending">بانتظار التوثيق</option><option value="verified">موثّقون</option><option value="card">صورة هوية للمراجعة</option><option value="cardauto">صور هوية مقبولة (30 يوماً)</option><option value="g">نشط</option><option value="y">متوقف عن الاستخدام</option><option value="r">لم يبدأ</option><option value="trial">في التجربة</option><option value="paid">مشتركون</option><option value="ending">ينتهي خلال 7 أيام</option><option value="expired">منتهي الاشتراك</option></select></div>
+          <div class="quick" id="quick"></div>
+          <details class="reg fold hidden" id="offCard"><summary><div><h3>مكاتب المحاماة <span class="chip" id="offN">0</span></h3><div class="rsum">اشتراك المكتب يشمل جميع محاميه</div></div></summary><div id="offs"></div></details>
+          <div id="list"></div>
+        </section>
+
+        <section data-sec="messages" class="hidden">
+          <div class="sech"><h1>الرسائل <span class="chip" id="supN">0 جديدة</span></h1><p id="supSum">…</p></div>
+          <div class="card" id="supCard">
+            <div class="lbar"><div class="seg" id="supF"><button data-supf="new">الجديدة</button><button class="on" data-supf="all">الكل</button></div><input id="supQ" type="search" placeholder="ابحث برسالة أو باسم أو بريد أو رقم هاتف" aria-label="بحث في الرسائل"></div>
+            <div id="sups"></div><div class="lmore" id="supMore"></div></div>
+        </section>
+
+        <section data-sec="training" class="hidden">
+          <div class="sech"><h1>التدريب والدورات</h1><button class="btn acc hidden" id="crsNew" data-crs="new">+ إضافة دورة</button></div>
+          <div class="reg">
+            <details class="fold hidden" id="crsCard" data-key="crs" open><summary><div><h3>الدورات والمحاضرات <span class="chip" id="crsN">0</span></h3><div class="rsum" id="crsSum">…</div></div></summary><div class="fbody"><div class="lbar"><div class="seg"><button class="on" data-crsf="pay">بانتظار الدفع</button><button data-crsf="live">منشورة</button><button data-crsf="all">الكل</button></div></div><div id="crsList"></div></div></details>
+            <details class="fold hidden" id="trainCard" data-key="train"><summary><div><h3>فرص التدريب في المكاتب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div></summary><div class="fbody"><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></div></details>
+          </div>
+        </section>
+
+        <section data-sec="money" class="hidden">
+          <div class="sech"><h1>الاشتراكات والدفعات</h1><button class="btn acc hidden" id="aigNew" data-aig="">إهداء محاولات المساعد</button></div>
+          <div class="reg">
+            <details class="fold hidden" id="payCard" data-key="pay" open><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div></summary><div class="fbody"><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة" aria-label="بحث في الدفعات"><button class="btn ghost sm" id="expPay">تنزيل السجل</button></div><div id="pays"></div><div class="lmore" id="payMore"></div></div></details>
+            <details class="fold hidden" id="aigCard" data-key="aig"><summary><div><h3>محاولات المساعد المهداة <span class="chip" id="aigN">0</span></h3><div class="rsum" id="aigSum">…</div></div></summary><div class="fbody" id="aigs" style="padding-inline:0"></div></details>
+            <details class="fold hidden" id="refCard" data-key="ref"><summary><div><h3>ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div></summary><div class="fbody"><div class="note" style="margin-bottom:8px">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></div></details>
+          </div>
+        </section>
+
+        <section data-sec="stats" class="hidden">
+          <div class="sech"><h1>الإحصائيات</h1></div>
+          <div class="reg">
+            <details class="fold" id="actCard" data-key="act" open><summary><div><h3>نشاط المحامين</h3><div class="rsum" id="actSum">…</div></div></summary><div class="fbody">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="mute sm" id="pTitle">النشاط</div>
+                <div class="seg" id="seg"><button data-p="week">أسبوعي</button><button data-p="month" class="on">شهري</button><button data-p="quarter">ربع سنوي</button><button data-p="year">سنوي</button></div></div>
+              <div class="pk" id="pk"></div>
+              <div class="legend"><span><i class="c1"></i>محامون جدد</span><span><i class="c2"></i>قضايا مضافة</span><span><i class="c3"></i>مواعيد مضافة</span></div>
+              <div class="chart" id="chart"></div><div class="axis" id="axis"></div><div class="tip" id="tip"></div></div></details>
+            <details class="fold" id="pubCard" data-key="pub"><summary><div><h3>الزيارات والظهور للجمهور</h3><div class="rsum" id="pubSum">…</div></div></summary><div class="fbody">
+              <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+                <div class="seg" id="pubSeg"><button data-d="1">اليوم</button><button data-d="7" class="on">7 أيام</button><button data-d="30">30 يوم</button><button data-d="90">90 يوم</button></div></div>
+              <div class="mute sm">تطبيق الناس: أرقام مجمّعة دون هوية، لا نحفظ IP ولا الجهاز ولا نص البحث. تطبيق المحامين: عدد الحسابات المسجّلة التي فتحت التطبيق خلال المدة، دون حسابات فريق الإدارة.</div>
+              <div id="pub"></div></div></details>
+          </div>
+        </section>
+
+        <section data-sec="notify" class="hidden">
+          <div class="sech"><h1>إشعار للمستخدمين</h1><p>إشعار على الهاتف لكل المستخدمين، أو لمستخدم واحد تختاره. يظهر هذا القسم لك وحدك.</p></div>
+          <div class="card hidden" id="bcCard">
+            <div class="seg" id="ntSeg" style="margin-bottom:12px"><button type="button" class="on" data-nt="all">لكل المستخدمين</button><button type="button" data-nt="one">لمستخدم واحد</button></div>
+            <form id="bcF" style="display:grid;gap:10px">
+              <div id="ntOne" class="hidden"><div id="ntWho"></div><div id="ntDev" class="sm" style="margin-top:6px"></div></div>
+              <input id="bcT" maxlength="60" placeholder="العنوان (60 حرفاً على الأكثر)" required aria-label="عنوان الإشعار">
+              <textarea id="bcB" maxlength="140" rows="3" placeholder="نص الإشعار (140 حرفاً على الأكثر)، بدون أسماء أشخاص" required aria-label="نص الإشعار"></textarea>
+              <div id="bcAll" style="display:grid;gap:10px">
+              <div class="tools" style="margin:0"><input id="bcLq" placeholder="القانون الذي يفتحه الإشعار (اختياري): اكتب جزءاً من اسمه" aria-label="القانون الذي يفتحه الإشعار"><button type="button" class="btn ghost" id="bcLs">بحث</button></div>
+              <div id="bcLr" class="sm"></div>
+              <div class="sm" style="display:flex;gap:14px;flex-wrap:wrap"><label><input type="checkbox" class="bcA" value="lawyer" checked style="width:auto;min-height:0"> المحامون</label><label><input type="checkbox" class="bcA" value="office" checked style="width:auto;min-height:0"> المكاتب</label><label><input type="checkbox" class="bcA" value="student" checked style="width:auto;min-height:0"> الطلاب</label><label><input type="checkbox" class="bcA" value="public" checked style="width:auto;min-height:0"> تطبيق الناس (المشتركون بتنبيه القوانين)</label></div>
+              <div class="mute sm">يصل فقط لمن فعّل الإشعارات. الضغطة الأولى تعرض عدد المستلمين، والثانية ترسل. الحد 5 إشعارات عامة في اليوم.</div>
+              </div>
+              <div class="mute sm hidden" id="ntHint">يصله فقط إذا فعّل الإشعارات، ويظهر على شاشة القفل وقد يراه غيره: لا تكتب فيه تفاصيل قضية ولا اسم موكل ولا مبلغاً ولا سبب رفض، ولا وعداً بموكلين. يفتح له التطبيق عند الضغط. الحد 30 إشعاراً فردياً في اليوم، ويُحفظ نصه في السجل أدناه حتى يُحذف حسابه.</div>
+              <button class="btn" id="bcGo">معاينة عدد المستلمين</button>
+            </form>
+          </div>
+          <div class="lbl">آخر الإشعارات المرسلة</div>
+          <div class="reg" id="bcH"><div class="calm">لم يُرسل أي إشعار بعد.</div></div>
+        </section>
+
+        <section data-sec="team" class="hidden">
+          <div class="sech"><h1>الفريق والصلاحيات</h1><p id="teamSub"></p></div>
+          <div id="teamCard" class="hidden">
+            <div class="reg" id="team"></div>
+            <div class="reg">
+              <details class="fold" data-key="addstaff" id="addBox"><summary><div><h3>إضافة موظف</h3><div class="rsum">ببريده بعد أن ينشئ حساباً في التطبيق</div></div></summary><div class="fbody">
+                <form id="addF" class="hidden" style="display:grid;gap:10px"><div class="tools" style="margin:0"><input id="ne" type="email" dir="ltr" placeholder="بريد الموظف" required aria-label="بريد الموظف"><button class="btn">إضافة</button></div><div class="pgs" id="np"></div></form></div></details>
+              <details class="fold" data-key="delacc" id="delBox"><summary><div><h3>حذف حساب</h3><div class="rsum">نهائي ولا يمكن التراجع عنه</div></div></summary><div class="fbody">
+                <div class="mute sm" style="margin-bottom:8px">ابحث بالبريد أو الاسم عن أي حساب: محامٍ أو مكتب أو طالب أو مستخدم. الحذف نهائي ولا يمكن التراجع عنه، ويُسجَّل في سجل الحذف.</div>
+                <form id="dqF" class="tools" style="margin:0"><input id="dq" placeholder="البريد أو الاسم (3 أحرف على الأقل)" minlength="3" required aria-label="بحث عن حساب للحذف"><button class="btn">بحث</button></form>
+                <div id="dres"></div></div></details>
+              <details class="fold" id="dlog"><summary><div><h3>سجل الحذف</h3></div></summary><div class="fbody sm" id="dlogL"><div class="mute">جارِ التحميل…</div></div></details>
+            </div>
+          </div>
+        </section>
+
+      </div>
+      <div id="detail" class="hidden"></div>
+    </main>
   </div>
-  <div id="detail" class="hidden"></div>
-</main>
+</div>
 <div id="modal" class="modal hidden"><form id="xf"></form></div>
 <div id="dmodal" class="modal hidden"><form id="dfm"></form></div>
-<div id="toast" class="toast hidden"></div>
+<div id="gmodal" class="modal hidden"><form id="gf"></form></div>
+<div id="cmodal" class="modal hidden"><form id="cf0"></form></div>
+<div id="toast" class="toast hidden" role="status"></div>
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script>
@@ -199,7 +360,8 @@ const PGROUPS = [
   ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب",courses:"يدير محاضرات التدريب والتطوير ويؤكد دفعاتها"}],
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
-  ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور",ai_usage:"يرى استخدام الذكاء الاصطناعي لكل حساب بالدولار"}],
+  ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور"}],
+  ["المساعد القانوني",{ai_usage:"يرى استخدام الذكاء الاصطناعي لكل حساب بالدولار",ai_grant:"يهدي محاولات إضافية في المساعد"}],
   ["القوانين",{laws:"يستورد القوانين"}]];
 const PERMS = Object.assign({},...PGROUPS.map(g=>g[1]));
 const STG = {"1":"المرحلة الأولى","2":"المرحلة الثانية","3":"المرحلة الثالثة","4":"المرحلة الرابعة","grad":"خريج"};
@@ -209,14 +371,14 @@ const phoneLinks = p => p ? `<div class="sm ph" style="margin-top:3px"><span dir
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية",t_open:"معاملة قيد الإنجاز",t_wait:"معاملة تنتظر نواقص",t_done:"معاملة منجزة",t_stopped:"معاملة متوقفة"};
 const PRICES = {monthly:5000, yearly:30000};
 const OPRICES = {monthly:15000, yearly:100000}; // يتبدل بمبلغ المكتب الفعلي من office_price
-const PLAN_T = {trial:"تجربة",founder:"⭐ مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 أشهر",yearly:"سنوي",custom:"مخصص",gift:"🎁 مجاني",owner:"المالك",office_monthly:"🏢 مكتب شهري",office_yearly:"🏢 مكتب سنوي",office_custom:"🏢 مكتب مخصص",office_gift:"🏢 مكتب مجاني"};
+const PLAN_T = {trial:"تجربة",founder:"مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 أشهر",yearly:"سنوي",custom:"مخصص",gift:"مجاني",owner:"المالك",office_monthly:"مكتب شهري",office_yearly:"مكتب سنوي",office_custom:"مكتب مخصص",office_gift:"مكتب مجاني"};
 const num = n => Number(n||0).toLocaleString("en-US");
 function subOf(l){ const t=l.trial_ends?new Date(l.trial_ends).getTime():0, p=l.paid_until?new Date(l.paid_until).getTime():0, e=Math.max(t,p), now=Date.now();
   return {active:e>now,trial:p<=now,days:Math.max(0,Math.ceil((e-now)/DAY)),ends:new Date(e),owner:l.plan==="owner",none:!l.trial_ends}; }
 function subChip(l){ const s=subOf(l); if(s.none) return '<span class="chip">—</span>'; if(s.owner) return '<span class="chip ok">المالك</span>';
   if(!s.active) return `<span class="chip acc">منتهٍ</span>`; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`;
   return `<span class="chip ok">${PLAN_T[l.plan]||"مدفوع"} · حتى ${fDay(s.ends)}</span>`; }
-const HL = {g:["ok","🟢 نشط"],y:["warn","🟡 متوقف"],r:["acc","🔴 لم يبدأ"]};
+const HL = {g:["ok","نشط"],y:["warn","متوقف"],r:["acc","لم يبدأ"]};
 const health = l => !Number(l.cases_count) ? "r" : (dAgo(l.last_activity) ?? 99) <= 3 ? "g" : "y";
 const ERR = e => { const m=e?.message||""; if(/no_user/.test(m)) return "لم نجد حساباً بهذا البريد. اطلب منه إنشاء حساب في التطبيق أولاً"; if(/already/.test(m)) return "موجود مسبقاً في الفريق"; if(/owner_only/.test(m)) return "هذه للمالك فقط"; if(/not_self/.test(m)) return "لا يمكنك حذف حسابك من هنا"; if(/not_owner_account/.test(m)) return "لا يمكن حذف حساب المالك"; if(/confirm_mismatch/.test(m)) return "اكتب كلمة «حذف» كما هي للتأكيد"; if(/admin_delete|admin_find|admin_deletions/.test(m)&&/does not exist|Could not find/.test(m)) return "ميزة الحذف لم تُفعَّل في قاعدة البيانات بعد"; if(/no_permission/.test(m)) return "ليست لديك صلاحية"; return "حدث خطأ: "+m; };
 
@@ -251,7 +413,7 @@ async function boot(){
   $("#teamCard").classList.toggle("hidden",!own); $("#addF").classList.toggle("hidden",!own); $("#bcCard").classList.toggle("hidden",!own); if(own) bcHist();
   if(own){ $("#np").innerHTML = boxes([],"new");
     $("#teamSub").textContent = "يُنشئ الموظف حساباً في التطبيق أولاً، ثم تضيفه هنا ببريده وتختار صلاحياته. يرى كل موظف الأقسام المسموحة له فقط، ولا يرى هذه القائمة أي موظف."; }
-  await load(); show("dash");
+  await load(); show("dash"); showSec((location.hash||"").slice(1)||"home");
 }
 async function load(){
   const none={data:null,error:null};
@@ -267,6 +429,7 @@ async function load(){
   if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; const q=await sb.rpc("admin_referrals"); REFS=q.error?null:(q.data||[]); }
   if(can("lawyers_view")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
   gate(); render(); if(can("support_read")) loadSup(); if(can("visits")) loadPub();
+  if(can("ai_usage")) loadAiOv(); if(can("ai_grant")) loadGrants();
 }
 let pubDays=7;
 async function loadPub(){
@@ -297,67 +460,82 @@ let CRS=[], crsEdit=null, crsF="pay";
 const CGOV=["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 const CRSS={draft:["مسودة",""],live:["منشور","ok"],closed:["مغلق",""]}, CRRS={pending_payment:["بانتظار الدفع","warn"],confirmed:["مؤكد","ok"],cancelled:["ألغى",""],declined:["مرفوض",""]};
 async function loadCourses(){ const box=$("#crsCard"); if(!box) return; const r=await sb.rpc("admin_courses"); if(r.error){ box.classList.add("hidden"); return; } CRS=r.data||[]; box.classList.remove("hidden"); renderCourses(); }
+const crsKind=c=>c.kind==="inperson"?"حضوري":c.recorded?"مسجّلة (فيديو)":"أونلاين مباشر";
 function renderCourses(){
   const pend=CRS.reduce((n,c)=>n+c.regs.filter(r=>r.status==="pending_payment").length,0), live=CRS.filter(c=>c.status==="live").length;
   $("#crsN").textContent=pend; $("#crsN").className="chip"+(pend?" warn":"");
   $("#crsSum").innerHTML=`<b>${pend}</b> بانتظار تأكيد الدفع · <b>${live}</b> منشور · ${CRS.length} الكل`;
+  homeSync();
   const F=crsF==="pay"?CRS.filter(c=>c.regs.some(r=>r.status==="pending_payment")):crsF==="live"?CRS.filter(c=>c.status==="live"):CRS;
-  $("#crsList").innerHTML=(crsEdit!==null?crsForm(CRS.find(c=>c.id===crsEdit)||{}):"")+`<div class="mute sm" style="margin:6px 0">قبل النشر: لا ذكر لهاتف المدرّب أو مكتبه ولا دعوة لتوكيله، المحتوى تعليمي لا استشارة، لا كلمة «معتمد» ولا ربط بالنقابة، والسعر والموعد والمكان مكتوبة كاملة. الأونلاين المدفوع يظهر في الموقع فقط ويختفي من نسخ المتاجر تلقائياً. الدفع بالتحويل يرتّبه فريق قضيتي على واتساب، ولا يُكتب رقم الحساب في المحاضرة. سياسة الإلغاء العامة تظهر للمستخدم تلقائياً؛ اكتب في التفاصيل أي شرط مختلف لمحاضرة بعينها. الحجز الذي لم يُدفع خلال 48 ساعة يمكن رفضه لتحرير المقعد.</div>`
-    +(F.length?F.map(c=>{ const s=CRSS[c.status]||["",""], act=c.regs.filter(r=>r.status==="pending_payment"||r.status==="confirmed"); return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:5px">
+  $("#crsList").innerHTML=(crsEdit!==null?crsForm(CRS.find(c=>c.id===crsEdit)||{}):"")+`<details class="note" style="margin:0 0 6px"><summary>قواعد ما قبل النشر</summary><div style="margin-top:6px">قبل النشر: لا ذكر لهاتف المدرّب أو مكتبه ولا دعوة لتوكيله، المحتوى تعليمي لا استشارة، لا كلمة «معتمد» ولا ربط بالنقابة، والسعر والموعد والمكان مكتوبة كاملة. الأونلاين المدفوع يظهر في الموقع فقط ويختفي من نسخ المتاجر تلقائياً. الدفع بالتحويل يرتّبه فريق قضيتي على واتساب، ولا يُكتب رقم الحساب في المحاضرة. سياسة الإلغاء العامة تظهر للمستخدم تلقائياً؛ اكتب في التفاصيل أي شرط مختلف لمحاضرة بعينها. الحجز الذي لم يُدفع خلال 48 ساعة يمكن رفضه لتحرير المقعد. في الفيديو نفسه: لا هاتف ولا مكتب للمدرّب، لا أسماء موكلين أو أطراف حقيقية، لا صوت أو صورة لحاضرين بلا موافقتهم، ولا مواد منقولة بلا إذن. شاهد الفيديو كاملاً قبل النشر، واحتفظ بموافقة المدرّب المكتوبة على التسجيل والنشر. لا شهادة للدورة المسجّلة.</div></details>`
+    +(F.length?F.map(c=>{ const s=CRSS[c.status]||["",""], act=c.regs.filter(r=>r.status==="pending_payment"||r.status==="confirmed"), hold=!!c.recorded&&+c.price>0; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:5px">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(c.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
-    <div class="mute sm">${c.kind==="inperson"?"حضوري · "+esc(c.governorate||"")+(c.place?" · "+esc(c.place):""):"أونلاين"} · ${+c.price>0?num(c.price)+" دينار":"مجاني"}${c.starts_at?" · "+fdt(c.starts_at):""}${c.trainer?" · "+esc(c.trainer):""} · ${act.length}${c.seats?"/"+c.seats:""} مسجّل</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-crs="edit" data-id="${esc(c.id)}">تعديل</button>${c.status!=="live"?`<button class="btn sm" data-crs="st" data-to="live" data-id="${esc(c.id)}">نشر</button>`:`<button class="btn sm ghost" data-crs="st" data-to="closed" data-id="${esc(c.id)}">إغلاق التسجيل</button>`}</div>
-    ${c.regs.length?`<details><summary class="sm" style="cursor:pointer">المسجّلون (${c.regs.length})</summary>${c.regs.map(r=>{ const rs=CRRS[r.status]||["",""]; return `<div style="border-top:1px dashed var(--line);padding:8px 0;display:grid;gap:4px">
+    <div class="mute sm">${crsKind(c)}${c.kind==="inperson"?" · "+esc(c.governorate||"")+(c.place?" · "+esc(c.place):""):""} · ${+c.price>0?num(c.price)+" دينار":"مجاني"}${c.starts_at?" · "+fdt(c.starts_at):""}${c.trainer?" · "+esc(c.trainer):""} · ${act.length}${c.seats?"/"+c.seats:""} مسجّل</div>
+    ${hold&&c.status!=="live"?`<div class="sm mute">دورة مسجّلة مدفوعة: تبقى مسودة إلى أن يجهز الدفع من «رصيد قضيتي».</div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-crs="edit" data-id="${esc(c.id)}">تعديل</button>${c.status!=="live"?(hold?"":`<button class="btn sm" data-crs="st" data-to="live" data-id="${esc(c.id)}">نشر</button>`):`<button class="btn sm ghost" data-crs="st" data-to="closed" data-id="${esc(c.id)}">إغلاق التسجيل</button>`}</div>
+    ${c.regs.length?`<details data-key="cr:${esc(c.id)}"${op("cr:"+c.id)}><summary class="sm link" style="display:inline-block;min-height:32px">المسجّلون (${c.regs.length})</summary>${c.regs.map(r=>{ const rs=CRRS[r.status]||["",""]; return `<div style="border-top:1px dashed var(--line);padding:8px 0;display:grid;gap:4px">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(r.name||"")}</b> <span class="mute sm">${r.student?"طالب":"محامٍ"} · ${fdt(r.created_at)}</span></span><span class="chip ${rs[1]}">${rs[0]}${r.paid_amount?" · "+num(r.paid_amount):""}</span></div>
       ${phoneLinks(r.phone)}${r.admin_note?`<div class="sm mute">${esc(r.admin_note)}</div>`:""}
-      ${r.status==="pending_payment"?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="cra_${esc(r.id)}" type="number" inputmode="numeric" dir="ltr" style="max-width:140px" value="${+c.price||""}" aria-label="المبلغ المستلم"><input id="crn_${esc(r.id)}" maxlength="300" placeholder="ملاحظة (اختياري)" style="flex:1;min-width:140px"><button class="btn sm acc" data-crs="reg" data-to="confirmed" data-id="${esc(r.id)}">وصل المبلغ، أكّد</button><button class="btn sm ghost" data-crs="reg" data-to="declined" data-id="${esc(r.id)}">رفض الحجز</button></div>`:r.status==="confirmed"?`<div><button class="btn sm ghost" data-crs="reg" data-to="cancelled" data-id="${esc(r.id)}">إلغاء التسجيل</button></div>`:""}</div>`; }).join("")}</details>`:""}</div>`; }).join(""):`<div class="mute sm">لا محاضرات في هذه القائمة.</div>`);
+      ${r.status==="pending_payment"?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="cra_${esc(r.id)}" type="number" inputmode="numeric" dir="ltr" style="max-width:140px" value="${+c.price||""}" aria-label="المبلغ المستلم"><input id="crn_${esc(r.id)}" maxlength="300" placeholder="ملاحظة (اختياري)" style="flex:1;min-width:140px" aria-label="ملاحظة"><button class="btn sm acc" data-crs="reg" data-to="confirmed" data-id="${esc(r.id)}">وصل المبلغ، أكّد</button><button class="btn sm ghost" data-crs="reg" data-to="declined" data-id="${esc(r.id)}">رفض الحجز</button></div>`:r.status==="confirmed"?`<div><button class="btn sm ghost" data-crs="reg" data-to="cancelled" data-id="${esc(r.id)}">إلغاء التسجيل</button></div>`:""}</div>`; }).join("")}</details>`:""}</div>`; }).join(""):`<div class="calm">${crsF==="pay"?"لا حجوزات بانتظار تأكيد الدفع.":"لا شيء في هذه القائمة. أضف دورة من الزر أعلاه."}</div>`);
 }
-function crsForm(c){ const dt=c.starts_at?new Date(new Date(c.starts_at).getTime()-new Date(c.starts_at).getTimezoneOffset()*6e4).toISOString().slice(0,16):""; return `<div class="card" style="display:grid;gap:8px;margin:8px 0;background:var(--soft)" id="crsFm">
-  <b>${c.id?"تعديل المحاضرة":"محاضرة جديدة"}</b>
-  <input id="cf_t" maxlength="140" placeholder="العنوان *" value="${esc(c.title)}">
-  <div class="seg" id="cf_k"><button type="button" data-k="inperson" class="${c.kind!=="online"?"on":""}">حضوري</button><button type="button" data-k="online" class="${c.kind==="online"?"on":""}">أونلاين</button></div>
-  <select id="cf_a"><option value="all">للجميع (طلاب ومحامون)</option><option value="students" ${c.audience==="students"?"selected":""}>لطلاب القانون فقط</option><option value="lawyers" ${c.audience==="lawyers"?"selected":""}>للمحامين فقط</option></select>
-  <input id="cf_tr" maxlength="120" placeholder="اسم المدرّب" value="${esc(c.trainer)}"><input id="cf_tb" maxlength="400" placeholder="نبذة قصيرة عن المدرّب (بدون هاتف أو عنوان مكتب)" value="${esc(c.trainer_bio)}">
-  <label class="sm">الموعد<input id="cf_d" type="datetime-local" dir="ltr" value="${dt}"></label>
-  <input id="cf_du" maxlength="80" placeholder="المدة، مثال: ساعتان، أو 4 لقاءات" value="${esc(c.duration)}">
-  <div id="cf_ip" style="display:grid;gap:8px"><select id="cf_g"><option value="">المحافظة *</option>${CGOV.map(g=>`<option ${c.governorate===g?"selected":""}>${g}</option>`).join("")}</select><input id="cf_p" maxlength="200" placeholder="المكان: القاعة والعنوان" value="${esc(c.place)}"></div>
-  <input id="cf_u" dir="ltr" placeholder="رابط الدخول للأونلاين https://… (يظهر للمسجّل المؤكد فقط)" value="${esc(c.online_url)}">
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="sm">الرسوم بالدينار (0 = مجاني)<input id="cf_pr" type="number" inputmode="numeric" min="0" dir="ltr" value="${+c.price||0}"></label><label class="sm">عدد المقاعد<input id="cf_s" type="number" inputmode="numeric" min="1" dir="ltr" value="${c.seats||""}"></label></div>
-  <textarea id="cf_x" rows="5" maxlength="3000" placeholder="التفاصيل: المحاور، لمن المحاضرة، ما يحتاج إحضاره، وأي شرط إلغاء مختلف عن السياسة العامة">${esc(c.details)}</textarea>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-crs="save" data-id="${esc(c.id||"")}">حفظ كمسودة</button><button class="btn" data-crs="save" data-pub="1" data-id="${esc(c.id||"")}">حفظ ونشر</button><button class="btn ghost" data-crs="cancelEdit">إلغاء</button></div></div>`; }
-function crsKindUI(){ const k=$("#cf_k .on")?.dataset.k||"inperson"; $("#cf_ip")?.classList.toggle("hidden",k!=="inperson"); $("#cf_u")?.classList.toggle("hidden",k!=="online"); }
+function crsForm(c){ const dt=c.starts_at?new Date(new Date(c.starts_at).getTime()-new Date(c.starts_at).getTimezoneOffset()*6e4).toISOString().slice(0,16):"", k=c.kind==="inperson"?"inperson":c.recorded?"recorded":c.kind==="online"?"online":"inperson", paid=+c.price>0;
+  return `<div class="card" style="display:grid;gap:8px;margin:0 0 12px;background:var(--soft)" id="crsFm">
+  <b>${c.id?"تعديل":"دورة أو محاضرة جديدة"}</b>
+  <div class="seg" id="cf_k" role="group" aria-label="نوع الدورة"><button type="button" data-k="inperson" class="${k==="inperson"?"on":""}">حضوري</button><button type="button" data-k="online" class="${k==="online"?"on":""}">أونلاين مباشر</button><button type="button" data-k="recorded" class="${k==="recorded"?"on":""}">مسجّلة (فيديو)</button></div>
+  <input id="cf_t" maxlength="140" placeholder="العنوان *" value="${esc(c.title)}" aria-label="العنوان">
+  <select id="cf_a" aria-label="لمن"><option value="all">للجميع (طلاب ومحامون)</option><option value="students" ${c.audience==="students"?"selected":""}>لطلاب القانون فقط</option><option value="lawyers" ${c.audience==="lawyers"?"selected":""}>للمحامين فقط</option></select>
+  <input id="cf_tr" maxlength="120" placeholder="اسم المدرّب" value="${esc(c.trainer)}" aria-label="اسم المدرّب"><input id="cf_tb" maxlength="400" placeholder="نبذة قصيرة عن المدرّب (بدون هاتف أو عنوان مكتب)" value="${esc(c.trainer_bio)}" aria-label="نبذة عن المدرّب">
+  <label class="sm" id="cf_dw">الموعد<input id="cf_d" type="datetime-local" dir="ltr" value="${dt}"></label>
+  <input id="cf_du" maxlength="80" placeholder="المدة، مثال: ساعتان، أو 4 لقاءات، أو 6 مقاطع" value="${esc(c.duration)}" aria-label="المدة">
+  <div id="cf_ip" style="display:grid;gap:8px"><select id="cf_g" aria-label="المحافظة"><option value="">المحافظة *</option>${CGOV.map(g=>`<option ${c.governorate===g?"selected":""}>${g}</option>`).join("")}</select><input id="cf_p" maxlength="200" placeholder="المكان: القاعة والعنوان" value="${esc(c.place)}" aria-label="المكان"></div>
+  <input id="cf_u" dir="ltr" placeholder="رابط الدخول للأونلاين https://… (يظهر للمسجّل المؤكد فقط)" value="${esc(c.online_url)}" aria-label="الرابط">
+  <div class="mute sm hidden" id="cf_un">ارفع الفيديو على منصة فيديو واجعله «غير مدرج»، ثم ضع رابطه هنا. يظهر الرابط لمن سجّل في الدورة فقط.</div>
+  <div class="seg" id="cf_pay" role="group" aria-label="مجانية أم مدفوعة"><button type="button" data-pay="0" class="${paid?"":"on"}">مجانية</button><button type="button" data-pay="1" class="${paid?"on":""}">مدفوعة</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="sm" id="cf_prw">الرسوم بالدينار<input id="cf_pr" type="number" inputmode="numeric" min="0" dir="ltr" value="${+c.price||""}"></label><label class="sm" id="cf_sw">عدد المقاعد<input id="cf_s" type="number" inputmode="numeric" min="1" dir="ltr" value="${c.seats||""}"></label></div>
+  <div class="note hidden" id="cf_hold" style="background:var(--card)">الدورة المسجّلة المدفوعة تُحفظ مسودة الآن، وتُنشر بعد أن يجهز الدفع من «رصيد قضيتي».</div>
+  <textarea id="cf_x" rows="5" maxlength="3000" placeholder="التفاصيل: المحاور، لمن الدورة، ما يحتاج إحضاره، وأي شرط إلغاء مختلف عن السياسة العامة" aria-label="التفاصيل">${esc(c.details)}</textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-crs="save" data-id="${esc(c.id||"")}">حفظ كمسودة</button><button class="btn" id="cf_pub" data-crs="save" data-pub="1" data-id="${esc(c.id||"")}">حفظ ونشر</button><button class="btn ghost" data-crs="cancelEdit">إلغاء</button></div></div>`; }
+function crsKindUI(){ const k=$("#cf_k .on")?.dataset.k||"inperson", rec=k==="recorded", paid=$("#cf_pay .on")?.dataset.pay==="1";
+  $("#cf_ip")?.classList.toggle("hidden",k!=="inperson"); $("#cf_u")?.classList.toggle("hidden",k==="inperson"); $("#cf_un")?.classList.toggle("hidden",!rec);
+  $("#cf_dw")?.classList.toggle("hidden",rec); $("#cf_sw")?.classList.toggle("hidden",rec); $("#cf_prw")?.classList.toggle("hidden",!paid);
+  const u=$("#cf_u"); if(u) u.placeholder=rec?"رابط الفيديو https://… (يظهر للمسجّل فقط)":"رابط الدخول للأونلاين https://… (يظهر للمسجّل المؤكد فقط)";
+  $("#cf_hold")?.classList.toggle("hidden",!(rec&&paid)); $("#cf_pub")?.classList.toggle("hidden",rec&&paid); }
 document.addEventListener("click",async e=>{
   const sf=e.target.closest("[data-crsf]"); if(sf){ crsF=sf.dataset.crsf; document.querySelectorAll("[data-crsf]").forEach(b=>b.classList.toggle("on",b===sf)); return renderCourses(); }
-  const kb=e.target.closest("#cf_k button"); if(kb){ $("#cf_k").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===kb)); return crsKindUI(); }
+  const kb=e.target.closest("#cf_k button,#cf_pay button"); if(kb){ kb.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===kb)); crsKindUI(); if(kb.dataset.pay==="1") $("#cf_pr")?.focus(); return; }
   const t=e.target.closest("[data-crs]"); if(!t) return; const d=t.dataset;
-  if(d.crs==="new"||d.crs==="edit"){ crsEdit=d.id||""; $("#crsCard").open=true; renderCourses(); crsKindUI(); return $("#cf_t")?.focus(); }
+  if(d.crs==="new"||d.crs==="edit"){ crsEdit=d.id||""; if(d.crs==="new"&&crsF==="pay"){ crsF="all"; document.querySelectorAll("[data-crsf]").forEach(b=>b.classList.toggle("on",b.dataset.crsf==="all")); } $("#crsCard").open=true; renderCourses(); crsKindUI(); $("#crsFm")?.scrollIntoView({block:"start"}); return $("#cf_t")?.focus(); }
   if(d.crs==="cancelEdit"){ crsEdit=null; return renderCourses(); }
-  if(d.crs==="save"){ const k=$("#cf_k .on")?.dataset.k||"inperson", dv=$("#cf_d").value;
-    const p={id:d.id||"",title:$("#cf_t").value,kind:k,audience:$("#cf_a").value,trainer:$("#cf_tr").value,trainer_bio:$("#cf_tb").value,starts_at:dv?new Date(dv).toISOString():"",duration:$("#cf_du").value,
-      governorate:k==="inperson"?$("#cf_g").value:"",place:k==="inperson"?$("#cf_p").value:"",online_url:k==="online"?$("#cf_u").value:"",price:$("#cf_pr").value||"0",seats:$("#cf_s").value,status:d.pub?"live":(d.id?"":"draft")};
-    if(p.online_url&&!/^https:\/\//.test(p.online_url.trim())) return toast("رابط الأونلاين يبدأ بـ https://");
+  if(d.crs==="save"){ const k=$("#cf_k .on")?.dataset.k||"inperson", rec=k==="recorded", paid=$("#cf_pay .on")?.dataset.pay==="1", dv=$("#cf_d").value, price=paid?parseInt($("#cf_pr").value||"0",10):0;
+    if(paid&&!(price>0)) return toast("اكتب الرسوم بالدينار، أو اختر «مجانية»");
+    const p={id:d.id||"",title:$("#cf_t").value,details:$("#cf_x").value,kind:rec?"online":k,recorded:rec,audience:$("#cf_a").value,trainer:$("#cf_tr").value,trainer_bio:$("#cf_tb").value,starts_at:!rec&&dv?new Date(dv).toISOString():"",duration:$("#cf_du").value,
+      governorate:k==="inperson"?$("#cf_g").value:"",place:k==="inperson"?$("#cf_p").value:"",online_url:k!=="inperson"?$("#cf_u").value:"",price:String(price),seats:rec?"":$("#cf_s").value,status:d.pub?"live":(d.id?"":"draft")};
+    if(p.online_url&&!/^https:\/\//.test(p.online_url.trim())) return toast("الرابط يبدأ بـ https://");
+    if(rec&&d.pub&&!p.online_url.trim()) return toast("ضع رابط الفيديو قبل النشر");
     t.disabled=true; const {error}=await sb.rpc("admin_course_save",{p}); t.disabled=false;
-    if(error) return toast(/missing_place/.test(error.message)?"اختر المحافظة للمحاضرة الحضورية":/missing/.test(error.message)?"اكتب العنوان":ERR(error));
+    if(error) return toast(crsErr(error));
     crsEdit=null; toast(d.pub?"نُشر ✓":"حُفظ ✓"); return loadCourses(); }
-  if(d.crs==="st"){ const c=CRS.find(x=>x.id===d.id); if(!c) return; const {error}=await sb.rpc("admin_course_save",{p:Object.assign({},c,{regs:undefined,status:d.to,price:String(c.price),seats:c.seats?String(c.seats):""})}); if(error) return toast(ERR(error)); toast(d.to==="live"?"نُشر ✓":"أُغلق التسجيل"); return loadCourses(); }
+  if(d.crs==="st"){ const c=CRS.find(x=>x.id===d.id); if(!c) return; const {error}=await sb.rpc("admin_course_save",{p:Object.assign({},c,{regs:undefined,status:d.to,price:String(c.price),seats:c.seats?String(c.seats):""})}); if(error) return toast(crsErr(error)); toast(d.to==="live"?"نُشر ✓":"أُغلق التسجيل"); return loadCourses(); }
   if(d.crs==="reg"){ if(d.to!=="confirmed"&&d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; }
     const amt=d.to==="confirmed"?parseInt($("#cra_"+d.id)?.value||"0",10):null; if(d.to==="confirmed"&&!(amt>0)) return toast("اكتب المبلغ المستلم");
     const {error}=await sb.rpc("admin_course_reg",{p_reg:d.id,p_status:d.to,p_amount:amt,p_note:$("#crn_"+d.id)?.value||null}); if(error) return toast(ERR(error));
     toast(d.to==="confirmed"?"أُكّد التسجيل، ووصل إشعار للمستخدم":"تم"); return loadCourses(); }
 });
+const crsErr=e=>{ const m=e?.message||""; return /paid_recorded_hold/.test(m)?"الدورة المسجّلة المدفوعة تبقى مسودة إلى أن يجهز الدفع من «رصيد قضيتي»":/missing_video/.test(m)?"ضع رابط الفيديو قبل النشر":/missing_place/.test(m)?"اختر المحافظة للمحاضرة الحضورية":/missing/.test(m)?"اكتب العنوان":ERR(e); };
 let TRN=[];
 async function loadTrain(){
   const box=$("#trainCard"); if(!box) return; const r=await sb.rpc("admin_training"); if(r.error){ box.classList.add("hidden"); return; }
-  TRN=r.data||[]; box.classList.toggle("hidden",!TRN.length); renderTrain();
+  TRN=r.data||[]; box.classList.remove("hidden"); renderTrain();
 }
 function renderTrain(){
   const pend=TRN.filter(x=>x.status==="pending").length, live=TRN.filter(x=>x.status==="live").length;
   $("#trN").textContent=pend; $("#trN").className="chip"+(pend?" warn":"");
   $("#trSum").innerHTML=`<b>${pend}</b> بانتظار المراجعة · <b>${live}</b> منشورة · ${TRN.length} الكل`;
+  homeSync();
   const SN={pending:["بانتظار المراجعة","warn"],live:["منشورة","ok"],closed:["مغلقة",""]};
   const F=TRN.filter(x=>trF==="all"||x.status===trF), tot=F.length;
   $("#trMore").innerHTML=limBtns(tot,trLim,"tr");
-  $("#trList").innerHTML=`<div class="mute sm" style="margin-bottom:6px">قبل النشر: الفرصة مجانية ولا تتضمن طلب مبلغ، ولا دعاية للمكتب لجلب موكلين، ولا تفاصيل قضايا أو موكلين، ولا تذكر أن الطالب المتدرب يترافع أو يقدّم استشارة، ولا تقدّم نفسها كبديل عن تمرين نقابة المحامين.</div>`+(tot?"":`<div class="mute sm">لا فرص في هذه القائمة.</div>`)+F.slice(0,trLim).map(x=>{ const s=SN[x.status]||["",""]; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:4px">
+  $("#trList").innerHTML=`<details class="note" style="margin:0 0 6px"><summary>قواعد ما قبل النشر</summary><div style="margin-top:6px">قبل النشر: الفرصة مجانية ولا تتضمن طلب مبلغ، ولا دعاية للمكتب لجلب موكلين، ولا تفاصيل قضايا أو موكلين، ولا تذكر أن الطالب المتدرب يترافع أو يقدّم استشارة، ولا تقدّم نفسها كبديل عن تمرين نقابة المحامين.</div></details>`+(tot?"":`<div class="calm">لا فرص في هذه القائمة.</div>`)+F.slice(0,trLim).map(x=>{ const s=SN[x.status]||["",""]; return `<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:4px">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(x.title)}</b><span class="chip ${s[1]}">${s[0]}</span></div>
     <div class="mute sm">${({lawyers:"للمحامين",all:"للطلاب والمحامين"})[x.audience]||"لطلاب القانون"} · ${esc(x.office||"")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}${x.duration?" · "+esc(x.duration):""}${x.seats?" · "+x.seats+" مقعد":""} · ${x.apps} متقدم</div>
     ${x.details?`<div class="sm" style="white-space:pre-wrap">${esc(x.details)}</div>`:""}
@@ -387,6 +565,7 @@ function renderSup(){
   const n=SUP.reduce((t,x)=>t+Number(x.unread||0),0);
   $("#supN").textContent=n+" جديدة"; $("#supN").className="chip"+(n?" warn":"");
   $("#supSum").innerHTML=SUP.length?`<b>${SUP.length}</b> محادثة${n?` · <b>${n}</b> رسالة جديدة`:" · لا جديد"}`:"لا توجد رسائل بعد";
+  homeSync();
   const q=($("#supQ").value||"").trim();
   let F;
   if(q.length>=2){ F=SUPF||[]; const have=new Map(SUP.map(x=>[x.user_id,x])); F=F.map(x=>Object.assign({},have.get(x.user_id)||{},x)); }
@@ -412,7 +591,7 @@ async function openSup(uid,keep){
   const b=$("#smsgs"); b.scrollTop=1e9;
   if($("#supR")) $("#supR").onsubmit=async e=>{ e.preventDefault(); const t=$("#supRT").value.trim(); if(!t) return;
     const x=await sb.rpc("admin_support_reply",{p_user:uid,p_body:t}); if(x.error) return toast("لم يُرسل: "+x.error.message); toast("تم إرسال الرد"); loadSup(); };
-  const su=SUP.find(x=>x.user_id===uid); if(su && Number(su.unread)){ su.unread=0; const n=SUP.reduce((t,x)=>t+Number(x.unread||0),0); $("#supN").textContent=n+" جديدة"; }
+  const su=SUP.find(x=>x.user_id===uid); if(su && Number(su.unread)){ su.unread=0; const n=SUP.reduce((t,x)=>t+Number(x.unread||0),0); $("#supN").textContent=n+" جديدة"; $("#supN").className="chip"+(n?" warn":""); homeSync(); }
 }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-sup]"); if(t) openSup(t.dataset.sup); });
 setInterval(()=>{ if(!document.hidden && user && can("support_read") && !$("#supRT")?.value) loadSup(); },30000);
@@ -421,7 +600,8 @@ setInterval(()=>{ if(!document.hidden && user && can("support_read") && !$("#sup
 function gate(){
   const sh=(sel,on)=>document.querySelectorAll(sel).forEach(e=>e.classList.toggle("hidden",!on));
   sh("#supCard",can("support_read")); sh("#actCard",can("stats")); sh("#pubCard",can("visits"));
-  sh("#stats",can("lawyers_view")||can("students_view")); sh("#kind,#lawTools,#list",can("lawyers_view")||can("students_view")); if(!can("lawyers_view")) $("#offCard").classList.add("hidden");
+  sh("#stats",can("lawyers_view")||can("students_view")); sh("#offCard",can("lawyers_view")); sh("#expAcc,#expPay",role==="owner");
+  sh("#trainCard",can("training")); sh("#crsNew",can("courses")); sh("#aigNew",can("ai_grant"));
 }
 function render(){
   const ver=L.filter(l=>l.verified).length, act=L.filter(l=>health(l)==="g").length, new7=L.filter(l=>dAgo(l.signed_up)<7).length;
@@ -430,12 +610,13 @@ function render(){
     <div class="card stat hl"><div class="k">المحامون النشطون</div><div class="v">${act} / ${L.length}</div><div class="s">استخدموا التطبيق خلال 3 أيام</div></div>
     <div class="card stat"><div class="k">المحامون</div><div class="v">${L.length}</div><div class="s">${new7} جديد هذا الأسبوع</div></div>
     <div class="card stat"><div class="k">موثّقون</div><div class="v">${ver}</div><div class="s">${L.length-ver} بانتظار التوثيق</div></div>
-    <div class="card stat"><div class="k">القضايا</div><div class="v">${cases}</div><div class="s">${active} قضية فعّالة</div></div>
     <div class="card stat"><div class="k">مشتركون يدفعون</div><div class="v">${L.filter(l=>{const s=subOf(l);return s.active&&!s.trial&&!s.owner&&l.plan!=="gift";}).length}</div><div class="s">${L.filter(l=>{const s=subOf(l);return s.active&&s.trial;}).length} في التجربة · ${L.filter(l=>!subOf(l).none&&!subOf(l).active).length} منتهٍ</div></div>
-    <div class="card stat"><div class="k">مواعيد قادمة</div><div class="v">${up}</div><div class="s">مسجّلة في التطبيق</div></div>`:"")+`
+    <div class="card stat"><div class="k">المكاتب</div><div class="v">${O?O.length:0}</div><div class="s">${(O||[]).filter(o=>o.paid_until&&new Date(o.paid_until)>Date.now()).length} باشتراك فعّال</div></div>
+    <div class="card stat"><div class="k">القضايا</div><div class="v">${num(cases)}</div><div class="s">${num(active)} قضية فعّالة</div></div>
+    <div class="card stat"><div class="k">مواعيد قادمة</div><div class="v">${num(up)}</div><div class="s">مسجّلة في التطبيق</div></div>`:"")+`
     ${can("students_view")?`<div class="card stat"><div class="k">طلاب القانون</div><div class="v">${STUD.length}</div><div class="s">${STUD.filter(s=>dAgo(s.signed_up)<7).length} جديد هذا الأسبوع</div></div>`:""}`;
   renderPeriod(); renderPays(); if(can("lawyers_view")) renderOffices(); renderKind();
-  renderList(); renderTeam();
+  renderList(); renderTeam(); homeSync();
 }
 const bLabel=(d,short)=>{ const x=new Date(d+"T12:00"); if(A.unit==="month") return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{month:"short"}:{month:"long",year:"numeric"}); if(A.unit==="week") return (short?"":"أسبوع ")+x.toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short"}); return x.toLocaleDateString("ar-IQ-u-nu-latn",short?{day:"numeric",month:"short"}:{weekday:"long",day:"numeric",month:"long"}); };
 function renderPeriod(){
@@ -453,54 +634,42 @@ function renderPeriod(){
   $("#tip").textContent="";
 }
 let KIND="all";
-document.addEventListener("click",e=>{ const b=e.target.closest("#kind [data-k]"); if(!b) return; KIND=b.dataset.k; document.querySelectorAll("#kind button").forEach(x=>x.classList.toggle("on",x===b)); renderKind(); renderList(); });
-function renderKind(){ $("#offCard").classList.toggle("hidden",!can("lawyers_view")||(KIND!=="office"&&KIND!=="all")); const ks=$("#kSolo"),ko=$("#kOff"),ka=$("#kAll"),kt=$("#kStu"); if(ks) ks.textContent="("+L.filter(l=>!l.office_name).length+")"; if(ko) ko.textContent="("+(O?O.length:0)+")"; if(kt) kt.textContent="("+STUD.length+")"; const on=$("#offN"); if(on) on.textContent=O?O.length:0; if(ka) ka.textContent="("+(L.length+STUD.length)+")";
-  const off=$("#offCard"), list=$("#list"); if((KIND==="office"||KIND==="all") && off.nextElementSibling!==list) list.parentNode.insertBefore(off,list); }
+$("#kind").onchange=()=>{ KIND=$("#kind").value; renderKind(); renderList(); renderQuick(); };
+function renderKind(){ const o=$("#kind").options, n=[L.length+STUD.length,L.filter(l=>!l.office_name).length,L.filter(l=>l.office_name).length,STUD.length], t=["كل الحسابات","المحامون الأفراد","المكاتب ومحاموها","طلاب القانون"];
+  for(let i=0;i<4;i++) o[i].textContent=t[i]+" ("+n[i]+")";
+  o[1].hidden=o[2].hidden=!can("lawyers_view"); o[3].hidden=!can("students_view");
+  $("#offCard").classList.toggle("hidden",!can("lawyers_view")||(KIND!=="office"&&KIND!=="all")||$("#f").value!=="all"||(!!$("#q").value.trim()&&!offFiltered().length));
+  const on=$("#offN"); if(on) on.textContent=O?offFiltered().length:0; }
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(), fv=$("#f").value;
   const sm=l=>{ const s=subOf(l); return s.owner?"":!s.active?"expired":s.trial?"trial":"paid"; };
   const stuQ=s=>!q||[s.full_name,s.email,s.university,s.governorate,s.phone].some(v=>String(v??"").toLowerCase().includes(q));
   const stu=(KIND==="student"||(KIND==="all"&&fv==="all"))?STUD.filter(stuQ).map(s=>({...s,_stu:true})):[];
   if(KIND==="student") return stu;
-  return L.filter(l=>(KIND==="all"?true:KIND==="office"?!!l.office_name:!l.office_name) && (fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||(fv==="card"&&CARDREV.has(l.user_id))||(fv==="cardauto"&&CARDAUTO.has(l.user_id))||health(l)===fv||sm(l)===fv)
-    && (!q||[l.full_name,l.email,l.bar_no,l.governorate,l.phone].some(v=>String(v??"").toLowerCase().includes(q)))).concat(stu);
+  return L.filter(l=>(KIND==="all"?true:KIND==="office"?!!l.office_name:!l.office_name) && (fv==="all"||(fv==="pending"&&!l.verified)||(fv==="verified"&&l.verified)||(fv==="card"&&CARDREV.has(l.user_id))||(fv==="cardauto"&&CARDAUTO.has(l.user_id))||(fv==="ending"&&soon(l))||health(l)===fv||sm(l)===fv)
+    && (!q||[l.full_name,l.email,l.bar_no,l.governorate,l.phone,l.office_name].some(v=>String(v??"").toLowerCase().includes(q)))).concat(stu);
 }
+const GLIM={};
+function lawRow(l){ const h=health(l), seeP=can("lawyers_view"), seeD=can("lawyers_detail"), s=subOf(l), k="r:"+l.user_id, nm=esc(l.full_name||"بدون اسم");
+  return `<details class="arow" data-key="${k}"${op(k)}><summary><span class="nm"><b><i class="dot ${h==="r"?"":h}"></i>${seeP?nm:"حساب مخفي"}${l.verified?' <span style="color:var(--gold)" title="موثّق">✓</span>':""}</b><small>${esc(l.office_name?l.office_name+(l.office_role==="manager"?" · المدير":""):"محامٍ فرد")}${l.governorate?" · "+esc(l.governorate):""}</small></span>
+    <span class="tags">${CARDREV.has(l.user_id)?`<span class="chip warn">صورة هوية للمراجعة</span>`:l.verified?"":`<span class="chip warn">بانتظار التوثيق</span>`}${subShort(l)}</span></summary>
+  <div class="abody">${kv([seeP&&["البريد",`<span dir="ltr">${esc(l.email)}</span>`,1],seeP&&l.phone&&["الهاتف",phoneLinks(l.phone),1],["الاشتراك",subChip(l),1],["رقم النقابة",seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'],
+      ["التوثيق",l.verified?`<span class="chip ok">موثّق ✓</span>${CARDAUTO.has(l.user_id)?' <span class="chip">تلقائي</span>':""}`:`<span class="chip warn">بانتظار</span>`],["النشاط",`<span class="chip ${HL[h][0]}">${HL[h][1]}</span>`],
+      ["القضايا",`${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span>`],["مواعيد قادمة",l.upcoming],["آخر ظهور",ago(l.last_sign_in)],["التسجيل",ago(l.signed_up)]])}
+    <div class="acts">${seeP&&seeD?`<button class="btn sm" data-open="${esc(l.user_id)}">فتح الملف</button>`:""}${can("verify")?`<button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button>`:""}${can("subs_grant")&&!s.owner?`<button class="btn ghost sm" data-ext="${esc(l.user_id)}">${s.active&&!s.trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}${s.active&&can("subs_stop")&&!s.owner?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف الاشتراك</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(l.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(l.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
+function stuRow(s){ const seeP=can("students_view"), k="r:"+s.user_id, nm=esc(s.full_name||"بدون اسم");
+  return `<details class="arow" data-key="${k}"${op(k)}><summary><span class="nm"><b>${seeP?nm:"حساب مخفي"}</b><small>طالب قانون${s.university?" · "+esc(s.university):""}${s.stage?" · "+esc(STG[s.stage]||s.stage):""}</small></span><span class="tags"><span class="chip">مجاني</span></span></summary>
+  <div class="abody">${kv([seeP&&["البريد",`<span dir="ltr">${esc(s.email)}</span>`,1],seeP&&s.phone&&["الهاتف",phoneLinks(s.phone),1],["المحافظة",esc(s.governorate||"—")],["آخر ظهور",ago(s.last_sign_in)],["التسجيل",ago(s.signed_up)]])}
+    <div class="acts">${can("students_detail")?`<button class="btn sm" data-sopen="${esc(s.user_id)}">فتح الملف</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(s.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(s.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
 function renderList(){
-  const list=filtered(), seeP=can("lawyers_view"), seeD=can("lawyers_detail");
-  if(!list.length){ $("#list").innerHTML=`<div class="card" style="margin-top:10px"><div class="empty">${KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?(STUD.length?"لا توجد نتائج":"لا يوجد طلاب بعد"):(L.length?"لا توجد نتائج":"لا يوجد محامون بعد")}</div></div>`; return; }
-  const TH=`<table class="stack"><thead><tr><th>الحساب</th><th>رقم النقابة</th><th>المحافظة</th><th>التوثيق</th><th>النشاط</th><th>الاشتراك</th><th>القضايا</th><th>مواعيد قادمة</th><th>آخر ظهور</th><th>التسجيل</th></tr></thead><tbody>`;
-  const rowOf=l=>{ if(l._stu) return stuRow(l,can("students_view")); const h=health(l); return `<tr>
-    <td data-l="الحساب">${seeP?`${seeD?`<button class="link" data-open="${esc(l.user_id)}">${esc(l.full_name||"بدون اسم")}</button>`:`<b>${esc(l.full_name||"بدون اسم")}</b>`}<div class="mute sm" dir="ltr" style="text-align:right">${esc(l.email)}</div>${phoneLinks(l.phone)}`:'<span class="hidden-v">مخفي</span>'}${l.office_name?`<div class="sm" style="margin-top:2px">🏢 ${esc(l.office_name)}${l.office_role==="manager"?" · المدير":""}</div>`:`<div class="sm" style="margin-top:2px">👤 محامٍ فرد</div>`}</td>
-    <td data-l="رقم النقابة">${seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
-    <td data-l="المحافظة">${esc(l.governorate||"—")}</td>
-    <td data-l="التوثيق">${l.verified?`<span class="chip ok">موثّق ✓</span>`:`<span class="chip warn">بانتظار</span>`}${CARDREV.has(l.user_id)?` <span class="chip warn">🪪 صورة للمراجعة</span>`:CARDAUTO.has(l.user_id)&&l.verified?` <span class="chip">تلقائي</span>`:""}${can("verify")?`<div style="margin-top:6px"><button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button></div>`:""}</td>
-    <td data-l="النشاط"><span class="chip ${HL[h][0]}">${HL[h][1]}</span></td>
-    <td data-l="الاشتراك">${subChip(l)}${(can("subs_grant")||can("subs_stop"))&&!subOf(l).owner?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc sm" data-ext="${esc(l.user_id)}">${subOf(l).active&&!subOf(l).trial?"تمديد":"تفعيل"}</button>`:""}${subOf(l).active&&can("subs_stop")?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف</button>`:""}</div>`:""}</td>
-    <td data-l="القضايا" class="num">${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span></td>
-    <td data-l="مواعيد قادمة" class="num">${l.upcoming}</td>
-    <td data-l="آخر ظهور" class="mute sm">${ago(l.last_sign_in)}</td>
-    <td data-l="التسجيل" class="mute sm">${ago(l.signed_up)}</td></tr>`; };
-  const q=$("#q").value.trim();
-  const G=[["solo","👤 المحامون الأفراد",list.filter(l=>!l._stu&&!l.office_name)],["office","🏢 محامو المكاتب",list.filter(l=>!l._stu&&l.office_name)],["student","🎓 طلاب القانون",list.filter(l=>l._stu)]].filter(g=>g[2].length);
-  $("#list").innerHTML=G.map(([k,t,rows])=>{ const lim=GLIM[k]||25, op=q||GOPEN.has(k)||G.length===1;
-    return `<details class="card rep lgrp" data-grp="${k}" style="margin-top:10px" ${op?"open":""}><summary><div><h3>${t} <span class="chip">${rows.length}</span></h3></div><span class="mute sm rmore">عرض</span></summary>
-    ${TH}${rows.slice(0,lim).map(rowOf).join("")}</tbody></table>${rows.length>lim?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-gmore="${k}">عرض ${Math.min(25,rows.length-lim)} أخرى (بقي ${rows.length-lim})</button></div>`:""}</details>`; }).join("");
+  const list=filtered(), q=$("#q").value.trim(), fv=$("#f").value;
+  if(!list.length){ $("#list").innerHTML=(KIND==="office"||KIND==="all")&&!$("#offCard").classList.contains("hidden")&&q?"":`<div class="reg"><div class="empty">${q||fv!=="all"?"لا توجد نتائج بهذا البحث":KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?"لا يوجد طلاب بعد":"لا يوجد محامون بعد"}</div></div>`; return; }
+  const G=[["solo","المحامون الأفراد",list.filter(l=>!l._stu&&!l.office_name)],["office","محامو المكاتب",list.filter(l=>!l._stu&&l.office_name)],["student","طلاب القانون",list.filter(l=>l._stu)]].filter(g=>g[2].length);
+  $("#list").innerHTML=G.map(([k,t,rows])=>{ const lim=GLIM[k]||25, key="g:"+k, o=q||fv!=="all"||OPENS.has(key)||G.length===1;
+    return `<details class="reg fold grp" data-key="${key}"${o?" open":""}><summary><div><h3>${t} <span class="chip">${rows.length}</span></h3></div></summary>
+    <div class="reg" style="border:0;border-radius:0">${rows.slice(0,lim).map(r=>r._stu?stuRow(r):lawRow(r)).join("")}${rows.length>lim?`<div class="more"><button class="btn ghost sm" data-gmore="${k}">عرض ${Math.min(25,rows.length-lim)} أخرى (بقي ${rows.length-lim})</button></div>`:""}</div></details>`; }).join("");
 }
-const GOPEN=new Set(), GLIM={};
-document.addEventListener("toggle",e=>{ const g=e.target.closest&&e.target.closest(".lgrp"); if(!g||e.target!==g||$("#q").value.trim()) return; if(g.open) GOPEN.add(g.dataset.grp); else GOPEN.delete(g.dataset.grp); },true);
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-gmore]"); if(!b) return; const k=b.dataset.gmore; GLIM[k]=(GLIM[k]||25)+25; GOPEN.add(k); renderList(); });
-
-function stuRow(s,seeP){ return `<tr>
-    <td data-l="الحساب">${seeP?`${can("students_detail")?`<button class="link" data-sopen="${esc(s.user_id)}">${esc(s.full_name||"بدون اسم")}</button>`:`<b>${esc(s.full_name||"بدون اسم")}</b>`}<div class="mute sm" dir="ltr" style="text-align:right">${esc(s.email)}</div>${phoneLinks(s.phone)}`:(can("students_detail")?`<button class="link" data-sopen="${esc(s.user_id)}">فتح الملف</button>`:'<span class="hidden-v">مخفي</span>')}<div class="sm" style="margin-top:2px">🎓 طالب قانون${s.university?" · "+esc(s.university):""}${s.stage?" · "+esc(STG[s.stage]||s.stage):""}</div></td>
-    <td data-l="رقم النقابة" class="mute">—</td>
-    <td data-l="المحافظة">${esc(s.governorate||"—")}</td>
-    <td data-l="التوثيق"><span class="chip">لا يُوثّق</span></td>
-    <td data-l="النشاط" class="mute">—</td>
-    <td data-l="الاشتراك"><span class="chip">مجاني</span></td>
-    <td data-l="القضايا" class="mute">—</td>
-    <td data-l="مواعيد قادمة" class="mute">—</td>
-    <td data-l="آخر ظهور" class="mute sm">${ago(s.last_sign_in)}</td>
-    <td data-l="التسجيل" class="mute sm">${ago(s.signed_up)}</td></tr>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-gmore]"); if(!b) return; const k=b.dataset.gmore; GLIM[k]=(GLIM[k]||25)+25; OPENS.add("g:"+k); renderList(); });
 const bars=(rows,names)=>{ const tot=rows.reduce((t,r)=>t+Number(r.n),0); if(!tot) return '<div class="mute sm">لا توجد بيانات بعد</div>';
   return rows.map(r=>`<div class="brow"><span>${esc(names[r.k]||r.k)}</span><div class="tr"><i style="width:${pct(r.n,tot)}%"></i></div><b>${r.n} <span class="mute sm">${pct(r.n,tot)}%</span></b></div>`).join(""); };
 /* صور هوية النقابة (التوثيق التلقائي): المحاولات، فتح الصورة برابط دقيقتين، توثيق أو رفض */
@@ -534,15 +703,15 @@ async function cardDecide(t){
 }
 async function openDetail(id){
   const l=L.find(x=>x.user_id===id); if(!l) return;
-  detailId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0);
+  detailId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0); detHist();
   $("#detail").innerHTML='<div class="empty">جارِ التحميل…</div>';
   aiBox([id],()=>detailId!==id);
   const {data:d,error}=await sb.rpc("admin_lawyer_detail",{p_user:id});
   if(can("verify")) setTimeout(()=>cardChecks(id),0);
   if(detailId!==id) return;
-  if(error){ $("#detail").innerHTML=`<button class="back" data-back>→ رجوع</button><div class="empty">${esc(ERR(error))}</div>`; return; }
+  if(error){ $("#detail").innerHTML=`<button class="back" data-back>› رجوع</button><div class="empty">${esc(ERR(error))}</div>`; return; }
   const t=d.totals||{}, h=health(l), max=Math.max(1,...(d.daily||[]).map(x=>+x.n)), todayIdx=29;
-  $("#detail").innerHTML=`<button class="back" data-back>→ رجوع إلى كل المحامين</button>
+  $("#detail").innerHTML=`<button class="back" data-back>› رجوع إلى كل المحامين</button>
   <div class="head"><div>${l.avatar_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(l.avatar_url)}" src="${esc(l.avatar_url)}" alt="">${can("photos")?`<button class="btn red sm" data-delav="${esc(l.user_id)}">حذف الصورة</button>`:""}</div>`:""}<h1>${esc(l.full_name||"بدون اسم")}</h1><div class="mute sm"><span dir="ltr">${esc(l.email)}</span>${l.phone?" · <span dir='ltr'>"+esc(l.phone)+"</span>":""} · رقم النقابة: ${esc(l.bar_no||"—")} · ${esc(l.governorate||"")}</div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${l.verified?`<span class="chip ok">موثّق ✓ ${l.verified_at?fDay(l.verified_at):""}</span>`:`<span class="chip warn">بانتظار التوثيق</span>`}<span class="chip ${HL[h][0]}">${HL[h][1]}</span><span class="chip">سجّل ${ago(l.signed_up)}</span>${subChip(l)}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${can("subs_grant")&&!subOf(l).owner?`<button class="btn acc" data-ext="${esc(l.user_id)}">${subOf(l).active&&!subOf(l).trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}
@@ -555,13 +724,14 @@ async function openDetail(id){
     <div class="card stat"><div class="k">تحديثات</div><div class="v">${t.updates||0}</div><div class="s">${l.updates_30d} في آخر 30 يوماً</div></div>
     <div class="card stat"><div class="k">آخر ظهور</div><div class="v" style="font-size:22px">${ago(l.last_sign_in)}</div><div class="s">${t.with_fees||0} قضية فيها أتعاب مسجّلة</div></div>
   </div>
+  <div class="card hidden" id="aiP" style="margin-bottom:12px"></div>
   <div class="card"><h3>جلساته: آخر 30 يوماً والأسبوعان القادمان</h3><div class="mute sm">عدد المواعيد في كل يوم. اللون الخمري = اليوم وما بعده</div>
     <div class="chart" id="dc" style="margin-top:10px">${(d.daily||[]).map((x,i)=>`<div class="day" data-di="${i}"><span class="${i>=todayIdx?"c2":"c1"}" style="height:${x.n/max*100}%"></span></div>`).join("")}</div>
     <div class="axis" style="position:relative"><span>قبل 30 يوماً</span><span style="position:absolute;left:${(todayIdx+.5)/((d.daily||[]).length||1)*100}%;transform:translateX(-50%);color:var(--acc);font-weight:600">اليوم ▲</span><span>بعد أسبوعين</span></div><div class="tip" id="dtip"></div></div>
-  <div class="g2"><div class="card"><h3>القضايا حسب الحالة</h3>${bars(d.by_status||[],ST)}</div><div class="card"><h3>القضايا حسب النوع</h3>${bars(d.by_type||[],{})}</div></div>
+  <div class="g2" style="margin-top:12px"><div class="card"><h3>القضايا حسب الحالة</h3>${bars(d.by_status||[],ST)}</div><div class="card"><h3>القضايا حسب النوع</h3>${bars(d.by_type||[],{})}</div></div>
   <div class="card" style="margin-top:14px" id="phist"></div>
-  <p class="sm mute">🔒 أرقام فقط. محتوى القضايا والموكلين سري.</p>`;
-  loadPhotoHist(id);
+  <p class="sm mute">أرقام فقط. محتوى القضايا والموكلين سري.</p>`;
+  loadPhotoHist(id); aiPanel(id,l.full_name);
   $("#dc").onmouseover=e=>{ const x=d.daily[e.target.closest(".day")?.dataset.di]; if(x) $("#dtip").textContent=new Date(x.day+"T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})+": "+x.n+" موعد"; };
 }
 async function loadPhotoHist(id){
@@ -569,16 +739,19 @@ async function loadPhotoHist(id){
   const {data,error}=await sb.rpc("admin_photo_history",{p_user:id}); if(detailId!==id||!$("#phist")) return;
   const AL={upload:["ok","رفعها"],delete:["warn","حذفها المحامي"],admin_delete:["red","حذفتها الإدارة"]};
   const rows=error?[]:(data||[]), dt=t=>new Date(t).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
-  el.innerHTML=`<h3>📷 سجل صور المحامي</h3>`+(error?`<div class="mute sm">${esc(ERR(error))}</div>`:rows.length?`<div class="mute sm" style="margin-bottom:8px">كل صورة رفعها أو حذفها، والأحدث في الأعلى.</div><div class="hgrid">${rows.map(r=>`<figure><img src="${esc(r.url)}" data-zoom="${esc(r.url)}" alt="" loading="lazy"><figcaption><span class="chip ${(AL[r.action]||["",""])[0]}">${(AL[r.action]||["",r.action])[1]}</span><div class="mute sm">${dt(r.created_at)}</div></figcaption></figure>`).join("")}</div>`:'<div class="mute sm">لم يرفع أي صورة بعد.</div>');
+  el.innerHTML=`<h3>سجل صور المحامي</h3>`+(error?`<div class="mute sm">${esc(ERR(error))}</div>`:rows.length?`<div class="mute sm" style="margin-bottom:8px">كل صورة رفعها أو حذفها، والأحدث في الأعلى.</div><div class="hgrid">${rows.map(r=>`<figure><img src="${esc(r.url)}" data-zoom="${esc(r.url)}" alt="" loading="lazy"><figcaption><span class="chip ${(AL[r.action]||["",""])[0]}">${(AL[r.action]||["",r.action])[1]}</span><div class="mute sm">${dt(r.created_at)}</div></figcaption></figure>`).join("")}</div>`:'<div class="mute sm">لم يرفع أي صورة بعد.</div>');
 }
 function offSub(o){ const p=o.paid_until&&new Date(o.paid_until)>Date.now(); return p?`<span class="chip ok">${PLAN_T[o.plan]||"مشترك"} · حتى ${fDay(o.paid_until)}</span>`:`<span class="chip ${o.paid_until?"acc":"warn"}">${o.paid_until?"منتهٍ":"بدون اشتراك"}</span>`; }
+const offFiltered=()=>{ const q=$("#q").value.trim().toLowerCase(); return (O||[]).filter(o=>!q||[o.name,o.manager_name,o.manager_email].some(v=>String(v??"").toLowerCase().includes(q))); };
 function renderOffices(){
-  if(O===null){ $("#offs").innerHTML='<div class="mute sm">نفّذ ملف office.sql في Supabase لتفعيل المكاتب.</div>'; return; }
-  $("#offs").innerHTML=O.length?`<table class="stack"><thead><tr><th>المكتب</th><th>المدير</th><th>المحامون</th><th>المبلغ السنوي</th><th>قضايا المكتب</th><th>الاشتراك</th><th>أُنشئ</th></tr></thead><tbody>${O.map(o=>`<tr>
-    <td data-l="المكتب">${o.logo_url?`<img class="avt" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="" loading="lazy">`:"🏢 "}${can("offices_detail")?`<button class="link" data-oopen="${esc(o.id)}">${esc(o.name)}</button>`:`<b>${esc(o.name)}</b>`}${o.logo_url&&can("photos")?`<div style="margin-top:4px"><button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button></div>`:""}</td><td data-l="المدير">${o.manager_email?`${esc(o.manager_name||"")}<div class="mute sm" dir="ltr" style="text-align:right">${esc(o.manager_email)}</div>`:'<span class="hidden-v">مخفي</span>'}</td>
-    <td data-l="المحامون" class="num">${o.lawyers??Math.max(0,o.members-1)}${o.lawyers_planned!=null?`<div class="mute sm">ذكر ${o.lawyers_planned} عند التسجيل</div>`:""}</td><td data-l="المبلغ السنوي" class="num">${o.amount_due!=null?num(o.amount_due)+" د.ع":"—"}${o.lawyers_paid!=null&&o.paid_until&&new Date(o.paid_until)>Date.now()&&Math.max(o.lawyers||0,o.lawyers_planned||0)>o.lawyers_paid?`<div style="margin-top:4px"><span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span></div>`:""}</td><td data-l="قضايا المكتب" class="num">${o.cases}</td>
-    <td data-l="الاشتراك">${offSub(o)}${can("subs_grant")||can("subs_stop")?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc sm" data-oext="${esc(o.id)}">${o.paid_until&&new Date(o.paid_until)>Date.now()?"تمديد":"تفعيل"}</button>`:""}${o.paid_until&&new Date(o.paid_until)>Date.now()&&can("subs_stop")?`<button class="btn red sm" data-ostop="${esc(o.id)}">إيقاف</button>`:""}</div>`:""}</td>
-    <td data-l="أُنشئ" class="mute sm">${ago(o.created_at)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">لا توجد مكاتب بعد</div>';
+  if(O===null){ $("#offs").innerHTML='<div class="calm">نفّذ ملف office.sql في Supabase لتفعيل المكاتب.</div>'; return; }
+  const F=offFiltered(); if($("#q").value.trim()&&F.length) $("#offCard").open=true;
+  $("#offs").innerHTML=F.length?F.map(o=>{ const paid=o.paid_until&&new Date(o.paid_until)>Date.now(), k="o:"+o.id, n=o.lawyers??Math.max(0,o.members-1);
+    return `<details class="arow" data-key="${k}"${op(k)}><summary>${o.logo_url?`<img class="avt" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="" loading="lazy">`:""}<span class="nm"><b>${esc(o.name)}</b><small>${n} محامٍ${o.manager_name?" · المدير "+esc(o.manager_name):""}</small></span><span class="tags">${offSub(o)}</span></summary>
+    <div class="abody">${kv([["المدير",o.manager_email?`${esc(o.manager_name||"")} <span class="mute sm" dir="ltr">${esc(o.manager_email)}</span>`:'<span class="hidden-v">مخفي</span>',1],["المحامون",`${n}${o.lawyers_planned!=null?` <span class="mute sm">(ذكر ${o.lawyers_planned} عند التسجيل)</span>`:""}`],
+        ["المبلغ السنوي",o.amount_due!=null?num(o.amount_due)+" د.ع":"—"],["قضايا المكتب",num(o.cases)],["أُنشئ",ago(o.created_at)]])}
+      ${o.lawyers_paid!=null&&paid&&Math.max(o.lawyers||0,o.lawyers_planned||0)>o.lawyers_paid?`<div><span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span></div>`:""}
+      <div class="acts">${can("offices_detail")?`<button class="btn sm" data-oopen="${esc(o.id)}">فتح ملف المكتب</button>`:""}${can("subs_grant")?`<button class="btn ghost sm" data-oext="${esc(o.id)}">${paid?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}${paid&&can("subs_stop")?`<button class="btn red sm" data-ostop="${esc(o.id)}">إيقاف الاشتراك</button>`:""}${o.logo_url&&can("photos")?`<button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button>`:""}</div></div></details>`; }).join(""):'<div class="empty">لا توجد مكاتب بعد</div>';
 }
 let REFS=null;
 const REF_ST={signed:["سجّل، لم يدفع",""],earned:["دفع، بانتظار توثيقه","warn"],claimed:["أُضيف 50 طلباً للداعي","ok"],void:["ملغاة","acc"]};
@@ -586,7 +759,10 @@ function renderRefs(){
   $("#refCard").classList.toggle("hidden",!can("subs_view")||REFS===null); if(!can("subs_view")||!REFS) return;
   const R=REFS, n=s=>R.filter(x=>x.status===s).length;
   $("#refN").textContent=R.length; $("#refSum").textContent=`${R.length} زميل سجّل من روابط المحامين · ${n("earned")+n("claimed")} دفعوا · ${n("claimed")} مكافأة (${n("claimed")*50} طلب ذكاء اصطناعي)`;
-  $("#refs").innerHTML=R.length?`<table><thead><tr><th>المحامي الداعي</th><th>الزميل</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>${R.map(x=>{ const st=REF_ST[x.status]||[x.status,""]; const ch=x.status==="claimed"?"50 طلباً للذكاء الاصطناعي":""; return `<tr><td data-l="الداعي">${esc(x.referrer_name||"—")}<div class="mute sm" dir="ltr" style="text-align:right">${esc(x.referrer_email||"")}</div></td><td data-l="الزميل">${esc(x.referee_name||"—")}<div class="mute sm" dir="ltr" style="text-align:right">${esc(x.referee_email||"")}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${x.referee_verified?'<span class="chip ok">موثّق</span>':'<span class="chip warn">غير موثّق</span>'}${x.same_phone?'<span class="chip acc">⚠ نفس رقم الداعي</span>':""}</div></td><td data-l="الحالة"><span class="chip ${st[1]}">${st[0]}</span>${ch?`<div class="mute sm">${ch}</div>`:""}${x.void_reason?`<div class="mute sm">${esc(x.void_reason)}</div>`:""}</td><td data-l="التاريخ" class="mute sm">${fDay(x.created_at)}${x.earned_at?"<br>دفع "+fDay(x.earned_at):""}</td><td>${can("subs_grant")&&["signed","earned","claimed"].includes(x.status)?`<button class="btn red sm" data-refvoid="${x.id}">إلغاء</button>`:""}</td></tr>`; }).join("")}</tbody></table>`:'<div class="empty">لم يسجّل أحد من روابط الدعوة بعد</div>';
+  $("#refs").innerHTML=R.length?`<div class="reg">${R.map(x=>{ const st=REF_ST[x.status]||[x.status,""]; return `<div class="line"><div><b>${esc(x.referee_name||"—")}</b> <span class="mute sm" dir="ltr">${esc(x.referee_email||"")}</span>
+      <div class="mute sm">دعاه ${esc(x.referrer_name||"—")} <span dir="ltr">${esc(x.referrer_email||"")}</span> · ${fDay(x.created_at)}${x.earned_at?" · دفع "+fDay(x.earned_at):""}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><span class="chip ${st[1]}">${st[0]}</span>${x.referee_verified?'<span class="chip ok">موثّق</span>':'<span class="chip warn">غير موثّق</span>'}${x.same_phone?'<span class="chip acc">نفس رقم الداعي</span>':""}</div>${x.void_reason?`<div class="mute sm">${esc(x.void_reason)}</div>`:""}</div>
+      ${can("subs_grant")&&["signed","earned","claimed"].includes(x.status)?`<button class="btn red sm" data-refvoid="${x.id}">إلغاء</button>`:""}</div>`; }).join("")}</div>`:'<div class="calm">لم يسجّل أحد من روابط الدعوة بعد</div>';
 }
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-refvoid]"); if(!b) return;
   if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="اضغط للتأكيد"; return; }
@@ -598,19 +774,17 @@ function renderPays(){
   const now=new Date(), real=P.filter(p=>p.plan!=="gift"), m=real.filter(p=>{const d=new Date(p.created_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
   $("#paySub").textContent="إيرادات هذا الشهر: "+num(m.reduce((t,p)=>t+Number(p.amount),0))+" د.ع من "+m.length+" دفعة · المجموع الكلي: "+num(real.reduce((t,p)=>t+Number(p.amount),0))+" د.ع";
   const pq=($("#payQ").value||"").trim().toLowerCase(), PF=P.filter(p=>!pq||[p.full_name,p.email,p.note,p.by_email].some(v=>String(v||"").toLowerCase().includes(pq)));
-  $("#payMore").innerHTML=limBtns(PF.length,payLim,"pay").replace(/اعرض أقل/,"اعرض أقل");
-  $("#pays").innerHTML=PF.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>المحامي</th><th>الباقة</th><th>المدة</th><th>المبلغ</th><th>بواسطة</th><th>ملاحظة</th></tr></thead><tbody>${PF.slice(0,payLim).map(p=>`<tr>
-    <td data-l="التاريخ" class="mute sm">${fDay(p.created_at)}</td><td data-l="المحامي">${p.email?`<b>${esc(p.full_name||"بدون اسم")}</b><div class="mute sm" dir="ltr" style="text-align:right">${esc(p.email)}</div>`:'<span class="hidden-v">مخفي</span>'}</td>
-    <td data-l="الباقة">${PLAN_T[p.plan]||esc(p.plan)}</td><td data-l="المدة" class="num">${p.days} يوم</td><td data-l="المبلغ" class="num">${num(p.amount)} د.ع</td>
-    <td data-l="بواسطة" class="mute sm" dir="ltr" style="text-align:right">${esc(p.by_email||"")}</td><td data-l="ملاحظة" class="mute sm">${esc(p.note||"")}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">لا توجد دفعات بعد</div>';
+  $("#payMore").innerHTML=limBtns(PF.length,payLim,"pay");
+  $("#pays").innerHTML=PF.length?`<div class="reg">${PF.slice(0,payLim).map(p=>`<div class="line"><div>${p.email?`<b>${esc(p.full_name||"بدون اسم")}</b> <span class="mute sm" dir="ltr">${esc(p.email)}</span>`:'<span class="hidden-v">مخفي</span>'}
+      <div class="mute sm">${PLAN_T[p.plan]||esc(p.plan)} · ${p.days} يوم · ${fDay(p.created_at)}${p.by_email?` · <span dir="ltr">${esc(p.by_email)}</span>`:""}</div>${p.note?`<div class="sm">${esc(p.note)}</div>`:""}</div><span class="am">${num(p.amount)} د.ع</span></div>`).join("")}</div>`:`<div class="calm">${pq?"لا توجد دفعة بهذا البحث":"لا توجد دفعات بعد"}</div>`;
 }
 function openExtend(uid,office){
   const o=office?O.find(x=>x.id===uid):null;
-  const l=office?{full_name:"🏢 "+o.name,email:o.manager_email,trial_ends:null,paid_until:o.paid_until,plan:o.plan}:L.find(x=>x.user_id===uid); if(!l) return; const s=subOf(l);
+  const l=office?{full_name:""+o.name,email:o.manager_email,trial_ends:null,paid_until:o.paid_until,plan:o.plan}:L.find(x=>x.user_id===uid); if(!l) return; const s=subOf(l);
   const on=office?Math.max(o.lawyers||0,o.lawyers_planned||0):0, PR=office?(o.amount_due!=null?{monthly:Math.min(125000,10000+Math.min(on,10)*5000+Math.max(on-10,0)*2500),yearly:o.amount_due}:OPRICES):PRICES;
   $("#xf").innerHTML=`<h2>${s.active&&!s.trial?"تمديد":"تفعيل"} اشتراك</h2>
     <div><b>${esc(l.full_name||"محامٍ")}</b> <span class="mute sm" dir="ltr">${esc(l.email||"")}</span><div class="mute sm">${s.active?(s.trial?"في التجربة، تبقّى "+s.days+" يوم":"فعّال حتى "+fDay(s.ends)):"منتهٍ"}. تُضاف المدة الجديدة ${s.active?"بعد النهاية الحالية":"من اليوم"}.</div></div>
-    <div class="opts"><label><input type="radio" name="pl" value="monthly" checked>شهري<small>30 يوم</small></label><label><input type="radio" name="pl" value="yearly">سنوي<small>365 يوم</small></label><label><input type="radio" name="pl" value="custom">مخصص<small>تحدد الأيام</small></label><label><input type="radio" name="pl" value="gift">🎁 مجاني<small>أيام هدية</small></label></div>
+    <div class="opts"><label><input type="radio" name="pl" value="monthly" checked>شهري<small>30 يوم</small></label><label><input type="radio" name="pl" value="yearly">سنوي<small>365 يوم</small></label><label><input type="radio" name="pl" value="custom">مخصص<small>تحدد الأيام</small></label><label><input type="radio" name="pl" value="gift">مجاني<small>أيام هدية</small></label></div>
     <div id="xdw" class="hidden"><label class="fl" for="xd">عدد الأيام</label><input id="xd" type="number" min="1" max="3660" value="30"></div>
     <div id="xaw"><label class="fl" for="xa">المبلغ المستلم (د.ع)</label><input id="xa" type="number" min="0" step="any" value="${PR.monthly}"></div>
     <div><label class="fl" for="xn">ملاحظة (اختياري)</label><input id="xn" placeholder="مثال: طريقة الدفع أو رقم الوصل"></div>
@@ -621,17 +795,17 @@ function openExtend(uid,office){
 }
 async function openStuDetail(id){
   const s0=STUD.find(x=>x.user_id===id)||{};
-  detailId=null; stuId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0);
+  detailId=null; stuId=id; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0); detHist();
   $("#detail").innerHTML='<div class="empty">جارِ التحميل…</div>';
   aiBox([id],()=>stuId!==id);
   const {data:s,error}=await sb.rpc("admin_student_detail",{p_user:id});
   if(stuId!==id) return;
-  if(error||!s){ $("#detail").innerHTML=`<button class="back" data-back>→ رجوع</button><div class="empty">${esc(error?ERR(error):"لم يُعثر على الطالب")}</div>`; return; }
+  if(error||!s){ $("#detail").innerHTML=`<button class="back" data-back>› رجوع</button><div class="empty">${esc(error?ERR(error):"لم يُعثر على الطالب")}</div>`; return; }
   const apps=s.apps||[], acc=apps.filter(a=>a.status==="accepted").length, live=apps.filter(a=>a.status!=="withdrawn").length;
   const canMsg=can("students_message")||can("support_reply");
-  $("#detail").innerHTML=`<button class="back" data-back>→ رجوع إلى كل الحسابات</button>
+  $("#detail").innerHTML=`<button class="back" data-back>› رجوع إلى كل الحسابات</button>
   <div class="head"><div>${s.avatar_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(s.avatar_url)}" src="${esc(s.avatar_url)}" alt="">${can("photos")?`<button class="btn red sm" data-delav="${esc(s.user_id)}">حذف الصورة</button>`:""}</div>`:""}<h1>${esc(s.full_name||s0.full_name||"بدون اسم")}</h1><div class="mute sm"><span dir="ltr">${esc(s.email||"")}</span>${s.governorate?" · "+esc(s.governorate):""}</div>${phoneLinks(s.phone)}
-    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip">🎓 طالب قانون</span>${s.university?`<span class="chip">${esc(s.university)}</span>`:""}${s.stage?`<span class="chip">${esc(STG[s.stage]||s.stage)}</span>`:""}<span class="chip">سجّل ${ago(s.signed_up)}</span><span class="chip">مجاني، لا يُوثّق</span></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip">طالب قانون</span>${s.university?`<span class="chip">${esc(s.university)}</span>`:""}${s.stage?`<span class="chip">${esc(STG[s.stage]||s.stage)}</span>`:""}<span class="chip">سجّل ${ago(s.signed_up)}</span><span class="chip">مجاني، لا يُوثّق</span></div>
     ${(s.interests||[]).length?`<div class="sm" style="margin-top:8px">الاهتمامات: ${(s.interests||[]).map(esc).join("، ")}</div>`:""}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${canMsg?`<button class="btn acc" data-smsg="1">مراسلة الطالب</button>`:""}${delBtn(s.user_id||id)}</div></div>
   <div class="stats">
@@ -640,12 +814,14 @@ async function openStuDetail(id){
     <div class="card stat"><div class="k">رسائل الدعم</div><div class="v">${Number(s.support_count)||0}</div><div class="s">مع فريق «قضيتي»</div></div>
     <div class="card stat"><div class="k">آخر ظهور</div><div class="v" style="font-size:22px">${ago(s.last_sign_in)}</div><div class="s">سجّل ${s.signed_up?fDay(s.signed_up):"—"}</div></div>
   </div>
+  <div class="card hidden" id="aiP" style="margin-bottom:12px"></div>
   <div class="card"><h3>طلبات التدريب</h3>${apps.length?apps.map(a=>{ const st=TRS[a.status]||[a.status,""]; return `<div class="brow" style="grid-template-columns:1fr auto auto"><span>${esc(a.title||"فرصة تدريب")}<span class="mute sm"> · ${esc(a.office||"مكتب")}${a.governorate?" · "+esc(a.governorate):""}</span></span><span class="chip ${st[1]}">${st[0]}</span><span class="mute sm">${fDay(a.at)}</span></div>`; }).join(""):'<div class="mute sm">لم يقدّم على أي فرصة تدريب بعد</div>'}</div>
   ${canMsg?`<div class="card" id="stuMsgCard" style="margin-top:14px"><h3>المراسلة مع الطالب</h3><div class="mute sm">تصل رسالتك إلى «راسل فريق قضيتي» في حساب الطالب، مع إشعار على هاتفه.</div><div id="stuThread"><div class="mute sm">جارِ التحميل…</div></div></div>`:""}
   ${can("photo_archive")?`<div class="card" id="parch" style="margin-top:14px"><h3>الصور القديمة المحفوظة</h3><div class="mute sm">جارِ التحميل…</div></div>`:""}
-  <p class="sm mute">🔒 رقم الطالب لا يظهر لأي مكتب أو محامٍ.</p>`;
+  <p class="sm mute">رقم الطالب لا يظهر لأي مكتب أو محامٍ.</p>`;
   if(canMsg) loadStuThread(id);
   if(can("photo_archive")) loadArch(id);
+  aiPanel(id,s.full_name||s0.full_name);
 }
 async function loadStuThread(id){
   const r=await sb.rpc("admin_support_thread",{p_user:id}); const el=$("#stuThread"); if(!el||stuId!==id) return;
@@ -671,11 +847,11 @@ let backOff=null;
 const ORL={manager:"مدير المكتب",lawyer:"محامٍ"};
 const TOS={pending:["بانتظار المراجعة","warn"],live:["منشورة","ok"],closed:["مغلقة",""],removed:["محذوفة","acc"]};
 async function openOffDetail(id){
-  offId=id; detailId=null; stuId=null; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0);
+  offId=id; detailId=null; stuId=null; $("#overview").classList.add("hidden"); $("#detail").classList.remove("hidden"); window.scrollTo(0,0); detHist();
   $("#detail").innerHTML='<div class="empty">جارِ التحميل…</div>';
   const {data:o,error}=await sb.rpc("admin_office_detail",{p_office:id});
   if(offId!==id) return;
-  if(error||!o){ $("#detail").innerHTML=`<button class="back" data-back>→ رجوع</button><div class="empty">${esc(error?(/no_office/.test(error.message||"")?"لم يُعثر على المكتب":ERR(error)):"لم يُعثر على المكتب")}</div>`; return; }
+  if(error||!o){ $("#detail").innerHTML=`<button class="back" data-back>› رجوع</button><div class="empty">${esc(error?(/no_office/.test(error.message||"")?"لم يُعثر على المكتب":ERR(error)):"لم يُعثر على المكتب")}</div>`; return; }
   aiBox((o.members||[]).map(m=>m.user_id).filter(Boolean),()=>offId!==id);
   const paid=o.paid_until&&new Date(o.paid_until)>Date.now(), ms=o.members||[], c=o.cases||{}, ch=o.chats||{}, inv=o.invites||{}, tr=o.training||[], pays=o.payments;
   const ver=ms.filter(m=>m.verified).length, seeD=can("lawyers_detail"), inL=new Set(L.map(l=>l.user_id));
@@ -689,8 +865,8 @@ async function openOffDetail(id){
     <td data-l="القضايا" class="num">${m.cases} <span class="mute sm">(${m.active_cases} فعّالة)</span></td>
     <td data-l="مواعيد قادمة" class="num">${m.upcoming}</td>
     <td data-l="آخر ظهور" class="mute sm">${ago(m.last_sign_in)}</td></tr>`; };
-  $("#detail").innerHTML=`<button class="back" data-back>→ رجوع إلى كل الحسابات</button>
-  <div class="head"><div>${o.logo_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="">${can("photos")?`<button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button>`:""}</div>`:""}<h1>🏢 ${esc(o.name)}</h1><div class="mute sm">أُنشئ ${o.created_at?fDay(o.created_at):"—"}${o.lawyers_planned!=null?" · ذكر "+o.lawyers_planned+" محامٍ عند التسجيل":""}</div>
+  $("#detail").innerHTML=`<button class="back" data-back>› رجوع إلى كل الحسابات</button>
+  <div class="head"><div>${o.logo_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="">${can("photos")?`<button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button>`:""}</div>`:""}<h1>${esc(o.name)}</h1><div class="mute sm">أُنشئ ${o.created_at?fDay(o.created_at):"—"}${o.lawyers_planned!=null?" · ذكر "+o.lawyers_planned+" محامٍ عند التسجيل":""}</div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${offSub(o)}<span class="chip">${ms.length} عضو</span><span class="chip ${ver===ms.length?"ok":"warn"}">${ver} موثّق من ${ms.length}</span>${o.lawyers_paid!=null&&paid&&o.lawyers>o.lawyers_paid?`<span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span>`:""}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc" data-oext="${esc(o.id)}">${paid?"تمديد اشتراك المكتب":"تفعيل اشتراك المكتب"}</button>`:""}${paid&&can("subs_stop")?`<button class="btn red" data-ostop="${esc(o.id)}">إيقاف اشتراك المكتب</button>`:""}${(()=>{ const mg=ms.find(m=>m.role==="manager"); return mg?delBtn(mg.user_id,"حذف حساب مدير المكتب"):""; })()}</div></div>
   <div class="stats">
@@ -704,7 +880,7 @@ async function openOffDetail(id){
   <div class="g2" style="margin-top:14px"><div class="card"><h3>قضايا المكتب حسب الحالة</h3>${bars(c.by_status||[],ST)}</div>
     <div class="card"><h3>فرص التدريب</h3>${tr.length?tr.map(t=>{ const st=TOS[t.status]||[t.status||"—",""]; return `<div class="brow" style="grid-template-columns:1fr auto auto"><span>${esc(t.title||"فرصة تدريب")}<span class="mute sm">${t.governorate?" · "+esc(t.governorate):""}${t.seats?" · "+t.seats+" مقعد":""} · ${t.apps} طلب، ${t.accepted} مقبول</span></span><span class="chip ${st[1]}">${st[0]}</span><span class="mute sm">${fDay(t.created_at)}</span></div>`; }).join(""):'<div class="mute sm">لم ينشر أي فرصة تدريب بعد</div>'}</div></div>
   ${Array.isArray(pays)?`<div class="card" style="margin-top:14px"><h3>دفعات اشتراك المكتب</h3>${pays.length?`<table class="stack"><thead><tr><th>التاريخ</th><th>الباقة</th><th>المدة</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${pays.map(p=>`<tr><td data-l="التاريخ" class="mute sm">${fDay(p.created_at)}</td><td data-l="الباقة">${PLAN_T[p.plan]||esc(p.plan)}</td><td data-l="المدة" class="num">${p.days} يوم</td><td data-l="المبلغ" class="num">${num(p.amount)} د.ع</td><td data-l="ملاحظة" class="mute sm">${esc(p.note||"")}</td></tr>`).join("")}</tbody></table>`:'<div class="mute sm">لا توجد دفعات بعد</div>'}</div>`:""}
-  <p class="sm mute">🔒 أرقام فقط. أسماء الموكلين ومحتوى القضايا والمحادثات ورموز الدعوة سرية ولا تظهر هنا.</p>`;
+  <p class="sm mute">أرقام فقط. أسماء الموكلين ومحتوى القضايا والمحادثات ورموز الدعوة سرية ولا تظهر هنا.</p>`;
 }
 /* حذف حساب: للمالك فقط. الصلاحية تُفحص في قاعدة البيانات (is_owner)، والزر لا يظهر لأي موظف */
 const ATY={admin:"موظف إدارة",office:"مدير مكتب",student:"طالب قانون",lawyer:"محامٍ",user:"مستخدم"};
@@ -751,11 +927,11 @@ const boxes=(sel,g)=>PGROUPS.map(([gt,ps])=>`<div class="pg"><div class="mute sm
 function renderTeam(){
   if(role!=="owner"){ $("#team").innerHTML=""; return; }
   const staff=T.filter(t=>t.role!=="owner");
-  $("#team").innerHTML=(staff.length?"":'<div class="mute sm" style="padding:10px 0">لا يوجد موظفون بعد.</div>')+T.map(t=>{ const own=t.role==="owner", off=!!t.disabled_at;
-    return `<div class="trow"><div style="display:grid;gap:8px;flex:1;min-width:240px"><div>${t.full_name?`<b>${esc(t.full_name)}</b> `:""}<span dir="ltr" class="${t.full_name?"mute sm":""}">${esc(t.email)}</span> <span class="chip ${own?"ok":off?"":"warn"}">${own?"المالك":off?"موقوف":"موظف"}</span>
-      <div class="mute sm">أُضيف ${ago(t.added_at)} · آخر ظهور ${t.last_sign_in?ago(t.last_sign_in):"لم يدخل بعد"}</div></div>
-    ${own?'<span class="mute sm">كل الصلاحيات</span>':`<div class="pgs">${boxes(t.perms||[],t.user_id)}</div>`}</div>
-    ${own?"":`<div style="display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start"><button class="btn ghost sm" data-reset="${esc(t.email)}">إرسال رابط كلمة السر</button><button class="btn ${off?"acc":"ghost"} sm" data-dis="${esc(t.user_id)}" data-to="${off?0:1}">${off?"إعادة التفعيل":"إيقاف"}</button><button class="btn red sm" data-rm="${esc(t.user_id)}">حذف</button></div>`}</div>`; }).join("");
+  $("#team").innerHTML=T.map(t=>{ const own=t.role==="owner", off=!!t.disabled_at, k="t:"+t.user_id;
+    if(own) return `<div class="line"><div><b>${esc(t.full_name||t.email)}</b> <span class="chip ok">المالك</span><div class="mute sm"><span dir="ltr">${esc(t.email)}</span> · كل الصلاحيات</div></div></div>`;
+    return `<details class="arow" data-key="${k}"${op(k)}><summary><span class="nm"><b>${esc(t.full_name||t.email)}</b><small><span dir="ltr">${esc(t.email)}</span> · آخر ظهور ${t.last_sign_in?ago(t.last_sign_in):"لم يدخل بعد"}</small></span><span class="tags"><span class="chip ${off?"":"ok"}">${off?"موقوف":"موظف"}</span></span></summary>
+    <div class="abody"><div class="mute sm">أُضيف ${ago(t.added_at)}. كل تغيير في الصلاحيات يُحفظ فوراً.</div><div class="pgs">${boxes(t.perms||[],t.user_id)}</div>
+    <div class="acts"><button class="btn ghost sm" data-reset="${esc(t.email)}">إرسال رابط كلمة السر</button><button class="btn ${off?"acc":"ghost"} sm" data-dis="${esc(t.user_id)}" data-to="${off?0:1}">${off?"إعادة التفعيل":"إيقاف"}</button><button class="btn red sm" data-rm="${esc(t.user_id)}">حذف</button></div></div></details>`; }).join("")+(staff.length?"":'<div class="calm">لا يوجد موظفون بعد. أضف أول موظف من الأسفل.</div>');
 }
 
 $("#lf").onsubmit=async e=>{ e.preventDefault(); let tok; try{ tok=await captcha(); }catch(er){ const m=$("#lm"); m.textContent=er.message; m.classList.remove("hidden"); return; }
@@ -769,7 +945,7 @@ $("#xf").onsubmit=async e=>{ e.preventDefault(); const pl=$("#xf").querySelector
   if(error){ b.disabled=false; b.textContent=lbl; return toast(/admin_extend|function/.test(error.message)?"نفّذ ملف subs.sql في Supabase أولاً":ERR(error)); }
   $("#modal").classList.add("hidden"); toast((pl==="gift"?"تم منح "+days+" يوم مجاني، فعّال حتى ":"تم التفعيل حتى ")+fDay(data)); await load(); if(detailId) openDetail(detailId); else if(offId) openOffDetail(offId); };
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal"||e.target.closest("[data-xclose]")) $("#modal").classList.add("hidden"); });
-$("#q").oninput=renderList; $("#f").onchange=renderList;
+$("#q").oninput=()=>{ renderOffices(); renderKind(); renderList(); }; $("#f").onchange=()=>{ renderKind(); renderList(); renderQuick(); };
 $("#chart").addEventListener("mouseover",e=>{ const d=D[e.target.closest(".day")?.dataset.i]; if(d) $("#tip").textContent=bLabel(d.start)+": "+d.signups+" محامٍ جديد، "+d.cases+" قضية، "+d.hearings+" موعد، "+d.updates+" تحديث"; });
 $("#seg").addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b||b.dataset.p===period) return; period=b.dataset.p; renderPeriod();
   const r=await sb.rpc("admin_activity",{p_period:period}); if(r.error) return toast(/admin_activity/.test(r.error.message)?"نفّذ ملف stats.sql في Supabase أولاً":"خطأ: "+r.error.message); A=r.data; D=A.buckets||[]; renderPeriod(); });
@@ -799,7 +975,7 @@ document.addEventListener("click",async e=>{
   if(d.out!==undefined){ await sb.auth.signOut(); return show("loginBox"); }
   if(d.refresh!==undefined){ await load(); return toast("تم التحديث"); }
   if(d.open){ backOff=offId; return openDetail(d.open); }
-  if(d.back!==undefined){ if(backOff&&detailId){ const b=backOff; backOff=null; detailId=null; return openOffDetail(b); } backOff=null; return closeDetail(); }
+  if(d.back!==undefined){ if(backOff&&detailId){ const b=backOff; backOff=null; detailId=null; return openOffDetail(b); } backOff=null; if(history.state&&history.state.d) return history.back(); return closeDetail(); }
   if(d.ver){ const {data:vr,error}=await sb.rpc("admin_verify",{p_user:d.ver,p_verified:d.to==="1"}); if(error) return toast(ERR(error)); toast(d.to==="1"?(vr==="ok_founder"?"تم التوثيق ✓ وأُضيف إلى أول 50 محامياً: سنة مجانية من اليوم":"تم التوثيق ✓"):"أُلغي التوثيق"); await load(); if(detailId) openDetail(detailId); else if(offId) openOffDetail(offId); return; }
   if(d.dis){ const on=d.to==="1"; if(on&&d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_set_disabled",{p_user:d.dis,p_disabled:on}); if(error) return toast(ERR(error)); toast(on?"أُوقف الموظف، ولن يدخل اللوحة حتى تعيد تفعيله":"أُعيد تفعيل الموظف"); return load(); }
   if(d.reset){ if(d.sure!=="1"){ d.sure="1"; t.textContent="إرسال الرابط إلى بريده؟"; return; } t.disabled=true; let tok; try{ tok=await captcha(); }catch(er){ t.disabled=false; return toast(er.message); }
@@ -811,26 +987,220 @@ document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(!$("#mo
 
 if(!sb) $("#loading").textContent="تعذّر التحميل، تأكد من الإنترنت وحدّث الصفحة.";
 else boot().catch(e=>{ console.error(e); show("loginBox"); });
-}
 
 /* إشعار عام: للمالك فقط. الصلاحية تُفحص في قاعدة البيانات (admin_broadcast) */
 let bcLaw=null, bcReady=false;
+
+/* ===== ما ينفتح يبقى مفتوحاً بعد إعادة الرسم ===== */
+const OPENS=new Set(["crs","pay","act"]);
+const op=k=>OPENS.has(k)?" open":"";
+document.addEventListener("toggle",e=>{ const d=e.target, k=d.dataset&&d.dataset.key; if(!k) return;
+  if(d.classList.contains("grp")&&($("#q").value.trim()||$("#f").value!=="all")) return;
+  if(d.open) OPENS.add(k); else OPENS.delete(k); },true);
+const kv=pairs=>`<dl class="kv">${pairs.filter(p=>p&&p[1]!==""&&p[1]!=null).map(([k,v,w])=>`<div${w?' class="w"':""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+const subShort=l=>{ const s=subOf(l); if(s.none) return ""; if(s.owner) return '<span class="chip ok">المالك</span>'; if(!s.active) return '<span class="chip acc">منتهٍ</span>'; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`; return `<span class="chip ok">${({founder:"مؤسس",gift:"مجاني"})[l.plan]||PLAN_T[l.plan]||"مدفوع"}</span>`; };
+
+/* ===== الأقسام: واحد على الشاشة في كل مرة ===== */
+const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",()=>can("lawyers_view")||can("students_view")],["messages","الرسائل",()=>can("support_read")],["training","التدريب والدورات",()=>can("training")||can("courses")],["money","الاشتراكات والدفعات",()=>can("subs_view")||can("ai_grant")],["stats","الإحصائيات",()=>can("stats")||can("visits")],["notify","إشعار للمستخدمين",()=>role==="owner"],["team","الفريق والصلاحيات",()=>role==="owner"]];
+let SEC="home", skipHash=false;
+const secOk=k=>{ const s=SECS.find(x=>x[0]===k); return !!s&&s[2](); };
+const closeMenu=()=>{ $("#rail").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false"); document.getElementById("shade")?.remove(); };
+function showSec(k){ if(!secOk(k)) k="home"; if(detailId||stuId||offId){ backOff=null; closeDetail(); } SEC=k;
+  document.querySelectorAll("[data-sec]").forEach(s=>s.classList.toggle("hidden",s.dataset.sec!==k)); renderNav(); closeMenu(); window.scrollTo(0,0); }
+function go(k,after){ showSec(k); if((location.hash||"#home")!=="#"+SEC){ skipHash=true; location.hash=SEC; } if(after) after(); }
+window.addEventListener("hashchange",()=>{ if(skipHash){ skipHash=false; return; } if(user&&role) showSec((location.hash||"").slice(1)||"home"); });
+window.addEventListener("popstate",()=>{ if(detailId||stuId||offId){ backOff=null; closeDetail(); } });
+const detHist=()=>{ if(!(history.state&&history.state.d)) history.pushState({d:1},"",location.href); };
+$("#menuBtn").onclick=()=>{ const o=!$("#rail").classList.contains("open"); if(!o) return closeMenu(); $("#rail").classList.add("open"); $("#menuBtn").setAttribute("aria-expanded","true");
+  const s=document.createElement("div"); s.id="shade"; s.onclick=closeMenu; document.body.appendChild(s); };
+$("#nav").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
+
+/* ما ينتظر صاحب اللوحة: نفس القائمة تغذّي الرئيسية وأرقام الأقسام */
+function toAcc(q,kind,f){ go("accounts",()=>{ KIND=kind||"all"; $("#kind").value=KIND; $("#f").value=f||"all"; $("#q").value=q||""; renderKind(); renderOffices(); renderList(); renderQuick(); }); }
+const soon=l=>{ const s=subOf(l); return s.active&&!s.owner&&s.days<=7; };
+function needs(){ const N=[], add=(sec,n,t,run)=>{ if(n>0) N.push({sec,n,t,run}); };
+  if(can("verify")&&can("lawyers_view")){ add("accounts",L.filter(l=>!l.verified).length,"محامون بانتظار التوثيق",()=>toAcc("","all","pending")); add("accounts",CARDREV.size,"صور هوية نقابة للمراجعة",()=>toAcc("","all","card")); }
+  if(can("support_read")) add("messages",SUP.reduce((t,x)=>t+Number(x.unread||0),0),"رسائل جديدة من المستخدمين",()=>go("messages",()=>{ supF="new"; supLim=5; document.querySelectorAll("[data-supf]").forEach(b=>b.classList.toggle("on",b.dataset.supf==="new")); renderSup(); }));
+  if(can("courses")) add("training",CRS.reduce((n,c)=>n+c.regs.filter(r=>r.status==="pending_payment").length,0),"حجوزات محاضرات بانتظار تأكيد الدفع",()=>go("training",()=>{ crsF="pay"; document.querySelectorAll("[data-crsf]").forEach(b=>b.classList.toggle("on",b.dataset.crsf==="pay")); $("#crsCard").open=true; renderCourses(); }));
+  if(can("training")) add("training",TRN.filter(x=>x.status==="pending").length,"فرص تدريب بانتظار المراجعة",()=>go("training",()=>{ trF="pending"; trLim=5; document.querySelectorAll("[data-trf]").forEach(b=>b.classList.toggle("on",b.dataset.trf==="pending")); $("#trainCard").open=true; renderTrain(); $("#trainCard").scrollIntoView({block:"start"}); }));
+  if(can("lawyers_view")&&(can("subs_grant")||can("subs_view"))){ add("accounts",L.filter(soon).length,"اشتراكات وتجارب تنتهي خلال 7 أيام",()=>toAcc("","all","ending"));
+    add("accounts",(O||[]).filter(o=>o.paid_until&&new Date(o.paid_until).getTime()<Date.now()+7*DAY).length,"مكاتب انتهى اشتراكها أو ينتهي خلال 7 أيام",()=>toAcc("","office","all")); }
+  return N; }
+let NEEDS=[];
+function renderNeeds(){ NEEDS=needs();
+  $("#needs").innerHTML=NEEDS.length?NEEDS.map((x,i)=>`<button class="need" data-need="${i}"><b>${num(x.n)}</b><span>${x.t}</span></button>`).join(""):'<div class="calm">لا شيء ينتظرك الآن.</div>'; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-need]"); if(b&&NEEDS[+b.dataset.need]) NEEDS[+b.dataset.need].run(); });
+function renderNav(){ const by={}; for(const x of NEEDS) by[x.sec]=(by[x.sec]||0)+x.n;
+  $("#nav").innerHTML=SECS.filter(s=>s[2]()).map(([k,t])=>`<button data-go="${k}" class="${k===SEC?"on":""}"${k===SEC?' aria-current="page"':""}><span>${t}</span>${by[k]?`<span class="bdg">${num(by[k])}</span>`:""}</button>`).join("");
+  $("#menuT").textContent=(SECS.find(s=>s[0]===SEC)||SECS[0])[1];
+  const tot=Object.entries(by).reduce((t,[k,n])=>t+(k===SEC?0:n),0); $("#menuN").textContent=tot; $("#menuN").classList.toggle("hidden",!tot); }
+const homeSync=()=>{ if(!user||!role) return; renderNeeds(); renderNav(); renderQuick(); };
+function renderQuick(){ const el=$("#quick"); if(!el) return; const fv=$("#f").value, C=[];
+  if(can("lawyers_view")){ const a=(k,t,n)=>{ if(n||fv===k) C.push([k,t,n]); };
+    a("pending","بانتظار التوثيق",L.filter(l=>!l.verified).length); a("card","صورة هوية للمراجعة",CARDREV.size); a("ending","ينتهي خلال 7 أيام",L.filter(soon).length);
+    a("expired","منتهي الاشتراك",L.filter(l=>{ const s=subOf(l); return !s.none&&!s.owner&&!s.active; }).length); }
+  el.innerHTML=C.map(([k,t,n])=>`<button data-qf="${k}" class="${fv===k?"on":""}" aria-pressed="${fv===k}">${t} <b>${num(n)}</b></button>`).join(""); el.classList.toggle("hidden",!C.length); }
+$("#quick").addEventListener("click",e=>{ const b=e.target.closest("[data-qf]"); if(!b) return; $("#f").value=$("#f").value===b.dataset.qf?"all":b.dataset.qf; renderKind(); renderList(); renderQuick(); });
+
+/* ===== بحث واحد في كل اللوحة ===== */
+const gN=s=>String(s??"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const openFold=(id,then)=>{ const d=$(id); if(d){ d.open=true; setTimeout(()=>{ d.scrollIntoView({block:"start"}); if(then) then(); },60); } };
+const TOOLS=[
+  {t:"توثيق المحامين",k:"توثيق هوية نقابة بانتظار",ok:()=>can("verify")&&can("lawyers_view"),run:()=>toAcc("","all","pending")},
+  {t:"إضافة دورة أو محاضرة",k:"دورة محاضرة فيديو مسجلة جديدة اضافة",ok:()=>can("courses"),run:()=>go("training",()=>$("#crsNew").click())},
+  {t:"تأكيد دفعات المحاضرات",k:"حجز دفع محاضرة تاكيد",ok:()=>can("courses"),run:()=>go("training",()=>openFold("#crsCard"))},
+  {t:"فرص التدريب في المكاتب",k:"تدريب فرصة مراجعة نشر",ok:()=>can("training"),run:()=>go("training",()=>openFold("#trainCard"))},
+  {t:"إهداء محاولات المساعد",k:"مساعد ذكاء اصطناعي محاولات طلبات هدية رصيد",ok:()=>can("ai_grant"),run:()=>openGrant()},
+  {t:"سجل دفعات الاشتراك",k:"دفعات ايرادات مبلغ وصل اشتراك",ok:()=>can("subs_view"),run:()=>go("money",()=>openFold("#payCard"))},
+  {t:"إحالات «ادعُ صديقك المحامي»",k:"احالة دعوة صديق رابط مكافاة",ok:()=>can("subs_view")&&!!REFS,run:()=>go("money",()=>openFold("#refCard"))},
+  {t:"إرسال إشعار لكل المستخدمين",k:"اشعار تنبيه عام قانون تعديل",ok:()=>role==="owner",run:()=>go("notify",()=>{ ntSet("all"); $("#bcT").focus(); })},
+  {t:"إرسال إشعار لمستخدم واحد",k:"اشعار تنبيه مستخدم واحد شخص محامي طالب رسالة",ok:()=>role==="owner",run:()=>go("notify",()=>{ ntSet("one"); ntUser(); })},
+  {t:"إضافة موظف وصلاحياته",k:"موظف فريق صلاحيات اضافة",ok:()=>role==="owner",run:()=>go("team",()=>openFold("#addBox",()=>$("#ne").focus()))},
+  {t:"حذف حساب",k:"حذف مسح حساب نهائي",ok:()=>role==="owner",run:()=>go("team",()=>openFold("#delBox",()=>$("#dq").focus()))},
+  {t:"سجل الحذف",k:"سجل حذف حسابات محذوفة",ok:()=>role==="owner",run:()=>go("team",()=>openFold("#dlog"))},
+  {t:"نشاط المحامين",k:"نشاط احصائيات قضايا مواعيد رسم",ok:()=>can("stats"),run:()=>go("stats",()=>openFold("#actCard"))},
+  {t:"الزيارات والظهور للجمهور",k:"زيارات مشاهدات تواصل واتساب بحث قوانين",ok:()=>can("visits"),run:()=>go("stats",()=>openFold("#pubCard"))},
+  {t:"تنزيل قائمة الحسابات",k:"تنزيل تصدير اكسل ملف csv",ok:()=>role==="owner",run:()=>go("accounts",()=>expAcc())}];
+let GI=[], gCur=0;
+function gFind(q){ const tk=gN(q).split(/\s+/).filter(Boolean), G=[]; if(!tk.length) return G;
+  const hit=(...v)=>{ const h=gN(v.filter(Boolean).join(" ")); return tk.every(t=>h.includes(t)); }, add=(t,a,all)=>{ if(a.length) G.push([t,a,all]); };
+  add("أقسام وأدوات",TOOLS.filter(x=>x.ok()&&hit(x.t,x.k)).map(x=>({t:x.t,s:"",run:x.run})));
+  if(can("lawyers_view")){
+    add("محامون",L.filter(l=>hit(l.full_name,l.email,l.phone,l.bar_no,l.governorate,l.office_name)).map(l=>({t:l.full_name||"بدون اسم",s:[l.office_name||"محامٍ فرد",l.governorate,l.verified?"موثّق":"بانتظار التوثيق",l.email].filter(Boolean).join(" · "),
+      run:()=>can("lawyers_detail")?(go("accounts"),openDetail(l.user_id)):toAcc(l.email||l.full_name,"all","all")})),()=>toAcc(q,"all","all"));
+    add("مكاتب",(O||[]).filter(o=>hit(o.name,o.manager_name,o.manager_email)).map(o=>({t:o.name,s:"مكتب محاماة · "+(o.lawyers??0)+" محامٍ"+(o.manager_name?" · المدير "+o.manager_name:""),run:()=>can("offices_detail")?(go("accounts"),openOffDetail(o.id)):toAcc(o.name,"office","all")}))); }
+  if(can("students_view")) add("طلاب القانون",STUD.filter(s=>hit(s.full_name,s.email,s.phone,s.university,s.governorate)).map(s=>({t:s.full_name||"بدون اسم",s:["طالب قانون",s.university,s.governorate,s.email].filter(Boolean).join(" · "),
+      run:()=>can("students_detail")?(go("accounts"),openStuDetail(s.user_id)):toAcc(s.email||s.full_name,"student","all")})),()=>toAcc(q,"student","all"));
+  if(can("support_read")) add("رسائل",SUP.filter(x=>hit(x.full_name,x.email,x.phone,x.last_body)).map(x=>({t:x.full_name||x.email||"بدون اسم",s:x.last_body||"",run:()=>go("messages",()=>{ supOpen=x.user_id; supF="all"; document.querySelectorAll("[data-supf]").forEach(b=>b.classList.toggle("on",b.dataset.supf==="all")); $("#supQ").value=""; SUPF=null; supLim=Math.max(supLim,SUP.indexOf(x)+1); renderSup(); })})),
+      ()=>go("messages",()=>{ $("#supQ").value=q; supSearch(); }));
+  if(can("subs_view")) add("دفعات",P.filter(p=>hit(p.full_name,p.email,p.note)).map(p=>({t:(p.full_name||"بدون اسم")+" · "+num(p.amount)+" د.ع",s:[PLAN_T[p.plan]||p.plan,fDay(p.created_at),p.note].filter(Boolean).join(" · "),run:()=>go("money",()=>{ $("#payQ").value=p.email||p.full_name||""; payLim=10; renderPays(); openFold("#payCard"); })})),
+      ()=>go("money",()=>{ $("#payQ").value=q; payLim=10; renderPays(); openFold("#payCard"); }));
+  if(can("courses")) add("دورات ومحاضرات",CRS.filter(c=>hit(c.title,c.trainer,c.governorate,...c.regs.map(r=>r.name))).map(c=>({t:c.title,s:crsKind(c)+" · "+(CRSS[c.status]||[""])[0],run:()=>go("training",()=>{ crsF="all"; document.querySelectorAll("[data-crsf]").forEach(b=>b.classList.toggle("on",b.dataset.crsf==="all")); renderCourses(); openFold("#crsCard"); })})));
+  if(can("training")) add("فرص تدريب",TRN.filter(x=>hit(x.title,x.office,x.governorate)).map(x=>({t:x.title,s:[x.office,x.governorate].filter(Boolean).join(" · "),run:()=>go("training",()=>{ trF="all"; trLim=50; document.querySelectorAll("[data-trf]").forEach(b=>b.classList.toggle("on",b.dataset.trf==="all")); renderTrain(); openFold("#trainCard"); })})));
+  if(role==="owner") add("فريق الإدارة",T.filter(t=>hit(t.full_name,t.email)).map(t=>({t:t.full_name||t.email,s:t.role==="owner"?"المالك":"موظف · "+t.email,run:()=>go("team",()=>{ OPENS.add("t:"+t.user_id); renderTeam(); })})));
+  return G; }
+function gRender(){ const q=$("#gq").value.trim(), box=$("#gres"); if(q.length<2){ box.classList.add("hidden"); GI=[]; return; }
+  const G=gFind(q); GI=[]; gCur=0;
+  box.innerHTML=G.length?G.map(([t,a,all])=>`<h4>${t}${a.length>5?" ("+a.length+")":""}</h4>`+a.slice(0,5).map(x=>{ GI.push(x.run); return `<button role="option" data-gi="${GI.length-1}"><b>${esc(x.t)}</b>${x.s?`<span>${esc(x.s)}</span>`:""}</button>`; }).join("")
+      +(a.length>5&&all?(GI.push(all),`<button role="option" data-gi="${GI.length-1}"><span>اعرض كل النتائج (${a.length})</span></button>`):"")).join(""):`<div class="gnone">لا نتيجة لـ«${esc(q)}». جرّب الاسم أو البريد أو آخر أرقام الهاتف.</div>`;
+  box.classList.remove("hidden"); gMark(); }
+const gMark=()=>$("#gres").querySelectorAll("[data-gi]").forEach((b,i)=>{ b.classList.toggle("cur",i===gCur); if(i===gCur) b.scrollIntoView({block:"nearest"}); });
+const gPick=i=>{ const f=GI[i]; if(!f) return; $("#gres").classList.add("hidden"); $("#gq").value=""; $("#gq").blur(); f(); };
+$("#gq").addEventListener("input",gRender); $("#gq").addEventListener("focus",gRender);
+$("#gq").addEventListener("keydown",e=>{ if(e.key==="ArrowDown"||e.key==="ArrowUp"){ if(!GI.length) return; e.preventDefault(); gCur=(gCur+(e.key==="ArrowDown"?1:-1)+GI.length)%GI.length; gMark(); }
+  else if(e.key==="Enter"){ e.preventDefault(); gPick(gCur); } else if(e.key==="Escape"){ $("#gres").classList.add("hidden"); $("#gq").blur(); e.stopPropagation(); } });
+$("#gres").addEventListener("click",e=>{ const b=e.target.closest("[data-gi]"); if(b) gPick(+b.dataset.gi); });
+document.addEventListener("click",e=>{ if(!e.target.closest(".gs")) $("#gres").classList.add("hidden"); });
+document.addEventListener("keydown",e=>{ if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")){ e.preventDefault(); $("#gq").focus(); } });
+
+/* ===== تنزيل القوائم كملف يفتحه إكسل ===== */
+function csv(name,head,rows){ const c=v=>{ let s=String(v??""); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+[head,...rows].map(r=>r.map(c).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download=name+"-"+new Date().toISOString().slice(0,10)+".csv"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+const DLNOTE="في هذا الملف أسماء المستخدمين وأرقامهم وبريدهم. يبقى على جهازك وحدك. لا ترسله لأحد ولا ترفعه إلى أي خدمة، واحذفه خلال 30 يوماً.";
+function askDl(run){ $("#cf0").innerHTML=`<h2>تنزيل الملف</h2><div>${DLNOTE}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">نزّل الملف</button><button type="button" class="btn ghost" data-cclose>إلغاء</button></div>`;
+  $("#cf0").onsubmit=e=>{ e.preventDefault(); $("#cmodal").classList.add("hidden"); run(); }; $("#cmodal").classList.remove("hidden"); $("#cf0 button").focus(); }
+$("#cmodal").addEventListener("click",e=>{ if(e.target.id==="cmodal"||e.target.closest("[data-cclose]")) $("#cmodal").classList.add("hidden"); });
+function expAcc(){ if(role!=="owner") return; const rows=filtered(); if(!rows.length) return toast("لا توجد حسابات في هذه القائمة"); askDl(()=>{
+  csv("qadiyati-accounts",["النوع","الاسم","البريد","الهاتف","المحافظة","المكتب أو الجامعة","التوثيق","الاشتراك","ينتهي","القضايا","آخر ظهور","التسجيل"],rows.map(l=>{ if(l._stu) return ["طالب قانون",l.full_name,l.email,l.phone,l.governorate,l.university,"","مجاني","","",l.last_sign_in?fDay(l.last_sign_in):"",l.signed_up?fDay(l.signed_up):""];
+    const s=subOf(l); return [l.office_name?"محامي مكتب":"محامٍ فرد",l.full_name,l.email,l.phone,l.governorate,l.office_name,l.verified?"موثّق":"بانتظار",s.none?"":s.owner?"المالك":!s.active?"منتهٍ":s.trial?"تجربة":(PLAN_T[l.plan]||"مدفوع"),s.none||s.owner?"":fDay(s.ends),l.cases_count,l.last_sign_in?fDay(l.last_sign_in):"",l.signed_up?fDay(l.signed_up):""]; }));
+  toast("نُزّلت القائمة ("+rows.length+" حساب)"); }); }
+$("#expAcc").onclick=expAcc;
+$("#expPay").onclick=()=>{ if(role!=="owner") return; const pq=($("#payQ").value||"").trim().toLowerCase(), PF=P.filter(p=>!pq||[p.full_name,p.email,p.note,p.by_email].some(v=>String(v||"").toLowerCase().includes(pq))); if(!PF.length) return toast("لا توجد دفعات"); askDl(()=>{
+  csv("qadiyati-payments",["التاريخ","الاسم","البريد","الباقة","الأيام","المبلغ (د.ع)","بواسطة","ملاحظة"],PF.map(p=>[fDay(p.created_at),p.full_name,p.email,PLAN_T[p.plan]||p.plan,p.days,p.amount,p.by_email,p.note])); toast("نُزّل السجل ("+PF.length+" دفعة)"); }); };
+
+/* ===== المساعد القانوني: الصرف العام، وحالة كل حساب، وإهداء المحاولات ===== */
+const usd=x=>"$"+Number(x||0).toFixed(2);
+async function loadAiOv(){ const el=$("#aiOv"); const {data:a,error}=await sb.rpc("admin_assist_overview"); if(error||!a){ el.classList.add("hidden"); return; }
+  const m=(v,cap)=>{ const p=cap>0?Math.min(100,Math.round(v/cap*100)):0; return `<div class="meter${p>=80?" hot":""}" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div>`; };
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px"><h3 style="font-size:16px">المساعد القانوني</h3><span class="chip ${a.enabled?"ok":"warn"}">${a.enabled?"يعمل":"متوقف"}</span></div>
+    <div class="aiov"><div><span class="mute sm">صرف اليوم</span><b>${usd(a.spent_today)} <span class="mute sm">من ${usd(a.daily_cap)}</span></b>${m(+a.spent_today,+a.daily_cap)}</div>
+    <div><span class="mute sm">الصرف منذ الإطلاق</span><b>${usd(a.spent_total)} <span class="mute sm">من ${usd(a.total_cap)}</span></b>${m(+a.spent_total,+a.total_cap)}</div>
+    <div class="wide mute sm">${num(a.req_today)} طلب اليوم · ${num(a.req_total)} طلب منذ الإطلاق من ${num(a.users_total)} حساب · الحد ${num(a.lawyer_limit)} للمحامي و${num(a.student_limit)} للطالب. يتوقف المساعد تلقائياً عند بلوغ أي من السقفين.</div></div>`;
+  el.classList.remove("hidden"); }
+const AIR={owner:"المالك",student:"طالب قانون",office:"مدير مكتب موثّق",lawyer:"محامٍ موثّق",unverified:"غير موثّق"};
+async function aiPanel(uid,name){ const el=$("#aiP"); if(!el||!(can("ai_grant")||can("ai_usage"))) return;
+  const {data:a,error}=await sb.rpc("admin_assist_status",{p_user:uid}); if(!$("#aiP")||error||!a) return;
+  const lim=a.limit, p=lim?Math.min(100,Math.round(a.used/lim*100)):0;
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h3 style="font-size:16px">المساعد القانوني <span class="chip">${AIR[a.role]||""}</span></h3>${a.can_grant?`<button class="btn acc sm" data-aig="${esc(uid)}" data-n="${esc(name||"")}">إهداء محاولات</button>`:""}</div>
+    ${a.no_limit?`<div>استخدم <b>${num(a.used)}</b> طلباً، وحده مفتوح.</div>`:`<div>استخدم <b>${num(a.used)}</b> من <b>${num(lim)}</b> · الباقي <b>${num(Math.max(0,lim-a.used))}</b></div><div class="meter${p>=100?" hot":""}" style="margin:8px 0"><i style="width:${p}%"></i></div>
+    <div class="mute sm">الحد الأساسي ${num(a.base)}${a.referral?" · مكافآت الإحالة "+num(a.referral):""} · هدية من الإدارة ${num(a.granted)}</div>`}
+    ${a.role==="unverified"?`<div class="note" style="margin-top:8px">الحساب غير موثّق، والمساعد لا يفتح قبل التوثيق. ما تهديه يُحفظ ويُحتسب بعد توثيقه.</div>`:""}
+    ${(a.grants||[]).length?`<div class="reg" style="margin-top:10px">${a.grants.map(g=>`<div class="line${g.voided_at?" void":""}"><div><span class="am">+${num(g.credits)}</span> <span class="mute sm">${fDay(g.created_at)}${g.by_email?" · "+esc(g.by_email):""}${g.voided_at?" · أُلغيت":""}</span>${g.note?`<div class="sm">${esc(g.note)}</div>`:""}</div>${a.can_grant&&!g.voided_at?`<button class="btn red sm" data-aigv="${g.id}">إلغاء</button>`:""}</div>`).join("")}</div>`:""}`;
+  el.classList.remove("hidden"); }
+let GR=[];
+async function loadGrants(){ const box=$("#aigCard"); const r=await sb.rpc("admin_assist_grants"); if(r.error){ box.classList.add("hidden"); $("#aigNew").classList.add("hidden"); return; }
+  GR=r.data||[]; box.classList.remove("hidden"); const live=GR.filter(g=>!g.voided_at), now=new Date(), mon=live.filter(g=>{ const d=new Date(g.created_at); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); });
+  $("#aigN").textContent=live.length; $("#aigSum").textContent=live.length?`هذا الشهر: ${num(mon.reduce((t,g)=>t+g.credits,0))} محاولة لـ${num(new Set(mon.map(g=>g.user_id)).size)} حساب · المجموع ${num(live.reduce((t,g)=>t+g.credits,0))} محاولة`:"لم تُهدَ أي محاولات بعد";
+  $("#aigs").innerHTML=GR.length?GR.map(g=>`<div class="line${g.voided_at?" void":""}" style="border-top:1px solid var(--line)"><div><b>${esc(g.full_name||g.email||"بدون اسم")}</b> <span class="chip">${ATY[g.account_type]||"حساب"}</span><div class="mute sm">${fDay(g.created_at)}${g.by_email?" · "+esc(g.by_email):""}${g.note?" · "+esc(g.note):""}${g.voided_at?" · أُلغيت":""}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="am">+${num(g.credits)}</span>${g.voided_at?"":`<button class="btn red sm" data-aigv="${g.id}">إلغاء</button>`}</div></div>`).join(""):'<div class="calm">اختر حساباً وأهدِه محاولات إضافية في المساعد، وتظهر هنا.</div>'; }
+let GU=null;
+function openGrant(uid,name){ if(!can("ai_grant")) return; GU=uid?{id:uid,name:name||""}:null;
+  $("#gf").innerHTML=`<h2>إهداء محاولات في المساعد</h2>
+    <div id="gwho">${GU?`<b>${esc(GU.name||"الحساب المحدد")}</b>`:`<label class="fl" for="gpick">لمن؟</label><input id="gpick" type="search" placeholder="اكتب اسم المحامي أو الطالب أو بريده" autocomplete="off"><div id="gpr" class="reg hidden" style="margin-top:6px"></div>`}</div>
+    <div><span class="fl" id="gnl">عدد المحاولات</span><div class="seg" style="margin-bottom:8px">${[5,10,20,50].map(n=>`<button type="button" data-gn="${n}" class="${n===10?"on":""}">${n}</button>`).join("")}</div><input id="gn" type="number" inputmode="numeric" min="1" max="1000" value="10" required aria-labelledby="gnl"></div>
+    <div><label class="fl" for="gnote">ملاحظة تظهر لك في السجل (اختياري)</label><input id="gnote" maxlength="200" placeholder="مثال: تعويض عن خلل، أو مشارك في محاضرة"></div>
+    <div class="note">هدية بلا مبلغ ولا مقابل: تُضاف إلى حد الحساب فوراً ويصله إشعار. لا تُعطى مقابل موكل أو قضية، ولا تكتب في الملاحظة تفاصيل قضية. المدفوع يُضاف لاحقاً عبر «رصيد قضيتي».</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="gb">أضف المحاولات</button><button type="button" class="btn ghost" data-gclose>إلغاء</button></div>`;
+  $("#gmodal").classList.remove("hidden"); (GU?$("#gn"):$("#gpick")).focus(); }
+$("#gf").addEventListener("input",e=>{ if(e.target.id==="gn") $("#gf").querySelectorAll("[data-gn]").forEach(b=>b.classList.toggle("on",b.dataset.gn===e.target.value));
+  if(e.target.id!=="gpick") return; const q=gN(e.target.value).trim(), box=$("#gpr"); if(q.length<2){ box.classList.add("hidden"); return; }
+  const A=L.filter(l=>gN([l.full_name,l.email,l.phone].join(" ")).includes(q)).map(l=>[l.user_id,l.full_name||l.email,(l.office_name||"محامٍ فرد")+(l.verified?"":" · غير موثّق")]).concat(STUD.filter(s=>gN([s.full_name,s.email,s.phone].join(" ")).includes(q)).map(s=>[s.user_id,s.full_name||s.email,"طالب قانون"])).slice(0,6);
+  box.innerHTML=A.length?A.map(([id,n,s])=>`<button type="button" class="need" style="grid-template-columns:1fr auto" data-gpick="${esc(id)}" data-n="${esc(n||"")}"><span><b style="font-size:16px;color:inherit;text-align:start;display:block">${esc(n||"بدون اسم")}</b><span class="mute sm">${esc(s)}</span></span></button>`).join(""):'<div class="calm">لا يوجد حساب بهذا الاسم</div>'; box.classList.remove("hidden"); });
+$("#gf").addEventListener("click",e=>{ const n=e.target.closest("[data-gn]"); if(n){ $("#gn").value=n.dataset.gn; $("#gf").querySelectorAll("[data-gn]").forEach(b=>b.classList.toggle("on",b===n)); return; }
+  const p=e.target.closest("[data-gpick]"); if(p){ GU={id:p.dataset.gpick,name:p.dataset.n}; $("#gwho").innerHTML=`<b>${esc(GU.name||"الحساب المحدد")}</b> <button type="button" class="link sm" data-grepick>تغيير</button>`; return $("#gn").focus(); }
+  if(e.target.closest("[data-grepick]")) return openGrant(); });
+$("#gf").onsubmit=async e=>{ e.preventDefault(); if(!GU) return toast("اختر الحساب أولاً"); const n=parseInt($("#gn").value,10); if(!(n>=1&&n<=1000)) return toast("العدد بين 1 و1000");
+  const b=$("#gb"); b.disabled=true; const {error}=await sb.rpc("admin_assist_grant",{p_user:GU.id,p_credits:n,p_note:$("#gnote").value.trim()||null}); b.disabled=false;
+  if(error) return toast(/bad_credits/.test(error.message)?"العدد بين 1 و1000":/no_user/.test(error.message)?"لم نجد الحساب":ERR(error));
+  $("#gmodal").classList.add("hidden"); toast("أُضيفت "+n+" إلى حد «"+(GU.name||"الحساب")+"» في المساعد"); const id=GU.id; loadGrants(); if(detailId===id||stuId===id) aiPanel(id,GU.name); };
+$("#gmodal").addEventListener("click",e=>{ if(e.target.id==="gmodal"||e.target.closest("[data-gclose]")) $("#gmodal").classList.add("hidden"); });
+document.addEventListener("click",async e=>{ const a=e.target.closest("[data-aig]"); if(a) return openGrant(a.dataset.aig||null,a.dataset.n);
+  const v=e.target.closest("[data-aigv]"); if(!v) return; if(v.dataset.sure!=="1"){ v.dataset.sure="1"; v.textContent="للتصحيح فقط. تُسحب من حده؟"; return; }
+  v.disabled=true; const {error}=await sb.rpc("admin_assist_grant_void",{p_id:+v.dataset.aigv}); if(error){ v.disabled=false; return toast(ERR(error)); }
+  toast("أُلغيت الهدية وسُحبت من الحد"); loadGrants(); const id=detailId||stuId; if(id) aiPanel(id,(L.find(x=>x.user_id===id)||STUD.find(x=>x.user_id===id)||{}).full_name); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; for(const m of ["#cmodal","#gmodal","#dmodal"]) if(!$(m).classList.contains("hidden")){ $(m).classList.add("hidden"); e.stopImmediatePropagation(); return; } },true);
+
+/* ===== إشعار لمستخدم واحد ===== */
+let NT="all", NU=null;
+const devTxt=n=>n===1?"جهاز واحد":n===2?"جهازين":n+" أجهزة";
+function ntSet(m){ NT=m; $("#ntSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.nt===m)); $("#ntOne").classList.toggle("hidden",m!=="one"); $("#bcAll").classList.toggle("hidden",m==="one"); $("#ntHint").classList.toggle("hidden",m!=="one"); if(m==="one"&&!$("#ntWho").innerHTML) ntUser(); bcReset(); }
+async function ntUser(id,name){ $("#ntDev").textContent="";
+  if(!id){ NU=null; $("#ntWho").innerHTML=`<label class="fl" for="ntPick">لمن؟</label><input id="ntPick" type="search" placeholder="اكتب اسم المحامي أو الطالب أو بريده" autocomplete="off"><div id="ntPr" class="reg hidden" style="margin-top:6px"></div>`; bcReset(); return $("#ntPick").focus(); }
+  const u=NU={id,name:name||"",dev:null}; $("#ntWho").innerHTML=`<span class="fl">لمن؟</span><b>${esc(u.name||"الحساب المحدد")}</b> <button type="button" class="link sm" data-ntre style="margin-inline-start:8px">تغيير</button>`; bcReset();
+  const r=await sb.rpc("admin_notify_user",{p_user:id,p_title:null,p_body:null,p_send:false}); if(NU!==u) return;
+  if(r.error){ $("#ntDev").textContent=/no_user/.test(r.error.message)?"لم نجد الحساب":ERR(r.error); return; }
+  u.dev=r.data?.devices||0; $("#ntDev").innerHTML=u.dev?`<span class="chip ok">فعّل الإشعارات على ${devTxt(u.dev)}</span>`:`<span class="chip">لم يفعّل الإشعارات على أي جهاز، فلن يصله إشعار</span>`; bcReset(); }
+$("#ntSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-nt]"); if(b) ntSet(b.dataset.nt); });
+$("#ntOne").addEventListener("input",e=>{ if(e.target.id!=="ntPick") return; const q=gN(e.target.value).trim(), box=$("#ntPr"); if(q.length<2){ box.classList.add("hidden"); return; }
+  const A=L.filter(l=>gN([l.full_name,l.email,l.phone].join(" ")).includes(q)).map(l=>[l.user_id,l.full_name||l.email,(l.office_name||"محامٍ فرد")+(l.verified?"":" · غير موثّق")]).concat(STUD.filter(s=>gN([s.full_name,s.email,s.phone].join(" ")).includes(q)).map(s=>[s.user_id,s.full_name||s.email,"طالب قانون"])).slice(0,6);
+  box.innerHTML=A.length?A.map(([id,n,s])=>`<button type="button" class="need" style="grid-template-columns:1fr auto" data-ntpick="${esc(id)}" data-n="${esc(n||"")}"><span><b style="font-size:16px;color:inherit;text-align:start;display:block">${esc(n||"بدون اسم")}</b><span class="mute sm">${esc(s)}</span></span></button>`).join(""):'<div class="calm">لا يوجد حساب بهذا الاسم</div>'; box.classList.remove("hidden"); });
+$("#ntOne").addEventListener("click",e=>{ const p=e.target.closest("[data-ntpick]"); if(p){ ntUser(p.dataset.ntpick,p.dataset.n); return $("#bcT").focus(); } if(e.target.closest("[data-ntre]")) ntUser(); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-ntu]"); if(!b||role!=="owner") return; const id=b.dataset.ntu, n=b.dataset.n; go("notify",()=>{ ntSet("one"); ntUser(id,n); $("#bcT").focus(); window.scrollTo(0,0); }); });
+async function ntSend(){ if(!NU) return toast("اختر الحساب أولاً"); const btn=$("#bcGo"), u=NU; btn.disabled=true;
+  const r=await sb.rpc("admin_notify_user",{p_user:u.id,p_title:$("#bcT").value,p_body:$("#bcB").value,p_send:true}); btn.disabled=false;
+  if(r.error){ const m=r.error.message; return toast(/no_device/.test(m)?"لم يفعّل الإشعارات على أي جهاز":/daily_limit/.test(m)?"وصلت حد 30 إشعاراً فردياً اليوم":/empty/.test(m)?"اكتب العنوان والنص":/owner_only/.test(m)?"للمالك فقط":/no_user/.test(m)?"لم نجد الحساب":"لم يُرسل: "+m); }
+  toast("أُرسل الإشعار إلى «"+(u.name||"الحساب")+"»"); $("#bcT").value=""; $("#bcB").value=""; ntUser(); bcHist(); }
+
+
+/* ===== الإشعار العام ===== */
 const bcAud = () => [...document.querySelectorAll(".bcA:checked")].map(x=>x.value);
-const bcReset = () => { bcReady=false; $("#bcGo").textContent="معاينة عدد المستلمين"; };
+const bcReset = () => { bcReady=false; const b=$("#bcGo"); b.disabled=NT==="one"&&!!NU&&NU.dev===0; b.textContent=NT==="one"?(NU?"أرسل إلى "+(NU.name||"الحساب المحدد"):"اختر الحساب أولاً"):"معاينة عدد المستلمين"; };
 ["#bcT","#bcB"].forEach(k=>$(k).addEventListener("input",bcReset)); document.querySelectorAll(".bcA").forEach(x=>x.addEventListener("change",bcReset));
-async function bcHist(){ const r=await sb.rpc("admin_broadcasts"); if(r.error) return; const d=new Intl.DateTimeFormat("ar-IQ",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Baghdad"});
-  $("#bcH").innerHTML=(r.data||[]).length?`<b>آخر الإشعارات المرسلة</b>`+r.data.map(x=>`<div style="border-top:1px solid var(--line,#ddd);padding:6px 0"><b>${esc(x.title)}</b> · <span class="mute">${esc(d.format(new Date(x.created_at)))} · ${x.recipients} جهاز</span><div>${esc(x.body)}</div></div>`).join(""):`<span class="mute">لم يُرسل أي إشعار عام بعد.</span>`; }
+async function bcHist(){ const [r,o]=await Promise.all([sb.rpc("admin_broadcasts"),sb.rpc("admin_notices")]); if(r.error&&o.error) return; const d=new Intl.DateTimeFormat("ar-IQ-u-nu-latn",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Baghdad"});
+  const A=(r.data||[]).map(x=>({...x,all:1})).concat(o.error?[]:(o.data||[])).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,40);
+  $("#bcH").innerHTML=A.length?A.map(x=>`<div class="line"><div><b>${esc(x.title)}</b> <span class="chip">${x.all?"للجميع":"إلى: "+esc(x.full_name||x.email||"حساب")}</span><div class="sm">${esc(x.body)}</div><div class="mute sm">${esc(d.format(new Date(x.created_at)))} · ${x.all?num(x.recipients)+" جهاز":devTxt(x.devices||0)}</div></div></div>`).join(""):`<div class="calm">لم يُرسل أي إشعار بعد.</div>`; }
 $("#bcLs").onclick=async()=>{ const q=$("#bcLq").value.trim(); if(q.length<3) return toast("اكتب 3 أحرف على الأقل");
   const r=await sb.from("laws").select("id,title,law_year").ilike("title","%"+q.replace(/[%_]/g,"")+"%").order("law_year",{ascending:false}).limit(8);
   if(r.error) return toast("تعذّر البحث: "+r.error.message);
   $("#bcLr").innerHTML=(r.data||[]).length?r.data.map(l=>`<button type="button" class="btn ghost" style="margin:3px" data-bclaw="${l.id}">${esc(l.title.length>70?l.title.slice(0,70)+"…":l.title)}</button>`).join(""):`<span class="mute">لا نتائج</span>`; };
 $("#bcLr").onclick=e=>{ const b=e.target.closest("[data-bclaw]"); if(!b) return; bcLaw=Number(b.dataset.bclaw); $("#bcLr").innerHTML=`<span>يفتح: <b>${esc(b.textContent)}</b></span> <button type="button" class="btn ghost" data-bcclr>إلغاء</button>`; bcReset(); };
 $("#bcLr").addEventListener("click",e=>{ if(e.target.closest("[data-bcclr]")){ bcLaw=null; $("#bcLr").innerHTML=""; bcReset(); } });
-$("#bcF").onsubmit=async e=>{ e.preventDefault(); const aud=bcAud(); if(!aud.length) return toast("اختر فئة واحدة على الأقل"); const btn=$("#bcGo"); btn.disabled=true;
+$("#bcF").onsubmit=async e=>{ e.preventDefault(); if(NT==="one") return ntSend(); const aud=bcAud(); if(!aud.length) return toast("اختر فئة واحدة على الأقل"); const btn=$("#bcGo"); btn.disabled=true;
   const r=await sb.rpc("admin_broadcast",{p_title:$("#bcT").value,p_body:$("#bcB").value,p_audience:aud,p_law:bcLaw,p_send:bcReady}); btn.disabled=false;
   if(r.error){ const m=r.error.message; bcReset(); return toast(/daily_limit/.test(m)?"وصلت حد 5 إشعارات عامة اليوم":/owner_only/.test(m)?"للمالك فقط":/empty/.test(m)?"اكتب العنوان والنص":"لم يُرسل: "+m); }
   if(!bcReady){ const n=r.data?.recipients||0; if(!n) return toast("لا يوجد مستلمون فعّلوا الإشعارات"); bcReady=true; btn.textContent="تأكيد الإرسال إلى "+n+" جهاز"; return; }
   toast("أُرسل الإشعار إلى "+(r.data?.recipients||0)+" جهاز"); $("#bcT").value=""; $("#bcB").value=""; bcLaw=null; $("#bcLr").innerHTML=""; bcReset(); bcHist(); };
+}
 </script>
 </body>
 </html>

@@ -25,6 +25,16 @@
 <meta name="apple-mobile-web-app-title" content="قضيتي للقانونيين">
 <link rel="preload" href="fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/IBMPlexSansArabic-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<!-- مكتبة Supabase ما توقف رسم الشاشة: تنزل بالتوازي من هنا والتطبيق يرسم الشاشة المحفوظة أو صفحة الدخول قبل ما توصل.
+     الوسم داخل template حتى ما يتنفذ مباشرة؛ حذفه (نسخة المعاينة) = وضع تجريبي -->
+<template id="sbjs"><script src="/vendor/supabase-js-2.45.4/supabase.js"></script></template>
+<script>
+window.QSB=(()=>{ const t=document.getElementById("sbjs"), o=t&&t.content&&t.content.querySelector("script[src]"); if(!o) return null;
+  return new Promise(res=>{ let n=0; const add=()=>{ const s=document.createElement("script"); s.src=o.getAttribute("src"); s.async=true; try{ s.fetchPriority="low"; }catch(e){}
+      s.onload=()=>{ if(window.supabase) res(window.supabase); else { s.remove(); again(); } }; s.onerror=()=>{ s.remove(); again(); }; document.head.appendChild(s); },
+    again=()=>{ n++; if(navigator.onLine===false) addEventListener("online",add,{once:true}); else setTimeout(add,Math.min(30000,1500*n)); };
+    add(); }); })();
+</script>
 <style>
 @font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
@@ -218,7 +228,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .asst-card .asst-bal{color:var(--gold);font-weight:600}
 .asst-opts{display:grid;gap:6px}.asst-opts button{text-align:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font:inherit;color:inherit}
 .as-more summary{cursor:pointer;min-height:40px;line-height:40px;font-size:14px;color:var(--acc);font-weight:600}.as-more .fg{margin-top:4px}.asst-priv{border:1px solid var(--line);border-radius:12px;padding:4px 14px;line-height:1.9;margin-bottom:12px;font-size:14px}.asst-priv summary{cursor:pointer;min-height:40px;line-height:40px;font-weight:600}.asst-priv p{margin:0 0 10px}
-.next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;margin-bottom:16px;cursor:pointer}
+.next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:light-dark(#1b2a41,#22314b);color:#fff;border-radius:20px;padding:20px;margin-bottom:16px;cursor:pointer}
 .cal{width:96px;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 6px 0 #00000022}
 .cal .m{background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:4px 0}.cal .d{font-size:40px;font-weight:700;line-height:1.15}.cal .w{font-size:12px;color:var(--mute);padding-bottom:6px}
 .next .k{font-size:13px;opacity:.7}.next h2{margin:2px 0 4px;font-size:clamp(20px,3vw,26px);line-height:1.25}.next .t{font-size:15px;opacity:.85}
@@ -331,8 +341,8 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .convs{display:grid;gap:8px}.conv{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:14px;cursor:pointer;text-align:start;width:100%}
 .conv:hover{border-color:var(--ink)}.conv .av{width:44px;height:44px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-weight:700;grid-row:span 2}
 .conv .t{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.conv .n{background:var(--acc);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700}
-.chat{display:grid;grid-template-rows:auto 1fr auto;height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:380px;gap:10px}
-.msgs{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:14px}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:380px;gap:10px}
+.msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:14px}
 .bub{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
 .bub small{display:block;font-size:12px;opacity:.8;margin-top:2px}
 .bub.me{align-self:flex-start;background:var(--ink);color:var(--bg);border-end-start-radius:4px}.bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
@@ -351,7 +361,6 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="loading" aria-busy="true" role="status"><span class="sr">جارِ التحميل</span><div class="skel-status" aria-hidden="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 
-<script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
 const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="play"||q==="ios"){ sessionStorage.setItem("qd_store",q); return q; } if((document.referrer||"").startsWith("android-app://")||window.Capacitor){ sessionStorage.setItem("qd_store","app"); return "app"; } return sessionStorage.getItem("qd_store")||""; }catch(e){ return ""; } })();
@@ -450,7 +459,8 @@ function lazy(n){ const [src,g]=LAZY[n]; if(window[g]) return Promise.resolve(tr
     s.onerror=()=>{ LZP[n]=null; s.remove(); res(false); }; document.head.appendChild(s); })); }
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,600);
 /* ===== طبقة البيانات ===== */
-const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+/* وضع حقيقي = وسم مكتبة Supabase موجود بالصفحة (حتى لو بعده ما نزل). بدونه = وضع تجريبي */
+const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.QSB);
 /* تذكرني: إذا مفعّلة الجلسة تنحفظ بالجهاز، وإذا لا تنحفظ لحد ما يتسكّر المتصفح */
 const STANDALONE = (()=>{ try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true || document.referrer.startsWith("android-app://"); }catch(e){ return false; } })();
 /* «تذكّرني» يبدأ غير مفعّل بمتصفح الحاسبة (ممكن تكون مشتركة)، ومفعّل بالتطبيق المثبّت وبالموبايل (جهاز شخصي). اللي سجّل قبل ويه الاختيار القديم يبقى مثل ما هو. */
@@ -461,7 +471,23 @@ const authStore = {
   setItem(k,v){ try{ if(REM.on()){ localStorage.setItem(k,v); sessionStorage.removeItem(k); } else { sessionStorage.setItem(k,v); localStorage.removeItem(k); } }catch(e){} },
   removeItem(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch(e){} }
 };
-const sb = LIVE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ storage: authStore, persistSession:true, autoRefreshToken:true } }) : null;
+let SBC=null, SESS=!LIVE; // SBC: عميل Supabase الحقيقي بعد ما توصل المكتبة. SESS: تأكدنا من الجلسة (قبلها ما نزامن تغييرات محفوظة)
+const sbReady = LIVE ? window.QSB.then(lib=>(SBC=lib.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ storage: authStore, persistSession:true, autoRefreshToken:true } }))) : Promise.resolve(null);
+/* sb يُستخدم مثل العميل تماماً: بعد وصول المكتبة يروح له مباشرة، وقبلها كل استدعاء (sb.from(...).select(...) أو sb.auth.x() أو sb.channel(...)) يتسجّل
+   ويتنفّذ بنفس الترتيب أول ما توصل، و await عليه ينتظر النتيجة. ما في كتابة تروح قبل ما تتحمّل المكتبة وتقرأ الجلسة. */
+const sb = LIVE ? (()=>{ const RAW=new WeakMap(), un=a=>(a&&RAW.has(a))?RAW.get(a)().v:a;
+  const node=calc=>{ let r; const raw=()=>r||(r=calc());
+    const p=new Proxy(function(){},{
+      get(_,k){ if(k==="then") return (ok,no)=>sbReady.then(()=>{ const x=raw(); if("e" in x) throw x.e; return x.v; }).then(ok,no);
+        return node(()=>{ const x=raw(); if("e" in x) return x; try{ return {v:x.v[k],t:x.v}; }catch(e){ return {e}; } }); },
+      apply(_,__,a){ const n=node(()=>{ const x=raw(); if("e" in x) return x; try{ return {v:x.v.apply(x.t,a.map(un))}; }catch(e){ return {e}; } });
+        sbReady.then(()=>{ RAW.get(n)(); }); return n; } });
+    RAW.set(p,raw); return p; };
+  return new Proxy({},{ get(_,k){ if(SBC){ const v=SBC[k]; return typeof v==="function"?(...a)=>v.apply(SBC,a.map(un)):v; }
+    return k==="then"?undefined:node(()=>({v:SBC[k],t:SBC})); } }); })() : null;
+/* المستخدم المحفوظ بالجهاز من آخر دخول، نقرأه بس حتى نعرف أي نسخة محفوظة نرسم قبل وصول المكتبة. ما نعتمد عليه لأي كتابة أو صلاحية */
+const sbPeek = () => { try{ const v=JSON.parse(authStore.getItem("sb-"+new URL(SUPABASE_URL).hostname.split(".")[0]+"-auth-token")||"null"); const u=v&&v.user; return u&&u.id?u:null; }catch(e){ return null; } };
+const sbUrlAuth = () => /[?&#](access_token|refresh_token|code|error|error_description)=/.test(location.search+"&"+location.hash);
 // التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGry4plCXLl1V5ij";
 function captcha(){
@@ -493,7 +519,7 @@ const OFF = {
       else if(op.k==="upd"){ const i=a.findIndex(x=>x.id===op.row.id); if(i>=0) a[i]={...a[i],...op.row}; }
       else if(op.k==="del"){ d[op.table]=a.filter(x=>x.id!==op.id); if(op.table==="cases") ["hearings","updates","fee_payments"].forEach(t=>{ d[t]=(d[t]||[]).filter(x=>x.case_id!==op.id); }); } }
     return d; },
-  async flush(){ if(OFF.busy||!navigator.onLine||!LIVE||!S.user) return; const q=OFF.q(); if(!q.length) return; OFF.busy=true; OFF.badge(); let done=0,bad=0;
+  async flush(){ if(OFF.busy||!navigator.onLine||!LIVE||!S.user||!SESS) return; const q=OFF.q(); if(!q.length) return; OFF.busy=true; OFF.badge(); let done=0,bad=0;
     try{ for(const op of q){ let r;
         if(op.k==="ins") r=await sb.from(op.table).upsert(op.row,{onConflict:"id"});
         else if(op.k==="upd"){ const {id,...rest}=op.row; r=await sb.from(op.table).update(rest).eq("id",id); }
@@ -751,9 +777,17 @@ async function boot(){
   if(location.hash==="#subscribe"){ try{ sessionStorage.setItem("qd_sub","1"); }catch(e){} history.replaceState(null,"","#today"); } // رابط «اشترك» من البريد: يفتح نافذة الاشتراك بعد الدخول
   if(!LIVE) seed();
   const jm=location.hash.match(/^#join-([A-Za-z0-9]+)$/); if(jm){ try{ localStorage.setItem("qd_join",jm[1]); }catch(e){} history.replaceState(null,"","#today"); }
+  // قبل وصول مكتبة Supabase: نرسم النسخة المحفوظة لآخر مستخدم دخل بهذا الجهاز، أو صفحة الدخول إذا ماكو جلسة أصلاً. بعدين نتأكد من الجلسة الحقيقية
+  let pre=false;
+  if(LIVE&&!SBC){ let gs=null; try{ gs=localStorage.getItem("qd_gsres"); }catch(e){} const pu=!gs&&!sbUrlAuth()?sbPeek():null;
+    if(pu&&pu.user_metadata?.account_type){ S.user=pu; pre=earlyPaint()?pu.id:false; if(!pre) S.user=null; }
+    else if(!pu&&!gs&&!sbUrlAuth()){ showAuth(); pre="auth"; }
+    await sbReady;
+    if(pre==="auth"){ SESS=true; return; } } // ماكو جلسة محفوظة: صفحة الدخول ظاهرة، والدخول نفسه يشغّل boot من جديد
   const gse=LIVE?await gSignBack():null;
-  S.user=await DB.session(); const oe=oErr()||gse;
-  if(!S.user){ showAuth(); if(oe) amsg(oe); return; }
+  S.user=await DB.session(); SESS=true; const oe=oErr()||gse;
+  if(!S.user){ if(pre&&pre!=="auth"){ Object.assign(S,{cases:[],hearings:[],updates:[],fee_payments:[],profile:{},office:null}); $("#view").innerHTML=""; } if(pre!=="auth") showAuth(); if(oe) amsg(oe); return; }
+  if(pre&&pre!=="auth"&&pre!==S.user.id){ pre=false; Object.assign(S,{cases:[],hearings:[],updates:[],fee_payments:[],profile:{},office:null}); }
   if(oe) setTimeout(()=>toast(oe),800);
   if(!(await oFinish())) return showFinish();
   if(LIVE) await termsGate();
@@ -764,7 +798,7 @@ async function boot(){
   if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
   // طلبات المكتب والرسائل تنطلق مع تحميل القضايا بنفس الوقت بدل ما تنتظر وحدة الثانية (فتح أسرع على النت الضعيف)
   // فتح فوري: نعرض آخر نسخة محفوظة لهذا الحساب بالجهاز، ونحدّثها بهدوء أول ما توصل البيانات الجديدة
-  const early=LIVE&&earlyPaint(), wasStu=STU(), wv=DB.wv;
+  const early=LIVE&&(pre===S.user.id||earlyPaint()), wasStu=STU(), wv=DB.wv;
   const preOff=LIVE?sb.rpc("office_info").then(r=>r,e=>({error:e})):null, preConv=LIVE?sb.from("conversations").select("*").order("last_at",{ascending:false}).then(r=>r,e=>({error:e})):null;
   try{ Object.assign(S, await DB.load()); if(early&&DB.wv!==wv) Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+ERR(e)); } // تغيير صار أثناء التحميل: نعيد القراءة حتى ما يختفي
   if(STU()) setAcct("lawyer");
@@ -880,6 +914,7 @@ function joinPrompt(code){
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-ojoin="${esc(code)}">انضم إلى المكتب</button><button class="btn ghost" data-close>لاحقاً</button></div>`);
 }
 function transferModal(caseId){
+  S.otrCase=caseId; // من ملف القضية أو من جلسات المكتب
   const c=caseOf(caseId), others=(S.office?.members||[]).filter(m=>m.user_id!==c.user_id);
   modal(`<h2>نقل القضية إلى محامٍ آخر<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <div class="mute sm">${esc(c.title)} · حالياً مع ${esc(memberName(c.user_id))}</div>
@@ -917,7 +952,7 @@ async function openConv(id){
     <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2><div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.kind==="training"?"مراسلة تدريب"+(c.opp_title?": "+esc(c.opp_title):"")+". رقم الطالب لا يظهر":"مراسلة سرّية عبر الدليل"}</div></div>
     ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}</div>
     ${c.kind==="training"?`<div class="trnote">لا يُطلب من الطالب أي مبلغ، ولا تُشارَك معه أسماء الموكلين أو تفاصيل قضاياهم.</div>${c.student_blocked?`<div class="trnote off">أوقف الطالب هذه المراسلة، فلا يمكنك الرد عليه.</div>`:""}`:""}
-    ${c.lawyer_blocked?`<div class="trnote off">حظرت هذا المرسل، فلا تصلك رسائله. <button type="button" class="lnk" id="cvUnblock" style="color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">إلغاء الحظر</button></div>`:c.kind!=="training"&&c.student_blocked?`<div class="trnote off">أوقف المرسل هذه المحادثة، فلا يمكنك الرد عليه.</div>`:`<button type="button" class="btn ghost sm" id="cvReport" style="justify-self:start">إبلاغ أو حظر</button>`}
+    ${c.lawyer_blocked?`<div class="trnote off">حظرت هذا المرسل، فلا تصلك رسائله. <button type="button" class="lnk" id="cvUnblock" style="color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">إلغاء الحظر</button></div>`:c.kind!=="training"&&c.student_blocked?`<div class="trnote off">أوقف المرسل هذه المحادثة، فلا يمكنك الرد عليه.</div>`:`<button type="button" class="back" id="cvReport" style="align-self:flex-start;min-height:32px;font-size:13px">إبلاغ أو حظر</button>`}
     <div class="msgs" id="msgs">${skel(3)}</div>
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;
   const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
@@ -926,7 +961,7 @@ async function openConv(id){
   $("#msgs").innerHTML=(data||[]).map(bub).join("")||'<div class="mute sm">لا توجد رسائل</div>'; $("#msgs").scrollTop=1e9; vHyd();
   sb.rpc("mark_read",{p_conv:id}).then(()=>{ c.lawyer_unread=0; msgBadge(); });
   if(chChan) sb.removeChannel(chChan);
-  chChan=sb.channel("m-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(S.chatId!==id) return; addM(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
+  chChan=sb.channel("m-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(S.chatId!==id) return; addM(p.new); sb.rpc("mark_read",{p_conv:id}).then(()=>{},()=>{}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:false,sender:S.user.id}).select().single();
     if(error){ $("#mt").value=t; toast(/student_blocked/.test(error.message)?"أوقف الطالب هذه المراسلة":/client_blocked/.test(error.message)?"أوقف المرسل هذه المحادثة":/student_first/.test(error.message)?"تبدأ المراسلة من الطالب، وتردّ عليه بعد رسالته":"لم تُرسل: "+ERR(error)); } else addM(m); };
@@ -964,7 +999,7 @@ async function openTChat(cid){
   sb.rpc("mark_read",{p_conv:cid});
   const addS=m=>{ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); const e=$("#msgs .mute"); if(e) e.remove(); $("#msgs").insertAdjacentHTML("beforeend",bubS(m)); $("#msgs").scrollTop=1e9; vHyd(); };
   if(chChan) sb.removeChannel(chChan);
-  chChan=sb.channel("m-"+cid).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+cid},p=>{ if(S.chatId!==cid) return; addS(p.new); sb.rpc("mark_read",{p_conv:cid}); }).subscribe();
+  chChan=sb.channel("m-"+cid).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+cid},p=>{ if(S.chatId!==cid) return; addS(p.new); sb.rpc("mark_read",{p_conv:cid}).then(()=>{},()=>{}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const t=$("#mt").value.trim(); if(!t) return; $("#mt").value="";
     const {data:m,error:se}=await sb.from("messages").insert({conv_id:cid,body:t,from_client:true,sender:S.user.id}).select().single();
     if(se){ $("#mt").value=t; toast("لم تُرسل: "+ERR(se)); } else addS(m); };
@@ -1023,10 +1058,16 @@ function viewOffice(){
    مرتبة باليوم ثم المحامي. بلا اسم الموكل ولا الخصم ولا الملاحظات. */
 const owOwner = h => caseOf(h.case_id)?.user_id || "";
 const owN = n => n===1?"جلسة واحدة":n===2?"جلستان":n<=10?n+" جلسات":n+" جلسة";
-function owRow(h,late){ const c=caseOf(h.case_id)||{}, past=new Date(h.starts_at)<Date.now()-3*3600000;
+/* «نقل»: نفس نافذة النقل بملف القضية. تظهر بس إذا الخادم يقبلها (المدير، قضية المكتب، ويوجد محامٍ آخر بالمكتب) وما نعرضها للقضايا المنتهية */
+const owCanMove = c => !!(c&&c.id&&S.office&&S.office.role==="manager"&&c.office_id===S.office.id&&!ENDED.includes(c.status)&&(S.office.members||[]).some(m=>m.user_id!==c.user_id));
+function owRow(h,late){ const c=caseOf(h.case_id)||{}, past=new Date(h.starts_at)<Date.now()-3*3600000, mv=owCanMove(c);
+  const st=h.done?'<span class="chip ok">تمت</span>':past?'<span class="chip acc">بلا نتيجة</span>':"";
+  if(mv) return `<div class="hrow ow tap" tabindex="0" data-case="${esc(h.case_id)}"><div class="tm">${late?esc(rel(h.starts_at)):fTime(h.starts_at)}<small>${late?fTime(h.starts_at):esc(h.kind||"")}</small></div>
+    <div><b>${esc(c.title||KN(c))}</b><div class="sub">${late?esc(h.kind||"")+" · ":""}${esc(c.court||h.place||"")}</div></div>
+    <div class="owa">${st}<button class="btn ghost owt" data-otrans="${esc(c.id)}" aria-label="نقل ${esc(KN(c))} لمحامٍ آخر">نقل</button></div></div>`;
   return `<div class="hrow tap" tabindex="0" data-case="${esc(h.case_id)}"><div class="tm">${late?esc(rel(h.starts_at)):fTime(h.starts_at)}<small>${late?fTime(h.starts_at):esc(h.kind||"")}</small></div>
     <div><b>${esc(c.title||KN(c))}</b><div class="sub">${late?esc(h.kind||"")+" · ":""}${esc(c.court||h.place||"")}</div></div>
-    ${h.done?'<span class="chip ok">تمت</span>':past?'<span class="chip acc">بلا نتيجة</span>':""}</div>`; }
+    ${st}</div>`; }
 const owByLaw = hs => { const m=new Map(); hs.forEach(h=>{ const u=owOwner(h); if(!m.has(u)) m.set(u,[]); m.get(u).push(h); }); return [...m.entries()]; };
 function owWeek(wk){
   if(!wk.length) return `<div class="empty">لا توجد جلسات للمكتب هذا الأسبوع</div>`;
@@ -1885,7 +1926,7 @@ async function supportChat(prefill){
     sb.rpc("support_mark_read").then(supportUnread);
   }catch(err){ box.innerHTML=`<div class="mute sm">تعذر التحميل: ${esc(ERR(err))}</div>`; }
   if(supChan) sb.removeChannel(supChan);
-  supChan=sb.channel("sup-"+S.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+S.user.id},p=>{ if(!$("#supMsgs")) return; add(p.new); if(p.new.from_admin) sb.rpc("support_mark_read"); }).subscribe();
+  supChan=sb.channel("sup-"+S.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+S.user.id},p=>{ if(!$("#supMsgs")) return; add(p.new); if(p.new.from_admin) sb.rpc("support_mark_read").then(()=>{},()=>{}); }).subscribe();
   $("#supT").focus();
   $("#supT").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#supF").requestSubmit(); } });
   $("#supF").onsubmit=async e=>{ e.preventDefault(); const t=$("#supT").value.trim(); if(!t) return; $("#supT").value="";
@@ -2317,7 +2358,7 @@ async function dirStats(){
     <div class="stats" style="margin:10px 0 4px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${data.calls_30d}</b><span>اتصال</span></div><div class="stat"><b>${data.whatsapp_30d}</b><span>رسالة واتساب</span></div><div class="stat"><b>${data.views_30d}</b><span>شاهد ملفك</span></div></div>
     <div class="sm mute">خلال آخر 30 يوماً · المجموع الكلي ${data.total} تواصل</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">اعرض صفحتك في الدليل</a><button class="btn line" data-copytxt="${esc(link)}">نسخ رابط صفحتك</button></div>`
-   :`<span class="chip warn">غير ظاهر في الدليل</span><div class="sm" style="margin-top:6px">لكي تظهر:</div><ul class="sm" style="margin:4px 0 0;padding-inline-start:20px">${(why.length?why:["سيظهر ملفك بعد لحظات"]).map(w=>`<li>${w}</li>`).join("")}</ul>`;
+   :why.length?`<span class="chip warn">غير ظاهر في الدليل</span><div class="sm" style="margin-top:6px">لكي تظهر:</div><ul class="sm" style="margin:4px 0 0;padding-inline-start:20px">${why.map(w=>`<li>${w}</li>`).join("")}</ul>`:`<div class="sm mute">يظهر ملفك في الدليل خلال لحظات.</div>`;
 }
 function officeCard(){
   const o=S.office;
@@ -2600,7 +2641,7 @@ document.addEventListener("click",async e=>{
   if(d.v2) return go(d.v2);
   if(d.omem!==undefined){ S.omember=d.omem||null; return viewOffice(); }
   if(d.otrans){ return transferModal(d.otrans); }
-  if(d.otr){ const {error}=await sb.rpc("office_transfer_case",{p_case:S.caseId,p_to:d.otr}); if(error) return toast(OERR(error)); closeM(); toast("انتقلت القضية لـ "+memberName(d.otr)); return reloadAll(); }
+  if(d.otr){ const {error}=await sb.rpc("office_transfer_case",{p_case:S.otrCase||S.caseId,p_to:d.otr}); if(error) return toast(OERR(error)); closeM(); toast("انتقلت القضية لـ "+memberName(d.otr)); return reloadAll(); }
   if(d.orm){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ ستنتقل إليك قضايا المكتب التي معه"; return; } const {error}=await sb.rpc("office_remove",{p_user:d.orm}); if(error) return toast(OERR(error)); toast("أُزيل من المكتب، وأصبحت قضاياه في المكتب لديك"); return reloadAll(); }
   if(d.ojoin){ const {data,error}=await sb.rpc("join_office",{p_code:d.ojoin}); try{ localStorage.removeItem("qd_join"); }catch(e){} if(error){ closeM(); return toast(OERR(error)); } closeM(); toast("انضممت إلى «"+data+"» ✓"); await reloadAll(); return setWS("office"); }
   if(d.oact){
@@ -2710,7 +2751,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){ /* التطب�
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had){ had=true; return; } if(Date.now()-t0<6000&&idle()) return location.reload(); pend=true; });
   document.addEventListener("visibilitychange",()=>{ if(pend&&document.visibilityState==="visible"&&idle()) location.reload(); });
   navigator.serviceWorker.register("sw.js").catch(()=>{}); }
-if(LIVE) sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){ S.user=null; showAuth(); } if(ev==="PASSWORD_RECOVERY") setTimeout(newPassForm,600); });
+if(LIVE) sbReady.then(()=>sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){ S.user=null; showAuth(); } if(ev==="PASSWORD_RECOVERY") setTimeout(newPassForm,600); }));
 /* رابط «نسيت كلمة المرور»: يفتح نافذة كلمة مرور جديدة مباشرة */
 function newPassForm(){ modal(`<h2>كلمة مرور جديدة<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="npf" style="display:grid;gap:12px"><div><label for="np1">اكتب كلمة المرور الجديدة (8 أحرف أو أكثر)</label><div class="pw"><input id="np1" type="password" required minlength="8" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np1" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div><div><label for="np2">اكتبها مرة أخرى للتأكيد</label><div class="pw"><input id="np2" type="password" required minlength="6" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np2" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div>
@@ -2851,6 +2892,9 @@ body{overscroll-behavior-y:none}
 .hm .stu-madda .bd.clip{max-height:5.7em}
 .hm .stu-madda .ax{gap:6px;margin-top:8px}.hm .stu-madda .ax .btn{min-height:38px;padding:4px 12px}
 .hm .lawbar{margin-bottom:6px}.hm .lawbar input{min-height:42px}
+.hm .hrow.ow{grid-template-columns:70px minmax(0,1fr) auto}.owa{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.owa .chip{font-size:12px;padding:2px 8px}
+.btn.owt{min-height:34px;padding:2px 12px;font-size:13px;border-radius:10px}
+@media(max-width:560px){.hm .hrow.ow{grid-template-columns:62px minmax(0,1fr) auto;gap:8px}}
 </style>
 </body>
 </html>

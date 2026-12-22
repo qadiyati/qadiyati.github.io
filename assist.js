@@ -107,23 +107,28 @@
     const { data: { session } } = await E.sb.auth.getSession();
     if (!session) throw new Error(ERR.auth);
     let r;
-    try { r = await fetch(E.url + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(body) }); }
+    try { r = await fetch(E.url + "/functions/v1/assist", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(CR() && CR().pay() ? { ...body, pay: true } : body) }); }
     catch (e) { const x = new Error("تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول."); if (navigator.onLine !== false) x.retry = 2500; throw x; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok && ["api", "error", "busy"].includes(j.error) || r.status >= 520 || (r.status === 503 && !j.error)) { const x = new Error(ERR[j.error] || "تعذّر الاتصال بالمساعد. حاول مرة أخرى بعد قليل."); x.retry = j.error === "busy" ? 6000 : 2500; throw x; }
     if (j.error === "not_open") { const q = await quota(); if (q) A.q = q; }
+    // انتهت الطلبات المجانية: في الموقع يُعرض الخصم من «رصيد قضيتي» (50 د.ع للطلب) أو إضافة رصيد. في نسخ المتاجر تبقى رسالة الحد فقط.
+    if (r.status === 402 && ["limit", "credit_low", "credit_consent"].includes(j.error) && CR()) { await CR().refresh(); if (CR().blocked()) throw new Error(CR().line() || ERR.limit); }
     if (!r.ok || !j.ok) throw new Error((j.error === "not_open" && A.q ? closedTxt(A.q) : ERR[j.error]) || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
     if (j.quota) A.q = { ...(A.q || {}), ...j.quota };
+    if (j.credit && CR()) CR().refresh();
     return j;
   }
+  const CR = () => window.QCredit && QCredit.assist;   // «رصيد قضيتي»: الخصم لكل طلب بعد انتهاء المجاني (الموقع فقط)
+  const crLine = q => q && q.open && q.limit < 100000 && !leftOf(q) && CR() ? CR().line() : "";
   const closedTxt = q => q.reason === "daily" ? "وصلت حد الاستخدام اليومي لحسابك، ويرجع يشتغل باجر." : q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
   // الطالب: كم طلباً تجريبياً بقي، بسطر واحد. كل أدوات الطالب بالكلفة نفسها (طلب واحد) والخادم هو من يعدّ.
   const leftOf = q => Math.max(0, (+q.limit || 0) - (+q.used || 0));
   const stuLine = (q, pre) => !q ? "" : !q.open ? closedTxt(q) : q.limit >= 100000 ? "طلباتك بلا حد لحسابك." : leftOf(q) ? pre ? `بقي لك ${leftOf(q)} من ${q.limit} طلبات تجريبية` : `بقي ${leftOf(q)} من ${q.limit}. كل أداة تستهلك طلباً واحداً، وفتح «إجاباتي» لا يُحسب.` : `استخدمت طلباتك التجريبية كلها (${q.limit}). يمكنك مراجعة «إجاباتي» متى شئت.`;
-  const balTxt = q => !q ? "" : q.role === "student" ? stuLine(q) : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً.`) : closedTxt(q);
+  const balTxt = q => !q ? "" : crLine(q) ? crLine(q) : q.role === "student" ? stuLine(q) : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً.`) : closedTxt(q);
   function paintBal() {
     const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);
-    const off = A.q && (!A.q.open || (A.q.role === "student" && A.q.limit < 100000 && !leftOf(A.q)));
+    const off = A.q && (!A.q.open || (A.q.role === "student" && A.q.limit < 100000 && !leftOf(A.q) && !(CR() && CR().pay())));
     if (off) document.querySelectorAll(".asst-v .wb.live button.acc").forEach(b => { b.disabled = true; b.title = A.q.open ? ERR.limit : closedTxt(A.q); });
   }
   function busy(btn, on, label) { if (!btn) return; btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = on ? "جارِ الإعداد…" : label; }

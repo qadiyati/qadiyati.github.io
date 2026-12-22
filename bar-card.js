@@ -12,7 +12,7 @@
     if (wp) return wp;
     wp = (async () => {
       if (!window.Tesseract) await loadScript(DIR + "tesseract.min.js");
-      return Tesseract.createWorker("ara", 1, { workerPath: DIR + "worker.min.js", corePath: DIR, langPath: DIR, gzip: true });
+      return Tesseract.createWorker("ara", 1, { workerPath: DIR + "worker.min.js", corePath: DIR, langPath: DIR, gzip: true, workerBlobURL: false }); // CSP التطبيق (worker-src 'self') يمنع عامل blob:
     })();
     wp.catch(() => { wp = null; });
     return wp;

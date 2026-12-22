@@ -1937,7 +1937,7 @@ function barCardHtml(){
     <div><label class="btn acc" id="bcBtn" style="min-height:44px">صوّر هوية النقابة<input type="file" accept="image/*" capture="environment" id="bcIn" hidden></label></div>
     <div class="sm" id="bcMsg" role="status" aria-live="polite"></div></div>`;
 }
-function barCardScript(){ return window.QDCard?Promise.resolve():new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="bar-card.js?v=1"; s.onload=res; s.onerror=()=>rej(new Error("تعذّر تنزيل قارئ الهوية، تأكد من الإنترنت")); document.head.appendChild(s); }); }
+function barCardScript(){ return window.QDCard?Promise.resolve():new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="bar-card.js?v=2"; s.onload=res; s.onerror=()=>rej(new Error("تعذّر تنزيل قارئ الهوية، تأكد من الإنترنت")); document.head.appendChild(s); }); }
 const BC_ERR={too_many_tries:"جرّبت 5 مرات خلال اليوم. حاول غداً، أو راسل الدعم من «حسابي».",image_missing:"لم تُرفع الصورة. حاول مرة ثانية.",student_account:"حساب الطالب لا يُوثّق. حوّله إلى حساب محامٍ أولاً."};
 async function barCardInit(){
   const inp=$("#bcIn"); if(!inp) return;

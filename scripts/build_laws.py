@@ -35,12 +35,20 @@ def iso(d):
     except ValueError: return None
 def core(t):
     # الاسم بدون "رقم (..) لسنة .."
-    return re.sub(r"\s*رقم\s*\(?\s*[\d٠-٩/]+\s*\)?.*$","",t or "").strip() or (t or "")
+    return re.sub(r"\s+(?:المرقم|رقم)\s*\(?\s*[\d٠-٩/]+\s*\)?.*$","",t or "").strip() or (t or "")
+def plain(t): return str(t or "").replace("ـ","")   # بدون تطويل حتى يطابق بحث الناس
 def full_name(l):
     # الاسم مع الرقم والسنة بالأرقام اللاتينية (الناس تكتب "رقم 188 لسنة 1959" بجوجل)
     n=lat(l.get("law_number")).strip(); y=l.get("law_year")
-    if n and y and l.get("kind")=="law": return f"{core(lat(l['title']))} رقم {n} لسنة {y}"
-    return lat(l["title"])
+    if n and y and l.get("kind")=="law": return f"{core(plain(lat(l['title'])))} رقم {n} لسنة {y}"
+    return plain(lat(l["title"]))
+def seo_name(l):
+    # اسم العنوان بمحرك البحث: الناس تكتب "قانون العقوبات العراقي"
+    name=full_name(l)
+    if not l.get("featured") or l["kind"]!="law" or l.get("region") or "عراق" in name: return name
+    base=name.split(" رقم ")[0]
+    if not base.startswith("قانون ") or len(base.split())<2: return name
+    return base+" العراقي"+name[len(base):]
 
 laws=get("laws?select=id,title,law_number,law_year,law_date,category,status,gazette,source_url,articles_count,kind,featured,region")
 arts={}
@@ -79,7 +87,7 @@ for l in laws:
     A=arts.get(l["id"],[])
     if not A: continue
     canon=f"{SITE}law/{l['id']}.html"
-    name=full_name(l)
+    name=full_name(l); sname=seo_name(l)
     main=[a for a in A if a["heading"]!="الهوامش والتعديلات"]
     first=next((a["body"] for a in main if a.get("article_no") is not None),A[0]["body"]) or ""
     desc=re.sub(r"\s+"," ",first)[:155]
@@ -108,13 +116,13 @@ for l in laws:
             body+=appbox(f"{APP}#law={l['id']}.{no}",f"اقرأ المادة {no} وشاركها من تطبيق قضيتي")
             adesc=re.sub(r"\s+"," ",lat(" ".join(a["body"] or "" for a in G)))[:150]
             ld=[{"@context":"https://schema.org","@type":"Legislation","name":t,"legislationJurisdiction":"IQ","inLanguage":"ar","url":au,"isPartOf":{"@type":"Legislation","name":name,"url":canon}},crumbs(items)]
-            page(f"{OUT}/{l['id']}-{no}.html",f"{t} | قضيتي",f"المادة {no} من {name}: {adesc}",body,au,ld)
+            page(f"{OUT}/{l['id']}-{no}.html",f"المادة {no} من {sname} | قضيتي",f"المادة {no} من {name}: {adesc}",body,au,ld)
             art_urls.append(au)
     toc=" ".join(f'<a href="#a{a["article_no"]}">{e(a["article_label"])}</a>' for a in A if a.get("article_no")) if len(A)>12 else ""
     items=[("القوانين العراقية",LAWS_IDX),(name,canon)]
     src=f' · <a href="{e(l["source_url"])}" rel="nofollow">المصدر الرسمي</a>' if l.get("source_url") else ""
     sub=e(name) if name!=l["title"] else ""
-    body=bc_html(items)+f'<h1>{e(l["title"])}</h1><div class="m">{" · ".join(x for x in [sub,e(meta)] if x)}{src}</div>{CTA}'
+    body=bc_html(items)+f'<h1>{e(plain(l["title"]))}</h1><div class="m">{" · ".join(x for x in [sub,e(meta)] if x)}{src}</div>{CTA}'
     if toc:
         nA=sum(1 for a in A if a.get("article_no"))
         body+=('<div class="nav2"><form class="jump" onsubmit="event.preventDefault();var n=(this.n.value||\'\').replace(/[٠-٩]/g,function(d){return \'٠١٢٣٤٥٦٧٨٩\'.indexOf(d)}).replace(/\\D/g,\'\');if(n)location.hash=\'a\'+n"><input name="n" inputmode="numeric" autocomplete="off" aria-label="رقم المادة" placeholder="اكتب رقم المادة، مثال: 25"><button>اذهب</button></form>'
@@ -132,7 +140,9 @@ for l in laws:
     ld={"@context":"https://schema.org","@type":"Legislation","name":name,"legislationJurisdiction":"IQ","inLanguage":"ar","url":canon}
     if iso(l.get("law_date")): ld["legislationDate"]=iso(l["law_date"])
     if l.get("law_number"): ld["legislationIdentifier"]=lat(l["law_number"])
-    page(f"{OUT}/{l['id']}.html",f"{name} | نص كامل · قضيتي",desc,body,canon,[ld,crumbs(items)])
+    nums=len({a["article_no"] for a in main if a.get("article_no")})
+    ldesc=f"{sname}: النص الكامل"+(f"، عدد المواد {nums}" if nums>1 else "")+". "+lat(desc)[:90]
+    page(f"{OUT}/{l['id']}.html",f"{sname} | النص الكامل · قضيتي",ldesc,body,canon,[ld,crumbs(items)])
     law_urls.append(canon)
 # فهارس
 idx_urls=[]

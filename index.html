@@ -227,7 +227,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .asst-file svg{width:22px;height:22px;fill:none;stroke:#5a2230;stroke-width:1.6;flex:none}.asst-file span{flex:1;font-weight:600}
 .asst-card .asst-bal{color:var(--gold);font-weight:600}
 .asst-opts{display:grid;gap:6px}.asst-opts button{text-align:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font:inherit;color:inherit}
-.as-more summary{cursor:pointer;min-height:40px;line-height:40px;font-size:14px;color:var(--acc);font-weight:600}.as-more .fg{margin-top:4px}.asst-priv{border:1px solid var(--line);border-radius:12px;padding:4px 14px;line-height:1.9;margin-bottom:12px;font-size:14px}.asst-priv summary{cursor:pointer;min-height:40px;line-height:40px;font-weight:600}.asst-priv p{margin:0 0 10px}
+.as-more summary{cursor:pointer;min-height:40px;line-height:40px;font-size:14px;color:var(--acc);font-weight:600}.as-more .fg{margin-top:4px}.asst-priv{border:1px solid var(--line);border-radius:12px;padding:4px 14px;line-height:1.9;margin-bottom:12px;font-size:14px}.asst-priv summary{cursor:pointer;min-height:40px;padding:8px 0;line-height:1.7;font-weight:600}.asst-priv p{margin:0 0 10px}
 .next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:light-dark(#1b2a41,#22314b);color:#fff;border-radius:20px;padding:20px;margin-bottom:16px;cursor:pointer}
 .cal{width:96px;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 6px 0 #00000022}
 .cal .m{background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:4px 0}.cal .d{font-size:40px;font-weight:700;line-height:1.15}.cal .w{font-size:12px;color:var(--mute);padding-bottom:6px}
@@ -850,7 +850,7 @@ function go(v){
   if(!STU() && v==="training") v=ORG()?"office":"today";
   if(v==="agenda") v="today";
   if(v!=="assist") S.asstCase=null;
-  S.stale=false; S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",v==="messages"||v==="laws"||v==="courses"||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
+  S.stale=false; S.view=v; S.caseId=null; $("#fab").classList.toggle("hidden",!["today","cases"].includes(v)||ORG()||STU()); if(v!=="messages"){ S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; } }
   document.querySelectorAll(".nav[data-v]").forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   const render=()=>{ VIEWS[v](); bar(); badge(); window.scrollTo(0,0); };
@@ -1935,7 +1935,7 @@ async function supportChat(prefill){
 }
 // «ادعُ صديقك المحامي لاستخدام قضيتي»: رابط شخصي ثابت يرسله المحامي بنفسه لأي عدد، ولا نخزن أرقام أو إيميلات أصدقائه
 const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه القوانين والقرارات العراقية مع البحث. جرّبه من هنا:\nhttps://qadiyati.app/join.html";
-const REF_TERMS=["رابطك الخاص واحد وثابت، ترسله لأي عدد من أصدقائك المحامين والمكاتب، ولا حد لعدد المكافآت.","عن كل صديق يفتح حساب محامٍ أو مكتب جديداً من رابطك ثم يدفع أول اشتراك له، يُضاف لك تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي. لا تُحتسب الفترة التجريبية أو الأيام المجانية.","تُضاف المكافأة بعد توثيق حساب صديقك برقم الهوية النقابية، أو إذا كان مدير مكتب مسجّلاً. حسابات الطلاب لا تُحتسب.","يُحتسب صديقك إذا فتح حسابه من رابطك خلال 30 يوماً من فتحه الرابط وعلى الجهاز نفسه.","الطلبات المجانية تُستخدم في المساعد القانوني وتُضاف إلى حد طلباتك. لا تُستبدل بنقود أو بأيام اشتراك، ولا تُنقل إلى حساب آخر.","المكافأة يمنحها فريق «قضيتي» داخل التطبيق فقط، وليست أجراً أو عمولة بين المحامين، ولا علاقة لها بأي موكل أو دعوى.","لا تُحتسب الحسابات المكررة أو الوهمية. ولفريق «قضيتي» إلغاء المكافأة وسحب رصيدها عند إساءة استخدام العرض، أو إذا أُلغيت دفعة صديقك أو استُردّت.","لفريق «قضيتي» تعديل العرض أو إيقافه، ولا يمسّ ذلك الرصيد الذي حصلت عليه قبل التعديل، ولا صديقاً دفع أول اشتراك له قبل التعديل وينتظر توثيق حسابه.","يرى صاحب الرابط الاسم الأول لصديقه وحالة حسابه (فتح حساباً، اشترك، وُثّق) فقط، ولا يرى أي بيانات أخرى."];
+const REF_TERMS=["رابطك الخاص واحد وثابت، ترسله لأي عدد من أصدقائك المحامين والمكاتب، ولا حد لعدد المكافآت.","عن كل صديق يفتح حساب محامٍ أو مكتب جديداً من رابطك ثم يدفع أول اشتراك له، يُضاف لك تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي. لا تُحتسب الفترة التجريبية أو الأيام المجانية.","تُضاف المكافأة بعد توثيق حساب صديقك برقم الهوية النقابية، أو إذا كان مدير مكتب مسجّلاً. حسابات الطلاب لا تُحتسب.","يُحتسب صديقك إذا فتح حسابه من رابطك خلال 30 يوماً من فتحه الرابط وعلى الجهاز نفسه.","الطلبات المجانية تُستخدم في المساعد القانوني وتُضاف إلى حد طلباتك، ويتطلب استخدامها أن يكون حسابك موثّقاً. لا تُستبدل بنقود أو بأيام اشتراك، ولا تُنقل إلى حساب آخر.","المكافأة يمنحها فريق «قضيتي» داخل التطبيق فقط، وليست أجراً أو عمولة بين المحامين، ولا علاقة لها بأي موكل أو دعوى.","لا تُحتسب الحسابات المكررة أو الوهمية. ولفريق «قضيتي» إلغاء المكافأة وسحب رصيدها عند إساءة استخدام العرض، أو إذا أُلغيت دفعة صديقك أو استُردّت.","لفريق «قضيتي» تعديل العرض أو إيقافه، ولا يمسّ ذلك الرصيد الذي حصلت عليه قبل التعديل، ولا صديقاً دفع أول اشتراك له قبل التعديل وينتظر توثيق حسابه.","يرى صاحب الرابط الاسم الأول لصديقه وحالة حسابه (فتح حساباً، اشترك، وُثّق) فقط، ولا يرى أي بيانات أخرى."];
 const REF_PITCH="أرسل رابطك الخاص لأي عدد من أصدقائك المحامين. عن كل صديق يفتح حساباً منه ويدفع أول اشتراك له، تحصل تلقائياً على <b>50 طلباً مجانياً</b> في المساعد القانوني.";
 const REFK=()=>"qd_refc_"+(S.user?.id||"");
 function refCode(){ try{ return localStorage.getItem(REFK())||""; }catch(e){ return ""; } }
@@ -1960,14 +1960,14 @@ async function loadRef(){
   const R=r.data||[]; if(!R.length){ l.innerHTML=""; return; }
   const ai=R.reduce((a,x)=>a+(x.status==="claimed"?Number(x.ai_credits)||0:0),0);
   const st=x=>x.status==="signed"?'<span class="chip">فتح حساباً · بانتظار اشتراكه</span>':x.status==="earned"?'<span class="chip warn">اشترك · يُضاف لك 50 طلباً تلقائياً بعد توثيق حسابه</span>':x.status==="claimed"?'<span class="chip ok">✓ أُضيف لك 50 طلباً مجانياً</span>':'<span class="chip">لم تُحتسب</span>';
-  l.innerHTML=`<div class="sm mute">أصدقاء فتحوا حساباً من رابطك: ${R.length}${ai?` · رصيدك من الطلبات المجانية لميزة الذكاء الاصطناعي: <b>${ai}</b>، تستخدمه حين تُطلق`:""}</div>`+R.map(x=>`<div style="display:grid;gap:4px;padding:8px 10px;border-radius:12px;background:var(--soft)"><b>${esc(x.friend||"زميل")}</b>${st(x)}</div>`).join("");
+  l.innerHTML=`<div class="sm mute">أصدقاء فتحوا حساباً من رابطك: ${R.length}${ai?` · رصيد الدعوات المضاف إلى حد طلباتك في المساعد القانوني: <b>${ai}</b> طلباً`:""}</div>`+R.map(x=>`<div style="display:grid;gap:4px;padding:8px 10px;border-radius:12px;background:var(--soft)"><b>${esc(x.friend||"زميل")}</b>${st(x)}</div>`).join("");
 }
 /* ===== توثيق المحامي من صورة هوية النقابة: التطبيق يقرأ الهوية ويوثّق بنفسه، وغير الواضح يروح لفريق التوثيق ===== */
 function barCardHtml(){
   const v=!!S.verified;
   return `<div class="card" id="barCard" style="max-width:760px;margin:-4px 0 14px;display:${v?"none":"grid"};gap:8px;border:1px solid var(--acc)">
     <b>${v?"أضف صورة هوية النقابة لحسابك":"وثّق حسابك بصورة هوية النقابة"}</b>
-    <p class="sm mute" style="margin:0" id="bcTxt">${v?"حسابك موثّق ويبقى كذلك. تكمّل الصورة ملفك، ويُضاف رقم الهوية إليه إن كان ناقصاً.":"صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك ويوثّق حسابك مباشرة."} تُحفظ الصورة بشكل خاص لا يراه إلا فريق التوثيق، وتُحذف بعد 30 يوماً.</p>
+    <p class="sm mute" style="margin:0" id="bcTxt">${v?"حسابك موثّق ويبقى كذلك. صوّر هويتك النقابية، فيقرأ «قضيتي» اسمك ورقم هويتك ويضيف الرقم إلى ملفك إن كان ناقصاً.":"صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك ويوثّق حسابك مباشرة."} تُحفظ الصورة بشكل خاص لا يراه إلا فريق التوثيق، وتُحذف بعد 30 يوماً.</p>
     <div><label class="btn acc" id="bcBtn" style="min-height:44px">صوّر هوية النقابة<input type="file" accept="image/*" capture="environment" id="bcIn" hidden></label></div>
     <div class="sm" id="bcMsg" role="status" aria-live="polite"></div></div>`;
 }

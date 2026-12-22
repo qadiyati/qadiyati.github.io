@@ -200,6 +200,12 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 #shade{position:fixed;inset:0;z-index:28;background:#0b101766}
 </style>
 <style>
+.crb{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.crb b{font-size:24px;font-weight:700}
+.am.neg{color:var(--acc)}
+.cfgg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media(max-width:720px){.cfgg{grid-template-columns:1fr}}
+</style>
+<style>
 .reg>.hidden+*{border-top:0}
 .g2+.card,.stats+.card{margin-top:12px}
 @media(max-width:720px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}}
@@ -264,11 +270,15 @@ details.note>summary{font-weight:600;color:var(--ink)}
         </section>
 
         <section data-sec="money" class="hidden">
-          <div class="sech"><h1>الاشتراكات والدفعات</h1><button class="btn acc hidden" id="aigNew" data-aig="">إهداء محاولات المساعد</button></div>
+          <div class="sech"><h1>الاشتراكات والرصيد</h1><div class="acts" style="margin:0"><button class="btn acc hidden" id="crNew" data-cr="">أضف رصيداً لحساب</button><button class="btn ghost hidden" id="aigNew" data-aig="">إهداء محاولات المساعد</button></div></div>
           <div class="reg">
+            <details class="fold hidden" id="ctCard" data-key="ct" open><summary><div><h3>طلبات إضافة الرصيد <span class="chip" id="ctN">0</span></h3><div class="rsum" id="ctSum">…</div></div></summary><div class="fbody"><div class="lbar"><div class="seg"><button class="on" data-ctf2="pending">بانتظار المبلغ</button><button data-ctf2="all">آخر 30 يوماً</button></div></div><div id="cts"></div></div></details>
+            <details class="fold hidden" id="csCard" data-key="cs"><summary><div><h3>رصيد قضيتي</h3><div class="rsum" id="csSum">…</div></div></summary><div class="fbody" id="css"></div></details>
+            <details class="fold hidden" id="cloCard" data-key="clo"><summary><div><h3>مستحق لحسابات محذوفة <span class="chip" id="cloN">0</span></h3><div class="rsum" id="cloSum">…</div></div></summary><div class="fbody" id="clos"></div></details>
             <details class="fold hidden" id="payCard" data-key="pay" open><summary><div><h3>سجل دفعات الاشتراك</h3><div class="rsum" id="paySub">…</div></div></summary><div class="fbody"><div class="lbar"><input id="payQ" type="search" placeholder="ابحث بالاسم أو البريد أو الملاحظة" aria-label="بحث في الدفعات"><button class="btn ghost sm" id="expPay">تنزيل السجل</button></div><div id="pays"></div><div class="lmore" id="payMore"></div></div></details>
             <details class="fold hidden" id="aigCard" data-key="aig"><summary><div><h3>محاولات المساعد المهداة <span class="chip" id="aigN">0</span></h3><div class="rsum" id="aigSum">…</div></div></summary><div class="fbody" id="aigs" style="padding-inline:0"></div></details>
             <details class="fold hidden" id="refCard" data-key="ref"><summary><div><h3>ادعُ صديقك المحامي <span class="chip" id="refN">0</span></h3><div class="rsum" id="refSum">…</div></div></summary><div class="fbody"><div class="note" style="margin-bottom:8px">عند أول دفعة حقيقية تسجّلها لصديق جاء من رابط محامٍ أو مكتب، وبعد توثيق الصديق أو إذا كان مدير مكتب، يُضاف للداعي تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي، بلا حد. ألغِ أي إحالة مشبوهة (نفس الرقم، حسابات متشابهة، مدير مكتب جديد بلا نشاط) أو إذا ألغيت دفعة الصديق أو أعدتها، والإلغاء يسحب رصيدها.</div><div id="refs"></div></div></details>
+            <details class="fold hidden" id="cfgCard" data-key="cfg"><summary><div><h3>إعدادات الرصيد</h3><div class="rsum" id="cfgSum">…</div></div></summary><div class="fbody" id="cfg"></div></details>
           </div>
         </section>
 
@@ -335,6 +345,7 @@ details.note>summary{font-weight:600;color:var(--ink)}
 <div id="modal" class="modal hidden"><form id="xf"></form></div>
 <div id="dmodal" class="modal hidden"><form id="dfm"></form></div>
 <div id="gmodal" class="modal hidden"><form id="gf"></form></div>
+<div id="kmodal" class="modal hidden"><form id="kf"></form></div>
 <div id="cmodal" class="modal hidden"><form id="cf0"></form></div>
 <div id="toast" class="toast hidden" role="status"></div>
 
@@ -362,6 +373,7 @@ const PGROUPS = [
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
   ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور"}],
   ["المساعد القانوني",{ai_usage:"يرى استخدام الذكاء الاصطناعي لكل حساب بالدولار",ai_grant:"يهدي محاولات إضافية في المساعد"}],
+  ["رصيد قضيتي",{credit:"يرى الأرصدة وطلبات الإضافة، ويضيف رصيداً إضافياً (هدية)، ويلغي طلباً. الرصيد المدفوع والتصحيح والاسترداد والإعدادات للمالك وحده"}],
   ["القوانين",{laws:"يستورد القوانين"}]];
 const PERMS = Object.assign({},...PGROUPS.map(g=>g[1]));
 const STG = {"1":"المرحلة الأولى","2":"المرحلة الثانية","3":"المرحلة الثالثة","4":"المرحلة الرابعة","grad":"خريج"};
@@ -429,7 +441,7 @@ async function load(){
   if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; const q=await sb.rpc("admin_referrals"); REFS=q.error?null:(q.data||[]); }
   if(can("lawyers_view")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
   gate(); render(); if(can("support_read")) loadSup(); if(can("visits")) loadPub();
-  if(can("ai_usage")) loadAiOv(); if(can("ai_grant")) loadGrants();
+  if(can("ai_usage")) loadAiOv(); if(can("ai_grant")) loadGrants(); loadCredit();
 }
 let pubDays=7;
 async function loadPub(){
@@ -656,11 +668,11 @@ function lawRow(l){ const h=health(l), seeP=can("lawyers_view"), seeD=can("lawye
   <div class="abody">${kv([seeP&&["البريد",`<span dir="ltr">${esc(l.email)}</span>`,1],seeP&&l.phone&&["الهاتف",phoneLinks(l.phone),1],["الاشتراك",subChip(l),1],["رقم النقابة",seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'],
       ["التوثيق",l.verified?`<span class="chip ok">موثّق ✓</span>${CARDAUTO.has(l.user_id)?' <span class="chip">تلقائي</span>':""}`:`<span class="chip warn">بانتظار</span>`],["النشاط",`<span class="chip ${HL[h][0]}">${HL[h][1]}</span>`],
       ["القضايا",`${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span>`],["مواعيد قادمة",l.upcoming],["آخر ظهور",ago(l.last_sign_in)],["التسجيل",ago(l.signed_up)]])}
-    <div class="acts">${seeP&&seeD?`<button class="btn sm" data-open="${esc(l.user_id)}">فتح الملف</button>`:""}${can("verify")?`<button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button>`:""}${can("subs_grant")&&!s.owner?`<button class="btn ghost sm" data-ext="${esc(l.user_id)}">${s.active&&!s.trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}${s.active&&can("subs_stop")&&!s.owner?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف الاشتراك</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(l.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(l.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
+    <div class="acts">${seeP&&seeD?`<button class="btn sm" data-open="${esc(l.user_id)}">فتح الملف</button>`:""}${can("verify")?`<button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button>`:""}${can("subs_grant")&&!s.owner?`<button class="btn ghost sm" data-ext="${esc(l.user_id)}">${s.active&&!s.trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}${s.active&&can("subs_stop")&&!s.owner?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف الاشتراك</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(l.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${can("credit")&&CR?`<button class="btn ghost sm" data-cr="${esc(l.user_id)}" data-n="${nm}">أضف رصيداً</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(l.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
 function stuRow(s){ const seeP=can("students_view"), k="r:"+s.user_id, nm=esc(s.full_name||"بدون اسم");
   return `<details class="arow" data-key="${k}"${op(k)}><summary><span class="nm"><b>${seeP?nm:"حساب مخفي"}</b><small>طالب قانون${s.university?" · "+esc(s.university):""}${s.stage?" · "+esc(STG[s.stage]||s.stage):""}</small></span><span class="tags"><span class="chip">مجاني</span></span></summary>
   <div class="abody">${kv([seeP&&["البريد",`<span dir="ltr">${esc(s.email)}</span>`,1],seeP&&s.phone&&["الهاتف",phoneLinks(s.phone),1],["المحافظة",esc(s.governorate||"—")],["آخر ظهور",ago(s.last_sign_in)],["التسجيل",ago(s.signed_up)]])}
-    <div class="acts">${can("students_detail")?`<button class="btn sm" data-sopen="${esc(s.user_id)}">فتح الملف</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(s.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(s.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
+    <div class="acts">${can("students_detail")?`<button class="btn sm" data-sopen="${esc(s.user_id)}">فتح الملف</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(s.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${can("credit")&&CR?`<button class="btn ghost sm" data-cr="${esc(s.user_id)}" data-n="${nm}">أضف رصيداً</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(s.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
 function renderList(){
   const list=filtered(), q=$("#q").value.trim(), fv=$("#f").value;
   if(!list.length){ $("#list").innerHTML=(KIND==="office"||KIND==="all")&&!$("#offCard").classList.contains("hidden")&&q?"":`<div class="reg"><div class="empty">${q||fv!=="all"?"لا توجد نتائج بهذا البحث":KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?"لا يوجد طلاب بعد":"لا يوجد محامون بعد"}</div></div>`; return; }
@@ -725,13 +737,14 @@ async function openDetail(id){
     <div class="card stat"><div class="k">آخر ظهور</div><div class="v" style="font-size:22px">${ago(l.last_sign_in)}</div><div class="s">${t.with_fees||0} قضية فيها أتعاب مسجّلة</div></div>
   </div>
   <div class="card hidden" id="aiP" style="margin-bottom:12px"></div>
+  <div class="card hidden" id="crP" style="margin-bottom:12px"></div>
   <div class="card"><h3>جلساته: آخر 30 يوماً والأسبوعان القادمان</h3><div class="mute sm">عدد المواعيد في كل يوم. اللون الخمري = اليوم وما بعده</div>
     <div class="chart" id="dc" style="margin-top:10px">${(d.daily||[]).map((x,i)=>`<div class="day" data-di="${i}"><span class="${i>=todayIdx?"c2":"c1"}" style="height:${x.n/max*100}%"></span></div>`).join("")}</div>
     <div class="axis" style="position:relative"><span>قبل 30 يوماً</span><span style="position:absolute;left:${(todayIdx+.5)/((d.daily||[]).length||1)*100}%;transform:translateX(-50%);color:var(--acc);font-weight:600">اليوم ▲</span><span>بعد أسبوعين</span></div><div class="tip" id="dtip"></div></div>
   <div class="g2" style="margin-top:12px"><div class="card"><h3>القضايا حسب الحالة</h3>${bars(d.by_status||[],ST)}</div><div class="card"><h3>القضايا حسب النوع</h3>${bars(d.by_type||[],{})}</div></div>
   <div class="card" style="margin-top:14px" id="phist"></div>
   <p class="sm mute">أرقام فقط. محتوى القضايا والموكلين سري.</p>`;
-  loadPhotoHist(id); aiPanel(id,l.full_name);
+  loadPhotoHist(id); aiPanel(id,l.full_name); crAll=false; crPanel(id,l.full_name);
   $("#dc").onmouseover=e=>{ const x=d.daily[e.target.closest(".day")?.dataset.di]; if(x) $("#dtip").textContent=new Date(x.day+"T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})+": "+x.n+" موعد"; };
 }
 async function loadPhotoHist(id){
@@ -815,13 +828,14 @@ async function openStuDetail(id){
     <div class="card stat"><div class="k">آخر ظهور</div><div class="v" style="font-size:22px">${ago(s.last_sign_in)}</div><div class="s">سجّل ${s.signed_up?fDay(s.signed_up):"—"}</div></div>
   </div>
   <div class="card hidden" id="aiP" style="margin-bottom:12px"></div>
+  <div class="card hidden" id="crP" style="margin-bottom:12px"></div>
   <div class="card"><h3>طلبات التدريب</h3>${apps.length?apps.map(a=>{ const st=TRS[a.status]||[a.status,""]; return `<div class="brow" style="grid-template-columns:1fr auto auto"><span>${esc(a.title||"فرصة تدريب")}<span class="mute sm"> · ${esc(a.office||"مكتب")}${a.governorate?" · "+esc(a.governorate):""}</span></span><span class="chip ${st[1]}">${st[0]}</span><span class="mute sm">${fDay(a.at)}</span></div>`; }).join(""):'<div class="mute sm">لم يقدّم على أي فرصة تدريب بعد</div>'}</div>
   ${canMsg?`<div class="card" id="stuMsgCard" style="margin-top:14px"><h3>المراسلة مع الطالب</h3><div class="mute sm">تصل رسالتك إلى «راسل فريق قضيتي» في حساب الطالب، مع إشعار على هاتفه.</div><div id="stuThread"><div class="mute sm">جارِ التحميل…</div></div></div>`:""}
   ${can("photo_archive")?`<div class="card" id="parch" style="margin-top:14px"><h3>الصور القديمة المحفوظة</h3><div class="mute sm">جارِ التحميل…</div></div>`:""}
   <p class="sm mute">رقم الطالب لا يظهر لأي مكتب أو محامٍ.</p>`;
   if(canMsg) loadStuThread(id);
   if(can("photo_archive")) loadArch(id);
-  aiPanel(id,s.full_name||s0.full_name);
+  aiPanel(id,s.full_name||s0.full_name); crAll=false; crPanel(id,s.full_name||s0.full_name);
 }
 async function loadStuThread(id){
   const r=await sb.rpc("admin_support_thread",{p_user:id}); const el=$("#stuThread"); if(!el||stuId!==id) return;
@@ -899,8 +913,9 @@ async function openDel(uid){
   $("#dmodal").classList.remove("hidden"); $("#dn").focus();
 }
 $("#dfm").onsubmit=async e=>{ e.preventDefault(); const b=$("#db"); if(b.disabled) return; b.disabled=true; b.textContent="جارِ الحذف…";
+  if(CR){ const c=await sb.rpc("admin_credit_user",{p_user:$("#dfm").dataset.uid}); if(c.data&&c.data.paid>0){ b.disabled=false; b.textContent="احذف الحساب نهائياً"; let w=$("#dcr"); if(!w){ w=document.createElement("div"); w.id="dcr"; w.className="note"; b.parentNode.parentNode.insertBefore(w,b.parentNode); } w.textContent="في هذا الحساب رصيد مدفوع "+iqd(c.data.paid)+". أعده للدافع وسجّل «استرداد للدافع» أولاً، ثم احذف."; return; } }
   const {error}=await sb.rpc("admin_delete_account",{p_user:$("#dfm").dataset.uid,p_note:$("#dn").value.trim()||null});
-  if(error){ b.disabled=false; b.textContent="احذف الحساب نهائياً"; return toast("لم يُحذف: "+ERR(error)); }
+  if(error){ b.disabled=false; b.textContent="احذف الحساب نهائياً"; return toast(/has_paid_credit/.test(error.message||"")?"في هذا الحساب رصيد مدفوع. أعده للدافع وسجّل «استرداد للدافع» أولاً، ثم احذف.":"لم يُحذف: "+ERR(error)); }
   $("#dmodal").classList.add("hidden"); toast("حُذف الحساب"); $("#dres").innerHTML=""; closeDetail(); await load(); loadDelLog(); };
 $("#dmodal").addEventListener("click",e=>{ if(e.target.id==="dmodal"||e.target.closest("[data-dclose]")) $("#dmodal").classList.add("hidden"); });
 $("#dqF").onsubmit=async e=>{ e.preventDefault(); if(role!=="owner") return; const el=$("#dres"); el.innerHTML='<div class="mute sm">جارِ البحث…</div>';
@@ -1001,7 +1016,7 @@ const kv=pairs=>`<dl class="kv">${pairs.filter(p=>p&&p[1]!==""&&p[1]!=null).map(
 const subShort=l=>{ const s=subOf(l); if(s.none) return ""; if(s.owner) return '<span class="chip ok">المالك</span>'; if(!s.active) return '<span class="chip acc">منتهٍ</span>'; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`; return `<span class="chip ok">${({founder:"مؤسس",gift:"مجاني"})[l.plan]||PLAN_T[l.plan]||"مدفوع"}</span>`; };
 
 /* ===== الأقسام: واحد على الشاشة في كل مرة ===== */
-const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",()=>can("lawyers_view")||can("students_view")],["messages","الرسائل",()=>can("support_read")],["training","التدريب والدورات",()=>can("training")||can("courses")],["money","الاشتراكات والدفعات",()=>can("subs_view")||can("ai_grant")],["stats","الإحصائيات",()=>can("stats")||can("visits")],["notify","إشعار للمستخدمين",()=>role==="owner"],["team","الفريق والصلاحيات",()=>role==="owner"]];
+const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",()=>can("lawyers_view")||can("students_view")],["messages","الرسائل",()=>can("support_read")],["training","التدريب والدورات",()=>can("training")||can("courses")],["money","الاشتراكات والرصيد",()=>can("subs_view")||can("ai_grant")||can("credit")],["stats","الإحصائيات",()=>can("stats")||can("visits")],["notify","إشعار للمستخدمين",()=>role==="owner"],["team","الفريق والصلاحيات",()=>role==="owner"]];
 let SEC="home", skipHash=false;
 const secOk=k=>{ const s=SECS.find(x=>x[0]===k); return !!s&&s[2](); };
 const closeMenu=()=>{ $("#rail").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false"); document.getElementById("shade")?.remove(); };
@@ -1025,6 +1040,9 @@ function needs(){ const N=[], add=(sec,n,t,run)=>{ if(n>0) N.push({sec,n,t,run})
   if(can("training")) add("training",TRN.filter(x=>x.status==="pending").length,"فرص تدريب بانتظار المراجعة",()=>go("training",()=>{ trF="pending"; trLim=5; document.querySelectorAll("[data-trf]").forEach(b=>b.classList.toggle("on",b.dataset.trf==="pending")); $("#trainCard").open=true; renderTrain(); $("#trainCard").scrollIntoView({block:"start"}); }));
   if(can("lawyers_view")&&(can("subs_grant")||can("subs_view"))){ add("accounts",L.filter(soon).length,"اشتراكات وتجارب تنتهي خلال 7 أيام",()=>toAcc("","all","ending"));
     add("accounts",(O||[]).filter(o=>o.paid_until&&new Date(o.paid_until).getTime()<Date.now()+7*DAY).length,"مكاتب انتهى اشتراكها أو ينتهي خلال 7 أيام",()=>toAcc("","office","all")); }
+  if(can("credit")&&CR&&CR.cap_outstanding>0&&CR.paid_outstanding/CR.cap_outstanding>=0.8) add("money",1,"تنبيه: الرصيد المدفوع القائم بلغ "+Math.round(CR.paid_outstanding/CR.cap_outstanding*100)+"% من السقف",()=>go("money",()=>openFold("#csCard")));
+  if(role==="owner"&&CR&&CLO) add("money",CLO.filter(x=>!x.returned_at).length,"مبالغ مستحقة لحسابات محذوفة لم تُردّ بعد",()=>go("money",()=>openFold("#cloCard")));
+  if(can("credit")&&CR) add("money",CT.filter(t=>t.status==="pending").length,"طلبات إضافة رصيد بانتظار وصول المبلغ",()=>go("money",()=>{ ctF="pending"; renderTopups(); openFold("#ctCard"); }));
   return N; }
 let NEEDS=[];
 function renderNeeds(){ NEEDS=needs();
@@ -1077,6 +1095,7 @@ function gFind(q){ const tk=gN(q).split(/\s+/).filter(Boolean), G=[]; if(!tk.len
       ()=>go("money",()=>{ $("#payQ").value=q; payLim=10; renderPays(); openFold("#payCard"); }));
   if(can("courses")) add("دورات ومحاضرات",CRS.filter(c=>hit(c.title,c.trainer,c.governorate,...c.regs.map(r=>r.name))).map(c=>({t:c.title,s:crsKind(c)+" · "+(CRSS[c.status]||[""])[0],run:()=>go("training",()=>{ crsF="all"; document.querySelectorAll("[data-crsf]").forEach(b=>b.classList.toggle("on",b.dataset.crsf==="all")); renderCourses(); openFold("#crsCard"); })})));
   if(can("training")) add("فرص تدريب",TRN.filter(x=>hit(x.title,x.office,x.governorate)).map(x=>({t:x.title,s:[x.office,x.governorate].filter(Boolean).join(" · "),run:()=>go("training",()=>{ trF="all"; trLim=50; document.querySelectorAll("[data-trf]").forEach(b=>b.classList.toggle("on",b.dataset.trf==="all")); renderTrain(); openFold("#trainCard"); })})));
+  if(can("credit")&&CR) add("طلبات إضافة الرصيد",CT.filter(t=>hit(t.code,t.full_name,t.email)).map(t=>({t:(t.full_name||t.email||"بدون اسم")+" · "+iqd(t.amount),s:"رقم الطلب "+t.code+" · "+({pending:"بانتظار وصول المبلغ",done:"أُضيف",cancelled:"ملغى",expired:"انتهت مدته"})[t.status],run:()=>go("money",()=>{ ctF=t.status==="pending"?"pending":"all"; $("#ctCard").querySelectorAll("[data-ctf2]").forEach(b=>b.classList.toggle("on",b.dataset.ctf2===ctF)); renderTopups(); openFold("#ctCard"); })})));
   if(role==="owner") add("فريق الإدارة",T.filter(t=>hit(t.full_name,t.email)).map(t=>({t:t.full_name||t.email,s:t.role==="owner"?"المالك":"موظف · "+t.email,run:()=>go("team",()=>{ OPENS.add("t:"+t.user_id); renderTeam(); })})));
   return G; }
 function gRender(){ const q=$("#gq").value.trim(), box=$("#gres"); if(q.length<2){ box.classList.add("hidden"); GI=[]; return; }
@@ -1098,7 +1117,7 @@ function csv(name,head,rows){ const c=v=>{ let s=String(v??""); if(/^[=+\-@\t\r]
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+[head,...rows].map(r=>r.map(c).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
   a.download=name+"-"+new Date().toISOString().slice(0,10)+".csv"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
 const DLNOTE="في هذا الملف أسماء المستخدمين وأرقامهم وبريدهم. يبقى على جهازك وحدك. لا ترسله لأحد ولا ترفعه إلى أي خدمة، واحذفه خلال 30 يوماً.";
-function askDl(run){ $("#cf0").innerHTML=`<h2>تنزيل الملف</h2><div>${DLNOTE}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">نزّل الملف</button><button type="button" class="btn ghost" data-cclose>إلغاء</button></div>`;
+function askDl(run,note){ $("#cf0").innerHTML=`<h2>تنزيل الملف</h2><div>${note||DLNOTE}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc">نزّل الملف</button><button type="button" class="btn ghost" data-cclose>إلغاء</button></div>`;
   $("#cf0").onsubmit=e=>{ e.preventDefault(); $("#cmodal").classList.add("hidden"); run(); }; $("#cmodal").classList.remove("hidden"); $("#cf0 button").focus(); }
 $("#cmodal").addEventListener("click",e=>{ if(e.target.id==="cmodal"||e.target.closest("[data-cclose]")) $("#cmodal").classList.add("hidden"); });
 function expAcc(){ if(role!=="owner") return; const rows=filtered(); if(!rows.length) return toast("لا توجد حسابات في هذه القائمة"); askDl(()=>{
@@ -1139,7 +1158,7 @@ function openGrant(uid,name){ if(!can("ai_grant")) return; GU=uid?{id:uid,name:n
     <div id="gwho">${GU?`<b>${esc(GU.name||"الحساب المحدد")}</b>`:`<label class="fl" for="gpick">لمن؟</label><input id="gpick" type="search" placeholder="اكتب اسم المحامي أو الطالب أو بريده" autocomplete="off"><div id="gpr" class="reg hidden" style="margin-top:6px"></div>`}</div>
     <div><span class="fl" id="gnl">عدد المحاولات</span><div class="seg" style="margin-bottom:8px">${[5,10,20,50].map(n=>`<button type="button" data-gn="${n}" class="${n===10?"on":""}">${n}</button>`).join("")}</div><input id="gn" type="number" inputmode="numeric" min="1" max="1000" value="10" required aria-labelledby="gnl"></div>
     <div><label class="fl" for="gnote">ملاحظة تظهر لك في السجل (اختياري)</label><input id="gnote" maxlength="200" placeholder="مثال: تعويض عن خلل، أو مشارك في محاضرة"></div>
-    <div class="note">هدية بلا مبلغ ولا مقابل: تُضاف إلى حد الحساب فوراً ويصله إشعار. لا تُعطى مقابل موكل أو قضية، ولا تكتب في الملاحظة تفاصيل قضية. المدفوع يُضاف لاحقاً عبر «رصيد قضيتي».</div>
+    <div class="note">هدية بلا مبلغ ولا مقابل: تُضاف إلى حد الحساب فوراً ويصله إشعار. لا تُعطى مقابل موكل أو قضية، ولا تكتب في الملاحظة تفاصيل قضية. هذه طلبات في المساعد وليست رصيداً مالياً. الرصيد يُضاف من «أضف رصيداً».</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="gb">أضف المحاولات</button><button type="button" class="btn ghost" data-gclose>إلغاء</button></div>`;
   $("#gmodal").classList.remove("hidden"); (GU?$("#gn"):$("#gpick")).focus(); }
 $("#gf").addEventListener("input",e=>{ if(e.target.id==="gn") $("#gf").querySelectorAll("[data-gn]").forEach(b=>b.classList.toggle("on",b.dataset.gn===e.target.value));
@@ -1181,6 +1200,135 @@ async function ntSend(){ if(!NU) return toast("اختر الحساب أولاً"
   if(r.error){ const m=r.error.message; return toast(/no_device/.test(m)?"لم يفعّل الإشعارات على أي جهاز":/daily_limit/.test(m)?"وصلت حد 30 إشعاراً فردياً اليوم":/empty/.test(m)?"اكتب العنوان والنص":/owner_only/.test(m)?"للمالك فقط":/no_user/.test(m)?"لم نجد الحساب":"لم يُرسل: "+m); }
   toast("أُرسل الإشعار إلى «"+(u.name||"الحساب")+"»"); $("#bcT").value=""; $("#bcB").value=""; ntUser(); bcHist(); }
 
+
+/* ===== رصيد قضيتي: الطلبات، الملخص، الإعدادات، ورصيد كل حساب ===== */
+let CR=null, CT=[], CSET=null, CLO=null, cloOpen=null, ctF="pending", ctOpen=null, KU=null, KM="gift", kSure=false, crAll=false;
+const iqd=n=>num(n)+" د.ع";
+const CRNOPEN="الرصيد الآن لا يظهر إلا في حسابك. لا تُضف رصيداً لحساب آخر قبل فتحه للجميع: صاحبه لن يرى رصيده ولا إيصاله.";
+const CRERR=e=>{ const m=e?.message||""; return /over_cap/.test(m)?"هذا المبلغ فوق الحد المسموح لهذا الحساب. أضف ما ضمن الحد وأعد الباقي لدافعه.":/over_total/.test(m)?"هذا المبلغ فوق السقف الكلي. أضف ما ضمن السقف وأعد الباقي لدافعه.":/need_consent/.test(m)?"صاحب الحساب لم يوافق على شروط الرصيد بعد. يفتح طلب إضافة من الموقع أولاً ثم تؤكده.":/not_open/.test(m)?CRNOPEN:/staff_cap|not_self/.test(m)?"فوق حد هدية الموظف. اطلبها من المالك.":/already_done/.test(m)?"سُجّل الرد من قبل":/not_found/.test(m)?"لم نجد هذا السطر":/owner_only/.test(m)?"هذه للمالك فقط":/no_permission/.test(m)?"ليست لديك صلاحية":/bad_amount/.test(m)?"المبلغ خارج الحدود المسموحة":/note_required/.test(m)?"اكتب الملاحظة أولاً":/insufficient_credit/.test(m)?"رصيده لا يكفي لهذا المبلغ":/not_pending/.test(m)?"الطلب لم يعد معلّقاً":/no_user/.test(m)?"هذا الحساب لا رصيد له":/bad_days/.test(m)?"عدد الأيام خارج المسموح":/bad_kind/.test(m)?"اختر نوع الرصيد":"حدث خطأ: "+m; };
+const CRK={topup:"إضافة مدفوعة",gift:"رصيد إضافي",spend:"صرف",refund:"إرجاع إلى الرصيد",expire:"انتهاء رصيد إضافي",adjust:"تصحيح",cashout:"استرداد للدافع"};
+const CRPU={sub_lawyer:"اشتراك محامٍ",sub_office:"اشتراك مكتب",course:"محاضرات ودورات",requests:"طلبات المساعد مقدّماً",assist:"طلبات المساعد",gift:"خدمات مهداة",other:"أخرى"};
+const CRR={student:"طالب قانون",office:"مدير مكتب",lawyer:"محامٍ"};
+const crType=id=>STUD.some(x=>x.user_id===id)?"student":(L.find(x=>x.user_id===id)||{}).office_role==="manager"?"office":"lawyer";
+const crOver=(type,a)=>{ const s=CSET&&CSET.settings; if(!s) return ""; const cap=type==="student"?s.cap_student:type==="office"?s.cap_office:s.cap_lawyer; return a>cap?"هذا المبلغ فوق الحد المسموح لهذا الحساب ("+iqd(cap)+"). أضف ما ضمن الحد وأعد الباقي لدافعه.":CR.paid_outstanding+a>s.cap_outstanding?"هذا المبلغ يرفع الرصيد المدفوع القائم فوق السقف الكلي. أضف ما ضمن السقف وأعد الباقي لدافعه.":""; };
+const crState=s=>!s.enabled?["مطفأ","warn"]:s.open_to==="all"?["مفتوح للجميع","ok"]:["تجربة: للمالك فقط","warn"];
+const crName=id=>{ const a=L.find(x=>x.user_id===id)||STUD.find(x=>x.user_id===id); return a?(a.full_name||a.email):"محامٍ في المكتب"; };
+async function loadCredit(){ if(!can("credit")) return; const r=await sb.rpc("admin_credit_summary"); if(r.error||!r.data){ CR=null; return; }
+  CR=r.data; const own=role==="owner", [t,s,c]=await Promise.all([sb.rpc("admin_credit_topups"),sb.rpc("admin_credit_settings"),own?sb.rpc("admin_credit_closed"):{error:1}]); CT=t.error?[]:(t.data||[]); CSET=s.error?null:s.data; CLO=c.error?null:(c.data||[]);
+  const pg=PGROUPS.find(x=>x[1]&&x[1].credit!==undefined), sm=CSET?.settings?.staff_gift_max; if(pg&&sm){ pg[1].credit="يرى الأرصدة وطلبات الإضافة، ويضيف رصيداً إضافياً (هدية) حتى "+iqd(sm)+" للعملية، ويلغي طلباً. الرصيد المدفوع والتصحيح والاسترداد والإعدادات للمالك وحده"; if(own) renderTeam(); }
+  renderCredit(); homeSync(); renderList(); }
+function renderCredit(){ if(!CR) return; $("#crNew").classList.remove("hidden"); ["#ctCard","#csCard","#cfgCard"].forEach(k=>$(k).classList.remove("hidden"));
+  const pend=CT.filter(t=>t.status==="pending"), st=crState(CR), p=CR.cap_outstanding>0?Math.min(100,Math.round(CR.paid_outstanding/CR.cap_outstanding*100)):0, sp=Object.entries(CR.spent_month||{});
+  $("#ctN").textContent=pend.length; $("#ctSum").innerHTML=pend.length?`<b>${num(pend.length)}</b> بانتظار وصول المبلغ · مجموعها ${iqd(CR.pending_amount)}`:"لا طلبات معلّقة";
+  $("#csSum").innerHTML=`<span class="chip ${st[1]}">${st[0]}</span> رصيد مدفوع قائم <b>${iqd(CR.paid_outstanding)}</b> عند ${num(CR.holders)} حساب`;
+  $("#css").innerHTML=`<div class="aiov"><div><span class="mute sm">الرصيد المدفوع القائم</span><b>${iqd(CR.paid_outstanding)} <span class="mute sm">من سقف ${iqd(CR.cap_outstanding)}</span></b><div class="meter${p>=80?" hot":""}" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div></div>
+    <div><span class="mute sm">الرصيد الإضافي القائم (هدايا)</span><b>${iqd(CR.gift_outstanding)}</b></div>
+    ${CR.closed_owed>0?`<div class="wide"><span class="mute sm">مستحق لحسابات محذوفة، لم يُسجَّل ردّه</span><b>${iqd(CR.closed_owed)}</b></div>`:""}
+    <div><span class="mute sm">وصل هذا الشهر</span><b>${iqd(CR.received_month)}</b></div><div><span class="mute sm">أُعيد للدافعين هذا الشهر</span><b>${iqd(CR.returned_month)}</b></div>
+    <div class="wide"><span class="mute sm">صُرف من الرصيد هذا الشهر</span>${sp.length?`<div class="reg" style="margin-top:6px">${sp.map(([k,v])=>`<div class="line"><div>${CRPU[k]||CRPU.other}</div><span class="am">${iqd(v)}</span></div>`).join("")}</div>`:`<div class="sm">لا صرف بعد.</div>`}</div>
+    ${p>=80?`<div class="wide note">الرصيد المدفوع القائم بلغ ${p}% من السقف. عند 100% تتوقف طلبات الإضافة.</div>`:""}<div class="wide mute sm">الرصيد المدفوع القائم ثمن خدمات قُبض مقدماً ولم تُقدَّم بعد: التزام عليك، لا إيراد جاهز للصرف. أبقِ في حساب الاستلام ما يساويه على الأقل${CR.closed_owed>0?"، ومعه المستحق لحسابات محذوفة":""}. عند بلوغ السقف تتوقف طلبات الإضافة الجديدة تلقائياً.</div>${role==="owner"?`<div class="wide acts"><button type="button" class="btn ghost sm" id="crStmt">تنزيل كشف الأرصدة</button></div>`:""}</div>`;
+  renderTopups(); renderCfg(); renderClosed(); }
+/* مستحق لحسابات حذفها أصحابها وفيها رصيد مدفوع: يُردّ للدافع خارج التطبيق ثم يُسجَّل هنا مرة واحدة */
+function renderClosed(){ const box=$("#cloCard"); if(role!=="owner"||!CLO||!CLO.length) return box.classList.add("hidden"); box.classList.remove("hidden"); const due=CLO.filter(x=>!x.returned_at);
+  $("#cloN").textContent=due.length; $("#cloSum").innerHTML=due.length?`<b>${num(due.length)}</b> لم يُردّ بعد · مجموعها ${iqd(due.reduce((t,x)=>t+Number(x.paid||0),0))}`:"رُدّت كلها";
+  $("#clos").innerHTML=CLO.map(x=>`<div class="line" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>${esc(x.holder||"حساب محذوف")}</b><div class="mute sm">حذف حسابه ${fDay(x.created_at)}</div></div><div style="text-align:end;flex:none"><span class="am">${iqd(x.paid)}</span>${x.returned_at?`<div><span class="chip ok">رُدّ ${fDay(x.returned_at)}</span></div>`:""}</div></div>
+    ${!x.returned_at&&cloOpen!==x.id?`<div class="acts" style="margin-top:8px"><button class="btn acc sm" data-clo="${x.id}">سجّل الرد</button></div>`:""}
+    ${!x.returned_at&&cloOpen===x.id?`<form data-clof="${x.id}" style="display:grid;gap:8px;margin-top:10px"><label class="fl" for="clon${x.id}">كيف ومتى أعدت المبلغ للدافع</label><input id="clon${x.id}" name="n" maxlength="300" required placeholder="مثال: أُعيد للدافع يوم 2 كانون الثاني بالطريقة التي دفع بها"><div class="mute sm">سجّله بعد أن تعيد ${iqd(x.paid)} للدافع نفسه بالطريقة التي دفع بها، خارج التطبيق، وخلال 14 يوماً من طلبه. قبل الإعادة طابق اسم من يطلب مع الاسم المسجَّل هنا ومع إيصال دفعته. يُسجَّل مرة واحدة ولا يُعدَّل. لا تكتب رقم حساب ولا رقم هاتف.</div><div class="acts"><button class="btn acc sm">سجّل رد ${iqd(x.paid)}</button><button type="button" class="btn ghost sm" data-clox>رجوع</button></div></form>`:""}</div>`).join(""); }
+$("#cloCard").addEventListener("click",e=>{ const b=e.target.closest("[data-clo]"); if(b){ cloOpen=+b.dataset.clo; renderClosed(); return $("#clos form input")?.focus(); } if(e.target.closest("[data-clox]")){ cloOpen=null; renderClosed(); } });
+$("#cloCard").addEventListener("submit",async e=>{ e.preventDefault(); const f=e.target, b=f.querySelector("button"), n=f.n.value.trim(); if(!n) return toast("اكتب الملاحظة أولاً"); if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="تأكيد: أعدتُ المبلغ للدافع"; return; }
+  b.disabled=true; const r=await sb.rpc("admin_credit_closed_done",{p_ledger:+f.dataset.clof,p_note:n}); b.disabled=false; if(r.error) return toast(CRERR(r.error)); toast("سُجّل الرد"); cloOpen=null; loadCredit(); });
+$("#cloCard").addEventListener("input",e=>{ const b=e.target.closest("form")?.querySelector("button"); if(b&&b.dataset.sure==="1"){ b.dataset.sure=""; const x=(CLO||[]).find(y=>y.id===cloOpen); b.textContent="سجّل رد "+iqd(x?x.paid:0); } });
+const STNOTE="في هذا الملف أسماء أصحاب الحسابات وأرصدتهم، وبريد من لم يسجّل اسماً. يبقى على جهازك، ولا يُسلَّم إلا لمن اخترته لحفظ الكشف الشهري، وهو ملتزم بالكتمان. سلّمه له وحده، باليد أو برسالة خاصة، لا في مجموعة. لا ترفعه إلى أي خدمة تخزين أو مشاركة.";
+document.addEventListener("click",e=>{ if(!e.target.closest("#crStmt")||role!=="owner") return; askDl(async()=>{ const r=await sb.rpc("admin_credit_statement"); if(r.error||!r.data) return toast(CRERR(r.error));
+  const A=r.data.accounts||[], C=r.data.closed||[]; if(!A.length&&!C.length) return toast("لا أرصدة قائمة");
+  csv("qadiyati-credit-statement",["الاسم","نوع الحساب","الرصيد المدفوع (د.ع)","الرصيد الإضافي (د.ع)","آخر حركة"],A.map(x=>[x.name,CRR[x.role]||"",x.paid,x.gift,x.last_at?fDay(x.last_at):""]).concat(C.map(x=>[x.holder,"حساب محذوف، مستحق الرد",x.paid,0,fDay(x.created_at)])));
+  toast("نُزّل الكشف ("+(A.length+C.length)+" سطر)"); },STNOTE); });
+function renderTopups(){ const own=role==="owner", A=CT.filter(t=>ctF==="pending"?t.status==="pending":true), ST={done:["أُضيف","ok"],cancelled:["ملغى",""],expired:["انتهت مدته",""]};
+  $("#cts").innerHTML=(A.length?"":`<div class="calm">${ctF==="pending"?"لا طلبات بانتظار وصول المبلغ.":"لا طلبات في آخر 30 يوماً."}</div>`)+A.map(t=>{ const nm=t.full_name||t.email||"بدون اسم", al=Array.isArray(t.alloc)?t.alloc:[], pen=t.status==="pending", o=ctOpen&&ctOpen.id===t.id?ctOpen.m:null;
+    return `<div class="line" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>${esc(nm)}</b> <span class="chip">${ATY[t.account_type]||"حساب"}</span><div class="mute sm">رقم الطلب <b dir="ltr">${esc(t.code)}</b> · ${ago(t.created_at)}${t.note?" · "+esc(t.note):""}</div>${al.length?`<div class="sm">يخصّص منها لمحاميه: ${al.map(x=>esc(crName(x.user))+" "+iqd(x.amount)).join("، ")}</div>`:""}</div>
+      <div style="text-align:end;flex:none"><span class="am">${iqd(t.amount)}</span>${pen?"":`<div><span class="chip ${ST[t.status]?.[1]||""}">${ST[t.status]?.[0]||esc(t.status)}${t.status==="done"&&t.received!=null?" "+iqd(t.received):""}</span></div>`}</div></div>
+      ${pen&&!o?`<div class="acts" style="margin-top:8px">${own?`<button class="btn acc sm" data-ctdone="${t.id}">وصل المبلغ</button>`:""}<button class="btn ghost sm" data-ctcan="${t.id}">ألغِ الطلب</button></div>`:""}
+      ${o==="done"?`<form data-ctf="${t.id}" style="display:grid;gap:8px;margin-top:10px"><label class="fl" for="ctr${t.id}">المبلغ الذي وصلك فعلاً (د.ع)</label><input id="ctr${t.id}" name="r" type="number" inputmode="numeric" min="1000" max="500000" step="1" value="${t.amount}" required><input name="n" maxlength="300" placeholder="ملاحظة تظهر له في سجل رصيده (اختياري)، بلا رقم حساب" aria-label="ملاحظة"><div class="mute sm">يُضاف إلى رصيده ما وصل فعلاً، لا المطلوب، ويصله إشعار وإيصال. لا يمكن تكرار التأكيد للطلب نفسه. طابق اسم الدافع في الإيصال مع صاحب الحساب قبل التأكيد، واحفظ نسخة الإيصال مع رقم الطلب. إن كان الدافع شخصاً آخر فأي استرداد لاحق يعود للدافع، وعند الشك أعد المبلغ ولا تُضف.</div><div class="acts"><button class="btn acc sm" data-ctgo>أضف ${iqd(t.amount)} إلى رصيده</button><button type="button" class="btn ghost sm" data-ctx>رجوع</button></div></form>`:""}
+      ${o==="cancel"?`<form data-ctc="${t.id}" style="display:grid;gap:8px;margin-top:10px"><input name="n" maxlength="300" placeholder="سبب الإلغاء، يصله في الإشعار (اختياري)، بلا رقم حساب ولا تفاصيل قضية" aria-label="سبب الإلغاء"><div class="acts"><button class="btn red sm">ألغِ الطلب</button><button type="button" class="btn ghost sm" data-ctx>رجوع</button></div></form>`:""}</div>`; }).join(""); }
+$("#ctCard").addEventListener("click",e=>{ const f=e.target.closest("[data-ctf2]"); if(f){ ctF=f.dataset.ctf2; $("#ctCard").querySelectorAll("[data-ctf2]").forEach(b=>b.classList.toggle("on",b===f)); ctOpen=null; return renderTopups(); }
+  const d=e.target.closest("[data-ctdone]"), c=e.target.closest("[data-ctcan]"); if(d||c){ ctOpen={id:+(d||c).dataset[d?"ctdone":"ctcan"],m:d?"done":"cancel"}; renderTopups(); $("#cts form input")?.focus(); return; }
+  if(e.target.closest("[data-ctx]")){ ctOpen=null; renderTopups(); } });
+$("#ctCard").addEventListener("input",e=>{ const f=e.target.closest("[data-ctf]"); if(f&&e.target.name==="r"){ const b=f.querySelector("[data-ctgo]"); b.dataset.sure=""; b.textContent="أضف "+iqd(+e.target.value||0)+" إلى رصيده"; f.querySelector("[data-ctw]")?.remove(); } });
+$("#ctCard").addEventListener("submit",async e=>{ e.preventDefault(); const f=e.target, b=f.querySelector("button");
+  if(f.dataset.ctf){ const r=parseInt(f.r.value,10); if(!(r>=1000&&r<=500000)) return toast("المبلغ بين 1,000 و500,000 د.ع"); const tq=CT.find(t=>t.id===+f.dataset.ctf)||{}, ov=crOver(tq.account_type==="student"?"student":tq.account_type==="office"||Array.isArray(tq.alloc)?"office":crType(tq.user_id),r); if(ov){ let w=f.querySelector("[data-ctw]"); if(!w){ w=document.createElement("div"); w.className="note"; w.dataset.ctw="1"; f.insertBefore(w,f.querySelector(".acts")); } w.textContent=ov; return; } if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="تأكيد: وصلني "+iqd(r); return; }
+    b.disabled=true; const x=await sb.rpc("admin_credit_topup_done",{p_id:+f.dataset.ctf,p_received:r,p_note:f.n.value.trim()||null}); b.disabled=false; if(x.error) return toast(CRERR(x.error)); toast("أُضيف "+iqd(r)+" إلى رصيده"); }
+  else if(f.dataset.ctc){ b.disabled=true; const x=await sb.rpc("admin_credit_topup_cancel",{p_id:+f.dataset.ctc,p_note:f.n.value.trim()||null}); b.disabled=false; if(x.error) return toast(CRERR(x.error)); toast("أُلغي الطلب"); }
+  ctOpen=null; loadCredit(); const id=detailId||stuId; if(id) crPanel(id); });
+
+/* الإعدادات: يراها صاحب صلاحية الرصيد، ويغيّرها المالك وحده */
+const CFG=[["price_assist","سعر طلب المساعد بعد الطلبات المجانية"],["topup_min","أقل مبلغ في طلب الإضافة"],["cap_lawyer","أقصى مبلغ في طلب المحامي"],["cap_student","أقصى مبلغ في طلب الطالب"],["cap_office","أقصى مبلغ في طلب المكتب"],["cap_office_balance","أقصى رصيد مدفوع قائم للمكتب"],["cap_allowance","أقصى مخصَّص غير مصروف للمحامي من مكتبه"],["cap_outstanding","سقف الرصيد المدفوع القائم عند الجميع"],["gift_cap_send","حد «أهدِ خدمة» الشهري للمحامي والمكتب"],["gift_cap_send_student","حد «أهدِ خدمة» الشهري للطالب"],["gift_cap_receive","حد ما يستقبله الحساب من الخدمات المهداة شهرياً"],["staff_gift_max","حد هدية الموظف للعملية الواحدة"],["staff_gift_month","حد هدايا الموظفين للحساب الواحد في الشهر"]];
+function renderCfg(){ if(!CSET) return $("#cfgCard").classList.add("hidden"); const s=CSET.settings, ed=!!CSET.can_edit, dis=ed?"":" disabled", st=crState(s);
+  $("#cfgSum").innerHTML=`<span class="chip ${st[1]}">${st[0]}</span> طلب المساعد ${iqd(s.price_assist)} · أقل إضافة ${iqd(s.topup_min)}`;
+  $("#cfg").innerHTML=`<form id="cfgF" style="display:grid;gap:12px"><div><span class="fl">حالة الرصيد</span><div class="seg" id="cfgSt">${[["off","مطفأ"],["owner","للمالك فقط"],["all","مفتوح للجميع"]].map(([k,t])=>`<button type="button" data-cst="${k}" class="${(!s.enabled?"off":s.open_to)===k?"on":""}"${dis}>${t}</button>`).join("")}</div></div>
+    <div class="cfgg">${CFG.filter(([k])=>s[k]!=null).map(([k,t])=>`<div><label class="fl" for="cg_${k}">${t} (د.ع)</label><input id="cg_${k}" data-cg="${k}" type="number" inputmode="numeric" min="1" value="${s[k]}"${dis}></div>`).join("")}<div><label class="fl" for="cg_gift_days">صلاحية الرصيد الإضافي (يوم)</label><input id="cg_gift_days" data-cg="gift_days" type="number" inputmode="numeric" min="1" max="730" value="${s.gift_days}"${dis}></div></div>
+    ${ed?`<div class="mute sm">تغيير السعر والحدود يسري على العمليات الجديدة فقط. فتح الرصيد للجميع يُظهره لكل المحامين والمكاتب والطلاب.</div><div class="acts"><button class="btn acc" id="cfgGo">احفظ الإعدادات</button></div>`:`<div class="mute sm">تغيير الإعدادات للمالك وحده.</div>`}</form>`; }
+$("#cfgCard").addEventListener("click",e=>{ const b=e.target.closest("[data-cst]"); if(b&&!b.disabled){ $("#cfgSt").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); $("#cfgGo").dataset.sure=""; $("#cfgGo").textContent="احفظ الإعدادات"; } });
+$("#cfgCard").addEventListener("input",()=>{ const g=$("#cfgGo"); if(g){ g.dataset.sure=""; g.textContent="احفظ الإعدادات"; } });
+$("#cfgCard").addEventListener("submit",async e=>{ e.preventDefault(); if(!CSET?.can_edit) return; const s=CSET.settings, p={}, g=$("#cfgGo"), st=$("#cfgSt .on")?.dataset.cst||"off", was=!s.enabled?"off":s.open_to;
+  for(const i of $("#cfgF").querySelectorAll("[data-cg]")){ const v=parseInt(i.value,10); if(!(v>=1)) return toast("أكمل كل الخانات بأرقام صحيحة"); if(v!==s[i.dataset.cg]) p[i.dataset.cg]=v; }
+  if(st!==was){ p.enabled=st!=="off"; if(st!=="off") p.open_to=st; }
+  if(!Object.keys(p).length) return toast("لم يتغيّر شيء");
+  if(st!==was&&st!=="off"&&g.dataset.sure!=="1"){ g.dataset.sure="1"; g.textContent=st==="all"?"تأكيد: افتح الرصيد لكل المستخدمين":"تأكيد: شغّل الرصيد للمالك فقط"; return; }
+  g.disabled=true; const r=await sb.rpc("admin_credit_settings_set",{p}); g.disabled=false; if(r.error) return toast(CRERR(r.error)); CSET=r.data; toast("حُفظت الإعدادات"); loadCredit(); });
+
+/* رصيد حساب واحد داخل ملفه */
+async function crPanel(uid,name){ const el=$("#crP"); if(!el||!can("credit")||!CR) return; const {data:a,error}=await sb.rpc("admin_credit_user",{p_user:uid}); if(!$("#crP")||error||!a||a.role==="none") return;
+  const nm=name||crName(uid), gl=(a.lots||[]).filter(l=>l.kind==="gift"&&l.remaining>0&&l.expires_at), tp=(a.topups||[]).filter(t=>t.status==="pending"), G=a.ledger||[], sh=crAll?G:G.slice(0,5);
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h3 style="font-size:16px">رصيد قضيتي <span class="chip">${CRR[a.role]||""}</span></h3><button class="btn acc sm" data-cr="${esc(uid)}" data-n="${esc(nm)}">أضف رصيداً</button></div>
+    <div class="crb"><b>${iqd(a.paid+a.gift)}</b><span class="mute sm">مدفوع ${iqd(a.paid)} · إضافي ${iqd(a.gift)}</span></div>
+    ${gl.length?`<div class="mute sm" style="margin-top:4px">${gl.map(l=>"إضافي "+iqd(l.remaining)+" ينتهي "+fDay(l.expires_at)).join(" · ")}</div>`:""}
+    ${tp.length?`<div class="note" style="margin-top:8px">له ${tp.length===1?"طلب إضافة معلّق":num(tp.length)+" طلبات إضافة معلّقة"}: ${tp.map(t=>iqd(t.amount)+" (رقم "+esc(t.code)+")").join("، ")}. <button type="button" class="link" data-crtop>افتح الطلبات</button></div>`:""}
+    ${G.length?`<div class="reg" style="margin-top:10px">${sh.map(g=>`<div class="line"><div><b style="font-weight:600">${CRK[g.kind]||esc(g.kind)}</b>${g.kind==="spend"&&CRPU[g.purpose]?" · "+CRPU[g.purpose]:""}${g.note?`<div class="sm">${esc(g.note)}</div>`:""}<div class="mute sm">${fDay(g.created_at)}${g.by_email?` · <span dir="ltr">${esc(g.by_email)}</span>`:""}</div>${g.received>0?`<div class="mute sm">المستلم ${iqd(g.received)}</div>`:""}</div><div style="text-align:end;flex:none"><span class="am ${g.delta<0?"neg":""}" dir="ltr">${g.delta>0?"+":""}${num(g.delta)}</span><div class="mute sm">الرصيد ${num(g.balance_after)}</div></div></div>`).join("")}</div>${G.length>5?`<div class="lmore"><button type="button" class="link" data-crall>${crAll?"اعرض آخر 5 فقط":"اعرض كل الحركات ("+G.length+")"}</button></div>`:""}`:`<div class="mute sm" style="margin-top:8px">لا حركات على رصيده بعد.</div>`}
+    ${a.can_money&&(a.paid>0||a.gift>0)?`<div class="acts" style="margin-top:10px"><button class="btn ghost sm" data-cr="${esc(uid)}" data-n="${esc(nm)}" data-m="adjust">تصحيح بالخصم</button>${a.paid>0?`<button class="btn ghost sm" data-cr="${esc(uid)}" data-n="${esc(nm)}" data-m="cashout">استرداد للدافع</button>`:""}</div>`:""}`;
+  el.dataset.u=uid; el.dataset.n=nm; el.classList.remove("hidden"); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-crall]")){ crAll=!crAll; const el=$("#crP"); return crPanel(el.dataset.u,el.dataset.n); }
+  if(e.target.closest("[data-crtop]")) return go("money",()=>{ ctF="pending"; renderTopups(); openFold("#ctCard"); });
+  const b=e.target.closest("[data-cr]"); if(b) openCredit(b.dataset.cr||null,b.dataset.n,b.dataset.m||"gift"); });
+
+/* نافذة واحدة للإضافة (إضافي أو مدفوع) والتصحيح والاسترداد */
+const KT={gift:"أضف رصيداً",paid:"أضف رصيداً",adjust:"تصحيح بالخصم",cashout:"استرداد للدافع"};
+function openCredit(uid,name,mode){ if(!can("credit")||!CR) return; const own=role==="owner"; if(!own&&mode!=="gift") return; KU=uid?{id:uid,name:name||""}:null; KM=mode||"gift"; kSure=false; kDraw(); $("#kmodal").classList.remove("hidden"); (KU?$("#ka"):$("#kpick"))?.focus(); }
+function kDraw(){ const own=role==="owner", add=KM==="gift"||KM==="paid", days=CSET?.settings?.gift_days||90, smax=!own&&CSET?.settings?.staff_gift_max||0;
+  $("#kf").innerHTML=`<h2>${KT[KM]}</h2>
+    <div id="kwho">${KU?`<span class="fl">الحساب</span><b>${esc(KU.name||"الحساب المحدد")}</b>${add?` <button type="button" class="link sm" data-krepick style="margin-inline-start:8px">تغيير</button>`:""}`:`<label class="fl" for="kpick">لمن؟</label><input id="kpick" type="search" placeholder="اكتب اسم المحامي أو الطالب أو بريده" autocomplete="off"><div id="kpr" class="reg hidden" style="margin-top:6px"></div>`}</div>
+    ${add&&own?`<div class="seg"><button type="button" data-km="gift" class="${KM==="gift"?"on":""}">إضافي (هدية)</button><button type="button" data-km="paid" class="${KM==="paid"?"on":""}">مدفوع (وصلك مبلغه)</button></div>`:""}
+    ${KM==="adjust"?`<div><span class="fl">يُخصم من</span><div class="seg" id="kkind"><button type="button" data-kk="paid" class="on">الرصيد المدفوع</button><button type="button" data-kk="gift">الرصيد الإضافي</button></div></div>`:""}
+    <div><label class="fl" for="ka">${KM==="paid"?"المبلغ الذي وصلك فعلاً (د.ع)":KM==="gift"?"المبلغ (د.ع)":KM==="cashout"?"المبلغ الذي أعدته له (د.ع)":"المبلغ المخصوم (د.ع)"}</label>${KM==="gift"?`<div class="seg" style="margin-bottom:8px">${[5000,10000,25000].filter(n=>!smax||n<=smax).map(n=>`<button type="button" data-ka="${n}">${num(n)}</button>`).join("")}</div>`:""}<input id="ka" type="number" inputmode="numeric" min="${KM==="gift"?250:KM==="paid"?1000:1}" max="${smax||500000}" step="1" required>${smax?`<div class="mute sm" style="margin-top:4px">حد هدية الموظف ${iqd(smax)} للعملية. ما فوقه يضيفه المالك.</div>`:""}</div>
+    ${KM==="gift"?`<div><label class="fl" for="kd">صالح لكم يوم؟</label><input id="kd" type="number" inputmode="numeric" min="1" max="${own?730:days}" value="${days}" required></div>`:""}
+    <div><label class="fl" for="kn">${KM==="gift"?(own?"ملاحظة (اختياري)":"سبب الهدية"):KM==="paid"?"من أين وصل المبلغ ومتى":"السبب"}</label><input id="kn" maxlength="300"${KM==="gift"&&own?"":" required"} placeholder="${KM==="paid"?"مثال: دفعة وصلت يوم 24 كانون الأول":KM==="gift"?"مثال: تعويض عن خلل":KM==="cashout"?"مثال: ألغى إضافته خلال 7 أيام":"مثال: أُضيف مرتين بالخطأ"}"><div class="mute sm" style="margin-top:4px">يقرأها صاحب الحساب في سجل رصيده. لا تكتب فيها رقم حساب ولا تفاصيل قضية${KM==="paid"?"، ولا كلمات: تحويل، إيداع، سحب، محفظة":""}.</div></div>
+    <div class="note">${KM==="gift"?"رصيد إضافي بلا مبلغ ولا مقابل: يُضاف فوراً ويصله إشعار، ويُصرف قبل المدفوع، وينتهي في موعده، ولا يُسترد نقداً. لا يُعطى مقابل موكل أو قضية.":KM==="paid"?"يُضاف المبلغ نفسه الذي وصلك، لا أكثر ولا أقل، ويصله إشعار وإيصال. طابق اسم الدافع مع صاحب الحساب، وما زاد على الحد الأعلى لنوع حسابه أعده لدافعه. الرصيد المدفوع لا ينتهي ما دام الحساب قائماً، ويُعاد مبلغ غير المصروف منه للدافع نفسه في الحالات المكتوبة في الشروط فقط، لا عند الطلب.":KM==="cashout"?"للحالات المكتوبة في الشروط فقط: إلغاء إضافة خلال 7 أيام لم يُصرف منها، دفعة بالخطأ أو مكررة، حذف الحساب أو إيقافه، رفض شروط جديدة أو زيادة سعر، إيقاف الخدمة، محاضرة ألغيناها. أعد المبلغ للدافع نفسه بالطريقة التي دفع بها خلال 14 يوماً من طلبه، ثم سجّله هنا. يُخصم من رصيده المدفوع ويصله إشعار.":"يُخصم من رصيده ويصله إشعار بالسبب كما تكتبه، وله الاعتراض خلال 30 يوماً، وعليك الرد خلال 3 أيام عمل. للتصحيح فقط: إضافة مكررة أو بالخطأ، أو رصيد دخل بإيصال غير صحيح. لا يُخصم الرصيد المدفوع عقوبةً على مخالفة."}</div>
+    ${add&&!(CR.enabled&&CR.open_to==="all")?`<div class="note" id="kwarn">${CRNOPEN}</div>`:""}<div class="note hidden" id="kcap"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ${add?"acc":"red"}" id="kb">${KT[KM]}</button><button type="button" class="btn ghost" data-kclose>إلغاء</button></div>`; kBtn(); }
+const kVerb=a=>KM==="gift"?"أضف "+iqd(a)+" رصيداً إضافياً":KM==="paid"?"أضف "+iqd(a)+" رصيداً مدفوعاً":KM==="cashout"?"سجّل استرداد "+iqd(a):"اخصم "+iqd(a);
+function kBtn(){ const b=$("#kb"); if(!b) return; const a=parseInt($("#ka").value,10)||0; b.textContent=a?(kSure?"تأكيد: ":"")+kVerb(a)+(KU&&KU.name?(KM==="gift"||KM==="paid"?" إلى ":" · ")+KU.name:""):KT[KM]; }
+$("#kf").addEventListener("input",e=>{ if(e.target.id==="kpick"){ const q=gN(e.target.value).trim(), box=$("#kpr"); if(q.length<2){ box.classList.add("hidden"); return; }
+    const A=L.filter(l=>gN([l.full_name,l.email,l.phone].join(" ")).includes(q)).map(l=>[l.user_id,l.full_name||l.email,(l.office_name||"محامٍ فرد")+(l.verified?"":" · غير موثّق")]).concat(STUD.filter(s=>gN([s.full_name,s.email,s.phone].join(" ")).includes(q)).map(s=>[s.user_id,s.full_name||s.email,"طالب قانون"])).slice(0,6);
+    box.innerHTML=A.length?A.map(([id,n,s])=>`<button type="button" class="need" style="grid-template-columns:1fr auto" data-kpick="${esc(id)}" data-n="${esc(n||"")}"><span><b style="font-size:16px;color:inherit;text-align:start;display:block">${esc(n||"بدون اسم")}</b><span class="mute sm">${esc(s)}</span></span></button>`).join(""):'<div class="calm">لا يوجد حساب بهذا الاسم</div>'; box.classList.remove("hidden"); return; }
+  kSure=false; $("#kcap")?.classList.add("hidden"); kBtn(); });
+$("#kf").addEventListener("click",e=>{ const p=e.target.closest("[data-kpick]"); if(p){ KU={id:p.dataset.kpick,name:p.dataset.n}; kSure=false; kDraw(); return $("#ka").focus(); }
+  if(e.target.closest("[data-krepick]")){ KU=null; kSure=false; kDraw(); return $("#kpick").focus(); }
+  const m=e.target.closest("[data-km]"); if(m){ const a=$("#ka").value, n=$("#kn").value; KM=m.dataset.km; kSure=false; kDraw(); $("#ka").value=a; $("#kn").value=n; kBtn(); return; }
+  const k=e.target.closest("[data-kk]"); if(k){ $("#kkind").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===k)); kSure=false; return kBtn(); }
+  const a=e.target.closest("[data-ka]"); if(a){ $("#ka").value=a.dataset.ka; kSure=false; return kBtn(); } });
+$("#kf").onsubmit=async e=>{ e.preventDefault(); if(!KU) return toast("اختر الحساب أولاً"); const a=parseInt($("#ka").value,10), n=$("#kn").value.trim(), b=$("#kb"), u=KU, mode=KM;
+  if(!(a>=(mode==="gift"?250:mode==="paid"?1000:1)&&a<=500000)) return toast(mode==="gift"?"المبلغ بين 250 و500,000 د.ع":mode==="paid"?"المبلغ بين 1,000 و500,000 د.ع":"اكتب المبلغ");
+  if((mode!=="gift"||role!=="owner")&&!n) return toast("اكتب الملاحظة أولاً");
+  if(mode==="gift"&&role!=="owner"&&CSET?.settings?.staff_gift_max&&a>CSET.settings.staff_gift_max) return toast(CRERR({message:"staff_cap"}));
+  if(mode==="paid"){ const ov=crOver(crType(u.id),a), w=$("#kcap"); w.textContent=ov; w.classList.toggle("hidden",!ov); if(ov) return; }
+  if(mode!=="gift"&&!kSure){ kSure=true; return kBtn(); }
+  b.disabled=true; const r=mode==="gift"?await sb.rpc("admin_credit_gift",{p_user:u.id,p_amount:a,p_note:n||null,p_days:parseInt($("#kd").value,10)||null}):mode==="paid"?await sb.rpc("admin_credit_paid",{p_user:u.id,p_received:a,p_note:n}):mode==="adjust"?await sb.rpc("admin_credit_adjust",{p_user:u.id,p_kind:$("#kkind .on").dataset.kk,p_amount:a,p_note:n}):await sb.rpc("admin_credit_cashout",{p_user:u.id,p_amount:a,p_note:n});
+  b.disabled=false; if(r.error){ kSure=false; kBtn(); return toast(CRERR(r.error)); }
+  $("#kmodal").classList.add("hidden"); toast(mode==="gift"||mode==="paid"?"أُضيف "+iqd(a)+" إلى رصيد «"+(u.name||"الحساب")+"»":mode==="cashout"?"سُجّل استرداد "+iqd(a):"خُصم "+iqd(a)+" من رصيده"); loadCredit(); if(detailId===u.id||stuId===u.id) crPanel(u.id,u.name); };
+$("#kmodal").addEventListener("click",e=>{ if(e.target.id==="kmodal"||e.target.closest("[data-kclose]")) $("#kmodal").classList.add("hidden"); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#kmodal").classList.contains("hidden")){ $("#kmodal").classList.add("hidden"); e.stopImmediatePropagation(); } },true);
+TOOLS.push({t:"إضافة رصيد لحساب",k:"رصيد قضيتي اضافة شحن هدية مدفوع مبلغ",ok:()=>can("credit")&&!!CR,run:()=>openCredit()},
+  {t:"طلبات إضافة الرصيد",k:"رصيد طلب اضافة شحن وصل المبلغ تحويل",ok:()=>can("credit")&&!!CR,run:()=>go("money",()=>{ ctF="pending"; renderTopups(); openFold("#ctCard"); })},
+  {t:"إعدادات رصيد قضيتي",k:"رصيد اعدادات سعر طلب المساعد سقف حد تشغيل",ok:()=>can("credit")&&!!CR,run:()=>go("money",()=>openFold("#cfgCard"))});
 
 /* ===== الإشعار العام ===== */
 const bcAud = () => [...document.querySelectorAll(".bcA:checked")].map(x=>x.value);

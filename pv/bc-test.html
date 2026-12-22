@@ -1,0 +1,19 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dxvwfwhoevcasbkeidlk.supabase.co; media-src 'self' blob: https://dxvwfwhoevcasbkeidlk.supabase.co; connect-src 'self' https://dxvwfwhoevcasbkeidlk.supabase.co wss://dxvwfwhoevcasbkeidlk.supabase.co https://www.googleapis.com https://*.googleusercontent.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<title>bc test</title></head><body><pre id="o">start</pre>
+<script src="../vendor/tesseract-5.1.1/tesseract.min.js"></script>
+<script>
+const o=document.getElementById("o"); const log=t=>{o.textContent+="\n"+t;};
+const DIR=new URL("../vendor/tesseract-5.1.1/",document.baseURI).href;
+document.addEventListener("securitypolicyviolation",e=>log("CSP-VIOLATION "+e.violatedDirective+" "+e.blockedURI));
+function img(){const c=document.createElement("canvas");c.width=900;c.height=300;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,300);x.fillStyle="#000";x.font="bold 56px sans-serif";x.textAlign="right";x.fillText("نقابة المحامين العراقيين",860,100);x.fillText("رقم الهوية 48213",860,220);return c;}
+function to(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout "+ms)),ms))]);}
+(async()=>{
+ for(const blob of [true,false]){
+  try{ const w=await to(Tesseract.createWorker("ara",1,{workerPath:DIR+"worker.min.js",corePath:DIR,langPath:DIR,gzip:true,workerBlobURL:blob}),60000);
+   const r=await to(w.recognize(img()),60000); log("blob="+blob+" OK: "+r.data.text.replace(/\s+/g," ")); await w.terminate();
+  }catch(e){ log("blob="+blob+" FAIL: "+(e&&e.message||e)); }
+ }
+ log("done");
+})();
+</script></body></html>

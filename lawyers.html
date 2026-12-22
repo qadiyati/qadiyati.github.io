@@ -271,19 +271,21 @@ function chatStart(target){
   <form id="cs" style="display:grid;gap:10px">
     <label class="fld">الاسم الذي يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثال: أبو علي، أو اتركه فارغاً" value="${esc(ls.get("qd_vname")||"")}"></label>
     <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>لا نطلب رقم هاتفك، ولا يظهر للمحامي سوى الاسم الذي تكتبه هنا.</p>
+    <label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="c_terms" required ${ls.get("qd_terms")==="1"?"checked":""} style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a>، ولا أرسل محتوى مسيئاً</span></label>
     <button class="btn call">ابدأ المراسلة</button><button type="button" class="lnk" data-restore>راسلت محامياً من جهاز آخر؟ استرجع محادثتك</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
   mOpen();
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter||e.target.querySelector("button.call")||{}; if(b.disabled) return; b.disabled=true; b.textContent="لحظة…";
     const n=$("#c_n").value.trim()||"زائر", p=""; ls.set("qd_vname",n==="زائر"?"":n); ls.set("qd_vphone","");
     try{
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
+      if(ls.get("qd_terms")!=="1"){ const {error:te}=await sb.rpc("terms_agree",{p_version:"1"}); if(te) throw te; ls.set("qd_terms","1"); }
       const {data,error}=await sb.rpc("start_chat",{p_lawyer:target.lawyer||null,p_office:target.office||null,p_name:n,p_phone:p}); if(error) throw error;
       openChat(data,target.title); refreshMine(); pushReg();
     }catch(err){ b.disabled=false; b.textContent="ابدأ المراسلة"; const m=String(err.message||err); $("#c_err").textContent=/self_chat/.test(m)?"هذا حسابك أنت. لتجربة المراسلة، افتح الدليل من هاتف آخر أو من متصفح لم تسجّل الدخول فيه.":/anonymous/i.test(m)?"المراسلة غير مفعّلة حالياً. يمكنك الاتصال بالمحامي أو مراسلته عبر الواتساب.":"تعذّر بدء المراسلة. "+(/[ء-ي]/.test(m)?m:"تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(m); $("#c_err").classList.remove("hidden"); } };
 }
 async function openChat(id,title){
   curConv=id;
-  $("#mbox").innerHTML=`<div class="chat"><div class="chead"><b style="font-size:18px">${esc(title||"المحادثة")}</b><button class="cdel" id="cdel" type="button">حذف المحادثة</button><button class="x" data-close aria-label="إغلاق">×</button></div>
+  $("#mbox").innerHTML=`<div class="chat"><div class="chead"><b style="font-size:18px">${esc(title||"المحادثة")}</b><button class="cdel" id="crep" type="button">إبلاغ</button><button class="cdel" id="cblk" type="button">حظر</button><button class="cdel" id="cdel" type="button">حذف المحادثة</button><button class="x" data-close aria-label="إغلاق">×</button></div>
     <div class="msgs" id="msgs"><div class="note">جارِ التحميل…</div></div>
     ${ntfWant()?`<button class="ntfin" type="button" data-ntf>${BELL}فعّل الإشعارات ليصلك ردّ المحامي فور وصوله</button>`:""}
     <form class="send" id="sf"><textarea id="mt" rows="1" placeholder="اكتب رسالتك…" required maxlength="2000"></textarea><button class="btn call">إرسال</button></form></div>`;
@@ -294,9 +296,12 @@ async function openChat(id,title){
   chan=sb.channel("c-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+id},p=>{ if(curConv!==id) return; addMsg(p.new); sb.rpc("mark_read",{p_conv:id}); }).subscribe();
   $("#sf").onsubmit=async e=>{ e.preventDefault(); const sb_=e.submitter||e.target.querySelector("button.call"); if(sb_&&sb_.disabled) return; const t=$("#mt").value.trim(); if(!t) return; if(sb_) sb_.disabled=true; $("#mt").value="";
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:true,sender:me.id}).select().single();
-    if(sb_){ sb_.disabled=false; } if(error){ $("#mt").value=t; alertNote("لم تُرسَل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(error.message); } else { addMsg(m); ntfShow(); keepOffer(); } };
+    if(sb_){ sb_.disabled=false; } if(error){ $("#mt").value=t; alertNote(/lawyer_blocked/.test(error.message)?"أوقف المحامي هذه المحادثة، فلا يمكنك المراسلة فيها.":"لم تُرسَل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(error.message); } else { addMsg(m); ntfShow(); keepOffer(); } };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){ e.preventDefault(); const f=$("#sf"); if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit",{cancelable:true})); } });
   QVoice.attach({sb,form:$("#sf"),convId:id,fromClient:true,senderId:()=>me.id,onSent:addMsg,onErr:alertNote});
+  sb.from("conversations").select("student_blocked,lawyer_blocked").eq("id",id).maybeSingle().then(({data:cv})=>{ if(!cv||curConv!==id) return; const k=$("#cblk"); if(k){ k.dataset.on=cv.student_blocked?"1":""; k.textContent=cv.student_blocked?"إلغاء الحظر":"حظر"; } if(cv.student_blocked) alertNote("حظرت هذا المحامي، فلا تصلك ردوده."); else if(cv.lawyer_blocked) alertNote("أوقف المحامي هذه المحادثة."); });
+  $("#cblk").onclick=async e=>{ const b=e.currentTarget, on=b.dataset.on!=="1"; b.disabled=true; const {error}=await sb.rpc("chat_block",{p_conv:id,p_on:on}); b.disabled=false; if(error) return alertNote("تعذّر الحفظ. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); b.dataset.on=on?"1":""; b.textContent=on?"إلغاء الحظر":"حظر"; alertNote(on?"حظرت هذا المحامي، فلا تصلك ردوده.":"أُلغي الحظر."); };
+  $("#crep").onclick=()=>{ const why=prompt("سبب البلاغ (إساءة، تهديد، احتيال، إزعاج...):",""); if(why===null) return; sb.rpc("chat_report",{p_conv:id,p_reason:why}).then(({error})=>alertNote(error?(/rate_limited/.test(error.message)?"وصلت حد البلاغات اليوم.":"تعذّر إرسال البلاغ. حاول مرة أخرى."):"وصل بلاغك إلى فريق قضيتي مع آخر خمس رسائل، ونراجعه خلال 24 ساعة.")); };
   $("#cdel").onclick=async e=>{ const b=e.currentTarget;
     if(!b.classList.contains("sure")){ b.classList.add("sure"); b.textContent="تأكيد الحذف نهائياً"; alertNote("سيُحذف نص المحادثة وتسجيلاتها الصوتية نهائياً لديك ولدى المحامي، ولا يمكن استرجاعها. اضغط «تأكيد الحذف نهائياً» للمتابعة."); return; }
     b.disabled=true; b.textContent="جارِ الحذف…";

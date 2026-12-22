@@ -369,7 +369,7 @@ const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src");
    لذلك نسخ المتاجر بلا أسعار ولا دفع ولا كلام عن الاشتراك، وتفتح الميزات بعد الاشتراك من الموقع. لا يُغيَّر بعد موافقة المراجعة إلا بنسخة جديدة تُرسل للمراجعة. */
 const STORE_PRICES=false;
 const HIDEPAY=!!STORE&&!STORE_PRICES;
-const IOS_APP=STORE==="ios"||!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
+const IOS_WRAP=STORE==="ios"||!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
 const TERMS_V="1";
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
@@ -622,7 +622,7 @@ const ONAME={google:"جوجل",apple:"أبل"}, OICON={google:'<svg class="oIc" 
 let OPROV=null;
 async function oProviders(){ if(OPROV) return OPROV; if(!LIVE) return {}; try{ const c=JSON.parse(sessionStorage.getItem("qd_oprov")||"null"); if(c&&Date.now()-c.t<6e5) return OPROV=c.p; }catch(e){}
   try{ const r=await fetch(SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:SUPABASE_ANON_KEY}}); const j=await r.json(); OPROV={google:!!j?.external?.google}; try{ sessionStorage.setItem("qd_oprov",JSON.stringify({t:Date.now(),p:OPROV})); }catch(e){} return OPROV; }catch(e){ return {}; } }
-async function oShow(){ const P=await oProviders(); let any=false; document.querySelectorAll(".oBtn").forEach(b=>{ const on=b.dataset.op==="google"?LIVE&&!IOS_APP:!!P[b.dataset.op]; b.classList.toggle("hidden",!on); any=any||on; }); $("#oAuth").classList.toggle("hidden",!any||FIN); }
+async function oShow(){ const P=await oProviders(); let any=false; document.querySelectorAll(".oBtn").forEach(b=>{ const on=b.dataset.op==="google"?LIVE&&!IOS_WRAP:!!P[b.dataset.op]; b.classList.toggle("hidden",!on); any=any||on; }); $("#oAuth").classList.toggle("hidden",!any||FIN); }
 /* بيانات نوع الحساب نفسها اللي يرسلها التسجيل بالبريد */
 function aMeta(){ const offN=parseInt($("#aOffN").value,10); return ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:($("#aStuPh").value||"").replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,ref:REFC()||undefined,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}; }
 function aMiss(needName){ const offN=parseInt($("#aOffN").value,10);
@@ -683,7 +683,7 @@ async function finSubmit(){ const b=$("#aBtn"), old=b.textContent; const m=aMiss
 function oErr(){ const q=new URLSearchParams((location.hash||"").replace(/^#/,"")+"&"+location.search.slice(1)); const d=q.get("error_description")||q.get("error"); if(!d) return null; history.replaceState(null,"",location.pathname+location.search.replace(/[?&](error|error_code|error_description)=[^&]*/g,""));
   return /already linked|identity_already_exists/i.test(d)?"حساب جوجل هذا مربوط بحساب آخر في «قضيتي»":/manual linking/i.test(d)?"ربط الحسابات غير مفعّل بعد، جرّب لاحقاً":/access_denied|cancel/i.test(d)?"ألغيت الدخول، تقدر تحاول مرة ثانية":"تعذّر الدخول بحساب جوجل، حاول مرة ثانية"; }
 /* «حسابي»: ربط حساب قائم بجوجل أو أبل */
-async function oLinkFill(){ const el=$("#oLink"); if(!el||IOS_APP) return; const P=await oProviders(); const ks=["google"].filter(k=>P[k]); if(!ks.length) return;
+async function oLinkFill(){ const el=$("#oLink"); if(!el||IOS_WRAP) return; const P=await oProviders(); const ks=["google"].filter(k=>P[k]); if(!ks.length) return;
   let ids=[]; try{ const {data}=await sb.auth.getUserIdentities(); ids=(data?.identities||[]).map(i=>i.provider); }catch(e){}
   el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">الدخول بحساب جوجل</h3><p class="sm mute" style="margin:0 0 10px">اربط حسابك وادخل بعدها بضغطة واحدة. اسمك في «قضيتي» يبقى كما هو وتقدر تعدّله متى تريد.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${ks.map(k=>ids.includes(k)?`<span class="chip">${OICON[k]} مربوط بحساب ${ONAME[k]} ✓</span>`:`<button class="btn line oBtn" data-olink="${k}">${OICON[k]}ربط حساب ${ONAME[k]}</button>`).join("")}</div></div>`;
   el.querySelectorAll("[data-olink]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const {error}=await sb.auth.linkIdentity({provider:b.dataset.olink,options:{redirectTo:location.href.split("#")[0]+"#settings"}}); if(error){ b.disabled=false; toast(/manual linking/i.test(error.message)?"ربط الحسابات غير مفعّل بعد، جرّب لاحقاً":"تعذّر الربط: "+ERR(error)); } }); }
@@ -711,11 +711,10 @@ async function termsGate(){
   $("#loading")?.classList.add("hidden");
   await new Promise(res=>{ const d=document.createElement("div"); d.id="termsGate";
     d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(27,42,65,.92);display:flex;align-items:center;justify-content:center;padding:16px";
-    d.innerHTML=`<div class="card" style="max-width:520px;width:100%;display:grid;gap:12px;background:var(--card,#fff)"><h2 style="margin:0">شروط استخدام «قضيتي»</h2>
-      <p class="sm" style="margin:0;line-height:1.9">لا نقبل في «قضيتي» أي محتوى مسيء أو تهديد أو احتيال. في كل محادثة زر «إبلاغ» وزر «حظر»، ويراجع فريق قضيتي البلاغات خلال 24 ساعة ويحذف المحتوى المخالف وقد يوقف حساب من ينشره.</p>
-      <p class="sm" style="margin:0"><a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">اقرأ شروط الاستخدام</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a></p>
-      <label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="tgOk" style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> <span>قرأت شروط الاستخدام وسياسة الخصوصية وأوافق عليهما</span></label>
-      <button class="btn acc" id="tgGo" disabled>متابعة</button></div>`;
+    d.innerHTML=`<div class="card" style="max-width:480px;width:100%;display:grid;gap:14px;background:var(--card,#fff)"><h2 style="margin:0">قبل أن تبدأ</h2>
+      <p class="sm" style="margin:0;line-height:1.9">لا مكان في «قضيتي» للإساءة أو التهديد أو الاحتيال. تستطيع الإبلاغ عن أي محادثة أو حظرها، ونراجع كل بلاغ خلال 24 ساعة.</p>
+      <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.8"><input type="checkbox" id="tgOk" style="width:22px;height:22px;min-height:0;margin-top:3px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a></span></label>
+      <button class="btn acc" id="tgGo" disabled>ابدأ</button></div>`;
     document.body.appendChild(d);
     d.querySelector("#tgOk").onchange=e=>{ d.querySelector("#tgGo").disabled=!e.target.checked; };
     d.querySelector("#tgGo").onclick=async e=>{ e.target.disabled=true; const {error}=await sb.rpc("terms_agree",{p_version:TERMS_V}); if(error){ e.target.disabled=false; return toast("تعذّر الحفظ، تحقق من الإنترنت وحاول مرة أخرى"); }
@@ -723,21 +722,28 @@ async function termsGate(){
   });
 }
 /* ===== الإبلاغ عن محادثة ===== */
-function reportForm(conv){
-  modal(`<h2>إبلاغ<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p class="sm" style="margin:0">يصل بلاغك إلى فريق قضيتي مع آخر خمس رسائل من هذه المحادثة، ونراجعه خلال 24 ساعة. ويمكنك أيضاً حظر المرسل.</p>
-  <div><label for="rpWhy">سبب البلاغ</label><select id="rpWhy"><option>إساءة أو شتم</option><option>تهديد أو تحرش</option><option>احتيال أو انتحال صفة</option><option>رسائل مزعجة</option><option>غير ذلك</option></select></div>
-  <div><label for="rpTxt">تفاصيل (اختياري)</label><textarea id="rpTxt" rows="2" maxlength="300"></textarea></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="rpGo">إرسال البلاغ</button><button class="btn ghost" data-close>إلغاء</button></div>`);
-  $("#rpGo").onclick=async e=>{ e.target.disabled=true; const why=$("#rpWhy").value+($("#rpTxt").value.trim()?": "+$("#rpTxt").value.trim():"");
+function reportForm(conv,onBlocked){
+  const R=["إساءة أو شتم","تهديد أو تحرش","احتيال أو انتحال صفة","رسائل مزعجة","غير ذلك"];
+  modal(`<h2>إبلاغ أو حظر<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <div class="qchips" id="rpWhy">${R.map((r,k)=>`<button type="button" class="${k?"":"on"}">${r}</button>`).join("")}</div>
+  <textarea id="rpTxt" rows="2" maxlength="300" placeholder="تفاصيل تساعدنا (اختياري)"></textarea>
+  <label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="rpBlk" checked style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> <span>احظر المرسل أيضاً</span></label>
+  <p class="sm mute" style="margin:0">يصلنا بلاغك مع آخر خمس رسائل من المحادثة، ونراجعه خلال 24 ساعة.</p>
+  <button class="btn acc" id="rpGo">إرسال</button>`);
+  $("#rpWhy").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; $("#rpWhy").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); };
+  $("#rpGo").onclick=async e=>{ e.target.disabled=true; const why=($("#rpWhy .on")?.textContent||"")+($("#rpTxt").value.trim()?": "+$("#rpTxt").value.trim():"");
     const {error}=await sb.rpc("chat_report",{p_conv:conv,p_reason:why}); if(error){ e.target.disabled=false; return toast(/rate_limited/.test(error.message)?"وصلت حد البلاغات اليوم، راسلنا من الدعم":"تعذّر الإرسال: "+ERR(error)); }
-    closeM(); toast("وصل بلاغك، شكراً لك"); };
+    let blk=false; if($("#rpBlk").checked){ const {error:be}=await sb.rpc("chat_block",{p_conv:conv,p_on:true}); blk=!be; }
+    closeM(); toast(blk?"وصل بلاغك، وحُظر المرسل":"وصل بلاغك، شكراً لك"); if(blk&&onBlocked) onBlocked(); };
 }
 /* ===== الدفع عبر تسديد: الأزرار تظهر فقط بعد تفعيله من الخادم ===== */
 const PAY={ready:false};
 if(LIVE) sb.rpc("pay_ready").then(r=>{ PAY.ready=r.data===true; },()=>{});
 function payBtns(purpose,ref){ if(!PAY.ready||STORE) return "";
-  return `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-pay="${purpose}" data-ref="${esc(ref||"")}" data-bill="annual">ادفع السنوي عبر تسديد</button><button class="btn line" data-pay="${purpose}" data-ref="${esc(ref||"")}" data-bill="monthly">ادفع الشهري عبر تسديد</button></div>`; }
+  const n=purpose==="sub_office"?Math.max(1,(S.office?.members||[]).filter(m=>m.role!=="manager").length,S.office?.lawyers_planned||0):0;
+  const y=n?officePrice(n):30000, m=n?officeMonthly(n):5000, sv=m*12-y;
+  const card=(t,p,per,b,note)=>`<div style="border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;flex:1 1 150px"><span class="sm mute">${t}</span><b style="font-size:20px">${num(p)} <span class="sm">دينار ${per}</span></b>${note?`<span class="sm" style="color:var(--acc)">${note}</span>`:""}<button class="btn ${b==="annual"?"acc":"line"}" data-pay="${purpose}" data-ref="${esc(ref||"")}" data-bill="${b}">ادفع عبر تسديد</button></div>`;
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap">${card("سنوي",y,"بالسنة","annual",sv>0?"توفّر "+num(sv)+" دينار":"")}${card("شهري",m,"بالشهر","monthly","")}</div>`; }
 async function payStart(purpose,ref,bill,btn){ if(btn) btn.disabled=true;
   try{ const {data:ss}=await sb.auth.getSession(); const r=await fetch(SUPABASE_URL+"/functions/v1/pay-create",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+(ss.session?.access_token||"")},body:JSON.stringify({purpose,ref,billing:bill||"annual"})});
     const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok||!/^https:\/\//.test(j.url||"")) throw new Error(j.error||r.status);
@@ -918,8 +924,7 @@ async function openConv(id){
     <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2><div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.kind==="training"?"مراسلة تدريب"+(c.opp_title?": "+esc(c.opp_title):"")+". رقم الطالب لا يظهر":"مراسلة سرّية عبر الدليل"}</div></div>
     ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}</div>
     ${c.kind==="training"?`<div class="trnote">لا يُطلب من الطالب أي مبلغ، ولا تُشارَك معه أسماء الموكلين أو تفاصيل قضاياهم.</div>${c.student_blocked?`<div class="trnote off">أوقف الطالب هذه المراسلة، فلا يمكنك الرد عليه.</div>`:""}`:""}
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="cvBlock">${c.lawyer_blocked?"إلغاء الحظر":"حظر"}</button><button type="button" class="btn ghost sm" id="cvReport">إبلاغ</button></div>
-    ${c.lawyer_blocked?`<div class="trnote off">حظرت هذا المرسل، فلا تصلك رسائله.</div>`:c.kind!=="training"&&c.student_blocked?`<div class="trnote off">أوقف المرسل هذه المحادثة، فلا يمكنك الرد عليه.</div>`:""}
+    ${c.lawyer_blocked?`<div class="trnote off">حظرت هذا المرسل، فلا تصلك رسائله. <button type="button" class="lnk" id="cvUnblock" style="color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">إلغاء الحظر</button></div>`:c.kind!=="training"&&c.student_blocked?`<div class="trnote off">أوقف المرسل هذه المحادثة، فلا يمكنك الرد عليه.</div>`:`<button type="button" class="btn ghost sm" id="cvReport" style="justify-self:start">إبلاغ أو حظر</button>`}
     <div class="msgs" id="msgs">${skel(3)}</div>
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;
   const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
@@ -933,8 +938,8 @@ async function openConv(id){
     const {data:m,error}=await sb.from("messages").insert({conv_id:id,body:t,from_client:false,sender:S.user.id}).select().single();
     if(error){ $("#mt").value=t; toast(/student_blocked/.test(error.message)?"أوقف الطالب هذه المراسلة":/client_blocked/.test(error.message)?"أوقف المرسل هذه المحادثة":/student_first/.test(error.message)?"تبدأ المراسلة من الطالب، وتردّ عليه بعد رسالته":"لم تُرسل: "+ERR(error)); } else addM(m); };
   $("#mt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){ e.preventDefault(); $("#sf").requestSubmit(); } });
-  $("#cvBlock").onclick=async()=>{ const on=!c.lawyer_blocked; const {error:be}=await sb.rpc("chat_block",{p_conv:id,p_on:on}); if(be) return toast("تعذّر الحفظ: "+ERR(be)); c.lawyer_blocked=on; toast(on?"حُظر المرسل، ولن تصلك رسائله":"أُلغي الحظر"); openConv(id); };
-  $("#cvReport").onclick=()=>reportForm(id);
+  const unb=$("#cvUnblock"); if(unb) unb.onclick=async()=>{ const {error:be}=await sb.rpc("chat_block",{p_conv:id,p_on:false}); if(be) return toast("تعذّر الحفظ: "+ERR(be)); c.lawyer_blocked=false; toast("أُلغي الحظر"); openConv(id); };
+  const rb=$("#cvReport"); if(rb) rb.onclick=()=>reportForm(id,()=>{ c.lawyer_blocked=true; openConv(id); });
   const sf=$("#sf"); lazy("voice").then(ok=>{ if(ok&&S.chatId===id&&$("#sf")===sf) QVoice.attach({sb,form:sf,convId:id,fromClient:false,senderId:()=>S.user.id,onSent:addM,onErr:toast}); });
 }
 const seenM=new Set();
@@ -1106,8 +1111,8 @@ function subBar(){
   return i.trial?`<div class="subbar info"><span>تجربة مجانية: المتبقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الاشتراك</button></div>`:"";
 }
 function paywall(){
-  if(HIDEPAY){ const i=subInfo(); return modal(`<h2>حالة الحساب<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p style="margin:0">${i.active?"حسابك فعّال حتى "+fShort(i.ends)+".":"حسابك غير مفعّل حالياً لإضافة القضايا والمواعيد وتعديلها. قضاياك ومواعيدك محفوظة ويمكنك عرضها."}</p>
+  if(HIDEPAY){ const i=subInfo(); return modal(`<h2>حسابك<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <p style="margin:0">${i.active?"فعّال حتى "+fShort(i.ends)+".":"غير مفعّل حالياً. قضاياك ومواعيدك محفوظة وتستطيع عرضها، والإضافة والتعديل يعودان عند تفعيل الحساب."}</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-close>حسناً</button></div>`); }
   const i=subInfo();
   if(S.ws==="office" && S.office && S.office.role!=="manager" && !i.active){ modal(`<h2>اشتراك المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">اشتراك «${esc(S.office.name)}» يدفعه مدير المكتب (${esc(S.office.manager||"")}). تواصل معه لتفعيله، ويمكنك مواصلة العمل على قضاياك الشخصية.</p><button class="btn ghost" data-close>حسناً</button>`); return; }
@@ -1993,7 +1998,7 @@ function viewSettings(){
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-    <div><h3 style="margin:0 0 4px">${HIDEPAY?"حالة الحساب":"الاشتراك"}</h3>${HIDEPAY&&!si.owner?(si.active?`<span class="chip ok">فعّال حتى ${fShort(si.ends)}</span>`:'<span class="chip acc">غير مفعّل</span>'):si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
+    <div><h3 style="margin:0 0 4px">${HIDEPAY?"حسابك":"الاشتراك"}</h3>${HIDEPAY&&!si.owner?(si.active?`<span class="chip ok">فعّال حتى ${fShort(si.ends)}</span>`:'<span class="chip acc">غير مفعّل</span>'):si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
     ${si.owner?"":HIDEPAY?`<a class="btn ghost" href="${supWa("السلام عليكم")}" target="_blank" rel="noopener">تواصل معنا</a>`:`<button class="btn ghost" data-act="paywall">الاشتراك</button>`}</div>`}
   ${LIVE&&!HIDEPAY?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px" id="inviteCard">
     <h3 style="margin:0">ادعُ صديقك المحامي لاستخدام «قضيتي»</h3>

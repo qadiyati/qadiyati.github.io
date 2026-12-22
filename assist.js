@@ -69,10 +69,9 @@
     return new Promise(res => {
       const d = document.createElement("div");
       d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(27,42,65,.92);display:flex;align-items:center;justify-content:center;padding:16px";
-      d.innerHTML = `<div class="card" style="max-width:520px;width:100%;display:grid;gap:12px;background:var(--card,#fff)"><h2 style="margin:0">قبل أول استخدام للمساعد</h2>
-        <p class="sm" style="margin:0;line-height:1.9">لإعداد الإجابة يُرسل نص طلبك (وصورة المسألة إن أرفقتها) إلى شركة Anthropic، مزوّد الذكاء الاصطناعي. لا تُرسل أسماء الموكلين والخصوم وأرقام هوياتهم وعناوينهم وهواتفهم، بل يُستبدل بها رموز على جهازك. لا يحفظ «قضيتي» نص طلبك، ولا تستخدمه Anthropic لتدريب نماذجها.</p>
-        <p class="sm" style="margin:0"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a> · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">شروط الاستخدام</a></p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-ai="1">أوافق</button><button class="btn ghost" data-ai="0">لا أوافق</button></div></div>`;
+      d.innerHTML = `<div class="card" style="max-width:480px;width:100%;display:grid;gap:14px;background:var(--card,#fff)"><h2 style="margin:0">موافقة لمرة واحدة</h2>
+        <p class="sm" style="margin:0;line-height:1.9">لإعداد الإجابة يُرسل طلبك (النص، وصورة المسألة إن أرفقتها) إلى Anthropic، مزوّد الذكاء الاصطناعي. أسماء موكليك وبياناتهم تبقى على جهازك ولا تُرسل، ولا يحفظ «قضيتي» نص طلبك. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">التفاصيل</a></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-ai="1">موافق</button><button class="btn ghost" data-ai="0">ليس الآن</button></div></div>`;
       document.body.appendChild(d);
       d.onclick = e => { const b = e.target.closest("[data-ai]"); if (!b) return; const ok = b.dataset.ai === "1"; if (ok) { try { localStorage.setItem(AI_OK, "1"); } catch (_) {} } d.remove(); res(ok); };
     });
@@ -81,14 +80,20 @@
   function addReport(box) {
     if (!box || box.querySelector(".asst-rep")) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "lnk asst-rep sm"; b.style.cssText = "justify-self:start;color:var(--mute);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline";
-    b.textContent = "الإبلاغ عن هذه الإجابة";
-    b.onclick = async () => {
-      const why = prompt("ما المشكلة في الإجابة؟ (محتوى مسيء، خطأ قانوني، غير ذلك)", ""); if (why === null) return;
-      const law = !!document.querySelector("#as_kt"); // صفحة المحامي: الإجابة المعروضة فيها أسماء حقيقية، فنرسل نسخة الرموز فقط
-      const ex = String(law ? (box.closest("#as_out") ? A.out || "" : "") : box.innerText || "").slice(0, 800);
-      b.disabled = true;
-      const { error } = await E.sb.rpc("assist_report", { p_kind: String(A.kind || "student"), p_reason: why, p_excerpt: ex });
-      b.disabled = false; tst(error ? (/rate_limited/.test(error.message) ? "وصلت حد البلاغات اليوم" : "تعذّر إرسال البلاغ، حاول مرة أخرى") : "وصل بلاغك إلى فريق قضيتي، شكراً لك");
+    b.textContent = "الإبلاغ عن الإجابة";
+    b.onclick = () => {
+      if (box.querySelector(".asst-rp")) return;
+      const p = document.createElement("div"); p.className = "asst-rp qchips"; p.style.cssText = "align-items:center";
+      p.innerHTML = `<span class="sm mute">ما المشكلة؟</span>` + ["محتوى غير لائق", "معلومة خاطئة", "غير ذلك"].map(r => `<button type="button">${r}</button>`).join("");
+      p.onclick = async e => {
+        const c = e.target.closest("button"); if (!c) return;
+        const law = !!document.querySelector("#as_kt"); // صفحة المحامي: الإجابة المعروضة فيها أسماء حقيقية، فنرسل نسخة الرموز فقط
+        const ex = String(law ? (box.closest("#as_out") ? A.out || "" : "") : box.innerText || "").slice(0, 800);
+        p.querySelectorAll("button").forEach(x => x.disabled = true);
+        const { error } = await E.sb.rpc("assist_report", { p_kind: String(A.kind || "student"), p_reason: c.textContent, p_excerpt: ex });
+        p.innerHTML = `<span class="sm mute">${error ? (/rate_limited/.test(error.message) ? "وصلت حد البلاغات اليوم" : "تعذّر الإرسال، حاول مرة أخرى") : "وصل بلاغك، شكراً لك"}</span>`;
+      };
+      b.after(p);
     };
     box.appendChild(b);
   }

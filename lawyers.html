@@ -51,7 +51,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 
 <style>
 .top{background:var(--deep);color:#fff;padding:18px 0 34px;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;inset:auto -80px -120px auto;width:340px;height:340px;border-radius:50%;border:2px solid #ffffff14}
+
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:26px}
 .logo{font-size:24px;font-weight:700}.bar a{color:#fff;opacity:.8;font-size:14px;text-decoration:none}.bar a:hover{opacity:1}
 .top h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 8px;max-width:720px;text-wrap:balance}
@@ -67,7 +67,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .mode{border:0;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600;opacity:.8}
 .mode.on{background:#fff;color:#1b2a41;opacity:1}
 .lsearch{grid-template-columns:1fr!important}
-.ptrust{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;opacity:.85;position:relative;z-index:1}.ptrust span::before{content:"✓ ";color:#c9a227;font-weight:700}
+.ptrust{margin-top:10px;font-size:13px;opacity:.85;position:relative;z-index:1}
 .more{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.more>div{background:var(--soft);border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start}.more b{font-size:16px}.more p{margin:0;font-size:14px;color:var(--mute);line-height:1.7}@media(max-width:600px){.more{grid-template-columns:1fr}}
 .art{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
 .art .lt{font-size:13px;color:var(--mute)}.art h3{margin:2px 0 0;font-size:18px}.art .hd{font-size:13px;color:var(--mute)}
@@ -90,7 +90,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     </div>
     <div class="chipl" id="chipl">نوع القضية</div>
     <div class="chips" id="chips" role="group" aria-labelledby="chipl"></div>
-    <div class="ptrust"><span>مجاني</span><span>بدون تسجيل</span><span>تواصل مباشر مع المحامي</span></div>
+    <div class="ptrust">البحث والتواصل مع المحامي مجاناً ودون تسجيل.</div>
     </div>
     <div id="lwTop" class="hidden">
       <h1>اعرف حقك في القانون</h1>
@@ -668,7 +668,6 @@ body.lq-on #lwTop>p,body.lq-on #lwTop>.chipl,body.lq-on #lchips,body.lq-on #lnew
   .kinds{max-width:680px;margin-inline:auto}
   .modes{display:flex;width:max-content;margin-inline:auto}
   #lwMain>*{max-width:860px;margin-inline:auto}
-  .top::after{inset:auto auto -140px -60px}
 }
 </style>
 </body>

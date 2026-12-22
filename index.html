@@ -38,7 +38,6 @@
 :root{color-scheme:light dark;--gold:#c9a227;--gold2:light-dark(#f7f1e3,#2a2414);--bg:#fff;--card:#fff;--ink:#1b2a41;--mute:#5f6876;--line:#e2e6ec;--acc:#8a2a35;--acc2:#f7eaeb;--soft:#eceff3;--ok:#7a5a1f;--ok2:#f6edda;--warn:#8a2a35;--warn2:#fff;--cl:#0000;--shc:#1b2a4112;--sh:0 1px 2px var(--shc),0 4px 14px var(--shc)}@supports not (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--gold:#c9a227;--gold2:#2a2414;--bg:#0f141b;--card:#171e28;--ink:#e7ebf1;--mute:#98a2b0;--line:#26303d;--acc2:#3a1e23;--soft:#1d2632;--ok:#e0c48a;--ok2:#33291a;--warn:#e6a1a9;--warn2:#171e28;--cl:#26303d;--shc:#0000}}}@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--gold:#c9a227;--gold2:light-dark(#f7f1e3,#2a2414);--bg:light-dark(#fff,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e2e6ec,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--warn:light-dark(#8a2a35,#e6a1a9);--warn2:light-dark(#fff,#171e28);--cl:light-dark(#0000,#26303d);--shc:light-dark(#1b2a4112,#0000);--sh:0 1px 2px var(--shc),0 4px 14px var(--shc)}}
 svg.i.ii{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px}
 .trnote{max-width:760px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--gold2);border-inline-start:4px solid var(--gold);color:#1b2a41;font-size:14px;line-height:1.7}.trnote.off{background:#f6e9ec;border-color:#7a2335}
-.aisoon{position:relative;overflow:hidden;max-width:760px;margin:0 0 16px;padding:18px 18px 16px;border-radius:18px;border:1.5px solid var(--gold);background:linear-gradient(135deg,#1b2a41 0%,#243a5c 55%,#5a2230 100%);color:#fff;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:start;width:100%;font:inherit;box-shadow:0 6px 22px #1b2a4133}.aisoon:before{content:"";position:absolute;inset:-40% -10% auto auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--gold) 33%,transparent),#0000 70%)}.aisoon .ai-ic{flex:none;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--gold) 13%,transparent);border:1px solid color-mix(in srgb,var(--gold) 53%,transparent);display:grid;place-items:center}.aisoon .ai-ic svg{width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.aisoon b{display:block;font-size:17px;line-height:1.5}.aisoon .ai-s{font-size:13.5px;opacity:.85;line-height:1.6}.aisoon .ai-tag{position:absolute;top:10px;left:10px;background:var(--gold);color:#1b2a41;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px;letter-spacing:.3px}.aisoon:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.lec-card{display:flex;gap:12px;align-items:center;width:100%;max-width:760px;margin:0 0 16px;text-align:start;font:inherit;color:inherit;cursor:pointer}.lec-card b{font-size:16px}.lec-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent)}.lec-ic svg{width:24px;height:24px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.lec-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 :root[data-theme=light]{color-scheme:light;--gold:#c9a227;--gold2:light-dark(#f7f1e3,#2a2414)}:root[data-theme=dark]{color-scheme:dark;--gold:#c9a227;--gold2:#2a2414}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -50,22 +49,12 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px
 label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px;font-weight:500}
 svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}
-/* بطاقة «فعّل الإشعارات»: ألوان قضيتي (نيلي، عنابي، ذهبي، أبيض) */
-.ntf{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#0f141bb3}
-.ntf-c{position:relative;width:min(400px,100%);background:#1b2a41;color:#fff;border-radius:24px;padding:30px 22px 16px;text-align:center;box-shadow:0 20px 50px #0008;overflow:hidden;animation:ntfIn .35s ease-out}
-.ntf-c:before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#8a2a35,var(--gold),#8a2a35)}
-.ntf-bell{width:70px;height:70px;margin:0 auto 14px;border-radius:50%;background:color-mix(in srgb,var(--gold) 12%,transparent);border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold)}
-.ntf-bell svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 12%;animation:ntfRing 2.6s ease-in-out .6s infinite}
-.ntf-c h3{margin:0 0 8px;font-size:21px;line-height:1.4;color:#fff}
-.ntf-c p{margin:0 0 18px;font-size:15px;line-height:1.75;color:#e7ebf1}
-.ntf-go{display:block;width:100%;border:0;border-radius:14px;background:var(--gold);color:#1b2a41;font:inherit;font-weight:700;font-size:16px;min-height:50px;cursor:pointer}
-.ntf-no{display:block;width:100%;margin-top:6px;border:0;background:transparent;color:#e7ebf1;opacity:.75;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
-.ntf-c small{display:block;margin-top:4px;font-size:12px;color:var(--gold)}
+/* تذكير الإشعارات: سطر هادئ داخل الشاشة الرئيسية */
+.ntfrow{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;max-width:760px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;line-height:1.7}
+.ntfrow>span:first-child{flex:1 1 180px}.ntfrow .ntf-b{display:flex;gap:10px;align-items:center}.ntfrow .btn{min-height:36px;padding:4px 14px;font-size:13.5px}.ntfrow .back{min-height:36px;font-size:13.5px}
 .ntfin{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed var(--gold);background:transparent;color:inherit;border-radius:12px;padding:8px;margin:6px 0;font:inherit;font-size:14px;cursor:pointer}
 .ntfin svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@keyframes ntfIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
-@keyframes ntfRing{0%,55%,100%{transform:rotate(0)}8%,24%{transform:rotate(14deg)}16%,32%{transform:rotate(-14deg)}}
-@media (prefers-reduced-motion:reduce){.ntf-c,.ntf-bell svg{animation:none}}
+
 
 .mute{color:var(--mute)}.sm{font-size:14px}
 .tap,.btn,.nav,.fab{transition:transform .08s}.tap:active,.btn:active,.nav:active,.fab:active{transform:scale(.98)}
@@ -218,19 +207,18 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <!-- ===== اليوم والمواعيد ===== -->
 <style>
 .asst-card{padding:14px 16px;margin-bottom:14px}.asst-card b{font-size:16px}
-.asst-v{max-width:760px}.asst-v .aisoon{cursor:default}.asst-steps{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}.asst-steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;line-height:1.8}.asst-steps li:before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;border:2px solid var(--gold)}
+.asst-v{max-width:760px}.asst-steps{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}.asst-steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;line-height:1.8}.asst-steps li:before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;border:2px solid var(--gold)}
 .asst-kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.asst-kinds span{border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);border-radius:999px;padding:4px 12px;font-size:13.5px;background:var(--card)}
-.asst-win{border:1.5px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;margin-bottom:14px;position:relative}.asst-win .wh{background:linear-gradient(135deg,#1b2a41,#5a2230);color:#fff;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.asst-win .wh i{font-style:normal;background:var(--gold);color:#1b2a41;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.asst-win .wb{padding:14px;display:grid;gap:10px;opacity:.6}.asst-win .wb input,.asst-win .wb textarea{width:100%}.asst-win .wb.live{opacity:1}.asst-win .wb select{width:100%}.asst-opts{display:flex;flex-wrap:wrap;gap:8px}.asst-opts button{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font:inherit;cursor:pointer;color:inherit}.asst-win .lk{font-size:13px;font-weight:700;color:var(--acc)}
-.stu-madda{max-width:760px;border-top:4px solid var(--gold)}.stu-madda .ax{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.stu-tag{display:inline-block;background:var(--gold);color:#1b2a41;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:800;margin-bottom:6px}.stu-none{max-width:760px;margin:0 0 10px}
-.asst-balrow{display:grid;gap:2px;background:rgba(201,162,39,.12);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.8}
+.asst-win{border:1.5px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;margin-bottom:14px;position:relative}.asst-win .wh{padding:12px 14px 0;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}.asst-win .wh i{font-style:normal;color:var(--mute);font-size:12px;font-weight:600}.asst-win .wb{padding:14px;display:grid;gap:10px;opacity:.6}.asst-win .wb input,.asst-win .wb textarea{width:100%}.asst-win .wb.live{opacity:1}.asst-win .wb select{width:100%}.asst-opts{display:flex;flex-wrap:wrap;gap:8px}.asst-opts button{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font:inherit;cursor:pointer;color:inherit}.asst-win .lk{font-size:13px;font-weight:700;color:var(--acc)}
+.stu-madda{max-width:760px}.stu-madda .ax{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.stu-tag{display:block;color:var(--acc);font-size:13px;font-weight:700;margin-bottom:2px}.stu-none{max-width:760px;margin:0 0 10px}
+.asst-balrow{display:flex;flex-wrap:wrap;gap:4px 8px;background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.8}
 .asst-out{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line,#d9d9d9)}
 .asst-file{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:8px 10px}
 .asst-file svg{width:22px;height:22px;fill:none;stroke:#5a2230;stroke-width:1.6;flex:none}.asst-file span{flex:1;font-weight:600}
 .asst-card .asst-bal{color:var(--gold);font-weight:600}
 .asst-opts{display:grid;gap:6px}.asst-opts button{text-align:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font:inherit;color:inherit}
-.asst-priv{border-inline-start:4px solid var(--gold);background:var(--card);border-radius:12px;padding:12px 14px;line-height:1.9;margin-bottom:12px}
+.as-more summary{cursor:pointer;min-height:40px;line-height:40px;font-size:14px;color:var(--acc);font-weight:600}.as-more .fg{margin-top:4px}.asst-priv{border:1px solid var(--line);border-radius:12px;padding:4px 14px;line-height:1.9;margin-bottom:12px;font-size:14px}.asst-priv summary{cursor:pointer;min-height:40px;line-height:40px;font-weight:600}.asst-priv p{margin:0 0 10px}
 .next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;margin-bottom:16px;cursor:pointer}
-.next{position:relative;overflow:hidden}.next::after{content:"";position:absolute;inset-inline-end:-40px;bottom:-50px;width:170px;height:170px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160' fill='none' stroke='%23889' stroke-opacity='.22' stroke-width='1.5'%3E%3Crect x='30' y='30' width='100' height='100' transform='rotate(45 80 80)'/%3E%3Crect x='30' y='30' width='100' height='100'/%3E%3Ccircle cx='80' cy='80' r='30'/%3E%3C/svg%3E") no-repeat;pointer-events:none}.next>*{position:relative;z-index:1}
 .cal{width:96px;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 6px 0 #00000022}
 .cal .m{background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:4px 0}.cal .d{font-size:40px;font-weight:700;line-height:1.15}.cal .w{font-size:12px;color:var(--mute);padding-bottom:6px}
 .next .k{font-size:13px;opacity:.7}.next h2{margin:2px 0 4px;font-size:clamp(20px,3vw,26px);line-height:1.25}.next .t{font-size:15px;opacity:.85}
@@ -249,16 +237,10 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--ink)}
 .chip.acc{background:var(--acc2);color:var(--acc)}.chip.warn{box-shadow:inset 0 0 0 1px currentColor}.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}
 .empty{text-align:center;padding:34px 16px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
-.empty::before{content:"";display:block;width:48px;height:48px;margin:0 auto 10px;border-radius:50%;background:var(--gold2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b2a41' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18M8 15h3'/%3E%3C/svg%3E");background-position:center;background-repeat:no-repeat;background-size:24px}
 .empty[data-fab]{cursor:pointer}
 .onb{background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);border-radius:20px;padding:18px;margin-bottom:16px}
 .onb .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
 .onb h3{margin:0;font-size:18px}.onb .x2{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;min-height:44px}
-.pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px;padding:2px 0}.pstrip::-webkit-scrollbar{display:none}
-.pst{display:flex;align-items:center;flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:44px}
-.pst .pgo{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);padding:6px 14px;cursor:pointer;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:6px}
-.pst .pn{font-weight:400;color:var(--mute);font-size:13px}.pst .px{border:0;background:none;color:var(--mute);font-size:18px;width:36px;min-height:44px;cursor:pointer;padding:0;margin-inline-start:-10px}
-.pst.ai{border-color:var(--gold)}.pst.ai svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .onb .pb{height:6px;background:var(--soft);border-radius:10px;overflow:hidden;margin:10px 0 12px}.onb .pb i{display:block;height:100%;background:var(--acc);border-radius:10px}
 .onb ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .onb li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);cursor:pointer}
@@ -281,7 +263,6 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .ccard{background:var(--card);border:1px solid var(--cl);border-inline-start:4px solid transparent;box-shadow:var(--sh);border-radius:14px;padding:14px 16px;cursor:pointer;display:grid;gap:6px;position:relative}
 .ccard.st-on{border-inline-start-color:var(--ink)}.ccard.st-wait{border-inline-start-color:var(--acc)}.ccard.st-end{border-inline-start-color:var(--mute);opacity:.75}
-.ccard.st-on::after,.ccard.st-wait::after,.ccard.st-end::after{position:absolute;top:10px;inset-inline-end:10px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px}.ccard.st-on::after{content:"فعّال";background:var(--soft);color:var(--ink)}.ccard.st-wait::after{content:"بانتظار النتيجة";background:var(--acc2);color:var(--acc)}.ccard.st-end::after{content:"منتهي";background:var(--soft);color:var(--mute)}
 .ccard:hover{border-color:var(--ink)}
 .ccard .no{font-size:13px;color:var(--mute)}
 .ccard h3{margin:0;font-size:17px;line-height:1.35}
@@ -295,7 +276,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <style>
 .back{background:none;border:0;color:var(--mute);cursor:pointer;padding:0;min-height:40px;font-weight:600}
 .dhead{display:grid;gap:6px;margin-bottom:14px}.dhead h1{margin:0;font-size:clamp(22px,3.5vw,30px);line-height:1.25}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}@media(max-width:560px){.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .info{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px}.info dt{color:var(--mute)}.info dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .fee{margin-top:12px}.fee .bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0}.fee .bar i{display:block;height:100%;background:var(--ok)}
@@ -337,6 +318,13 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .ws{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
 .ws button{flex:1;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;font-weight:600;color:var(--mute);min-height:42px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ws button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.mlist{display:grid;gap:0;max-width:760px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.mlist details{border-top:1px solid var(--line)}.mlist summary{padding:0 12px;min-height:44px;line-height:44px;cursor:pointer;font-size:14px;color:var(--acc)}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.mrow:last-child{border-bottom:0}.mrow.on{background:var(--soft)}
+.mav{flex:none;width:38px;height:38px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.mbody{flex:1;min-width:0;display:grid}.mbody b{font-size:15px}.mbody small,.mmoney small{font-size:12px;color:var(--mute);line-height:1.6}
+.mmoney{flex:none;display:grid;text-align:end}.mmoney b{font-size:14px;font-variant-numeric:tabular-nums}
 .otab{width:100%;border-collapse:collapse}.otab th{font-size:13px;color:var(--mute);font-weight:500;text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}.otab td{padding:10px 6px;border-bottom:1px solid var(--line)}.otab tr:last-child td{border:0}.otab tr.on td{background:var(--soft)}.otab .n{font-weight:700;white-space:nowrap}
 .owk-per{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.owk-day{margin-bottom:16px}.owk-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:2px solid var(--gold);margin-bottom:6px}.owk-law{font-weight:700;font-size:14px;margin:10px 2px 6px;padding-inline-start:8px;border-inline-start:3px solid var(--gold)}.owk-late{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}.owk-late summary{cursor:pointer;min-height:32px;line-height:32px}.owk-late .hl{margin-top:10px}
 @media(max-width:700px){.otab,.otab tbody{display:block}.otab thead{display:none}.otab tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}.otab tr.on{background:var(--soft)}.otab tr.on td{background:none}.otab td,.otab tr:last-child td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}.otab td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px;font-weight:400;margin-bottom:2px;white-space:normal}.otab td:first-child,.otab td:last-child{grid-column:1/-1}.otab td:first-child{font-size:16px;font-weight:700}.otab td:first-child::before,.otab td:not([data-l])::before{content:none}.otab td:empty{display:none}.otab td:last-child .btn{width:100%}}
@@ -354,7 +342,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .avsm{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-inline-end:4px}
 .subbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;margin-bottom:14px;font-weight:500;font-size:15px}
 .subbar .btn{min-height:38px;padding:6px 14px}
-.subbar.info{background:var(--soft)}.subbar.warn{background:var(--warn2);color:var(--warn)}.subbar.end{background:var(--acc2);color:var(--acc);border:1px solid #8a2a3544}
+.subbar.info{background:none;padding:0;margin-bottom:6px;font-size:13.5px;font-weight:400;color:var(--mute);justify-content:flex-start;gap:6px;max-width:760px}.subbar.info .btn{background:none;min-height:32px;padding:0 4px;color:var(--acc);font-size:13.5px}.subbar.warn{background:var(--warn2);color:var(--warn)}.subbar.end{background:var(--acc2);color:var(--acc);border:1px solid #8a2a3544}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}.plan{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;display:grid;gap:2px}.plan.best{border-color:var(--acc)}.plan b{font-size:22px;white-space:nowrap}.plan span{font-size:13px;color:var(--mute)}
 .pays{display:grid;gap:6px;margin-top:10px}.pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px;cursor:pointer}.pay b{white-space:nowrap}
 .pre{font-family:inherit;white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:12px;font-size:14px;margin:0}
@@ -415,6 +403,9 @@ const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","ع�
 const COURTS = ["محكمة الأحوال الشخصية","محكمة البداءة","محكمة الجنح","محكمة الجنايات","محكمة التحقيق","محكمة العمل","محكمة الاستئناف","محكمة التمييز"];
 
 const $ = s => document.querySelector(s);
+/* «موعد واحد، موعدان، 3 مواعيد، 11 موعداً» */
+const arN=(n,one,two,few,many)=>n===1?one:n===2?two:(n%100>=3&&n%100<=10)?n+" "+few:n+" "+many;
+const nHear=n=>arN(n,"موعد واحد","موعدان","مواعيد","موعداً");
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = n => Number(n||0).toLocaleString("en-US");
 const DAY = 86400000;
@@ -429,12 +420,13 @@ const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.
 function rel(d){
   const t=new Date(d), now=new Date(), dd=Math.round((new Date(dayKey(t)+"T00:00")-new Date(dayKey(now)+"T00:00"))/DAY);
   if(dd===0) return "اليوم"; if(dd===1) return "غداً"; if(dd===-1) return "أمس"; if(dd===2) return "بعد غد";
-  if(dd>0) return "بعد "+dd+" يوم"; return "قبل "+(-dd)+" يوم";
+  return (dd>0?"بعد ":"قبل ")+arN(Math.abs(dd),"يوم","يومين","أيام","يوماً");
 }
 function countdown(d){
   const ms=new Date(d)-Date.now(); if(ms<0) return "فات الموعد";
   const h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
-  if(h<1) return "بعد "+m+" دقيقة"; if(h<24) return "بعد "+h+" ساعة"+(m?" و"+m+" دقيقة":""); return rel(d);
+  const mn=arN(m,"دقيقة","دقيقتين","دقائق","دقيقة");
+  if(h<1) return "بعد "+mn; if(h<24) return "بعد "+arN(h,"ساعة","ساعتين","ساعات","ساعة")+(m?" و"+mn:""); return rel(d);
 }
 function toast(t,kind){
   const e=$("#toast");
@@ -450,7 +442,7 @@ const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith(
 
 /* ملفات الميزات الثانوية (الرسائل الصوتية، المستندات، المساعد، البحث بدون إنترنت) تنزل عند الحاجة، وبالخلفية بعد فتح التطبيق، حتى يفتح أسرع.
    إذا غيّرت رقم نسخة أي ملف هنا غيّره كذلك بقائمة SHELL في sw.js */
-const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=18","QAssist"],lawoff:["lawoff.js?v=2","LawOff"]}, LZP={};
+const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=19","QAssist"],lawoff:["lawoff.js?v=2","LawOff"]}, LZP={};
 const LZON={lawoff:()=>{ LawOff.onChange(lawOffUI); lawOffUI(); }};
 function lazy(n){ const [src,g]=LAZY[n]; if(window[g]) return Promise.resolve(true);
   return LZP[n]||(LZP[n]=new Promise(res=>{ const s=document.createElement("script"); s.src=src;
@@ -784,7 +776,6 @@ async function boot(){
   scheduleAlerts(); OFF.badge(); OFF.flush(); setTimeout(()=>LOFF.sync(),20000);
   // بعد ما يفتح التطبيق: عدّ المستندات وربط درايف، ثم ننزّل ملفات الميزات الثانوية واحد بعد الثاني حتى تكون جاهزة
   idle(()=>{ docCounts(); gResume(); ["assist","lawoff","voice"].reduce((p,n)=>p.then(()=>lazy(n)),lazy("docs")); });
-  if(!STU()) calAsk();
   pushSubscribe();
   setTimeout(ntfCard,1200);
   supportUnread().then(n=>{ if(n) toast("لديك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي في «حسابي»"); });
@@ -1000,28 +991,30 @@ function viewOffice(){
     const last=[...mc.map(c=>c.updated_at),...mh.map(h=>h.created_at)].filter(Boolean).sort().pop();
     return {m,active:mc.filter(c=>!ENDED.includes(c.status)).length,total:mc.length,up:mh.filter(h=>!h.done&&new Date(h.starts_at)>now).length,month:sumM(mp),all:sum(mp),last}; });
   const sel=S.omember, selCases=sel?oc.filter(c=>c.user_id===sel):[];
-  const trow=r=>`<tr class="${sel===r.m.user_id?"on":""}"><td data-l="المحامي"><button class="back" data-omem="${esc(r.m.user_id)}" style="min-height:0;color:var(--ink);text-decoration:underline">${esc(r.m.name)}</button> ${r.m.role==="manager"?'<span class="chip">المدير</span>':""}</td>
-    <td data-l="قضايا فعّالة" class="n">${r.active} <span class="sm mute">من ${r.total}</span></td><td data-l="مواعيد قادمة" class="n">${r.up}</td>
-    <td data-l="مستلم هذا الشهر" class="n">${num(r.month)} د.ع</td><td data-l="إجمالي المستلم" class="n">${num(r.all)} د.ع</td><td data-l="آخر نشاط" class="sm mute">${r.last?rel(r.last):"—"}</td>
-    <td>${r.m.role!=="manager"?`<button class="btn danger" data-orm="${esc(r.m.user_id)}" style="min-height:34px;padding:4px 10px;font-size:13px">إخراج</button>`:""}</td></tr>`;
-  const OTH=`<thead><tr><th>المحامي</th><th>قضايا فعّالة</th><th>مواعيد قادمة</th><th>مستلم هذا الشهر</th><th>إجمالي المستلم</th><th>آخر نشاط</th><th></th></tr></thead>`, R1=rows.slice(0,rows.length>4?3:4), R2=rows.slice(R1.length);
+  const mrow=r=>`<button type="button" class="mrow${sel===r.m.user_id?" on":""}" data-omem="${esc(sel===r.m.user_id?"":r.m.user_id)}" aria-expanded="${sel===r.m.user_id}">
+    <span class="mav" aria-hidden="true">${esc(String(r.m.name||"؟").charAt(0))}</span>
+    <span class="mbody"><b>${esc(r.m.name)}${r.m.role==="manager"?' <span class="chip">المدير</span>':""}</b><small>${r.active?arN(r.active,"قضية فعّالة","قضيتان فعّالتان","قضايا فعّالة","قضية فعّالة"):"لا قضايا فعّالة"}${r.up?" · "+arN(r.up,"موعد قادم","موعدان قادمان","مواعيد قادمة","موعداً قادماً"):""}${r.last?" · آخر نشاط "+rel(r.last):""}</small></span>
+    <span class="mmoney"><b>${num(r.month)}</b><small>د.ع هذا الشهر</small></span></button>`;
+  const R1=rows.slice(0,rows.length>4?3:4), R2=rows.slice(R1.length), selRow=rows.find(r=>r.m.user_id===sel);
   $("#view").innerHTML=`<div class="hm"><div class="head hm-ohd"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
     <div class="hm-oacts"><button class="btn acc" data-oact="addlaw">+ إضافة محامٍ</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
   ${HIDEPAY?(paid?`<div class="subbar info"><span>حساب المكتب فعّال حتى ${fShort(o.paid_until)}</span></div>`:`<div class="subbar warn"><span>حساب المكتب غير مفعّل بعد. يعمل المحامون على حساباتهم الشخصية.</span></div>`):`<div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال حتى "+fShort(o.paid_until):"المكتب بلا اشتراك. يعمل المحامون على تجربتهم الشخصية إلى أن تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>`}
-  ${homeStrip({noOnb:true})}
+  ${ntfRow()}${homeStrip()}
   <div class="hm-st" style="--n:4">
-    <div><b>${(o.members||[]).length}</b><span>محامٍ في المكتب</span></div>
-    <div><b>${oc.filter(c=>!ENDED.includes(c.status)).length}</b><span>قضية فعّالة</span></div>
-    <div><b>${wk.length}</b><span>جلسة هذا الأسبوع</span></div>
+    <div><b>${(o.members||[]).length}</b><span>في المكتب</span></div>
+    <div><b>${oc.filter(c=>!ENDED.includes(c.status)).length}</b><span>قضايا فعّالة</span></div>
+    <div><b>${wk.length}</b><span>جلسات الأسبوع</span></div>
     <div><b class="mn">${num(sumM(op))}</b><span>د.ع مستلمة هذا الشهر</span></div>
   </div>
   <div class="sec"><h3>جلسات هذا الأسبوع</h3><span class="sm mute">من اليوم إلى 7 أيام</span></div>
   ${owWeek(wk)}${owLate(late)}
-  <div class="sec"><h3>المحامون</h3><span class="sm mute">اضغط على محامٍ لعرض قضاياه</span></div>
-  <div class="card" style="padding:4px 12px"><table class="otab">${OTH}<tbody>${R1.map(trow).join("")}</tbody></table>
-  ${R2.length?`<details class="hm-more"${R2.some(r=>r.m.user_id===sel)?" open":""}><summary>عرض بقية المحامين (${R2.length})</summary><table class="otab">${OTH}<tbody>${R2.map(trow).join("")}</tbody></table></details>`:""}</div>
-  ${sel?`<div class="sec"><h3>قضايا ${esc(memberName(sel))} في المكتب</h3><button class="back" data-omem="">إغلاق ×</button></div>
-    ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}"><div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">لا توجد قضايا مكتب لدى هذا المحامي</div>`}`:""}
+  <div class="sec"><h3>المحامون</h3></div>
+  <div class="mlist">${R1.map(mrow).join("")}
+  ${R2.length?`<details class="hm-more"${R2.some(r=>r.m.user_id===sel)?" open":""}><summary>عرض بقية المحامين (${R2.length})</summary>${R2.map(mrow).join("")}</details>`:""}</div>
+  ${sel&&selRow?`<div class="sec"><h3>قضايا ${esc(memberName(sel))} في المكتب</h3><button class="back" data-omem="">إغلاق</button></div>
+    <p class="sm mute" style="margin:-4px 0 8px">إجمالي ما استُلم من هذه القضايا: <b>${num(selRow.all)}</b> د.ع · ${selRow.total} قضية</p>
+    ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}"><div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">لا توجد قضايا مكتب لدى هذا المحامي</div>`}
+    ${selRow.m.role!=="manager"?`<button class="back" data-orm="${esc(sel)}" style="color:var(--acc);margin-top:8px;font-size:14px">إخراج ${esc(memberName(sel))} من المكتب</button>`:""}`:""}
   ${LIVE&&STU_ON()?'<div id="trOffice"></div>':""}</div>`;
   if(LIVE&&STU_ON()) trOffice();
 }
@@ -1108,9 +1101,10 @@ function subBar(){
   const i=subInfo(); if(i.none||i.owner||i.office) return "";
   if(!i.active) return `<div class="subbar end"><span>انتهى ${i.trial?"وقت التجربة المجانية":"اشتراكك"}. قضاياك ومواعيدك محفوظة ويمكنك عرضها، لكن الإضافة والتعديل يحتاجان اشتراكاً.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
   if(HIDEPAY){ if(!i.active) return `<div class="subbar end"><span>انتهت فترة استخدام حسابك. قضاياك ومواعيدك محفوظة ويمكنك عرضها.</span></div>`; return i.days<=5?`<div class="subbar warn"><span>تنتهي فترة استخدام حسابك ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span></div>`:""; }
+  if(i.days>5 && (S.caseId || !["today","office"].includes(S.view))) return "";
   if(i.days<=5) return `<div class="subbar warn"><span>${i.trial?"التجربة المجانية":"اشتراكك"} ينتهي ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span><button class="btn acc" data-act="paywall">${i.trial?"اشترك":"جدّد"}</button></div>`;
-  if(i.trial && i.plan==="founder") return `<div class="subbar info"><span><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>أنت من أول 50 محامياً: سنة مجانية، المتبقي ${i.days} يوم</span></div>`;
-  return i.trial?`<div class="subbar info"><span>تجربة مجانية: المتبقي ${i.days} يوم</span><button class="btn ghost" data-act="paywall">الاشتراك</button></div>`:"";
+  if(i.trial && i.plan==="founder") return `<div class="subbar info"><span><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>أنت من أول 50 محامياً: سنة مجانية، المتبقي ${arN(i.days,"يوم","يومان","أيام","يوماً")}</span></div>`;
+  return i.trial?`<div class="subbar info"><span>تجربة مجانية · باقي ${arN(i.days,"يوم","يومان","أيام","يوماً")}</span><button class="btn ghost" data-act="paywall">الاشتراك</button></div>`:"";
 }
 function paywall(){
   if(HIDEPAY){ const i=subInfo(); return modal(`<h2>حسابك<button class="x" data-close aria-label="إغلاق">×</button></h2>
@@ -1125,7 +1119,7 @@ function paywall(){
     ${payBtns("sub_office",S.office.id)}<p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، وسنرتب معك الدفع ونفعّل المكتب مباشرة.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أرغب في اشتراك المكتب «${esc(S.office.name)}»">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أرغب في اشتراك المكتب")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`); return; }
   modal(`<h2>اشتراك «قضيتي»<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p style="margin:0">${i.active?(i.trial?"أنت في التجربة المجانية، المتبقي "+i.days+" يوم.":"اشتراكك فعّال حتى "+fShort(i.ends)+"."):"اشترك لتتمكن من إضافة قضاياك ومواعيدك وتعديلها."}</p>
+  <p style="margin:0">${i.active?(i.trial?"أنت في التجربة المجانية، المتبقي "+arN(i.days,"يوم","يومان","أيام","يوماً")+".":"اشتراكك فعّال حتى "+fShort(i.ends)+"."):"اشترك لتتمكن من إضافة قضاياك ومواعيدك وتعديلها."}</p>
   <p style="margin:0"><b>الاشتراك: 30,000 دينار سنوياً، أو 5,000 دينار شهرياً.</b></p>
   ${payBtns("sub_lawyer","")}<p class="sm mute" style="margin:0">للاشتراك راسلنا من هنا، وسنرتب معك الدفع ونفعّل حسابك مباشرة. ستبقى جميع قضاياك محفوظة.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="subscribe" data-msg="أرغب في الاشتراك في قضيتي">راسلنا للاشتراك</button><a class="btn ghost" href="${supWa("السلام عليكم، أرغب في الاشتراك بتطبيق قضيتي")}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-close>لاحقاً</button></div>`);
@@ -1138,7 +1132,7 @@ function hRow(h){
   return `<div class="hrow tap" tabindex="0" data-case="${esc(h.case_id)}">
     <div class="tm">${fTime(h.starts_at)}<small>${rel(h.starts_at)}</small></div>
     <div><b>${esc(c.title||"قضية")}</b><div class="sub">${esc(h.kind)} · ${esc(c.court||h.place||"")}${c.client_name?" · "+esc(c.client_name):""}</div></div>
-    ${h.done?`<span class="chip ok">تمت</span>`:past?`<span class="chip acc">سجّل النتيجة</span>`:`<span class="chip">${esc(c.case_no||"")}</span>`}
+    ${h.done?`<span class="chip ok">تمت</span>`:past?`<span class="chip acc">سجّل النتيجة</span>`:""}
   </div>`;
 }
 function onbSteps(){
@@ -1172,23 +1166,25 @@ function onbGo(k){
   if(k==="case") return $("#fab").click();
   if(k==="hearing"){ const c=WC()[0]||S.cases[0]; return c?openCase(c.id):$("#fab").click(); }
 }
-/* صف اختصارات واحد مضغوط أعلى كل شاشة رئيسية: التدريب والتطوير أولاً، ثم المساعد، ثم التذكيرات (خطوات البدء، الدليل، دعوة صديق).
-   كل تذكير يُخفى وحده ويُحفظ إخفاؤه على الجهاز (qd_onb_hide، qd_dir_hide، qd_strip_hide). o.noOnb: بلا شريحة خطوات البدء (البطاقة ظاهرة أو حساب مكتب)، o.extra: شرائح إضافية */
+/* أدوات أعلى الشاشة الرئيسية: المساعد ثم «التدريب والتطوير» (طلب طارق: المساعد قريب من الأعلى).
+   التذكيرات (خطوات البدء، الدليل، دعوة صديق) روابط صغيرة أسفل الصفحة، وكل واحد يُخفى وحده. */
 function stripHidden(k){ try{ return !!(JSON.parse(localStorage.getItem("qd_strip_hide")||"{}")[k]); }catch(e){ return false; } }
 function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hide")||"{}"); o[k]=1; localStorage.setItem("qd_strip_hide",JSON.stringify(o)); }catch(e){} refresh(); }
-const hmItem=(cls,go,txt,hide,lab)=>`<div class="pst${cls?" "+cls:""}" role="listitem"><button type="button" class="pgo" ${go}>${txt}</button>${hide?`<button type="button" class="px" onclick="${hide}" aria-label="إخفاء ${lab}">×</button>`:""}</div>`;
-/* المساعد القانوني بأعلى «اليوم» بمكان التاريخ الكبير (طلب طارق) */
-function aiBar(){ return `<button type="button" class="ai-bar" data-act="assist" aria-label="المساعد القانوني">${ASST_IC}<span><b>المساعد القانوني</b><small>اكتب العريضة أو الطلب، ويجهز لك ملف وورد</small></span><i aria-hidden="true">←</i></button>`; }
+const hmItem=(go,ic,txt,sub)=>`<button type="button" class="tool" ${go}>${ic||""}<span><b>${txt}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 function homeStrip(o={}){
-  const it=[], stu=STU(), org=ORG();
-  it.push(hmItem("lec",'data-act="courses" aria-label="التدريب والتطوير: محاضرات وفرص تدريب في المكاتب"',`${LEC_IC}التدريب والتطوير`,"",""));
-  if(!o.noAi) it.push(stu?hmItem("ai",'data-act="sassist" aria-label="مساعد الطالب"',`${STU_IC}مساعد الطالب`,"",""):hmItem("ai",'data-act="assist" aria-label="المساعد القانوني"',`${ASST_IC}المساعد القانوني<span class="pnew">جديد</span>`,"",""));
+  const stu=STU(), it=[];
+  it.push(stu?hmItem('data-act="sassist"',STU_IC,"مساعد الطالب"):hmItem('data-act="assist"',ASST_IC,"المساعد القانوني","عرائض وطلبات"));
+  it.push(hmItem('data-act="courses"',LEC_IC,"التدريب والتطوير",stu?"":"محاضرات وفرص"));
   if(o.extra) it.push(o.extra);
-  if(!stu&&!org&&!o.noOnb){ const st=onbSteps(), done=st.filter(x=>x.ok).length, nxt=st.find(x=>!x.ok);
-    if(onbCard()&&nxt) it.push(hmItem("","onclick=\"onbGo('"+nxt.k+"')\"",`أكمل خطوات البدء <span class="pn">${done} من ${st.length}</span>`,"onbHide()","خطوات البدء")); }
-  if(dirCard()) it.push(hmItem("","onclick=\"go('settings')\"","أظهِر ملفك في دليل المحامين","dirHide()","تذكير دليل المحامين"));
-  if(refOk()&&!stripHidden("ref")){ setTimeout(refPrep,0); it.push(hmItem("","onclick=\"go('settings');setTimeout(refFocus,300)\"","ادعُ صديقك المحامي","stripHide('ref')","دعوة صديق")); }
-  return `<div class="pstrip" role="list" aria-label="اختصارات">${it.join("")}</div>`;
+  return `<div class="tools-row">${it.join("")}</div>`;
+}
+function homeReminders(){
+  const it=[], row=(go,txt,hide,lab)=>`<div class="remind"><button type="button" class="rgo" ${go}>${txt}</button>${hide?`<button type="button" class="rx" onclick="${hide}" aria-label="إخفاء ${lab}">×</button>`:""}</div>`;
+  const st=onbSteps(), done=st.filter(x=>x.ok).length, nxt=st.find(x=>!x.ok);
+  if(onbCard()&&nxt) it.push(row("onclick=\"onbGo('"+nxt.k+"')\"",`أكمل إعداد حسابك (${done} من ${st.length})`,"onbHide()","خطوات البدء"));
+  if(dirCard()) it.push(row("onclick=\"go('settings')\"","أظهِر ملفك في دليل المحامين","dirHide()","تذكير دليل المحامين"));
+  if(refOk()&&!stripHidden("ref")){ setTimeout(refPrep,0); it.push(row("onclick=\"go('settings');setTimeout(refFocus,300)\"","ادعُ زميلاً إلى «قضيتي»","stripHide('ref')","دعوة صديق")); }
+  return it.length?`<div class="reminders">${it.join("")}</div>`:"";
 }
 /* عرض أول n عناصر والباقي تحت «عرض الباقي» (لا يُطوى عنصر واحد) */
 const hmMore=(arr,n,f,lab)=>arr.length<=n+1?arr.map(f).join(""):arr.slice(0,n).map(f).join("")+`<details class="hm-more"><summary>${lab||"عرض الباقي"} (${arr.length-n})</summary><div class="hl">${arr.slice(n).map(f).join("")}</div></details>`;
@@ -1203,39 +1199,41 @@ function viewToday(){
   const nc=nx?caseOf(nx.case_id)||{}:null, nd=nx?new Date(nx.starts_at):null;
   const hd=`<div class="hm-hd"><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1><span class="mute sm">${fDate(now)}</span></div>`;
   if(!WC().length && !WH().length && !pend.length){ const onb=onbCard(); $("#view").innerHTML=`<div class="hm">
-  ${hd}${homeStrip({noOnb:!!onb})}
+  ${hd}${ntfRow()}${homeStrip()}
   ${onb||`<div class="first tap" data-fab role="button" tabindex="0"><span class="fi" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>أضف أول قضية</b><span>اكتب عنوانها والمحكمة وموعد الجلسة القادمة، ونذكّرك قبلها.</span></span></div>`}</div>`; return; }
-  const sec=(t,n)=>`<div class="sec"><h3>${t}</h3><span class="sm mute">${n?n+" موعد":"لا توجد مواعيد"}</span></div>`;
+  const sec=(t,n)=>`<div class="sec"><h3>${t}</h3><span class="sm mute">${n?nHear(n):"لا مواعيد"}</span></div>`;
   $("#view").innerHTML=`<div class="hm">
-  ${hd}${homeStrip({noAi:true})}${aiBar()}
+  ${hd}${ntfRow()}${homeStrip()}
   ${nx?`<div class="next tap" tabindex="0" data-case="${esc(nx.case_id)}">
     <div style="min-width:0"><div class="k">الموعد القادم · ${esc(nx.kind)} · ${nd.toLocaleDateString("ar-IQ",{weekday:"long"})} ${nd.getDate()} ${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>
   </div>`:`<div class="empty tap" data-fab role="button" tabindex="0"><b>لا توجد مواعيد قادمة</b>أضف قضية أو معاملة وموعدها من زر + في الأسفل</div>`}
   <div class="hm-st" style="--n:3">
-    <div><b>${active}</b><span>${anyTx?"قضية ومعاملة فعّالة":"قضية فعّالة"}</span></div>
-    <div><b>${today.length+tom.length+week.length}</b><span>موعد خلال 7 أيام</span></div>
-    <div class="${pend.length?"alert":""}"><b>${pend.length}</b><span>${anyTx?"موعد ينتظر نتيجته":"جلسة تنتظر نتيجتها"}</span></div>
+    <div><b>${active}</b><span>${anyTx?"ملفات فعّالة":"قضايا فعّالة"}</span></div>
+    <div><b>${today.length+tom.length+week.length}</b><span>مواعيد هذا الأسبوع</span></div>
+    <div class="${pend.length?"alert":""}"><b>${pend.length}</b><span>${anyTx?"بانتظار النتيجة":"تنتظر النتيجة"}</span></div>
   </div>
   ${pend.length?`<div class="sec"><h3>${anyTx?"مواعيد فائتة، سجّل ما حدث":"جلسات فائتة، سجّل ما حدث"}</h3></div><div class="hl">${hmMore(pend.slice(0,6),2,hRow)}</div>`:""}
   ${sec("اليوم",today.length)}${today.length?`<div class="hl">${today.map(hRow).join("")}</div>`:""}
   ${sec("غداً",tom.length)}${tom.length?`<div class="hl">${hmMore(tom,3,hRow)}</div>`:""}
-  ${week.length?`<div class="sec"><h3>بقية الأسبوع</h3><span class="sm mute">${week.length} موعد</span></div><div class="hl">${hmMore(week,3,hRow)}</div>`:""}
+  ${week.length?`<div class="sec"><h3>بقية الأسبوع</h3><span class="sm mute">${nHear(week.length)}</span></div><div class="hl">${hmMore(week,3,hRow)}</div>`:""}
   ${later.length?`<div class="sec"><h3>مواعيد لاحقة</h3></div><div class="hl">${hmMore(later,2,hRow)}</div>`:""}
-  </div>`;
+  ${homeReminders()}</div>`;
 }
 
 /* ===== القضايا والمعاملات ===== */
 function viewCases(){
   const all=WC(), nC=all.filter(c=>!TX(c)).length, nT=all.length-nC;
+  if(!(nC&&nT)) S.fkind="all";
   const K=S.fkind, pool=K==="all"?all:all.filter(c=>(K==="transaction")===TX(c)), cnt=k=>pool.filter(c=>c.status===k).length;
   const sts=K==="case"?STATUS:K==="transaction"?TSTATUS:[{k:"active",t:"فعّالة"},{k:"ended",t:"منتهية"}];
   const types=K==="case"?TYPES:K==="transaction"?TTYPES:[...TYPES,...TTYPES.filter(t=>!TYPES.includes(t))];
   const cntS=k=>k==="active"?pool.filter(c=>!ENDED.includes(c.status)).length:k==="ended"?pool.filter(c=>ENDED.includes(c.status)).length:cnt(k);
-  $("#view").innerHTML=`<div class="head"><h1>القضايا والمعاملات</h1><span class="mute sm">${nC} قضية · ${nT} معاملة</span></div>
-  <div class="ws" role="group" aria-label="نوع الملف">${[["all","الكل",all.length],["case","القضايا",nC],["transaction","المعاملات",nT]].map(([k,t,n])=>`<button type="button" data-fkind="${k}" class="${K===k?"on":""}" aria-pressed="${K===k}">${t} <span class="sm" style="opacity:.7">${n}</span></button>`).join("")}</div>
+  const many=pool.length>6; if(!many){ S.fst="all"; S.ftype="all"; }
+  $("#view").innerHTML=`<div class="head"><h1>${nC&&!nT?"القضايا":nT&&!nC?"المعاملات":"القضايا والمعاملات"}</h1></div>
+  <div class="ws${nC&&nT?"":" hidden"}" role="group" aria-label="نوع الملف">${[["all","الكل",all.length],["case","القضايا",nC],["transaction","المعاملات",nT]].map(([k,t,n])=>`<button type="button" data-fkind="${k}" class="${K===k?"on":""}" aria-pressed="${K===k}">${t} <span class="sm" style="opacity:.7">${n}</span></button>`).join("")}</div>
   <div class="tools"><input id="q" placeholder="${K==="transaction"?"ابحث برقم المعاملة، الموكل، الدائرة…":K==="case"?"ابحث برقم الدعوى، الموكل، المحكمة، الخصم…":"ابحث بالرقم، الموكل، المحكمة أو الدائرة…"}" value="${esc(S.q)}">
-    <select id="ft"><option value="all">كل الأنواع</option>${types.map(t=>`<option ${S.ftype===t?"selected":""}>${t}</option>`).join("")}</select></div>
-  <div class="chips"><button class="fchip ${S.fst==="all"?"on":""}" data-st="all">الكل<em>${pool.length}</em></button>${sts.map(s=>`<button class="fchip ${S.fst===s.k?"on":""}" data-st="${s.k}">${s.t}<em>${cntS(s.k)}</em></button>`).join("")}</div>
+    <select id="ft"${many?"":" hidden"}><option value="all">كل الأنواع</option>${types.map(t=>`<option ${S.ftype===t?"selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="chips${many?"":" hidden"}"><button class="fchip ${S.fst==="all"?"on":""}" data-st="all">الكل<em>${pool.length}</em></button>${sts.map(s=>`<button class="fchip ${S.fst===s.k?"on":""}" data-st="${s.k}">${s.t}<em>${cntS(s.k)}</em></button>`).join("")}</div>
   <div id="clist"></div>`;
   renderCases();
 }
@@ -1265,14 +1263,14 @@ function openCase(id,keep){
   $("#view").innerHTML=`
   <button class="back" data-back>→ رجوع</button>
   <div class="dhead"><div class="mute">${esc(c.case_no||"بدون رقم")}</div><h1>${esc(c.title)}</h1>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${tx?`<span class="chip tx" style="font-size:12px;padding:3px 10px">معاملة</span>`:""}${chip(c.status)}<span class="chip">${esc(c.case_type||"")}</span>${c.role&&!tx?`<span class="chip">موكلنا: ${esc(c.role)}</span>`:""}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${tx?`<span class="chip tx" style="font-size:12px;padding:3px 10px">معاملة</span>`:""}${chip(c.status)}<span class="chip">${esc(c.case_type||"")}</span>${c.role&&!tx?`<span class="chip">موكلنا: ${esc(c.role)}</span>`:""}${ro?"":`<button class="back" data-act="editC" style="min-height:28px;margin-inline-start:auto;color:var(--acc);font-size:14px">تعديل</button>`}</div></div>
   ${c.office_id&&S.office?`<div class="sm mute" style="margin:-6px 0 8px"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>${esc(S.office.name)}${mgr?" · المحامي: <b>"+esc(memberName(c.user_id))+"</b>":""}</div>`:""}
   <div class="acts">
     ${ro?`<span class="chip warn" style="align-self:center">للاطلاع: ${KN(c)} مع ${esc(memberName(c.user_id))}</span>`:`<button class="btn acc" data-act="addH">${tx?"+ موعد مراجعة":"+ موعد / جلسة"}</button>
     <button class="btn ghost" data-act="addU">+ تحديث</button>
     ${c.client_phone?`<button class="btn ghost" data-act="notify">تبليغ الموكل</button>`:""}
     ${!tx&&!STU()?`<button class="btn ghost" data-act="asstCase">اكتب عريضة</button>`:""}
-    <button class="btn line" data-act="editC">تعديل</button>`}
+`}
     ${mgr?`<button class="btn line" data-otrans="${esc(c.id)}">نقل لمحامٍ آخر</button>`:""}
   </div>
   <div class="grid2">
@@ -1676,7 +1674,7 @@ function gResume(){
   GD.set({relink:false}); setTimeout(()=>gSync({quiet:false}),300);
 }
 /* عند فتح التطبيق: نقرأ الربط من حساب المحامي. موبايل جديد لحساب مربوط: موافقة غوغل ثم المستندات تنزل وحدها.
-   حساب غير مربوط: نعرض الربط مرة وحدة بهذا الجهاز (يمكن تأجيله) */
+   حساب غير مربوط: الربط معروض داخل بطاقة المستندات و«حسابي»، بدون نافذة منبثقة */
 async function gBoot(){
   if(!GDRIVE_ID||!S.user||STU()) return; if(!(await lazy("docs"))||!QDocs.supported()||!S.user) return;
   const srv=await gServer(); const g=GD.get();
@@ -1684,15 +1682,9 @@ async function gBoot(){
     if(!g.linked){ GD.set({linked:true}); await docCounts();
       if(!DOCS.n&&srv.files&&!g.restTried&&navigator.onLine){ GD.set({restTried:true}); toast("جارِ تنزيل مستنداتك من غوغل درايف…"); return gAuth("rest",true); } } }
   else if(g.linked&&LIVE) gServer({email:g.email||null});
-  else if(!g.linked&&!g.offered&&LIVE){ GD.set({offered:true}); setTimeout(gOffer,1500); return; }
   setTimeout(()=>gSync({quiet:true}),4000);
 }
 window.addEventListener("online",()=>setTimeout(()=>gSync({quiet:true}),3000));
-function gOffer(n=0){ if(!S.user||gLinked()) return; if(!$("#modal").classList.contains("hidden")) return n<6&&setTimeout(()=>gOffer(n+1),5000);
-  modal(`<h2>احفظ مستنداتك على غوغل درايف<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p style="margin:0">اربط حسابك في غوغل درايف مرة واحدة، وكل مستند تضيفه للقضايا والمعاملات يُنسخ إليه تلقائياً. إذا غيّرت هاتفك، ترجع مستنداتك وحدها بعد موافقة غوغل.</p>
-  <p class="sm mute" style="margin:0">تذهب المستندات من هاتفك إلى حسابك في غوغل درايف مباشرة، ولا تمر بخوادم «قضيتي». التطبيق يرى فقط الملفات التي ينشئها هو.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="gdlink">ربط غوغل درايف</button><button class="btn ghost" data-close>لاحقاً</button></div>`); }
 
 async function docSettings(){
   if(!$("#docSet")||!(await lazy("docs"))) return; const el=$("#docSet"); if(!el) return; await docCounts(); if(!$("#docSet")) return;
@@ -1752,15 +1744,14 @@ function calAsk(delay){
 }
 /* بطاقة «فعّل الإشعارات» أول ما ينفتح التطبيق (للمحامي والمكتب والطالب). الطلب يصير ضمن الضغطة حتى يشتغل بكل المتصفحات */
 const NTF_KEY="qd_ntf_later";
-function ntfCard(){
-  if(!pushOK() || Notification.permission!=="default" || $("#ntf")) return;
-  let t=0; try{ t=+localStorage.getItem(NTF_KEY)||0; }catch(e){} if(Date.now()-t<3*864e5) return;
-  const what=STU()?"بردود المكاتب على طلبات التدريب وردود فريق قضيتي":ORG()?"برسائل الموكلين وطلبات التدريب وردود فريق قضيتي":"برسائل الموكلين وردود فريق قضيتي وتذكير جلساتك";
-  document.body.insertAdjacentHTML("beforeend",`<div class="ntf" id="ntf" role="dialog" aria-modal="true" aria-labelledby="ntfH"><div class="ntf-c"><div class="ntf-bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h3 id="ntfH">لا تفوّت أي رسالة</h3><p>فعّل الإشعارات ليصلك تنبيه على هاتفك ${what}، حتى لو كان التطبيق مغلقاً.</p><button class="ntf-go" id="ntfGo" type="button">فعّلها الآن</button><button class="ntf-no" id="ntfNo" type="button">لاحقاً</button><small>تنبيهات عملك فقط، دون إعلانات.</small></div></div>`);
-  $("#ntfNo").onclick=()=>{ try{ localStorage.setItem(NTF_KEY,String(Date.now())); }catch(e){} $("#ntf").remove(); };
-  $("#ntfGo").onclick=()=>{ $("#ntf").remove(); let p; try{ p=Notification.requestPermission(); }catch(e){ return; }
-    Promise.resolve(p).then(async r=>{ if(r==="granted"){ const ok=await pushSubscribe(); scheduleAlerts(); toast(ok?"تم تفعيل الإشعارات على هذا الجهاز ✓":"تم تفعيل الإشعارات"); if(S.view==="settings") go("settings"); } else if(r==="default"){ try{ localStorage.setItem(NTF_KEY,String(Date.now())); }catch(e){} } }).catch(()=>{}); };
-}
+function ntfDue(){ if(!pushOK() || Notification.permission!=="default") return false; let t=0; try{ t=+localStorage.getItem(NTF_KEY)||0; }catch(e){} return Date.now()-t>=3*864e5; }
+function ntfRow(){ if(!ntfDue()) return ""; const what=STU()?"عند رد المكاتب على طلباتك":ORG()?"عند وصول رسائل الموكلين وطلبات التدريب":"قبل جلساتك وعند وصول رسائل الموكلين";
+  return `<div class="ntfrow" id="ntfRow"><span>فعّل الإشعارات ليصلك تنبيه ${what}.</span><span class="ntf-b"><button type="button" class="btn acc" data-ntf="go">تفعيل</button><button type="button" class="back" data-ntf="no">لاحقاً</button></span></div>`; }
+function ntfCard(){ if($("#ntfRow")) return; const h=$("#view .hm-hd, #view .hm-ohd"); if(h) h.insertAdjacentHTML("afterend",ntfRow()); }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-ntf]"); if(!b) return; $("#ntfRow")?.remove();
+  if(b.dataset.ntf==="no"){ try{ localStorage.setItem(NTF_KEY,String(Date.now())); }catch(x){} return; }
+  let p; try{ p=Notification.requestPermission(); }catch(x){ return; }
+  Promise.resolve(p).then(async r=>{ if(r==="granted"){ const ok=await pushSubscribe(); scheduleAlerts(); toast(ok?"تم تفعيل الإشعارات على هذا الجهاز":"تم تفعيل الإشعارات"); } else if(r==="default"){ try{ localStorage.setItem(NTF_KEY,String(Date.now())); }catch(x){} } }).catch(()=>{}); });
 /* المحامي: نطلب إذن التنبيهات أول ما يفتح التطبيق. بعض المتصفحات (آيفون) ما تقبل الطلب إلا بعد لمسة، فإذا ما طلع نطلبه بأول لمسة */
 function askNotifyOnOpen(){
   if(!LIVE || !("Notification" in window) || Notification.permission!=="default") return;
@@ -1902,12 +1893,12 @@ async function supportChat(prefill){
     if(error){ $("#supT").value=t; toast("لم تُرسل: "+ERR(error)); } else add(data); };
 }
 // «ادعُ صديقك المحامي لاستخدام قضيتي»: رابط شخصي ثابت يرسله المحامي بنفسه لأي عدد، ولا نخزن أرقام أو إيميلات أصدقائه
-const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه مكتبة القوانين والقرارات العراقية كاملة مع البحث. جرّبه من هنا:\nhttps://qadiyati.app/join.html";
-const REF_TERMS=["رابطك الخاص واحد وثابت، ترسله لأي عدد من أصدقائك المحامين والمكاتب، ولا حد لعدد المكافآت.","عن كل صديق يفتح حساب محامٍ أو مكتب جديداً من رابطك ثم يدفع أول اشتراك له، يُضاف لك تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي. لا تُحتسب الفترة التجريبية أو الأيام المجانية.","تُضاف المكافأة بعد توثيق حساب صديقك برقم الهوية النقابية، أو إذا كان مدير مكتب مسجّلاً. حسابات الطلاب لا تُحتسب.","يُحتسب صديقك إذا فتح حسابه من رابطك خلال 30 يوماً من فتحه الرابط وعلى الجهاز نفسه.","ميزة الذكاء الاصطناعي لم تُطلق بعد، ولم يُحدَّد موعد إطلاقها. يُحفظ رصيدك في حسابك وتستخدمه عند إطلاقها. لا يُستبدل بنقود أو بأيام اشتراك، ولا يُنقل إلى حساب آخر.","المكافأة يمنحها فريق «قضيتي» داخل التطبيق فقط، وليست أجراً أو عمولة بين المحامين، ولا علاقة لها بأي موكل أو دعوى.","لا تُحتسب الحسابات المكررة أو الوهمية. ولفريق «قضيتي» إلغاء المكافأة وسحب رصيدها عند إساءة استخدام العرض، أو إذا أُلغيت دفعة صديقك أو استُردّت.","لفريق «قضيتي» تعديل العرض أو إيقافه، ولا يمسّ ذلك الرصيد الذي حصلت عليه قبل التعديل، ولا صديقاً دفع أول اشتراك له قبل التعديل وينتظر توثيق حسابه.","يرى صاحب الرابط الاسم الأول لصديقه وحالة حسابه (فتح حساباً، اشترك، وُثّق) فقط، ولا يرى أي بيانات أخرى."];
-const REF_PITCH="أرسل رابطك الخاص لأي عدد من أصدقائك المحامين. عن كل صديق يفتح حساباً منه ويدفع أول اشتراك له، تحصل تلقائياً على <b>50 طلباً مجانياً</b> لميزة الذكاء الاصطناعي، تستخدمها حين تُطلق (لم يُحدَّد موعدها بعد).";
+const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه القوانين والقرارات العراقية مع البحث. جرّبه من هنا:\nhttps://qadiyati.app/join.html";
+const REF_TERMS=["رابطك الخاص واحد وثابت، ترسله لأي عدد من أصدقائك المحامين والمكاتب، ولا حد لعدد المكافآت.","عن كل صديق يفتح حساب محامٍ أو مكتب جديداً من رابطك ثم يدفع أول اشتراك له، يُضاف لك تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي. لا تُحتسب الفترة التجريبية أو الأيام المجانية.","تُضاف المكافأة بعد توثيق حساب صديقك برقم الهوية النقابية، أو إذا كان مدير مكتب مسجّلاً. حسابات الطلاب لا تُحتسب.","يُحتسب صديقك إذا فتح حسابه من رابطك خلال 30 يوماً من فتحه الرابط وعلى الجهاز نفسه.","الطلبات المجانية تُستخدم في المساعد القانوني وتُضاف إلى حد طلباتك. لا تُستبدل بنقود أو بأيام اشتراك، ولا تُنقل إلى حساب آخر.","المكافأة يمنحها فريق «قضيتي» داخل التطبيق فقط، وليست أجراً أو عمولة بين المحامين، ولا علاقة لها بأي موكل أو دعوى.","لا تُحتسب الحسابات المكررة أو الوهمية. ولفريق «قضيتي» إلغاء المكافأة وسحب رصيدها عند إساءة استخدام العرض، أو إذا أُلغيت دفعة صديقك أو استُردّت.","لفريق «قضيتي» تعديل العرض أو إيقافه، ولا يمسّ ذلك الرصيد الذي حصلت عليه قبل التعديل، ولا صديقاً دفع أول اشتراك له قبل التعديل وينتظر توثيق حسابه.","يرى صاحب الرابط الاسم الأول لصديقه وحالة حسابه (فتح حساباً، اشترك، وُثّق) فقط، ولا يرى أي بيانات أخرى."];
+const REF_PITCH="أرسل رابطك الخاص لأي عدد من أصدقائك المحامين. عن كل صديق يفتح حساباً منه ويدفع أول اشتراك له، تحصل تلقائياً على <b>50 طلباً مجانياً</b> في المساعد القانوني.";
 const REFK=()=>"qd_refc_"+(S.user?.id||"");
 function refCode(){ try{ return localStorage.getItem(REFK())||""; }catch(e){ return ""; } }
-function refTx(c){ return INVITE_TXT.replace("https://qadiyati.app/join.html","https://qadiyati.app/join.html?ref="+encodeURIComponent(c))+"\n(هذا رابط دعوتي الخاص: إذا اشتركت منه أحصل من «قضيتي» على طلبات مجانية لميزة الذكاء الاصطناعي حين تُطلق.)"; }
+function refTx(c){ return INVITE_TXT.replace("https://qadiyati.app/join.html","https://qadiyati.app/join.html?ref="+encodeURIComponent(c))+"\n(هذا رابط دعوتي الخاص: إذا اشتركت منه أحصل من «قضيتي» على طلبات مجانية في المساعد القانوني.)"; }
 async function refPrep(){ if(!LIVE||STU()||refCode()) return refCode(); const {data,error}=await sb.rpc("my_ref_code"); if(error||!data) return ""; try{ localStorage.setItem(REFK(),data); }catch(e){} return data; }
 function refOk(){ return LIVE&&!HIDEPAY&&!STU()&&(ORG()?!!(S.office&&S.office.role==="manager"):S.verified); }
 function refHome(){ if(!refOk()) return ""; setTimeout(refPrep,0);
@@ -1935,7 +1926,7 @@ function barCardHtml(){
   const v=!!S.verified;
   return `<div class="card" id="barCard" style="max-width:760px;margin:-4px 0 14px;display:${v?"none":"grid"};gap:8px;border:1px solid var(--acc)">
     <b>${v?"أضف صورة هوية النقابة لحسابك":"وثّق حسابك بصورة هوية النقابة"}</b>
-    <p class="sm mute" style="margin:0" id="bcTxt">${v?"حسابك موثّق ويبقى موثّقاً. صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك ويضيف الرقم لملفك إذا كان ناقصاً.":"صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك ويوثّق حسابك مباشرة."} تُحفظ الصورة بشكل خاص لا يراه إلا فريق التوثيق، وتُحذف بعد 30 يوماً.</p>
+    <p class="sm mute" style="margin:0" id="bcTxt">${v?"حسابك موثّق ويبقى كذلك. تكمّل الصورة ملفك، ويُضاف رقم الهوية إليه إن كان ناقصاً.":"صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك ويوثّق حسابك مباشرة."} تُحفظ الصورة بشكل خاص لا يراه إلا فريق التوثيق، وتُحذف بعد 30 يوماً.</p>
     <div><label class="btn acc" id="bcBtn" style="min-height:44px">صوّر هوية النقابة<input type="file" accept="image/*" capture="environment" id="bcIn" hidden></label></div>
     <div class="sm" id="bcMsg" role="status" aria-live="polite"></div></div>`;
 }
@@ -1984,12 +1975,11 @@ function viewSettings(){
   const si=subInfo();
   $("#view").innerHTML=`<div class="head"><h1>حسابي</h1>${LIVE?(S.verified?'<span class="chip ok">محامٍ موثّق ✓</span>':'<span class="chip warn">بانتظار التوثيق</span>'):""}</div>
   ${LIVE?barCardHtml():""}
-  ${LIVE&&S.verified?'<p class="sm mute" style="max-width:760px;margin:-8px 0 14px">إذا غيّرت اسمك أو رقم الهوية النقابية، يعود حسابك إلى «بانتظار التوثيق» حتى تصوّر هوية النقابة من جديد أو يتحقق فريق «قضيتي» من المعلومات الجديدة.</p>':""}
   <form class="card fg" id="pf" style="max-width:760px">
-    <div class="full avrow">${avatarHtml(p.avatar_url,p.full_name,"avbig")}<div style="display:grid;gap:6px"><b>صورتك الشخصية</b><span class="sm mute">تظهر في دليل المحامين. الصورة الواضحة والرسمية تعزز ثقة الناس.</span>
+    <div class="full avrow">${avatarHtml(p.avatar_url,p.full_name,"avbig")}<div style="display:grid;gap:6px"><b>صورتك الشخصية</b><span class="sm mute">تظهر بجانب اسمك في دليل المحامين.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="min-height:40px">${p.avatar_url?"تغيير الصورة":"إضافة صورة"}<input type="file" accept="image/*" id="avIn" hidden></label>${p.avatar_url?'<button type="button" class="btn line" data-avdel style="min-height:40px">حذف</button>':""}</div></div></div>
     <div class="full"><label for="p_name">الاسم كما يظهر في رسائل الموكلين</label><input id="p_name" value="${esc(p.full_name)}" placeholder="المحامي ..."></div>
-    <div><label for="p_bar">رقم الهوية النقابية</label><input id="p_bar" dir="ltr" value="${esc(p.bar_no)}"></div>
+    <div><label for="p_bar">رقم الهوية النقابية</label><input id="p_bar" dir="ltr" value="${esc(p.bar_no)}">${LIVE&&S.verified?'<span class="sm mute" style="display:block;margin-top:4px">تغيير الاسم أو الرقم يعيد حسابك إلى «بانتظار التوثيق».</span>':""}</div>
     <div><label for="p_phone">رقم الهاتف</label><input id="p_phone" dir="ltr" inputmode="tel" value="${esc(p.phone)}"></div>
     <div><label for="p_gov">المحافظة</label><select id="p_gov"><option value="">اختر</option>${GOVS.map(g=>`<option ${p.governorate===g?"selected":""}>${g}</option>`).join("")}</select></div>
     <div><label for="p_area">المنطقة</label><input id="p_area" value="${esc(p.area)}" placeholder="مثال: الكرادة"></div>
@@ -2000,7 +1990,7 @@ function viewSettings(){
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-    <div><h3 style="margin:0 0 4px">${HIDEPAY?"حسابك":"الاشتراك"}</h3>${HIDEPAY&&!si.owner?(si.active?`<span class="chip ok">فعّال حتى ${fShort(si.ends)}</span>`:'<span class="chip acc">غير مفعّل</span>'):si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${si.days} يوم</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
+    <div><h3 style="margin:0 0 4px">${HIDEPAY?"حسابك":"الاشتراك"}</h3>${HIDEPAY&&!si.owner?(si.active?`<span class="chip ok">فعّال حتى ${fShort(si.ends)}</span>`:'<span class="chip acc">غير مفعّل</span>'):si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${arN(si.days,"يوم","يومان","أيام","يوماً")}</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
     ${si.owner?"":HIDEPAY?`<a class="btn ghost" href="${supWa("السلام عليكم")}" target="_blank" rel="noopener">تواصل معنا</a>`:`<button class="btn ghost" data-act="paywall">الاشتراك</button>`}</div>`}
   ${LIVE&&!HIDEPAY?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px" id="inviteCard">
     <h3 style="margin:0">ادعُ صديقك المحامي لاستخدام «قضيتي»</h3>
@@ -2029,15 +2019,14 @@ function viewSettings(){
     <div id="docBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div><input type="file" id="docRestIn" accept=".zip,application/zip" hidden>
   </div>`:""}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px">
-    <h3 style="margin:0">ملخص</h3>
-    <div class="sm">${S.ws==="office"?"في المكتب: ":""}${WC().filter(c=>!TX(c)).length} قضية · ${WC().filter(TX).length} معاملة · ${WH().length} موعد مسجّل · ${WU().length} تحديث</div>
+    <h3 style="margin:0">المساعدة والبيانات</h3>
     ${fees||paid?`<div class="sm">الأتعاب: مستلم <b>${num(paid)}</b> من <b>${num(fees)}</b> د.ع · المتبقي <b style="color:var(--acc)">${num(Math.max(0,fees-paid))}</b> · المستلم هذا الشهر <b>${num(month)}</b></div>`:""}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--acc)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a><button class="btn ghost" data-act="csv">تصدير القضايا والمعاملات (جدول)</button>${LIVE?"":`<button class="btn danger" data-act="reset">مسح بيانات التجربة</button>`}</div>
   </div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">ثبّت «قضيتي» على هاتفك</h3>
     <p class="sm mute" style="margin:0">أندرويد (كروم): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (سفاري): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». وستظهر لديك أيقونة مثل أي تطبيق.</p></div>
   <div id="oLink" style="max-width:760px;margin-top:14px"></div>
-  <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)} · ${LIVE?"متصل":"وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل الخروج</button></div>
+  <div style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm mute">${esc(S.user.email)}${LIVE?"":" · وضع تجريبي"}</span><button class="btn danger" data-act="logout">تسجيل الخروج</button></div>
   <div style="max-width:760px;margin-top:18px;text-align:center"><a href="privacy.html" target="_blank" class="sm" style="color:var(--mute);margin-inline-end:16px">سياسة الخصوصية</a><button class="back" data-act="delacc" style="color:var(--mute);font-size:13px">حذف الحساب نهائياً</button></div>`;
   $("#p_specs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.classList.toggle("on"); });
   if(LIVE){ dirStats(); loadRef(); oLinkFill(); barCardInit(); } docSettings();
@@ -2046,8 +2035,7 @@ function viewSettings(){
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
 }
 /* ===== المساعد القانوني ومساعد الطالب (assist.js + الدالة assist) ===== */
-const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
-function asstCard(){ if(STU()) return ""; return `<button type="button" class="aisoon asst-card" data-act="assist" aria-label="المساعد القانوني"><span class="ai-tag">جديد</span><span class="ai-ic">${ASST_IC}</span><span style="min-width:0;position:relative"><b>المساعد القانوني</b><span class="ai-s">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك العريضة أو الطلب بملف وورد تراجعه وتوقّعه.</span></span></button>`; }
+const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 const envA=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
 /* المساعد ينزل عند فتحه أول مرة (أو بالخلفية بعد فتح التطبيق) */
 function asstWait(v,fn){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; lazy("assist").then(ok=>{ if(S.view!==v||S.caseId) return; if(ok) fn(); else $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }); }
@@ -2072,9 +2060,8 @@ const CR_POLICY=`<ul class="sm" style="margin:8px 0 0;padding-inline-start:18px;
 <li>إذا ألغى فريق «قضيتي» المحاضرة أو غيّر موعدها ولم يناسبك الموعد الجديد: يُعاد المبلغ كاملاً.</li>
 <li>الإلغاء بعد الدفع والاسترداد بالتواصل مع فريق «قضيتي» على واتساب، ويُعاد المبلغ خلال 7 أيام بنفس طريقة الدفع.</li>
 <li>إذا ذُكرت في تفاصيل محاضرة شروط أخرى، تُطبَّق تلك الشروط عليها.</li></ul>`;
-const STU_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg>';
+const STU_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>';
 const LEC_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8l4 2-4 2z"/></svg>`;
-function lecCard(){ return `<button type="button" class="card lec-card" data-act="courses" aria-label="التدريب والتطوير: محاضرات وفرص تدريب في المكاتب"><span class="lec-ic">${LEC_IC}</span><span style="min-width:0"><b>التدريب والتطوير</b><span class="sm mute" style="display:block">محاضرات حضورية وأونلاين، وفرص تدريب في مكاتب المحاماة.</span></span><span aria-hidden="true" style="margin-inline-start:auto;color:var(--acc);font-size:20px">‹</span></button>`; }
 const CR={list:null,f:"all",tab:"lec"};
 const CRST={pending_payment:["محجوز، بانتظار الدفع","warn"],confirmed:["مسجّل ✓","ok"]};
 const crPrice=p=>+p>0?num(p)+" دينار":"مجاني";
@@ -2093,8 +2080,8 @@ async function viewCourseOpps(){
 async function viewCourses(){
   if(CR.tab==="opp") return viewCourseOpps();
   $("#view").innerHTML=`${crTop()}
-    <p class="sm mute" style="max-width:760px;margin:-8px 0 12px">محاضرات تدريبية حضورية وأونلاين لتطوير طلاب القانون والمحامين، يقدّمها محامون وأكاديميون، منها مجاني ومنها مدفوع. المحتوى تعليمي وليس استشارة قانونية. «قضيتي» غير تابع لنقابة المحامين، وشهادة الحضور إن وُجدت شهادة مشاركة وليست اعتماداً رسمياً.</p>
-    <details style="max-width:760px;margin:-4px 0 12px"><summary class="sm" style="cursor:pointer;color:var(--acc);font-weight:600">سياسة الإلغاء والاسترداد</summary>${CR_POLICY}</details>
+    <p class="sm mute" style="max-width:760px;margin:-8px 0 8px">محاضرات حضورية وأونلاين يقدّمها محامون وأكاديميون.</p>
+    <details style="max-width:760px;margin:0 0 12px"><summary class="sm" style="cursor:pointer;color:var(--acc);font-weight:600;min-height:32px">عن المحاضرات وسياسة الإلغاء</summary><p class="sm mute" style="line-height:1.9">المحتوى تعليمي وليس استشارة قانونية. «قضيتي» غير تابع لنقابة المحامين، وشهادة الحضور إن وُجدت شهادة مشاركة وليست اعتماداً رسمياً.</p>${CR_POLICY}</details>
     <div class="chips" id="crF" role="group" aria-label="تصفية المحاضرات" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px">${[["all","الكل"],["inperson","حضوري"],["online","أونلاين"],["free","مجاني"],["mine","تسجيلاتي"]].map(([k,t])=>`<button type="button" class="fchip ${CR.f===k?"on":""}" data-crf="${k}" aria-pressed="${CR.f===k}">${t}</button>`).join("")}</div>
     <div id="crList">${skel(3)}</div>`;
   if(!LIVE){ CR.list=[]; return crRender(); }
@@ -2182,10 +2169,10 @@ document.addEventListener("click",e=>{
   if(k==="mine"){ S.stuMine=true; return go("sassist"); }
 });
 async function viewTraining(){
-  const mineN=()=>{ try{ if(window.QAssist&&QAssist.student) return QAssist.student.count(envS()); }catch(e){} return 0; }, mineB=n=>n?hmItem("",'data-stu="mine"',`إجاباتي <span class="pn">${n}</span>`,"",""):"";
+  const mineN=()=>{ try{ if(window.QAssist&&QAssist.student) return QAssist.student.count(envS()); }catch(e){} return 0; }, mineB=n=>n?hmItem('data-stu="mine"',"","إجاباتي",n===1?"إجابة واحدة":n===2?"إجابتان":n+(n<=10?" إجابات":" إجابة")):"";
   const nMine=mineN(), mineLz=!window.QAssist;
   $("#view").innerHTML=`<div class="hm"><div class="hm-hd"><h1>الرئيسية</h1></div>
-    ${homeStrip({extra:mineLz?`<span id="stuMineLz" hidden></span>`:mineB(nMine)})}
+    ${ntfRow()}${homeStrip({extra:mineLz?`<span id="stuMineLz" hidden></span>`:mineB(nMine)})}
     <p class="sm mute" id="stuBal2" style="max-width:760px;margin:-4px 0 10px" hidden></p>
     ${LIVE?`<div id="stuMadda" class="sk" style="max-width:760px;height:120px;margin-bottom:10px"></div>`:""}
     <form id="stuLaw" class="lawbar" style="max-width:760px" role="search"><input id="stuLawQ" type="search" enterkeyhint="search" aria-label="ابحث في القوانين" placeholder="ابحث في القوانين… مثل: مدة الطعن، العقوبات 406"><button class="btn ghost">ابحث</button></form>
@@ -2395,7 +2382,7 @@ async function viewLaws(){
   <div class="lawbar"><input id="lawQ" type="search" value="${esc(LW.q)}"></div><div id="lawBody">${skel(3)}</div><p class="sm mute" id="lawOffSt" style="margin-top:14px"></p>
   <p class="sm mute" style="margin-top:18px">النصوص منقولة من قاعدة التشريعات العراقية الرسمية للاطلاع. تأكد من آخر تعديل في المصدر قبل الاعتماد عليها في المحكمة.</p>`;
   lawOffUI();
-  const kindUI=()=>{ $("#lawQ").placeholder=LW.law?"ابحث بنص هذا التشريع…":LW.kind==="law"?"ابحث بعبارة أو اسم قانون ورقم مادة… مثل: مدة الطعن، العقوبات 406":LW.kind==="regulation"?"ابحث بعبارة… مثل: الإجازة الدراسية، الترفيع":"ابحث بعبارة… مثل: بدل الإيجار، الطعن التمييزي"; }; LW.kindUI=kindUI; kindUI();
+  const kindUI=()=>{ $("#lawQ").placeholder=LW.law?"ابحث بنص هذا التشريع…":LW.kind==="law"?"ابحث: العقوبات 406، أو مدة الطعن":LW.kind==="regulation"?"ابحث بعبارة… مثل: الإجازة الدراسية، الترفيع":"ابحث بعبارة… مثل: بدل الإيجار، الطعن التمييزي"; }; LW.kindUI=kindUI; kindUI();
   if(!LIVE){ $("#lawBody").innerHTML=`<div class="empty"><b>القوانين متاحة في الحساب الحقيقي</b>سجّل الدخول للبحث في جميع القوانين العراقية النافذة والقرارات</div>`; return; }
   await lawsLoad(); if(S.view!=="laws") return;
   if(LW.cnt) $("#lawCount").textContent=LW.cnt.law.toLocaleString("en")+" قانون · "+LW.cnt.decision.toLocaleString("en")+" قرار"+(LW.cnt.regulation?" · "+LW.cnt.regulation.toLocaleString("en")+" نظام وتعليمات":"");
@@ -2408,7 +2395,7 @@ async function lawSearchRpc(q,off){ if(!navigator.onLine) return {data:null,erro
   let r=await sb.rpc("law_search2",{...p,p_offset:off}); if(r.error&&!OFF.net(r.error)&&!off) r=await sb.rpc("law_search",p); return r; }
 function lawResHtml(items,q,prev){ const one=arNorm(q).replace(/["«»“”]/g," ").split(/\s+/).filter(w=>w.length>1&&!HI_STOP.has(w)).length<2; let out="",pt=prev;
   items.forEach(a=>{ if(a.tier&&LTIER[a.tier]&&a.tier!==pt){ out+=`<div class="ltier">${LTIER[a.tier][one?1:0]}</div>`; pt=a.tier; } out+=artCard(a,q); }); return out; }
-async function lawNameHits(q){ try{ const r=lawRef(q,false); if(!r.name||r.name.split(" ").length>5) return []; const {data,error}=await sb.rpc("law_find",{q:r.name,only_kind:"law",max_results:3,p_no:r.no,p_year:r.year}); return error?[]:(data||[]); }catch(e){ return []; } }
+async function lawNameHits(q){ try{ const r=lawRef(q,false); if(!r.name||r.name.split(" ").length>5) return []; const {data,error}=await sb.rpc("law_find",{q:r.name,only_kind:LW.kind,max_results:5,p_no:r.no,p_year:r.year}); return error?[]:(data||[]); }catch(e){ return []; } }
 async function lawSearchMore(btn){ const s=LW.sr; if(!s||s.q!==LW.q||s.busy) return; s.busy=true; btn.disabled=true; btn.textContent="جارِ التحميل…";
   let {data,error}=s.offl?{data:null,error:{message:"offline"}}:await lawSearchRpc(s.q,s.off); if(error&&(await LOFF.wait(),LOFF.ok())){ try{ data=await LOFF.search(s.q,LW.kind,LW.law?Number(LW.law):null,s.off); error=null; }catch(e){} } s.busy=false; if(s!==LW.sr||!$("#lawRes")) return;
   if(error){ btn.disabled=false; btn.textContent="عرض نتائج أكثر"; toast("تعذّر التحميل"); return; }
@@ -2421,7 +2408,7 @@ async function lawsRender(){
     if(cur||(!LW.law&&r.explicit&&lawDirectRef(q,false))) return lawDirect(r,"#lawBody",back,cur?{id:Number(LW.law),title:lawName(LW.law)}:null); }
   if(q.length>=2){
     const tok=LW.stok=(LW.stok||0)+1; box.innerHTML=skel();
-    const on=navigator.onLine, hy=!LW.law&&on?lawDirectRef(q,true):null, namesP=!LW.law&&on&&!hy&&LW.kind==="law"?lawNameHits(q):null;
+    const on=navigator.onLine, hy=!LW.law&&on?lawDirectRef(q,true):null, namesP=!LW.law&&on&&!hy?lawNameHits(q):null;
     let {data,error}=on?await lawSearchRpc(q,0):{data:null,error:{message:"offline"}};
     let offl=false; if(error&&(OFF.net(error)||(await LOFF.wait(),LOFF.ok()))){ try{ data=await LOFF.search(q,LW.kind,LW.law?Number(LW.law):null,0); error=null; offl=true; }catch(e){} }
     if(q!==LW.q||tok!==LW.stok||!$("#lawBody")) return;
@@ -2433,11 +2420,9 @@ async function lawsRender(){
     if(namesP) namesP.then(ls=>{ const el=$("#lawNames"); if(!ls.length||tok!==LW.stok||!el) return; el.innerHTML=`<div class="lnames"><span class="sm mute">تشريعات بهذا الاسم:</span>${ls.map(l=>`<button class="fchip" data-lawopen="${l.id}">${esc(l.title.length>60?l.title.slice(0,60)+"…":l.title)}</button>`).join("")}</div>`; });
     return;
   }
-  if(!LW.law){ const L=LW.lists[LW.kind], dec=LW.kind==="decision", reg=LW.kind==="regulation"; const dr=lawDirectRef(L.q,true);
+  if(!LW.law){ const L=LW.lists[LW.kind], dec=LW.kind==="decision", reg=LW.kind==="regulation"; if(L.q){ L.q=""; L.items=[]; L.off=0; return listMore(true); } const dr=null;
     // مربع الكتابة ما ينعاد رسمه وإنت تكتب (كان يمسح الحروف والمسافة ويأخر الكتابة)، نحدّث القائمة تحته بس
-    let lt=$("#lawT");
-    if(!lt||lt.dataset.k!==LW.kind){ box.innerHTML=`<input id="lawT" data-k="${LW.kind}" type="search" placeholder="${dec?"تصفية حسب عنوان القرار أو سنته…":reg?"تصفية حسب اسم النظام أو التعليمات أو سنتها…":"اسم القانون ورقم المادة… مثل: العقوبات 406"}" value="${esc(L.q)}" style="width:100%;margin-bottom:10px"><div id="lawTL"></div>`; lt=$("#lawT");
-      lt.oninput=e=>{ clearTimeout(LW.t); LW.t=setTimeout(()=>{ L.q=e.target.value.trim(); if(lawDirectRef(L.q,true)) lawsRender(); else listMore(true); },350); }; }
+    if(!$("#lawTL")||$("#lawTL").dataset.k!==LW.kind) box.innerHTML=`<div id="lawTL" data-k="${LW.kind}"></div>`;
     $("#lawTL").innerHTML=(dr?`<div id="lawD"></div>`:L.items.length?`<div class="lawlist">${L.items.map(l=>`<button data-lawopen="${l.id}"><b>${esc(l.title)}</b><span>${dec?esc(l.category||""):(l.articles_count||"")+" مادة"}${l.law_year?" · "+l.law_year:""}${l.region?" · <em class=\"rg\">"+esc(l.region)+"</em>":""}</span></button>`).join("")}</div>`+(L.more?`<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-decmore>${dec?"عرض قرارات أكثر":reg?"عرض أنظمة وتعليمات أكثر":"عرض قوانين أكثر"}</button></div>`:""):`<div class="empty">${L.loaded?(dec?"لم نجد قراراً بهذا العنوان":reg?"لم نجد نظاماً أو تعليمات بهذا الاسم":"لم نجد قانوناً بهذا الاسم"):skel()}</div>`);
     if(dr) lawDirect(dr,"#lawD","");
     return;
@@ -2804,27 +2789,25 @@ body{overscroll-behavior-y:none}
 }
 .onb li.cur{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:14px}
 .onb li.cur .go{background:var(--acc);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
-.first{display:flex;gap:14px;align-items:center;padding:18px;border-radius:18px;background:var(--ink);color:#fff;margin:0 0 16px;cursor:pointer;box-shadow:var(--sh)}
-.first .fi{flex:none;width:48px;height:48px;border-radius:14px;background:var(--gold);color:#1b2a41;display:grid;place-items:center}
-.first .fi svg{width:26px;height:26px;stroke-width:2.4}
-.first b{display:block;font-size:18px;margin-bottom:2px}.first span span{font-size:14px;opacity:.85;line-height:1.6}
+.first{display:flex;gap:14px;align-items:center;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin:0 0 16px;cursor:pointer}
+.first .fi{flex:none;width:44px;height:44px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center}
+.first .fi svg{width:22px;height:22px;stroke-width:2.2}
+.first b{display:block;font-size:17px;margin-bottom:2px}.first span span{font-size:14px;color:var(--mute);line-height:1.6}
 </style>
 <style>
 /* ===== شاشات رئيسية مضغوطة (22 ك1): صف اختصارات واحد بالأعلى، بطاقات أصغر، قوائم طويلة تُطوى ===== */
 .hm-hd{display:flex;align-items:baseline;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;margin:0 0 10px}
 .hm-hd h1{margin:0;font-size:20px;line-height:1.45}
 .hm-hd .sm{white-space:nowrap}
-.hm .pstrip{margin:0 0 12px;gap:6px}
-.hm .pst,.hm .pst .pgo,.hm .pst .px{min-height:40px}
-.hm .pst .pgo{font-size:13.5px;padding:4px 12px}
-.pst .pgo svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.pst.lec{border-color:var(--gold);background:var(--gold2)}
-.pst .pnew{background:var(--gold);color:#1b2a41;font-size:11px;font-weight:800;border-radius:999px;padding:0 7px;line-height:1.7}
+.tools-row{display:flex;gap:8px;max-width:760px;margin:0 0 10px}
+.tool{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;min-height:52px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.tool svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool span{display:grid;min-width:0;line-height:1.45}.tool b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tool small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reminders{max-width:760px;margin:22px 0 0;border-top:1px solid var(--line)}
+.remind{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.remind .rgo{flex:1;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-align:start;min-height:46px;cursor:pointer;padding:0}
+.remind .rx{border:0;background:none;color:var(--mute);font-size:18px;width:40px;min-height:46px;cursor:pointer}
 .hm .next{grid-template-columns:1fr;gap:12px;padding:12px 14px;border-radius:16px;margin-bottom:10px;text-align:start}
-.ai-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:760px;margin:0 0 10px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--gold);background:linear-gradient(135deg,#1b2a41,#243a5c);color:#fff;font:inherit;text-align:start;cursor:pointer}
-.ai-bar svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ai-bar span{flex:1;min-width:0;display:grid}.ai-bar b{font-size:15.5px}.ai-bar small{font-size:12.5px;opacity:.85}.ai-bar i{font-style:normal;color:var(--gold);font-weight:800}
-.hm .next::after{width:110px;height:110px;bottom:-40px}
 .hm .cal{width:62px;border-radius:10px;box-shadow:0 4px 0 #00000022}
 .hm .cal .m{font-size:11px;padding:2px 0}
 .hm .cal .d{font-size:26px;line-height:1.2}

@@ -119,7 +119,7 @@
   const closedTxt = q => q.reason === "daily" ? "وصلت حد الاستخدام اليومي لحسابك، ويرجع يشتغل باجر." : q.role === "unverified" ? "تتفعل الميزة عند توثيق حسابك بصورة هوية النقابة." : q.role === "student" ? "مساعد الطالب يتفعل قريباً." : ERR.not_open;
   // الطالب: كم طلباً تجريبياً بقي، بسطر واحد. كل أدوات الطالب بالكلفة نفسها (طلب واحد) والخادم هو من يعدّ.
   const leftOf = q => Math.max(0, (+q.limit || 0) - (+q.used || 0));
-  const stuLine = (q, pre) => !q ? "" : !q.open ? closedTxt(q) : q.limit >= 100000 ? "طلباتك بلا حد لحسابك." : leftOf(q) ? `${pre ? "طلباتك التجريبية: " : ""}بقي ${leftOf(q)} من ${q.limit}. كل أداة تستهلك طلباً واحداً، وفتح «إجاباتي» لا يُحسب.` : `استخدمت طلباتك التجريبية كلها (${q.limit}). يمكنك مراجعة «إجاباتي» متى شئت.`;
+  const stuLine = (q, pre) => !q ? "" : !q.open ? closedTxt(q) : q.limit >= 100000 ? "طلباتك بلا حد لحسابك." : leftOf(q) ? pre ? `بقي لك ${leftOf(q)} من ${q.limit} طلبات تجريبية` : `بقي ${leftOf(q)} من ${q.limit}. كل أداة تستهلك طلباً واحداً، وفتح «إجاباتي» لا يُحسب.` : `استخدمت طلباتك التجريبية كلها (${q.limit}). يمكنك مراجعة «إجاباتي» متى شئت.`;
   const balTxt = q => !q ? "" : q.role === "student" ? stuLine(q) : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً.`) : closedTxt(q);
   function paintBal() {
     const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);
@@ -246,10 +246,11 @@
     A.caseId = pre && pre.caseId || null; A.pre = "";
     if (pre && /^(مدعى عليه|مستأنف عليه)$/.test(pre.role || "")) A.kind = "jawabiya";
     else if (pre) { const t = (pre.title || "") + " " + (pre.ct || ""); const M = [[/تخلي/, "takhliya"], [/نفق/, "nafaqa"], [/تفريق|طلاق/, "tafreeq"], [/حضان|ضم/, "hadana"], [/مشاهد|اصطحاب/, "mushahada"], [/مهر/, "mahr"], [/مطاوع/, "taa"], [/شيوع/, "izala"], [/منع معارض/, "manea"]].find(([r]) => r.test(t)); A.kind = M ? M[1] : /مدني|تجاري|عقار|عمل/.test(pre.ct || "") ? "civil" : "other"; }
+    const REQ = ["cn", "on", "lw"], phIn = ([k, , l]) => `<input id="as_${k}" placeholder="${l}" aria-label="${l}" autocomplete="off" ${k === "cid" || k === "cph" ? 'inputmode="numeric" dir="ltr"' : ""}>`;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
     <div class="head"><h1>المساعد القانوني</h1></div>
-    <p class="sm mute" style="line-height:1.9;margin-top:-6px">اكتب ما تحتاجه بالتفاصيل، ويُعدّ لك المساعد مسودة العريضة أو الطلب بملف وورد تراجعه وتعدّله وتوقّعه بنفسك.</p>
-    <div class="asst-win"><div class="wh"><span>المساعد القانوني</span></div><div class="wb live">
+    <p class="sm mute" style="line-height:1.9;margin-top:-6px">اشرح ما تحتاجه، ويجهز لك مسودة العريضة أو الطلب بملف وورد. راجعها وعدّلها قبل التوقيع.</p>
+    <div class="asst-win"><div class="wb live">
       <div class="asst-balrow"><b>${isOrg ? "طلبات المكتب" : "طلباتك"}</b><span id="asBal">جارِ التحقق…</span></div>
       ${pre && pre.title ? `<p class="sm mute" id="as_from" style="margin:0">عُبّئت المحكمة والأطراف من ملف «${esc(pre.title)}». راجعها قبل الإنشاء.</p>` : ""}
       <label class="lk" for="as_kind">نوع الوثيقة</label>
@@ -257,7 +258,8 @@
       <label class="lk" for="as_court">المحكمة</label>
       <input id="as_court" maxlength="120" placeholder="${COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"}">
       <div class="lk">بيانات الأطراف والمحامي · تبقى في جهازك وتُطبع في الوثيقة</div>
-      <div class="fg">${PH.map(([k, , l]) => `<input id="as_${k}" placeholder="${l}${k === "cn" || k === "on" || k === "lw" ? "" : " (اختياري)"}" aria-label="${l}" autocomplete="off" ${k === "cid" || k === "cph" ? 'inputmode="numeric" dir="ltr"' : ""}>`).join("")}</div>
+      <div class="fg">${PH.filter(([k]) => REQ.includes(k)).map(phIn).join("")}</div>
+      <details class="as-more"><summary>بيانات إضافية للأطراف (اختياري)</summary><div class="fg">${PH.filter(([k]) => !REQ.includes(k)).map(phIn).join("")}</div></details>
       <label class="lk" for="as_txt">ما الوثيقة التي تحتاجها؟ اشرح الوقائع والطلب</label>
       <textarea id="as_txt" rows="6" maxlength="4000" placeholder="مثال: عريضة دعوى نفقة أمام محكمة الأحوال الشخصية في الكرخ، الزوج لا ينفق منذ ستة أشهر، والزوجة مع طفلين عمرهما 3 و5 سنوات… (تستطيع استخدام مايك الكيبورد للكتابة بصوتك)"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="as_doc" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" hidden> أرفق مستند نصي</label><button type="button" class="btn ghost" id="as_doc_clear" hidden>إزالة المستند</button></div>
@@ -266,7 +268,7 @@
       <div id="as_out" aria-live="polite"></div>
     </div></div>
     <div id="as_drafts"></div>
-    <div class="asst-priv"><b>بيانات هوية موكليك لا تخرج من «قضيتي»</b><br>الاسم ورقم الهوية والعنوان والهاتف واسم الخصم لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كتبت أحدها في خانة الطلب يستبدله التطبيق برمز قبل الإرسال. اشرح الوقائع دون ذكر ما يكشف هوية الموكل. نص الطلب (بلا هوية) يُرسل إلى مزوّد الذكاء الاصطناعي (Anthropic) لإعداد المسودة، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</div>
+    <details class="asst-priv"><summary>بيانات هوية موكليك لا تخرج من «قضيتي»</summary><p>الاسم ورقم الهوية والعنوان والهاتف واسم الخصم لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كتبت أحدها في خانة الطلب يستبدله التطبيق برمز قبل الإرسال. اشرح الوقائع دون ذكر ما يكشف هوية الموكل. نص الطلب (بلا هوية) يُرسل إلى مزوّد الذكاء الاصطناعي (Anthropic) لإعداد المسودة، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</p></details>
     <p class="sm mute" style="line-height:1.9">المساعد أداة صياغة للمحامي، يعتمد على مواد القوانين الموجودة في «قضيتي» ويذكرها برقمها. المسودة تحتاج مراجعتك وتوقيعك، وقد تحتوي أخطاء، ولا يقدّم استشارة قانونية ولا يضمن نتيجة أي دعوى.</p>
     </div>`;
     $("#as_kind").onchange = e => { A.kind = e.target.value; $("#as_kt").hidden = A.kind !== "other"; $("#as_court").placeholder = COURT_PH[A.kind] || "مثال: محكمة بداءة الكرخ، أو محكمة الأحوال الشخصية في الأعظمية"; };
@@ -376,13 +378,13 @@
     const box = (id, t, d, body) => `<div class="asst-win"><div class="wh"><span>${t}</span></div><div class="wb live"><p class="sm mute" style="margin:0;line-height:1.8">${d}</p>${body}<div id="${id}_out" aria-live="polite"></div></div></div>`;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
     <div class="head"><h1>مساعد الطالب</h1></div>
-    <p class="sm mute" style="line-height:1.9;margin-top:-6px">مساعدك في فهم القانون، يعتمد على القوانين العراقية الموجودة في «قضيتي» ويذكر لك رقم كل مادة يستند إليها.</p>
+    <p class="sm mute" style="line-height:1.9;margin-top:-6px">يجيب من القوانين العراقية الموجودة في «قضيتي»، ويذكر رقم كل مادة يستند إليها.</p>
     <div class="asst-balrow"><b>طلباتك التجريبية</b><span id="asBal">جارِ التحقق…</span></div>
     <div id="as_mine"></div><div id="as_mine_out"></div>
     ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيشرحه لك بمثال من الواقع مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
     ${box("sq", "اختبرني", "اكتب قانوناً أو موضوعاً، فيعطيك 5 أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.", `<input id="sq_in" maxlength="200" placeholder="مثال: الطعن بالاستئناف في قانون المرافعات"><button class="btn acc" type="button" id="sq_go">اختبرني</button>`)}
     ${box("ss", "ساعدني في حل مسألة أو قضية", "اكتب المسألة القانونية أو وقائع القضية، أو أرفق صورتها أو ملفاً نصياً، فيساعدك خطوة بخطوة: الوقائع المهمة، والتكييف القانوني، والمواد التي تنطبق، وطريقة الوصول إلى الحل.", `<textarea id="ss_in" rows="4" maxlength="3000" placeholder="اكتب المسألة أو القضية هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="ss_img" accept="image/*,.txt,.md,.csv" hidden> أرفق صورة أو مستند نصي</label><button type="button" class="btn ghost" id="ss_doc_clear" hidden>إزالة المرفق</button><button type="button" class="btn acc" id="ss_go">ساعدني في الحل</button></div><p class="sm mute" id="ss_imgn" style="margin:0">تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة.</p>`)}
-    <div class="asst-priv"><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي</b><br>المساعد يشرح ويوجّه ويدلّك على النصوص القانونية، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي». تُحفظ نصوص الإجابات فقط في «إجاباتي» على جهازك.</div>
+    <details class="asst-priv"><summary>حدود المساعد وكيف نتعامل مع ما تكتبه</summary><p><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي.</b> المساعد يشرح ويوجّه ويدلّك على النصوص القانونية، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي». تُحفظ نصوص الإجابات فقط في «إجاباتي» على جهازك.</p></details>
     <p class="sm mute" style="line-height:1.9">الإجابات للتعلّم والمراجعة، وقد تخطئ، فارجع دائماً إلى نص المادة ومحاضرات أساتذتك. المساعد لا يقدّم استشارة قانونية.</p>
     </div>`;
     paintMine(ctx && ctx.openMine);

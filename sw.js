@@ -1,5 +1,5 @@
 // قضيتي: يفتح فوراً من النسخة المحفوظة على الجهاز، ويحدّثها بالخلفية، ويشتغل حتى لو النت ضعيف
-const CACHE = "qadiyati-v134";
+const CACHE = "qadiyati-v135";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
   "./lawyers.html", "./lawyers-manifest.json", "./dir-icon-192.png",

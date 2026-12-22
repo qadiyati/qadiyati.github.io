@@ -950,9 +950,9 @@ async function openConv(id){
   const tel="";
   $("#view").innerHTML=`<div class="chat"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <div><button class="back" data-v2="messages">→ الرسائل</button><h2 style="margin:0;font-size:22px">${esc(c.client_name)}</h2><div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.kind==="training"?"مراسلة تدريب"+(c.opp_title?": "+esc(c.opp_title):"")+". رقم الطالب لا يظهر":"مراسلة سرّية عبر الدليل"}</div></div>
-    ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}</div>
+    ${tel?`<div style="display:flex;gap:8px"><a class="btn ghost" href="tel:${esc(tel)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(tel))}" target="_blank" rel="noopener">واتساب</a></div>`:""}${!c.lawyer_blocked&&!(c.kind!=="training"&&c.student_blocked)?`<button type="button" class="back" id="cvReport" style="align-self:flex-end;min-height:44px;font-size:13px">إبلاغ أو حظر</button>`:""}</div>
     ${c.kind==="training"?`<div class="trnote">لا يُطلب من الطالب أي مبلغ، ولا تُشارَك معه أسماء الموكلين أو تفاصيل قضاياهم.</div>${c.student_blocked?`<div class="trnote off">أوقف الطالب هذه المراسلة، فلا يمكنك الرد عليه.</div>`:""}`:""}
-    ${c.lawyer_blocked?`<div class="trnote off">حظرت هذا المرسل، فلا تصلك رسائله. <button type="button" class="lnk" id="cvUnblock" style="color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">إلغاء الحظر</button></div>`:c.kind!=="training"&&c.student_blocked?`<div class="trnote off">أوقف المرسل هذه المحادثة، فلا يمكنك الرد عليه.</div>`:`<button type="button" class="back" id="cvReport" style="align-self:flex-start;min-height:32px;font-size:13px">إبلاغ أو حظر</button>`}
+    ${c.lawyer_blocked?`<div class="trnote off">حظرت هذا المرسل، فلا تصلك رسائله. <button type="button" class="lnk" id="cvUnblock" style="color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">إلغاء الحظر</button></div>`:c.kind!=="training"&&c.student_blocked?`<div class="trnote off">أوقف المرسل هذه المحادثة، فلا يمكنك الرد عليه.</div>`:""}
     <div class="msgs" id="msgs">${skel(3)}</div>
     <form class="send" id="sf"><textarea id="mt" rows="1" required maxlength="2000" placeholder="اكتب ردّك…"></textarea><button class="btn acc">إرسال</button></form></div>`;
   const {data,error:lerr}=await sb.from("messages").select("*").eq("conv_id",id).order("created_at");
@@ -1034,13 +1034,14 @@ function viewOffice(){
   $("#view").innerHTML=`<div class="hm"><div class="head hm-ohd"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
     <div class="hm-oacts"><button class="btn acc" data-oact="addlaw">+ إضافة محامٍ</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
   ${HIDEPAY?(paid?`<div class="subbar info"><span>حساب المكتب فعّال حتى ${fShort(o.paid_until)}</span></div>`:`<div class="subbar warn"><span>حساب المكتب غير مفعّل بعد. يعمل المحامون على حساباتهم الشخصية.</span></div>`):`<div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال حتى "+fShort(o.paid_until):"المكتب بلا اشتراك. يعمل المحامون على تجربتهم الشخصية إلى أن تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>`}
-  ${ntfRow()}${homeStrip()}
+  ${ntfRow()}
   <div class="hm-st" style="--n:4">
     <div><b>${(o.members||[]).length}</b><span>في المكتب</span></div>
     <div><b>${oc.filter(c=>!ENDED.includes(c.status)).length}</b><span>قضايا فعّالة</span></div>
     <div><b>${wk.length}</b><span>جلسات الأسبوع</span></div>
-    <div><b class="mn">${num(sumM(op))}</b><span>د.ع مستلمة هذا الشهر</span></div>
+    <div><b class="mn">${num(sumM(op))}</b><span>د.ع هذا الشهر</span></div>
   </div>
+  ${homeStrip()}
   <div class="sec"><h3>جلسات هذا الأسبوع</h3><span class="sm mute">من اليوم إلى 7 أيام</span></div>
   ${owWeek(wk)}${owLate(late)}
   <div class="sec"><h3>المحامون</h3></div>
@@ -1238,21 +1239,23 @@ function viewToday(){
   const later=up.filter(h=>new Date(h.starts_at)-now>=7*DAY).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).slice(0,5);
   const hr=new Date().getHours(), hello=hr<12?"صباح الخير":"مساء الخير";
   const nc=nx?caseOf(nx.case_id)||{}:null, nd=nx?new Date(nx.starts_at):null;
-  const hd=`<div class="hm-hd"><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1><span class="mute sm">${fDate(now)}</span></div>`;
+  const hd=`<div class="hm-hd"><div><h1>${hello}${S.profile.full_name?"، "+esc(S.profile.full_name):""}</h1><div class="mute sm">${fDate(now)}</div></div><button type="button" class="btn acc hdadd" data-fab>+ قضية</button></div>`;
   if(!WC().length && !WH().length && !pend.length){ const onb=onbCard(); $("#view").innerHTML=`<div class="hm">
   ${hd}${ntfRow()}${homeStrip()}
   ${onb||`<div class="first tap" data-fab role="button" tabindex="0"><span class="fi" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>أضف أول قضية</b><span>اكتب عنوانها والمحكمة وموعد الجلسة القادمة، ونذكّرك قبلها.</span></span></div>`}</div>`; return; }
   const sec=(t,n)=>`<div class="sec"><h3>${t}</h3><span class="sm mute">${n?nHear(n):"لا مواعيد"}</span></div>`;
   $("#view").innerHTML=`<div class="hm">
-  ${hd}${ntfRow()}${homeStrip()}
+  ${hd}${ntfRow()}
   ${nx?`<div class="next tap" tabindex="0" data-case="${esc(nx.case_id)}">
-    <div style="min-width:0"><div class="k">الموعد القادم · ${esc(nx.kind)} · ${nd.toLocaleDateString("ar-IQ",{weekday:"long"})} ${nd.getDate()} ${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>
-  </div>`:`<div class="empty tap" data-fab role="button" tabindex="0"><b>لا توجد مواعيد قادمة</b>أضف قضية أو معاملة وموعدها من زر + في الأسفل</div>`}
+    <div class="cal" aria-label="${nd.toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})}"><div class="m">${nd.toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</div><div class="d">${nd.getDate()}</div><div class="w">${nd.toLocaleDateString("ar-IQ",{weekday:"long"})}</div></div>
+    <div style="min-width:0"><div class="k">الموعد القادم · ${esc(nx.kind)}</div><h2>${esc(nc.title||"قضية")}</h2><div class="t">${fTime(nx.starts_at)} · ${esc(nc.court||nx.place||"")}</div><span class="cd">${countdown(nx.starts_at)}</span></div>
+  </div>`:`<div class="empty tap" data-fab role="button" tabindex="0"><b>لا توجد مواعيد قادمة</b>أضف قضية أو معاملة وموعدها من زر «+ قضية» أعلى الشاشة</div>`}
   <div class="hm-st" style="--n:3">
     <div><b>${active}</b><span>${anyTx?"ملفات فعّالة":"قضايا فعّالة"}</span></div>
     <div><b>${today.length+tom.length+week.length}</b><span>مواعيد هذا الأسبوع</span></div>
     <div class="${pend.length?"alert":""}"><b>${pend.length}</b><span>${anyTx?"بانتظار النتيجة":"تنتظر النتيجة"}</span></div>
   </div>
+  ${homeStrip()}
   ${pend.length?`<div class="sec"><h3>${anyTx?"مواعيد فائتة، سجّل ما حدث":"جلسات فائتة، سجّل ما حدث"}</h3></div><div class="hl">${hmMore(pend.slice(0,6),2,hRow)}</div>`:""}
   ${sec("اليوم",today.length)}${today.length?`<div class="hl">${today.map(hRow).join("")}</div>`:""}
   ${sec("غداً",tom.length)}${tom.length?`<div class="hl">${hmMore(tom,3,hRow)}</div>`:""}
@@ -1270,7 +1273,7 @@ function viewCases(){
   const types=K==="case"?TYPES:K==="transaction"?TTYPES:[...TYPES,...TTYPES.filter(t=>!TYPES.includes(t))];
   const cntS=k=>k==="active"?pool.filter(c=>!ENDED.includes(c.status)).length:k==="ended"?pool.filter(c=>ENDED.includes(c.status)).length:cnt(k);
   const many=pool.length>6; if(!many){ S.fst="all"; S.ftype="all"; }
-  $("#view").innerHTML=`<div class="head"><h1>${nC&&!nT?"القضايا":nT&&!nC?"المعاملات":"القضايا والمعاملات"}</h1></div>
+  $("#view").innerHTML=`<div class="head"><h1>${nC&&!nT?"القضايا":nT&&!nC?"المعاملات":"القضايا والمعاملات"}</h1><button type="button" class="btn acc hdadd" data-fab>${nT?"+ إضافة":"+ قضية"}</button></div>
   <div class="ws${nC&&nT?"":" hidden"}" role="group" aria-label="نوع الملف">${[["all","الكل",all.length],["case","القضايا",nC],["transaction","المعاملات",nT]].map(([k,t,n])=>`<button type="button" data-fkind="${k}" class="${K===k?"on":""}" aria-pressed="${K===k}">${t} <span class="sm" style="opacity:.7">${n}</span></button>`).join("")}</div>
   <div class="tools"><input id="q" placeholder="${K==="transaction"?"ابحث برقم المعاملة، الموكل، الدائرة…":K==="case"?"ابحث برقم الدعوى، الموكل، المحكمة، الخصم…":"ابحث بالرقم، الموكل، المحكمة أو الدائرة…"}" value="${esc(S.q)}">
     <select id="ft"${many?"":" hidden"}><option value="all">كل الأنواع</option>${types.map(t=>`<option ${S.ftype===t?"selected":""}>${t}</option>`).join("")}</select></div>
@@ -1290,7 +1293,7 @@ function renderCases(){
     <div class="meta">${esc(c.client_name||"")}${!t&&c.opponent&&c.opponent!=="—"?" ضد "+esc(c.opponent):""}</div>
     <div class="meta">${esc(c.court||"")}</div>
     <div class="foot">${chip(c.status)}${n?`<span class="nx">${esc(n.kind)} ${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:`<span class="sm mute">${esc(c.case_type||"")}</span>`}${dc(c.id)}</div></div>`; }).join("")}</div>`
-    :`<div class="empty${all.length?"":" tap"}"${all.length?"":` data-fab role="button" tabindex="0"`}><b>${all.length?"لا توجد نتائج لهذا البحث":"ليس لديك "+(K==="transaction"?"معاملات":K==="case"?"قضايا":"قضايا أو معاملات")+" بعد"}</b>${all.length?"جرّب كلمة أخرى":"اضغط زر + لإضافة أول "+none}</div>`;
+    :`<div class="empty${all.length?"":" tap"}"${all.length?"":` data-fab role="button" tabindex="0"`}><b>${all.length?"لا توجد نتائج لهذا البحث":"ليس لديك "+(K==="transaction"?"معاملات":K==="case"?"قضايا":"قضايا أو معاملات")+" بعد"}</b>${all.length?"جرّب كلمة أخرى":"اضغط هنا لإضافة أول "+none}</div>`;
 }
 
 /* ===== ملف القضية ===== */
@@ -2234,8 +2237,8 @@ function trRender(){
     <div style="display:flex;gap:10px;align-items:center">${x.logo?`<img class="avsm" src="${esc(x.logo)}" alt="">`:""}<div style="min-width:0"><h3 style="margin:0">${esc(x.title)}</h3><div class="sm mute">${esc(x.office||"فريق قضيتي")} · ${esc(x.governorate)}${x.area?" · "+esc(x.area):""}</div></div></div>
     <div class="sm">${x.duration?`المدة: <b>${esc(x.duration)}</b>`:""}${x.seats?`${x.duration?" · ":""}المقاعد: <b>${x.seats}</b>`:""}</div>
     ${x.details?`<div style="white-space:pre-wrap;line-height:1.8">${esc(x.details)}</div>`:""}
-    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">أغلق المكتب الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`:`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}" style="justify-self:start">قدّم</button>`}
-    ${!x.closed||(st&&x.my_status!=="withdrawn")?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${x.office_phone?`<span class="sm">رقم المكتب: <b dir="ltr">${esc(x.office_phone)}</b></span><a class="btn ghost" href="tel:${esc(x.office_phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(x.office_phone))}" target="_blank" rel="noopener">واتساب</a>`:""}<button class="btn ghost" data-tr="chat" data-id="${esc(x.id)}">راسل المكتب${+x.chat_unread?` <b class="chip" style="background:var(--acc);color:#fff">${x.chat_unread}</b>`:""}</button></div>`:""}
+    ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">أغلق المكتب الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`:""}
+    ${!x.closed||(st&&x.my_status!=="withdrawn")?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${st&&x.my_status!=="withdrawn"?"":`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}">قدّم</button>`}${x.office_phone?`<span class="sm">رقم المكتب: <b dir="ltr">${esc(x.office_phone)}</b></span><a class="btn ghost" href="tel:${esc(x.office_phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(x.office_phone))}" target="_blank" rel="noopener">واتساب</a>`:""}<button class="btn ghost" data-tr="chat" data-id="${esc(x.id)}">راسل المكتب${+x.chat_unread?` <b class="chip" style="background:var(--acc);color:#fff">${x.chat_unread}</b>`:""}</button></div>`:""}
   </div>`; };
   box.innerHTML=(L.length?L.map(card).join(""):`<p class="sm mute stu-none">${g?"لا توجد فرص تدريب منشورة بـ"+esc(g)+" الآن. جرّب «كل المحافظات».":"لا توجد فرص تدريب منشورة الآن، وستظهر هنا فور نشرها. في الأثناء: ابحث في القوانين، أو اختبر نفسك مع مساعد الطالب."}</p>`)
     +(mine.length&&g?`<div class="sec"><h3>طلباتي</h3></div>${mine.filter(x=>x.governorate!==g).map(card).join("")}`:"");
@@ -2620,7 +2623,7 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); })
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
-  if(e.target.closest(".empty[data-fab],.first[data-fab]")) return $("#fab").click();
+  if(e.target.closest("[data-fab]")) return $("#fab").click();
   const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-sharetxt],[data-conv],[data-avdel],[data-lawopen],[data-lawmore],[data-lawload],[data-lawgo],[data-decmore],[data-lawback],[data-lawart],[data-lawsmore],[data-lawoffdl],[data-lawshow],[data-fkind],[data-doc],[data-docact],[data-refshare]"); if(!t) return;
   const d=t.dataset;
   if(t.dataset.copytxt) return copy(t.dataset.copytxt);
@@ -2837,7 +2840,7 @@ body{overscroll-behavior-y:none}
 </style>
 <style>
 /* ===== شاشات رئيسية مضغوطة (22 ك1): صف اختصارات واحد بالأعلى، بطاقات أصغر، قوائم طويلة تُطوى ===== */
-.hm-hd{display:flex;align-items:baseline;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;margin:0 0 10px}
+.hm-hd{display:flex;align-items:center;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;margin:0 0 10px}
 .hm-hd h1{margin:0;font-size:20px;line-height:1.45}
 .hm-hd .sm{white-space:nowrap}
 .tools-row{display:flex;gap:8px;max-width:760px;margin:0 0 10px}
@@ -2895,6 +2898,99 @@ body{overscroll-behavior-y:none}
 .hm .hrow.ow{grid-template-columns:70px minmax(0,1fr) auto}.owa{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.owa .chip{font-size:12px;padding:2px 8px}
 .btn.owt{min-height:34px;padding:2px 12px;font-size:13px;border-radius:10px}
 @media(max-width:560px){.hm .hrow.ow{grid-template-columns:62px minmax(0,1fr) auto;gap:8px}}
+</style>
+<style>
+/* ===== نظام التصميم (23 ك1): سطح واحد، حدود رفيعة بدل الظلال، قوائم كسجل، نصف قطر حسب الرتبة ===== */
+:root{--sh:none;--cl:var(--line);--page:light-dark(#f4f5f7,#0f141b);--r1:12px;--r2:10px;--r3:6px}
+body{background:var(--page)}
+/* العناوين */
+.head h1,.dhead h1,.hm-hd h1,.hm-ohd h1{font-size:22px;font-weight:700;line-height:1.45}
+.head{align-items:center;margin-bottom:14px}
+.sec{margin:20px 0 8px}.hm .sec{margin:18px 0 8px}
+.sec h3,.hm .sec h3{font-size:14px;font-weight:700;color:var(--mute)}
+.sec h3::before{display:none}
+/* الأزرار والحقول */
+.btn{border-radius:var(--r2);min-height:44px}
+.btn.ghost,.btn.line{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+input,select,textarea{border-radius:var(--r2)}
+.x{border-radius:var(--r2)}
+.hcard .btn{background:var(--card)}
+.hcard .btn.acc{background:var(--acc)}
+.hdadd{min-height:40px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.hm{max-width:760px}
+.chip.acc,.hm-st .alert b,.hm-st>.alert span,.ccard .nx,.hm-more summary,.as-more summary,.subbar.info .btn,[data-lawoffdl],.ltier,.stu-tag{color:var(--warn)}
+.back[data-act=editC]{color:var(--warn)!important}
+.info a{color:inherit;text-decoration-color:var(--line)}
+.fab{display:none}
+.hm-hd>div{flex:1 1 0;min-width:0}
+/* البطاقات والشارات */
+.card,.art,.onb,.first,.empty,.asst-win,.mlist,.plan{border-radius:var(--r1)}
+.asst-win{border-width:1px}
+.chip{border-radius:var(--r3)}
+.fchip{border-radius:var(--r2)}
+.qchips button{border-radius:var(--r2)}
+.ws{border-radius:var(--r2);background:var(--soft)}.ws button{border-radius:8px}.ws button.on{box-shadow:0 0 0 1px var(--line)}
+.modal .box{border-radius:16px 16px 0 0}@media(min-width:700px){.modal .box{border-radius:16px}}
+.asst-win .lk{color:var(--ink);font-size:14px}
+/* السجل: مجموعة واحدة بفواصل، لا بطاقات طافية */
+.hl,.hm .hl{display:block;max-width:760px;border:1px solid var(--line);border-radius:var(--r1);background:var(--card);overflow:hidden}
+.hl>*+*{border-top:1px solid var(--line)}
+.hl .hl{border:0;border-radius:0}
+.hl .hrow,.hm .hl .hrow{border:0;border-radius:0;box-shadow:none;padding:11px 12px;background:none}
+.hl .hm-more>summary{padding:0 12px;margin:0;min-height:44px}
+.hl .hm-more>.hl{border-top:1px solid var(--line)}
+.hrow .tm{border-inline-end:2px solid var(--line)}
+.hrow:hover{background:var(--soft)!important}
+.convs{gap:0;border:1px solid var(--line);border-radius:var(--r1);background:var(--card);overflow:hidden}
+.conv{border:0;border-radius:0;background:none}.conv+.conv{border-top:1px solid var(--line)}
+.conv .av{border-radius:var(--r2)}
+@media(max-width:700px){
+  .clist{display:block;border:1px solid var(--line);border-radius:var(--r1);background:var(--card);overflow:hidden}
+  .ccard,.ccard.st-on,.ccard.st-wait,.ccard.st-end{border:0;border-radius:0;background:none;gap:2px;padding:14px}
+  .ccard+.ccard{border-top:1px solid var(--line)}
+  .lawlist{display:block;border:1px solid var(--line);border-radius:var(--r1);background:var(--card);overflow:hidden}
+  .lawlist button{display:block;width:100%;border:0;border-radius:0;background:none;position:relative;padding:12px 14px;padding-inline-end:36px}
+  .lawlist button+button{border-top:1px solid var(--line)}
+  .lawlist button::after{content:"‹";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:20px;line-height:1}
+}
+@media(min-width:701px){.ccard.st-on,.ccard.st-wait{border-inline-start-width:1px;border-inline-start-color:var(--line)}}
+.owk-dh{border-bottom:1px solid var(--line);padding:4px 2px}
+.owk-law{border-inline-start:0;padding-inline-start:0}
+.owk-late{border-radius:var(--r1)}.owk-late .hl{border:0;border-top:1px solid var(--line);border-radius:0;margin-top:6px}
+.reminders{border-top:0;border:1px solid var(--line);border-radius:var(--r1);background:var(--card);overflow:hidden}
+.remind{padding-inline-start:14px}.remind:last-child{border-bottom:0}
+.hcard{border-radius:var(--r2)}
+.hcard.up{background:none;border-color:var(--line);border-inline-start:3px solid var(--acc)}
+/* الأرقام: شريط واحد */
+.hm-st{gap:0;border:1px solid var(--line);border-radius:var(--r1);background:var(--card);overflow:hidden}
+.hm-st>div,.hm-st>.alert{border:0;border-radius:0;background:none;padding:10px 12px}
+.hm-st>div+div{border-inline-start:1px solid var(--line)}
+.hm-st b{font-size:20px}.hm-st b.mn{font-size:16px}
+.hm-st span{font-size:12px}
+/* أدوات الرئيسية */
+.tool{border-radius:var(--r1);min-height:56px}.tool svg{stroke:var(--ink)}.tool small{font-size:12px}
+.tools-row{margin-bottom:10px}
+.subbar.info .btn,.subbar.info .btn.ghost{background:none;border:0}
+[data-lawoffdl],.fchip[data-lawoffdl]{border:0;background:none;color:var(--acc);font-weight:600;font-size:inherit;text-decoration:underline;padding:0;min-height:32px}
+/* الموعد القادم: ورقة أجندة */
+.hm .next{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:14px;border-radius:var(--r1);margin-bottom:10px;max-width:760px}
+.hm .next .cal{width:74px;border-radius:var(--r2);box-shadow:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:#fff;color:#1b2a41}
+.hm .next .cal .m{font-size:11.5px;line-height:1.5;padding:3px 2px;white-space:nowrap}
+.hm .next .cal .d{font-size:30px;line-height:1.25;flex:1;display:grid;place-items:center}
+.hm .next .cal .w{font-size:12px;color:#5f6876;padding-bottom:5px}
+.hm .next .k{opacity:.75}
+.hm .next .cd{background:none;color:#e6c65a;padding:0;border-radius:0;font-size:13.5px;margin-top:4px}
+/* شريط التنقل */
+@media(max-width:860px){
+  .side{inset:auto 0 0 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:0 4px env(safe-area-inset-bottom);gap:0}
+  .nav,.nav.on{background:none;border-radius:0;min-height:60px;padding:6px 2px}
+  .nav.on{color:var(--ink);font-weight:700}
+  .nav svg.i,.nav.on svg.i{width:24px;height:24px;padding:0;border-radius:0;background:none;stroke:currentColor}
+  .nav.on::before{content:"";position:absolute;top:0;inset-inline:26%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+  .nav .dot{inset-inline-end:calc(50% - 22px);top:4px}
+  main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
 </style>
 </body>
 </html>

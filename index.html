@@ -369,7 +369,7 @@ const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src");
 const STORE_PRICES=false;
 const HIDEPAY=!!STORE&&!STORE_PRICES;
 const IOS_WRAP=STORE==="ios"||!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
-const TERMS_V="2";
+const TERMS_V="3";
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
 /* ===== الإعداد: بيانات Supabase (اتركها فارغة = وضع تجريبي) ===== */
@@ -732,7 +732,7 @@ async function termsGate(){
   await new Promise(res=>{ const d=document.createElement("div"); d.id="termsGate";
     d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(27,42,65,.92);display:flex;align-items:center;justify-content:center;padding:16px";
     d.innerHTML=`<div class="card" style="max-width:480px;width:100%;display:grid;gap:14px;background:var(--card,#fff)"><h2 style="margin:0">${data&&data.version?"حدّثنا شروط الاستخدام":"قبل أن تبدأ"}</h2>
-      <p class="sm" style="margin:0;line-height:1.9">${data&&data.version?(STORE?"حدّثنا شروط الاستخدام وسياسة الخصوصية. اقرأ التحديث ثم وافق للمتابعة.":"أضفنا بنداً عن «رصيد قضيتي»: رصيد خدمات تدفعه مسبقاً لخدمات «قضيتي» فقط، لا يُسحب ولا يُحوَّل، والمدفوع منه لا ينتهي، مع حالات استرداده. وحدّثنا سياسة الخصوصية بما نحفظه عن رصيدك وسجله."):"لا مكان في «قضيتي» للإساءة أو التهديد أو الاحتيال. تستطيع الإبلاغ عن أي محادثة أو حظرها، ونراجع كل بلاغ خلال 24 ساعة."}</p>
+      <p class="sm" style="margin:0;line-height:1.9">${data&&data.version?(STORE?"حدّثنا شروط الاستخدام وسياسة الخصوصية. اقرأ التحديث ثم وافق للمتابعة.":"أضفنا بنداً عن «رصيد قضيتي»: رصيد خدمات تدفعه مسبقاً لخدمات «قضيتي» فقط، لا يُسحب ولا يُحوَّل، ولا ينتهي ما دام حسابك قائماً، مع حالات استرداده. وحدّثنا سياسة الخصوصية بما نحفظه عن رصيدك وسجله."):"لا مكان في «قضيتي» للإساءة أو التهديد أو الاحتيال. تستطيع الإبلاغ عن أي محادثة أو حظرها، ونراجع كل بلاغ خلال 24 ساعة."}</p>
       <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.8"><input type="checkbox" id="tgOk" style="width:22px;height:22px;min-height:0;margin-top:3px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a></span></label>
       <button class="btn acc" id="tgGo" disabled>${data&&data.version?"موافق":"ابدأ"}</button></div>`;
     document.body.appendChild(d);

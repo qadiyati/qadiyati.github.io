@@ -361,6 +361,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="loading" aria-busy="true" role="status"><span class="sr">جارِ التحميل</span><div class="skel-status" aria-hidden="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 
+<script src="team.js?v=1"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
 const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="play"||q==="ios"){ sessionStorage.setItem("qd_store",q); return q; } if((document.referrer||"").startsWith("android-app://")||window.Capacitor){ sessionStorage.setItem("qd_store","app"); return "app"; } return sessionStorage.getItem("qd_store")||""; }catch(e){ return ""; } })();
@@ -451,7 +452,7 @@ const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith(
 
 /* ملفات الميزات الثانوية (الرسائل الصوتية، المستندات، المساعد، البحث بدون إنترنت) تنزل عند الحاجة، وبالخلفية بعد فتح التطبيق، حتى يفتح أسرع.
    إذا غيّرت رقم نسخة أي ملف هنا غيّره كذلك بقائمة SHELL في sw.js */
-const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=20","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=1","QCredit"]}, LZP={};
+const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=20","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=2","QCredit"]}, LZP={};
 const LZON={lawoff:()=>{ LawOff.onChange(lawOffUI); lawOffUI(); }};
 function lazy(n){ const [src,g]=LAZY[n]; if(window[g]) return Promise.resolve(true);
   return LZP[n]||(LZP[n]=new Promise(res=>{ const s=document.createElement("script"); s.src=src;
@@ -794,7 +795,7 @@ async function boot(){
   if(LIVE) payBack();
   let wantSub=false; try{ wantSub=sessionStorage.getItem("qd_sub")==="1"; sessionStorage.removeItem("qd_sub"); }catch(e){} if(wantSub&&!STORE) setTimeout(()=>paywall(),900);
   try{ localStorage.setItem("qd_seen","1"); }catch(e){}
-  if(LIVE){ const seen=()=>sb.rpc("touch_seen").then(()=>{},()=>{}); seen(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.user) seen(); }); } // آخر ظهور: وقت فتح التطبيق فقط
+  if(LIVE){ const seen=()=>sb.rpc("touch_seen").then(()=>{},()=>{}); seen(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.user){ seen(); supportUnread().then(supportLast); } }); } // آخر ظهور: وقت فتح التطبيق فقط
   if(LIVE) sb.rpc("is_admin").then(r=>{ try{ if(r.data===true) localStorage.setItem("qd_nostat","1"); }catch(e){} },()=>{}); // جهاز الإدارة ما تنحسب زياراته
   // طلبات المكتب والرسائل تنطلق مع تحميل القضايا بنفس الوقت بدل ما تنتظر وحدة الثانية (فتح أسرع على النت الضعيف)
   // فتح فوري: نعرض آخر نسخة محفوظة لهذا الحساب بالجهاز، ونحدّثها بهدوء أول ما توصل البيانات الجديدة
@@ -813,7 +814,7 @@ async function boot(){
   if(LIVE) lazy("credit").then(ok=>{ if(ok) QCredit.init(envC()); });
   pushSubscribe();
   setTimeout(ntfCard,1200);
-  supportUnread().then(n=>{ if(n) toast("لديك "+(n===1?"رد":n+" ردود")+" من فريق قضيتي في «حسابي»"); });
+  teamBubble(); supportUnread().then(supportLast);
   let jc=null; try{ jc=localStorage.getItem("qd_join"); }catch(e){}
   if(jc && LIVE){ if(S.office){ try{ localStorage.removeItem("qd_join"); }catch(e){} } else joinPrompt(jc); }
 }
@@ -940,10 +941,10 @@ function listenConvs(){
 function viewMessages(){
   S.chatId=null; if(chChan){ sb.removeChannel(chChan); chChan=null; }
   if(!LIVE){ $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1></div><div class="empty"><b>تعمل المراسلة بعد الربط</b>يراسلك الناس عبر دليل المحامين</div>`; return; }
-  const list=S.convs;
+  const list=S.convs, sup=supConv(), supOnly=sup?`<div class="convs" style="margin-bottom:10px">${sup}</div>`:"";
   $("#view").innerHTML=`<div class="head"><h1>الرسائل</h1><span class="sm mute">من دليل المحامين وطلاب التدريب</span></div>
-  ${S.convWait&&!list.length?skel(3):S.convErr&&!list.length?`<div class="empty"><b>تعذّر تحميل الرسائل</b>تحقق من الإنترنت وأعد المحاولة بعد قليل</div>`:list.length?`<div class="convs">${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.kind==="training"?` <span class="chip" style="font-weight:500">طالب قانون · تدريب</span>`:c.office_id&&S.office?` <span class="chip" style="font-weight:500">للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
-  :`<div class="empty"><b>لا توجد رسائل بعد</b>عند ظهورك في دليل المحامين، يمكن للناس مراسلتك من هناك</div>`}`;
+  ${S.convWait&&!list.length?supOnly+skel(3):S.convErr&&!list.length?supOnly+`<div class="empty"><b>تعذّر تحميل الرسائل</b>تحقق من الإنترنت وأعد المحاولة بعد قليل</div>`:list.length?`<div class="convs">${sup}${list.map(c=>`<button class="conv" data-conv="${esc(c.id)}"><span class="av">${esc((c.client_name||"؟").charAt(0))}</span><b>${esc(c.client_name)}${c.kind==="training"?` <span class="chip" style="font-weight:500">طالب قانون · تدريب</span>`:c.office_id&&S.office?` <span class="chip" style="font-weight:500">للمكتب</span>`:""}</b>${+c.lawyer_unread?`<span class="n">${c.lawyer_unread}</span>`:`<span class="sm mute">${rel(c.last_at)}</span>`}<span class="t">${esc(c.last_text||"")}</span></button>`).join("")}</div>`
+  :supOnly+`<div class="empty"><b>لا توجد رسائل بعد</b>عند ظهورك في دليل المحامين، يمكن للناس مراسلتك من هناك</div>`}`;
 }
 async function openConv(id){
   const c=S.convs.find(x=>x.id===id); if(!c) return;
@@ -1355,7 +1356,7 @@ function hCard(h,ro){
 
 /* ===== النوافذ ===== */
 function modal(html){ if($("#modal").classList.contains("hidden")) S._f=document.activeElement; $("#mbox").innerHTML=html; $("#modal").classList.remove("hidden"); document.body.style.overflow="hidden"; const h=$("#mbox").querySelector("h2,h3"); if(h){ h.id||(h.id="mboxT"); $("#mbox").setAttribute("aria-labelledby",h.id); } try{ $("#mbox").focus({preventScroll:true}); }catch(e){} }
-function closeM(){ if(S.stale){ S.stale=false; setTimeout(softRefresh,0); } $("#modal").classList.add("hidden"); document.body.style.overflow=""; if(typeof supChan!=="undefined"&&supChan&&sb){ sb.removeChannel(supChan); supChan=null; } try{ S._f?.focus?.({preventScroll:true}); }catch(e){} S._f=null; }
+function closeM(){ if(S.stale){ S.stale=false; setTimeout(softRefresh,0); } $("#modal").classList.add("hidden"); document.body.style.overflow=""; if(typeof supChan!=="undefined"&&supChan&&sb){ sb.removeChannel(supChan); supChan=null; if(S.view==="messages"&&!S.chatId) viewMessages(); } try{ S._f?.focus?.({preventScroll:true}); }catch(e){} S._f=null; }
 const opts=(arr,sel)=>arr.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
 
 function caseForm(c={}){
@@ -1911,7 +1912,28 @@ const supWa = msg => "https://wa.me/"+SUPPORT_WA+(msg?"?text="+encodeURIComponen
 let supChan=null;
 async function supportUnread(){
   if(!LIVE||!S.user) return 0;
-  try{ const {data}=await sb.rpc("support_unread"); const n=+data||0; S.supUnread=n; const d=$("#supDot"); if(d){ d.textContent=n; d.classList.toggle("hidden",!n); } return n; }catch(e){ return 0; }
+  try{ const {data}=await sb.rpc("support_unread"); const n=+data||0, was=+S.supUnread||0; S.supUnread=n; const d=$("#supDot"); if(d){ d.textContent=n; d.classList.toggle("hidden",!n); }
+    window.QTeam?.set(n);
+    if(n!==was && S.view==="messages" && !S.chatId) viewMessages();
+    return n; }catch(e){ return 0; }
+}
+/* آخر رسالة بمحادثة فريق قضيتي (لصف المحادثة بقائمة «الرسائل») */
+async function supportLast(){
+  if(!LIVE||!S.user) return;
+  try{ const {data,error}=await sb.from("support_messages").select("id,body,created_at,from_admin").order("created_at",{ascending:false}).limit(1); if(error) return;
+    const m=(data||[])[0]||null, ch=(m?.id||0)!==(S.supLast?.id||0); S.supLast=m; if(ch && S.view==="messages" && !S.chatId) viewMessages(); }catch(e){}
+}
+/* محادثة «فريق قضيتي» كصف أول بقائمة الرسائل (تظهر بعد أول رسالة) */
+function supConv(){ const m=S.supLast; if(!m||STU()) return ""; const n=+S.supUnread||0;
+  return `<button class="conv" data-act="support"><span class="av" style="overflow:hidden"><img src="icon-192.png" alt="" width="44" height="44" style="display:block;width:100%;height:100%"></span><b>فريق قضيتي</b>${n?`<span class="n">${n}</span>`:`<span class="sm mute">${rel(m.created_at)}</span>`}<span class="t">${m.from_admin?"":"أنت: "}${esc(String(m.body||"").replace(/\s+/g," ").slice(0,90))}</span></button>`; }
+/* فقاعة «راسل فريق قضيتي» العائمة بكل الصفحات، وتحديث رقمها لحظياً */
+let supBadgeChan=null;
+function teamBubble(){
+  if(!LIVE||!S.user||!window.QTeam) return;
+  QTeam.mount({open:()=>supportChat(), visible:()=>!!S.user&&!$("#app").classList.contains("hidden")});
+  QTeam.set(S.supUnread);
+  if(supBadgeChan) return;
+  supBadgeChan=sb.channel("supb-"+S.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+S.user.id},p=>{ if(p.new.from_admin && !$("#supMsgs")) supportUnread().then(supportLast); }).subscribe();
 }
 function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?"فريق قضيتي · ":""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
 async function supportChat(prefill){
@@ -1922,7 +1944,7 @@ async function supportChat(prefill){
   <form class="send" id="supF"><textarea id="supT" rows="1" maxlength="4000" placeholder="اكتب رسالتك…" required></textarea><button class="btn acc">إرسال</button></form>`);
   if(prefill) $("#supT").value=prefill;
   const box=$("#supMsgs"), seen=new Set();
-  const add=m=>{ if(seen.has(m.id)) return; seen.add(m.id); if(box.querySelector(".mute")) box.innerHTML=""; box.insertAdjacentHTML("beforeend",supBubble(m)); box.scrollTop=1e9; };
+  const add=m=>{ if(seen.has(m.id)) return; seen.add(m.id); S.supLast=m; if(box.querySelector(".mute")) box.innerHTML=""; box.insertAdjacentHTML("beforeend",supBubble(m)); box.scrollTop=1e9; };
   try{
     const {data,error}=await sb.from("support_messages").select("*").order("created_at"); if(error) throw error;
     box.innerHTML=(data||[]).length?"":`<div class="mute sm" style="text-align:center;padding:20px">أول رسالة منك تبدأ المحادثة. نقرأ كل رسالة ونرد في أسرع وقت.</div>`;

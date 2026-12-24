@@ -131,6 +131,7 @@ main{padding:22px 0 50px}
 .bub small{display:block;font-size:11px;opacity:.6;margin-top:2px}
 .bub.me{align-self:flex-start;background:var(--deep);color:#fff;border-end-start-radius:4px}
 .bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
+.chat.tmnew{height:auto;max-height:78dvh}.chat.tmnew .msgs{max-height:30dvh}
 .send{display:flex;gap:8px}.send textarea{flex:1;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;max-height:120px;resize:none;background:var(--card);font:inherit;font-size:16px}
 .fld{display:grid;gap:4px;font-size:14px;color:var(--mute)}.fld input{border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:48px;background:var(--card);font-size:16px;color:var(--ink)}
 .clist2{display:grid;gap:8px}.citem{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;text-align:start;background:var(--card)}
@@ -173,6 +174,7 @@ footer p{margin:0 0 8px;max-width:760px}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="lawoff.js?v=2"></script>
+<script src="team.js?v=1"></script>
 <script>
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
@@ -367,7 +369,7 @@ async function showMine(msg){
 }
 /* النافذة تاخذ خطوة بالسجل: زر الرجوع بالهاتف يسكّرها بدل ما يطلع من الصفحة */
 function mOpen(){ $("#modal").classList.remove("hidden"); if(!(history.state&&history.state.qdm)) history.pushState({qdm:1},"",location.href); }
-const closeReal=()=>{ curConv=null; if(chan){ sb.removeChannel(chan); chan=null; } refreshMine(); $("#modal").classList.add("hidden"); if(location.hash.startsWith("#l-")) history.replaceState(null,"",location.pathname+location.search); };
+const closeReal=()=>{ curConv=null; setTimeout(teamUnread,400); if(chan){ sb.removeChannel(chan); chan=null; } refreshMine(); $("#modal").classList.add("hidden"); if(location.hash.startsWith("#l-")) history.replaceState(null,"",location.pathname+location.search); };
 const closeM=()=>{ if(history.state&&history.state.qdm) history.back(); else closeReal(); };
 addEventListener("popstate",()=>{ if(!$("#modal").classList.contains("hidden")) closeReal(); });
 
@@ -387,6 +389,55 @@ document.addEventListener("click",e=>{
   const k=e.target.closest(".lcard"); if(k) openLawyer(k.dataset.id);
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter"&&e.target.classList?.contains("lcard")) openLawyer(e.target.dataset.id); if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".bd[data-lmore]")){ e.preventDefault(); e.target.click(); } });
+/* ===== راسل فريق قضيتي: فقاعة عائمة. الزائر يراسل بلا حساب، والمحادثة مربوطة بهذا المتصفح ===== */
+let teamChan=null, teamSeen=null;
+const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?"فريق قضيتي · ":""}${fT(m.created_at)}</small></div>`;
+const teamHidden=m=>(!me||me.is_anonymous)&&!m.from_admin&&String(m.body).startsWith("إبلاغ عن "); // بلاغات الزائر ما تنعرض كرسائل
+function teamAdd(m){ const box=$("#tmMsgs"); if(!box||teamHidden(m)||teamSeen.has(m.id)) return; teamSeen.add(m.id); box.querySelector(".note")?.remove(); box.insertAdjacentHTML("beforeend",teamBub(m)); box.scrollTop=1e9; }
+async function teamUnread(){
+  try{ if(!sb || !await session()) return QTeam.set(0); const {data,error}=await sb.rpc("support_unread"); if(error) return; QTeam.set(data); teamListen(); }catch(e){}
+}
+function teamListen(){
+  if(teamChan||!me) return;
+  teamChan=sb.channel("team-"+me.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+me.id},p=>{
+    if($("#tmMsgs")&&!$("#modal").classList.contains("hidden")){ teamAdd(p.new); if(p.new.from_admin) sb.rpc("support_mark_read").then(()=>{},()=>{}); }
+    else teamUnread(); }).subscribe();
+}
+async function teamChat(){
+  if(!sb) return;
+  let list=[];
+  try{ if(await session()){ const {data,error}=await sb.from("support_messages").select("*").order("created_at"); if(error) throw error; list=(data||[]).filter(m=>!teamHidden(m)); } }catch(e){ console.warn("team",e); }
+  const fresh=!list.length, guest=!me||me.is_anonymous, agreed=ls.get("qd_terms")==="1";
+  curConv="team"; teamSeen=new Set();
+  $("#mbox").innerHTML=`<div class="chat${fresh?" tmnew":""}"><div class="chead"><b style="font-size:18px">راسل فريق قضيتي</b>${!fresh&&guest?`<button class="cdel" id="tmDel" type="button">حذف المحادثة</button>`:""}<button class="x" data-close aria-label="إغلاق">×</button></div>
+    <div class="msgs" id="tmMsgs">${fresh?`<div class="note">اكتب لنا ملاحظتك أو سؤالك عن التطبيق، ونرد عليك هنا${guest?"، دون الحاجة إلى حساب":""}. لا نقدّم استشارات قانونية، فلا تكتب هنا تفاصيل قضيتك أو بيانات أشخاص آخرين. لسؤالك القانوني راسل محامياً من الدليل.</div>`:""}</div>
+    ${!fresh&&ntfWant()?`<button class="ntfin" type="button" data-ntf>${BELL}فعّل الإشعارات ليصلك ردّنا فور وصوله</button>`:""}
+    <div style="display:grid;gap:8px">
+    ${fresh&&guest?`<label class="fld">اسمك (اختياري)<input id="tmName" maxlength="40" value="${esc(ls.get("qd_vname")||"")}"></label>`:""}
+    ${agreed?"":`<label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tmTerms" form="tmF" required style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a></span></label>`}
+    <form class="send" id="tmF"><textarea id="tmT" rows="1" maxlength="1000" placeholder="اكتب رسالتك…" required></textarea><button class="btn call">إرسال</button></form>
+    <div id="tmErr" class="note hidden" style="color:var(--acc)"></div></div></div>`;
+  mOpen();
+  list.forEach(teamAdd);
+  if(!fresh){ teamListen(); sb.rpc("support_mark_read").then(teamUnread,()=>{}); }
+  const del=$("#tmDel"); if(del) del.onclick=async()=>{ if(!del.classList.contains("sure")){ del.classList.add("sure"); del.textContent="اضغط مرة ثانية للحذف"; return; }
+    del.disabled=true; const {error}=await sb.rpc("support_guest_delete"); if(error){ del.disabled=false; const er=$("#tmErr"); er.textContent="تعذّر الحذف. حاول مرة أخرى."; er.classList.remove("hidden"); return; } QTeam.set(0); closeM(); };
+  $("#tmT").onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){ e.preventDefault(); $("#tmF").requestSubmit(); } };
+  $("#tmF").onsubmit=async e=>{ e.preventDefault(); const t=$("#tmT").value.trim(), b=$("#tmF button"), err=$("#tmErr"); if(!t||b.disabled) return; b.disabled=true; err.classList.add("hidden");
+    try{
+      if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
+      if(ls.get("qd_terms")!=="1"){ const {error:te}=await sb.rpc("terms_agree",{p_version:"1"}); if(te) throw te; ls.set("qd_terms","1"); }
+      const n=$("#tmName")?.value.trim(); if(n&&me.is_anonymous){ ls.set("qd_vname",n); await sb.auth.updateUser({data:{full_name:n}}); }
+      const {data:m,error}=await sb.from("support_messages").insert({user_id:me.id,body:t}).select().single(); if(error) throw error;
+      $("#tmT").value=""; teamListen(); if(fresh){ pushReg(); return teamChat(); } teamAdd(m);
+    }catch(x){ const s=String(x.message||x); if(/terms_required/.test(s)){ ls.del("qd_terms"); await teamChat(); $("#tmT").value=t; return; } err.textContent=/rate_limited/.test(s)?"أرسلت عدة رسائل خلال وقت قصير، انتظر قليلاً ثم أعد المحاولة.":"لم تُرسل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."; err.classList.remove("hidden"); }
+    b.disabled=false; };
+}
+QTeam.mount({open:teamChat, visible:()=>true});
+teamUnread();
+if(location.hash==="#team") teamChat();
+addEventListener("hashchange",()=>{ if(location.hash==="#team") teamChat(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") teamUnread(); });
 /* ===== القوانين والقرارات للعامة ===== */
 const LSUG=["نفقة الزوجة","الحضانة","الطلاق","الميراث","إيجار العقار","حادث مرور","الفصل من العمل","الكفالة","التقاعد"];
 let lkind="law", lt=null, lseq=0;

@@ -300,7 +300,7 @@
       A.doc = rid(); A.rewrites = 0;
       const fullText = A.docText ? txt+"\n\nمحتوى المستند المرفق:\n"+A.docText : txt;
       const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(fullText, v), doc_ref: A.doc });
-      prog(); A.out = j.out; A.arts = j.articles || []; paintBal(); showDraft(j.unsent); keepDraft(j.unsent);
+      prog(); A.out = j.out; A.arts = j.articles || []; A.notes = j.notes || []; paintBal(); showDraft(j.unsent); keepDraft(j.unsent);
     } catch (e) { prog(); $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
     busy(btn, false, "إنشاء ملف وورد");
   }
@@ -312,6 +312,7 @@
       <div class="asst-file">${IC}<span>${esc(name)}</span><button type="button" class="btn ghost" id="as_dl">تنزيل</button></div>
       ${gaps ? `<p class="sm" style="color:var(--acc)">في الوثيقة ${gaps} مكان مكتوب فيه [يُكمل] لمعلومة لم تذكرها. أضفها في شرح الطلب وأعد الصياغة، أو أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
       ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${unsent.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
+      ${(A.notes || []).map(n => `<p class="sm" style="color:var(--acc)">${esc(n)}</p>`).join("")}
       ${preview(d)}
       <label class="lk" for="as_note">لم تعجبك المسودة؟ اكتب ملاحظتك</label>
       <textarea id="as_note" rows="2" maxlength="1000" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
@@ -326,7 +327,7 @@
     busy(btn, true, "إعادة صياغة");
     try {
       const j = await call({ mode: "rewrite", kind: A.kind, prev_draft: A.out, note: redact(note, v), prev_articles: A.arts, doc_ref: A.doc });
-      A.out = j.out; A.rewrites++; paintBal(); showDraft(j.unsent); keepDraft(j.unsent);
+      A.out = j.out; A.rewrites++; A.notes = j.notes || []; paintBal(); showDraft(j.unsent); keepDraft(j.unsent);
     } catch (e) { tst(e.message); busy(btn, false, "إعادة صياغة"); }
   }
 
@@ -386,10 +387,10 @@
     <p class="sm mute" style="line-height:1.9;margin-top:-6px">يجيب من القوانين العراقية الموجودة في «قضيتي»، ويذكر رقم كل مادة يستند إليها.</p>
     <div class="asst-balrow"><b>طلباتك التجريبية</b><span id="asBal">جارِ التحقق…</span></div>
     <div id="as_mine"></div><div id="as_mine_out"></div>
-    ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيشرحه لك بمثال من الواقع مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
+    ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيعرض لك نصه ويشرحه بمثال توضيحي مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
     ${box("sq", "اختبرني", "اكتب قانوناً أو موضوعاً، فيعطيك 5 أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.", `<input id="sq_in" maxlength="200" placeholder="مثال: الطعن بالاستئناف في قانون المرافعات"><button class="btn acc" type="button" id="sq_go">اختبرني</button>`)}
     ${box("ss", "ساعدني في حل مسألة أو قضية", "اكتب المسألة القانونية أو وقائع القضية، أو أرفق صورتها أو ملفاً نصياً، فيساعدك خطوة بخطوة: الوقائع المهمة، والتكييف القانوني، والمواد التي تنطبق، وطريقة الوصول إلى الحل.", `<textarea id="ss_in" rows="4" maxlength="3000" placeholder="اكتب المسألة أو القضية هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="ss_img" accept="image/*,.txt,.md,.csv" hidden> أرفق صورة أو مستند نصي</label><button type="button" class="btn ghost" id="ss_doc_clear" hidden>إزالة المرفق</button><button type="button" class="btn acc" id="ss_go">ساعدني في الحل</button></div><p class="sm mute" id="ss_imgn" style="margin:0">تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة.</p>`)}
-    <details class="asst-priv"><summary>يُرسل ما تكتبه وصورتك إلى Anthropic، فلا تذكر أسماء حقيقية. حدود المساعد والتفاصيل</summary><p><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي.</b> المساعد يشرح ويوجّه ويدلّك على النصوص القانونية، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي». تُحفظ نصوص الإجابات فقط في «إجاباتي» على جهازك.</p></details>
+    <details class="asst-priv"><summary>يُرسل ما تكتبه وصورتك إلى Anthropic، فلا تذكر أسماء حقيقية. حدود المساعد والتفاصيل</summary><p><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي.</b> المساعد يشرح النصوص القانونية ويطبّقها على المسائل للتعلّم والمراجعة، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي». تُحفظ نصوص الإجابات فقط في «إجاباتي» على جهازك.</p></details>
     <p class="sm mute" style="line-height:1.9">الإجابات للتعلّم والمراجعة، وقد تخطئ، فارجع دائماً إلى نص المادة ومحاضرات أساتذتك. المساعد لا يقدّم استشارة قانونية.</p>
     </div>`;
     paintMine(ctx && ctx.openMine);

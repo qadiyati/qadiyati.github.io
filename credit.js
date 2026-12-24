@@ -25,10 +25,12 @@
     not_available: "هذه الخدمة غير متاحة لهذا الحساب.", not_payable: "هذه الخدمة لا تُشترى الآن.", no_reservation: "احجز مقعدك في المحاضرة أولاً.",
     not_manager: "متاح لمدير المكتب فقط.", not_member: "هذا المحامي ليس في مكتبك.", no_user: "لم نجد هذا الحساب.",
     gift_cap: "تجاوزت حد الإهداء لهذا الشهر.", gift_rate: "لا يمكن إرسال هذه الهدية الآن. حاول لاحقاً.", gift_cap_to: "وصل هذا الحساب إلى حد ما يستقبله من هدايا هذا الشهر.",
-    not_pending: "هذه الهدية لم تعد متاحة.", full: "اكتملت مقاعد هذه المحاضرة.", too_late: "بقي على الموعد أقل من 48 ساعة، فلا يُلغى الحجز الآن.", bad_qty: "اختر عدداً من الطلبات."
+    not_pending: "هذه الهدية لم تعد متاحة.", bad_key: "تعذّر إتمام الطلب. أغلق النافذة وافتحها من جديد.", full: "اكتملت مقاعد هذه المحاضرة.", too_late: "بقي على الموعد أقل من 48 ساعة، فلا يُلغى الحجز الآن.", bad_qty: "اختر عدداً من الطلبات."
   };
   const err = e => { const m = (e && e.message) || ""; for (const k in ERRS) if (m.includes(k)) return ERRS[k]; return "تعذّر إتمام الطلب. تحقق من الإنترنت وحاول مرة أخرى."; };
   const rpc = async (fn, args) => { const { data, error } = await E.sb.rpc(fn, args || {}); if (error) throw error; return data; };
+  // مفتاح لكل طلب خصم أو إضافة: الضغط مرتين أو إعادة المحاولة بعد انقطاع الشبكة لا ينفّذ الطلب مرة ثانية (الخادم يرجع جواب المرة الأولى)
+  const rk = () => self.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const X = '<button class="x" data-close aria-label="إغلاق">×</button>';
 
   function load(force) {
@@ -83,14 +85,16 @@
     const amts = $("#crAmts"), inp = $("#crAmt");
     amts.onclick = e => { const b = e.target.closest("button"); if (!b) return; amts.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); inp.value = ""; };
     inp.oninput = () => amts.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+    let tKey = rk(), tSig = "";
     $("#crGo").onclick = async ev => {
       const on = amts.querySelector("button.on"), a = parseInt(String(inp.value).replace(/[^\d]/g, ""), 10) || (on ? +on.dataset.a : 0);
       if (!a || a < min || a > cap || a % 1000) return E.toast("اكتب مبلغاً من " + num(min) + " إلى " + num(cap) + " بمضاعفات الألف");
       const ok = C.agreed || ($("#crOk") && $("#crOk").checked); if (!ok) return E.toast(ERRS.need_consent);
       if ($("#crAge") && !$("#crAge").checked) return E.toast("رصيد قضيتي لمن عمره 18 سنة أو أكثر");
       const alloc = [...document.querySelectorAll("[data-alloc]")].map(i => ({ user: i.dataset.alloc, amount: parseInt(String(i.value).replace(/[^\d]/g, ""), 10) || 0 })).filter(x => x.amount > 0);
+      const sig = JSON.stringify([a, alloc]); if (sig !== tSig) { tKey = rk(); tSig = sig; }
       ev.target.disabled = true;
-      try { const r = await rpc("credit_topup_request", { p_amount: a, p_agree: !!ok, p_alloc: alloc.length ? alloc : null }); await load(true); topupDone(r); }
+      try { const r = await rpc("credit_topup_request", { p_amount: a, p_agree: !!ok, p_alloc: alloc.length ? alloc : null, p_key: tKey }); await load(true); topupDone(r); }
       catch (e) { ev.target.disabled = false; E.toast(err(e)); }
     };
   }
@@ -147,9 +151,11 @@
     const after = () => { $("#crNote").textContent = (from === "office" ? "يُخصم المبلغ من رصيد مكتبك عند التأكيد، ويُحفظ إيصاله في سجل رصيد المكتب. يرى مدير المكتب المبلغ والخدمة والتاريخ فقط، ولا يرى محتوى طلباتك." : "يُخصم المبلغ عند التأكيد، وتجد الإيصال في «سجل الرصيد».") + " بعد التأكيد لا يُسترد المبلغ إلا حسب سياسة الخدمة في الشروط."; $("#crAfter").textContent = from === "office" ? "المتاح لك من رصيد المكتب " + iqd(C.office.available) + "، وبعد الشراء " + iqd(C.office.available - o.amount) + "." : "رصيدك " + iqd(total()) + "، وبعد الشراء " + iqd(total() - o.amount) + "."; };
     after();
     const tabs = $("#crFrom"); if (tabs) tabs.onclick = e => { const b = e.target.closest("button"); if (!b) return; from = b.dataset.f; tabs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); after(); };
+    let bKey = rk(), bFrom = from;
     $("#crBuy").onclick = async ev => {
+      if (from !== bFrom) { bKey = rk(); bFrom = from; }
       ev.target.disabled = true;
-      try { const r = await rpc("credit_buy", { p_what: o.what, p_ref: o.ref || null, p_billing: o.billing || "annual", p_expect: o.amount, p_from: from });
+      try { const r = await rpc("credit_buy", { p_what: o.what, p_ref: o.ref || null, p_billing: o.billing || "annual", p_expect: o.amount, p_from: from, p_key: bKey });
         await load(true); E.closeM(); E.toast("تم: " + r.label + " ✓"); if (o.after) o.after(r); }
       catch (e) { ev.target.disabled = false; E.toast(err(e)); }
     };
@@ -224,8 +230,9 @@
       <div class="sm mute">رصيدك المدفوع ${iqd(C.paid)}، وبعد الهدية ${iqd(C.paid - g.amount)}.</div></div>
       <div class="sm" style="background:var(--soft);padding:12px;border-radius:12px;display:grid;gap:4px"><span>تصله الخدمة بعد أن يقبلها. إن رفضها أو لم يقبلها خلال 7 أيام يرجع ثمنها إلى رصيدك.</span><span>بعد القبول لا يُسترد الثمن، والخدمة لا تُستبدل برصيد ولا تُهدى مرة ثانية.</span><span>الإهداء بلا مقابل، ولا يُستعمل ثمناً لأتعاب أو لخدمة أو لدَين، ولا مقابل موكل أو قضية.</span></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="crGiftGo">أؤكد الهدية</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+    const gKey = rk();
     $("#crGiftGo").onclick = async ev => { ev.target.disabled = true;
-      try { await rpc("credit_gift_send", { p_to: to.id, p_what: g.what, p_ref: g.ref || null, p_billing: g.bill || "annual", p_expect: g.amount }); await load(true); E.closeM(); E.toast("أُرسلت الهدية إلى " + to.name + " ✓"); }
+      try { await rpc("credit_gift_send", { p_to: to.id, p_what: g.what, p_ref: g.ref || null, p_billing: g.bill || "annual", p_expect: g.amount, p_key: gKey }); await load(true); E.closeM(); E.toast("أُرسلت الهدية إلى " + to.name + " ✓"); }
       catch (e) { ev.target.disabled = false; E.toast(err(e)); } };
   }
 

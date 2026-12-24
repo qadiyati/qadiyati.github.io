@@ -1185,7 +1185,7 @@ function onbSteps(){
     {k:"case",t:"أضف أول قضية",d:"اسم القضية والمحكمة والموكل",ok:S.cases.length>0},
     {k:"hearing",t:"سجّل أول جلسة",d:"وسيصلك تنبيه الساعة 9 مساءً قبلها، والساعة 9 صباح يومها، وقبلها بساعة",ok:S.hearings.length>0},
     {k:"profile",t:"أكمل ملفك",d:"اسمك ورقم هاتفك ورقم الهوية النقابية",ok:!!(p.full_name&&p.phone&&p.bar_no)},
-    {k:"listed",t:"اظهر في دليل المحامين",d:p.listed&&LIVE&&!S.verified?"صوّر هوية النقابة من «حسابي» ليوثّق التطبيق حسابك مباشرة":"ليجدك الناس في محافظتك واختصاصك",ok:!!(p.listed&&(S.verified||!LIVE))}
+    {k:"listed",t:"اظهر في دليل المحامين",d:p.listed&&LIVE&&!S.verified?"صوّر هوية النقابة من «حسابي»، ويوثّق فريق «قضيتي» حسابك بعد مراجعتها":"ليجدك الناس في محافظتك واختصاصك",ok:!!(p.listed&&(S.verified||!LIVE))}
   ];
 }
 function onbCard(){
@@ -1994,7 +1994,7 @@ function barCardHtml(){
   const v=!!S.verified;
   return `<div class="card" id="barCard" style="max-width:760px;margin:-4px 0 14px;display:${v?"none":"grid"};gap:8px;border:1px solid var(--acc)">
     <b>${v?"أضف صورة هوية النقابة لحسابك":"وثّق حسابك بصورة هوية النقابة"}</b>
-    <p class="sm mute" style="margin:0" id="bcTxt">${v?"حسابك موثّق ويبقى كذلك. صوّر هويتك النقابية، فيقرأ «قضيتي» اسمك ورقم هويتك ويضيف الرقم إلى ملفك إن كان ناقصاً.":"صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك ويوثّق حسابك مباشرة."} تُحفظ الصورة بشكل خاص لا يراه إلا فريق التوثيق، وتُحذف بعد 30 يوماً.</p>
+    <p class="sm mute" style="margin:0" id="bcTxt">${v?"حسابك موثّق ويبقى كذلك. صوّر هويتك النقابية، فيقرأ «قضيتي» اسمك ورقم هويتك ويضيف الرقم إلى ملفك إن كان ناقصاً.":"صوّر هويتك النقابية بالكاميرا، فيقرأ «قضيتي» اسمك ورقم هويتك، ويوثّق الفريق حسابك بعد مراجعتها."} تُحفظ الصورة بشكل خاص لا يراه إلا فريق التوثيق، وتُحذف بعد 30 يوماً.</p>
     <div><label class="btn acc" id="bcBtn" style="min-height:44px">صوّر هوية النقابة<input type="file" accept="image/*" capture="environment" id="bcIn" hidden></label></div>
     <div class="sm" id="bcMsg" role="status" aria-live="polite"></div></div>`;
 }
@@ -2357,7 +2357,7 @@ function viewStudentSettings(){
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px"><h3 style="margin:0">هل تخرجت ولديك هوية نقابية؟</h3>
-    <p class="sm mute" style="margin:0">حوّل حسابك إلى حساب محامٍ مع الاحتفاظ بكل بياناتك. بعدها صوّر هوية النقابة من «حسابي» ليوثّق التطبيق حسابك مباشرة.</p>
+    <p class="sm mute" style="margin:0">حوّل حسابك إلى حساب محامٍ مع الاحتفاظ بكل بياناتك. بعدها صوّر هوية النقابة من «حسابي» ليوثّق فريق «قضيتي» حسابك بعد مراجعتها.</p>
     <button class="btn ghost" data-act="stuup" style="justify-self:start">حوّل حسابي إلى محامٍ</button></div>
   <div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--acc)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a></div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">ثبّت «قضيتي» على هاتفك</h3>
@@ -2378,7 +2378,7 @@ function viewStudentSettings(){
 }
 function stuUpgrade(){
   modal(`<h2>حوّل حسابك إلى محامٍ<button class="x" data-close aria-label="إغلاق">×</button></h2>
-    <p style="margin:0">اكتب رقم الهوية النقابية. ستبقى جميع بياناتك، وبعدها صوّر هوية النقابة من «حسابي» ليوثّق التطبيق حسابك مباشرة.</p>
+    <p style="margin:0">اكتب رقم الهوية النقابية. ستبقى جميع بياناتك، وبعدها صوّر هوية النقابة من «حسابي» ليوثّق فريق «قضيتي» حسابك بعد مراجعتها.</p>
     <div><label for="u_bar">رقم الهوية النقابية</label><input id="u_bar" dir="ltr"></div>
     <button class="btn acc" id="u_go">حوّل حسابي</button>`);
   $("#u_go").onclick=async()=>{ const b=$("#u_bar").value.trim(); if(!b){ $("#u_bar").focus(); return toast("اكتب رقم الهوية النقابية"); }

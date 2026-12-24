@@ -174,7 +174,7 @@ footer p{margin:0 0 8px;max-width:760px}
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
 <script src="voice.js?v=6"></script>
 <script src="lawoff.js?v=2"></script>
-<script src="team.js?v=1"></script>
+<script src="team.js?v=2"></script>
 <script>
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
 {
@@ -433,7 +433,7 @@ async function teamChat(){
     }catch(x){ const s=String(x.message||x); if(/terms_required/.test(s)){ ls.del("qd_terms"); await teamChat(); $("#tmT").value=t; return; } err.textContent=/rate_limited/.test(s)?"أرسلت عدة رسائل خلال وقت قصير، انتظر قليلاً ثم أعد المحاولة.":"لم تُرسل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."; err.classList.remove("hidden"); }
     b.disabled=false; };
 }
-QTeam.mount({open:teamChat, visible:()=>true});
+QTeam.mount({open:teamChat, visible:()=>true, latest:async()=>{ if(!sb || !await session()) return null; const {data}=await sb.from("support_messages").select("id,body").eq("from_admin",true).eq("read_by_user",false).order("created_at",{ascending:false}).limit(1); return data?.[0]||null; }});
 teamUnread();
 if(location.hash==="#team") teamChat();
 addEventListener("hashchange",()=>{ if(location.hash==="#team") teamChat(); });

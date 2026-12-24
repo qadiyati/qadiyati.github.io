@@ -361,7 +361,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="loading" aria-busy="true" role="status"><span class="sr">جارِ التحميل</span><div class="skel-status" aria-hidden="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 
-<script src="team.js?v=1"></script>
+<script src="team.js?v=2"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
 const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="play"||q==="ios"){ sessionStorage.setItem("qd_store",q); return q; } if((document.referrer||"").startsWith("android-app://")||window.Capacitor){ sessionStorage.setItem("qd_store","app"); return "app"; } return sessionStorage.getItem("qd_store")||""; }catch(e){ return ""; } })();
@@ -1930,7 +1930,8 @@ function supConv(){ const m=S.supLast; if(!m||STU()) return ""; const n=+S.supUn
 let supBadgeChan=null;
 function teamBubble(){
   if(!LIVE||!S.user||!window.QTeam) return;
-  QTeam.mount({open:()=>supportChat(), visible:()=>!!S.user&&!$("#app").classList.contains("hidden")});
+  QTeam.mount({open:()=>supportChat(), visible:()=>!!S.user&&!$("#app").classList.contains("hidden"),
+    latest:async()=>{ const {data}=await sb.from("support_messages").select("id,body").eq("from_admin",true).eq("read_by_user",false).order("created_at",{ascending:false}).limit(1); return data?.[0]||null; }});
   QTeam.set(S.supUnread);
   if(supBadgeChan) return;
   supBadgeChan=sb.channel("supb-"+S.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+S.user.id},p=>{ if(p.new.from_admin && !$("#supMsgs")) supportUnread().then(supportLast); }).subscribe();

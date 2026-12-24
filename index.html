@@ -1919,12 +1919,12 @@ async function supportUnread(){
 /* آخر رسالة بمحادثة فريق قضيتي (لصف المحادثة بقائمة «الرسائل») */
 async function supportLast(){
   if(!LIVE||!S.user) return;
-  try{ const {data,error}=await sb.from("support_messages").select("id,body,created_at,from_admin").order("created_at",{ascending:false}).limit(1); if(error) return;
+  try{ const {data,error}=await sb.from("support_messages").select("*").order("created_at",{ascending:false}).limit(1); if(error) return;
     const m=(data||[])[0]||null, ch=(m?.id||0)!==(S.supLast?.id||0); S.supLast=m; if(ch && S.view==="messages" && !S.chatId) viewMessages(); }catch(e){}
 }
 /* محادثة «فريق قضيتي» كصف أول بقائمة الرسائل (تظهر بعد أول رسالة) */
 function supConv(){ const m=S.supLast; if(!m||STU()) return ""; const n=+S.supUnread||0;
-  return `<button class="conv" data-act="support"><span class="av" style="overflow:hidden"><img src="icon-192.png" alt="" width="44" height="44" style="display:block;width:100%;height:100%"></span><b>فريق قضيتي</b>${n?`<span class="n">${n}</span>`:`<span class="sm mute">${rel(m.created_at)}</span>`}<span class="t">${m.from_admin?"":"أنت: "}${esc(String(m.body||"").replace(/\s+/g," ").slice(0,90))}</span></button>`; }
+  return `<button class="conv" data-act="support"><span class="av" style="overflow:hidden"><img src="icon-192.png" alt="" width="44" height="44" style="display:block;width:100%;height:100%"></span><b>فريق قضيتي</b>${n?`<span class="n">${n}</span>`:`<span class="sm mute">${rel(m.created_at)}</span>`}<span class="t">${m.from_admin?(m.ai?"مساعد ذكي: ":""):"أنت: "}${esc(String(m.body||"").replace(/\s+/g," ").slice(0,90))}</span></button>`; }
 /* فقاعة «راسل فريق قضيتي» العائمة بكل الصفحات، وتحديث رقمها لحظياً */
 let supBadgeChan=null;
 function teamBubble(){
@@ -1935,19 +1935,27 @@ function teamBubble(){
   if(supBadgeChan) return;
   supBadgeChan=sb.channel("supb-"+S.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+S.user.id},p=>{ if(p.new.from_admin && !$("#supMsgs")) supportUnread().then(supportLast); }).subscribe();
 }
-function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?"فريق قضيتي · ":""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
+function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
 async function supportChat(prefill){
   if(!LIVE) return toast("المحادثة مع فريق قضيتي متاحة في الحساب الحقيقي فقط");
+  /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
+  let ai=false; try{ ai=(await sb.rpc("team_ai_on")).data===true; }catch(e){}
   modal(`<h2>راسل فريق قضيتي<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <p class="sm mute" style="margin:0">لديك ملاحظة أو مشكلة أو فكرة، أو ترغب في الاشتراك؟ اكتب لنا هنا وسنرد عليك في المكان نفسه، أو <a href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">راسلنا عبر واتساب</a>.</p>
+  ${ai?`<p class="sm" style="margin:0">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">سياسة الخصوصية</a></p>`:""}
   <div class="msgs" id="supMsgs" style="height:min(52vh,420px)" aria-busy="true" role="status">${skel(3)}</div>
   <form class="send" id="supF"><textarea id="supT" rows="1" maxlength="4000" placeholder="اكتب رسالتك…" required></textarea><button class="btn acc">إرسال</button></form>`);
   if(prefill) $("#supT").value=prefill;
   const box=$("#supMsgs"), seen=new Set();
-  const add=m=>{ if(seen.has(m.id)) return; seen.add(m.id); S.supLast=m; if(box.querySelector(".mute")) box.innerHTML=""; box.insertAdjacentHTML("beforeend",supBubble(m)); box.scrollTop=1e9; };
+  let waitT=null;
+  const typingOff=()=>{ clearTimeout(waitT); box.querySelector("#supTyping")?.remove(); };
+  const typing=()=>{ if(!ai) return; typingOff(); box.insertAdjacentHTML("beforeend",`<div class="bub them" id="supTyping" aria-live="polite">يكتب…</div>`); box.scrollTop=1e9;
+    const again=async n=>{ if(!box.querySelector("#supTyping")||!document.body.contains(box)) return; const {data}=await sb.from("support_messages").select("*").order("created_at"); if((data||[]).at(-1)?.from_admin){ data.forEach(add); return; } if(n<3) waitT=setTimeout(()=>again(n+1),8000); else typingOff(); };
+    waitT=setTimeout(()=>again(1),9000); };
+  const add=m=>{ if(seen.has(m.id)) return; seen.add(m.id); if(m.from_admin) typingOff(); S.supLast=m; if(box.querySelector(".mute")) box.innerHTML=""; box.insertAdjacentHTML("beforeend",supBubble(m)); box.scrollTop=1e9; };
   try{
     const {data,error}=await sb.from("support_messages").select("*").order("created_at"); if(error) throw error;
-    box.innerHTML=(data||[]).length?"":`<div class="mute sm" style="text-align:center;padding:20px">أول رسالة منك تبدأ المحادثة. نقرأ كل رسالة ونرد في أسرع وقت.</div>`;
+    box.innerHTML=(data||[]).length?"":`<div class="mute sm" style="text-align:center;padding:20px">${ai?"اكتب سؤالك أو ملاحظتك عن التطبيق.":"أول رسالة منك تبدأ المحادثة. نقرأ كل رسالة ونرد في أسرع وقت."}</div>`;
     (data||[]).forEach(add);
     sb.rpc("support_mark_read").then(supportUnread);
   }catch(err){ box.innerHTML=`<div class="mute sm">تعذر التحميل: ${esc(ERR(err))}</div>`; }
@@ -1957,7 +1965,7 @@ async function supportChat(prefill){
   $("#supT").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#supF").requestSubmit(); } });
   $("#supF").onsubmit=async e=>{ e.preventDefault(); const t=$("#supT").value.trim(); if(!t) return; $("#supT").value="";
     const {data,error}=await sb.from("support_messages").insert({user_id:S.user.id,body:t}).select().single();
-    if(error){ $("#supT").value=t; toast("لم تُرسل: "+ERR(error)); } else add(data); };
+    if(error){ $("#supT").value=t; toast("لم تُرسل: "+ERR(error)); } else { add(data); typing(); } };
 }
 // «ادعُ صديقك المحامي لاستخدام قضيتي»: رابط شخصي ثابت يرسله المحامي بنفسه لأي عدد، ولا نخزن أرقام أو إيميلات أصدقائه
 const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه القوانين والقرارات العراقية مع البحث. جرّبه من هنا:\nhttps://qadiyati.app/join.html";

@@ -280,7 +280,7 @@ function chatStart(target){
     const n=$("#c_n").value.trim()||"زائر", p=""; ls.set("qd_vname",n==="زائر"?"":n); ls.set("qd_vphone","");
     try{
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
-      if(ls.get("qd_terms")!=="1"){ const {error:te}=await sb.rpc("terms_agree",{p_version:"1"}); if(te) throw te; ls.set("qd_terms","1"); }
+      if(ls.get("qd_terms")!=="1"){ const {error:te}=await sb.rpc("terms_agree",{p_version:"3"}); if(te) throw te; ls.set("qd_terms","1"); }
       const {data,error}=await sb.rpc("start_chat",{p_lawyer:target.lawyer||null,p_office:target.office||null,p_name:n,p_phone:p}); if(error) throw error;
       openChat(data,target.title); refreshMine(); pushReg();
     }catch(err){ b.disabled=false; b.textContent="ابدأ المراسلة"; const m=String(err.message||err); $("#c_err").textContent=/self_chat/.test(m)?"هذا حسابك أنت. لتجربة المراسلة، افتح الدليل من هاتف آخر أو من متصفح لم تسجّل الدخول فيه.":/anonymous/i.test(m)?"المراسلة غير مفعّلة حالياً. يمكنك الاتصال بالمحامي أو مراسلته عبر الواتساب.":"تعذّر بدء المراسلة. "+(/[ء-ي]/.test(m)?m:"تأكد من الاتصال بالإنترنت وحاول مرة أخرى."); console.warn(m); $("#c_err").classList.remove("hidden"); } };
@@ -391,9 +391,16 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter"&&e.target.classList?.contains("lcard")) openLawyer(e.target.dataset.id); if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".bd[data-lmore]")){ e.preventDefault(); e.target.click(); } });
 /* ===== راسل فريق قضيتي: فقاعة عائمة. الزائر يراسل بلا حساب، والمحادثة مربوطة بهذا المتصفح ===== */
 let teamChan=null, teamSeen=null;
-const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?"فريق قضيتي · ":""}${fT(m.created_at)}</small></div>`;
+const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fT(m.created_at)}</small></div>`;
+/* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
+let teamAI=false, teamWaitT=null;
+const teamAiCheck=async()=>{ try{ const {data}=await sb.rpc("team_ai_on"); teamAI=data===true; }catch(e){ teamAI=false; } };
+const teamTypingOff=()=>{ clearTimeout(teamWaitT); $("#tmTyping")?.remove(); };
+function teamTyping(){ const box=$("#tmMsgs"); if(!teamAI||!box) return; teamTypingOff(); box.insertAdjacentHTML("beforeend",`<div class="bub them" id="tmTyping" aria-live="polite">يكتب…</div>`); box.scrollTop=1e9;
+  const again=async n=>{ if(!$("#tmTyping")) return; const {data}=await sb.from("support_messages").select("*").order("created_at"); if((data||[]).at(-1)?.from_admin){ data.forEach(teamAdd); return; } if(n<3) teamWaitT=setTimeout(()=>again(n+1),8000); else teamTypingOff(); };
+  teamWaitT=setTimeout(()=>again(1),9000); }
 const teamHidden=m=>(!me||me.is_anonymous)&&!m.from_admin&&String(m.body).startsWith("إبلاغ عن "); // بلاغات الزائر ما تنعرض كرسائل
-function teamAdd(m){ const box=$("#tmMsgs"); if(!box||teamHidden(m)||teamSeen.has(m.id)) return; teamSeen.add(m.id); box.querySelector(".note")?.remove(); box.insertAdjacentHTML("beforeend",teamBub(m)); box.scrollTop=1e9; }
+function teamAdd(m){ const box=$("#tmMsgs"); if(!box||teamHidden(m)||teamSeen.has(m.id)) return; teamSeen.add(m.id); if(m.from_admin) teamTypingOff(); box.querySelector(".note")?.remove(); box.insertAdjacentHTML("beforeend",teamBub(m)); box.scrollTop=1e9; }
 async function teamUnread(){
   try{ if(!sb || !await session()) return QTeam.set(0); const {data,error}=await sb.rpc("support_unread"); if(error) return; QTeam.set(data); teamListen(); }catch(e){}
 }
@@ -407,9 +414,11 @@ async function teamChat(){
   if(!sb) return;
   let list=[];
   try{ if(await session()){ const {data,error}=await sb.from("support_messages").select("*").order("created_at"); if(error) throw error; list=(data||[]).filter(m=>!teamHidden(m)); } }catch(e){ console.warn("team",e); }
+  await teamAiCheck();
   const fresh=!list.length, guest=!me||me.is_anonymous, agreed=ls.get("qd_terms")==="1";
   curConv="team"; teamSeen=new Set();
   $("#mbox").innerHTML=`<div class="chat${fresh?" tmnew":""}"><div class="chead"><b style="font-size:18px">راسل فريق قضيتي</b>${!fresh&&guest?`<button class="cdel" id="tmDel" type="button">حذف المحادثة</button>`:""}<button class="x" data-close aria-label="إغلاق">×</button></div>
+    ${teamAI?`<div class="sm">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">سياسة الخصوصية</a></div>`:""}
     <div class="msgs" id="tmMsgs">${fresh?`<div class="note">اكتب لنا ملاحظتك أو سؤالك عن التطبيق، ونرد عليك هنا${guest?"، دون الحاجة إلى حساب":""}. لا نقدّم استشارات قانونية، فلا تكتب هنا تفاصيل قضيتك أو بيانات أشخاص آخرين. لسؤالك القانوني راسل محامياً من الدليل.</div>`:""}</div>
     ${!fresh&&ntfWant()?`<button class="ntfin" type="button" data-ntf>${BELL}فعّل الإشعارات ليصلك ردّنا فور وصوله</button>`:""}
     <div style="display:grid;gap:8px">
@@ -426,10 +435,10 @@ async function teamChat(){
   $("#tmF").onsubmit=async e=>{ e.preventDefault(); const t=$("#tmT").value.trim(), b=$("#tmF button"), err=$("#tmErr"); if(!t||b.disabled) return; b.disabled=true; err.classList.add("hidden");
     try{
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
-      if(ls.get("qd_terms")!=="1"){ const {error:te}=await sb.rpc("terms_agree",{p_version:"1"}); if(te) throw te; ls.set("qd_terms","1"); }
+      if(ls.get("qd_terms")!=="1"){ const {error:te}=await sb.rpc("terms_agree",{p_version:"3"}); if(te) throw te; ls.set("qd_terms","1"); }
       const n=$("#tmName")?.value.trim(); if(n&&me.is_anonymous){ ls.set("qd_vname",n); await sb.auth.updateUser({data:{full_name:n}}); }
       const {data:m,error}=await sb.from("support_messages").insert({user_id:me.id,body:t}).select().single(); if(error) throw error;
-      $("#tmT").value=""; teamListen(); if(fresh){ pushReg(); return teamChat(); } teamAdd(m);
+      $("#tmT").value=""; teamListen(); if(fresh){ pushReg(); await teamChat(); return teamTyping(); } teamAdd(m); teamTyping();
     }catch(x){ const s=String(x.message||x); if(/terms_required/.test(s)){ ls.del("qd_terms"); await teamChat(); $("#tmT").value=t; return; } err.textContent=/rate_limited/.test(s)?"أرسلت عدة رسائل خلال وقت قصير، انتظر قليلاً ثم أعد المحاولة.":"لم تُرسل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."; err.classList.remove("hidden"); }
     b.disabled=false; };
 }

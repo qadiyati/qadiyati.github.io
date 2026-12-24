@@ -258,6 +258,7 @@ details.note>summary{font-weight:600;color:var(--ink)}
           <div class="sech"><h1>الرسائل <span class="chip" id="supN">0 جديدة</span></h1><p id="supSum">…</p></div>
           <div class="card" id="supCard">
             <div class="lbar"><div class="seg" id="supF"><button data-supf="new">الجديدة</button><button class="on" data-supf="all">الكل</button></div><input id="supQ" type="search" placeholder="ابحث برسالة أو باسم أو بريد أو رقم هاتف" aria-label="بحث في الرسائل"></div>
+            <div id="teamCases"></div>
             <div id="sups"></div><div class="lmore" id="supMore"></div></div>
         </section>
 
@@ -572,8 +573,19 @@ document.addEventListener("input",e=>{ if(e.target.id==="supQ"){ supSearch(); } 
 const fdt=d=>new Date(d).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 async function loadSup(){
   const r=await sb.rpc("admin_support_threads"); if(r.error){ $("#sups").innerHTML=`<div class="mute sm">${esc(ERR(r.error))}</div>`; return; }
-  SUP=r.data||[]; renderSup();
+  SUP=r.data||[]; renderSup(); loadCases();
 }
+/* «تحتاج رداً من شخص»: تبقى حتى يرد شخص أو تُراسل بالواتساب */
+async function loadCases(){
+  const r=await sb.rpc("admin_team_cases"); const el=$("#teamCases"); if(!el) return; if(r.error){ el.innerHTML=""; return; }
+  const list=r.data||[], LV={urgent:"عاجل",problem:"مشكلة",handoff:"تحتاج رداً"}, wa=p=>"https://wa.me/"+p+"?text="+encodeURIComponent("السلام عليكم، معك فريق قضيتي بخصوص رسالتك في التطبيق.");
+  el.innerHTML=list.length?`<div style="display:grid;gap:8px;margin-bottom:10px"><b>تحتاج رداً من شخص (${list.length})</b>${list.map(c=>`<div class="sth"><div style="min-width:0"><b>${esc(c.full_name||(c.kind==="guest"?"زائر":"بدون اسم"))}</b> <span class="chip warn">${LV[c.level]||""}</span><div class="lb">${esc(c.summary||"")} · ${fdt(c.opened_at)}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${c.phone?`<a class="btn acc" data-casewa="${c.id}" href="${wa(esc(c.phone))}" target="_blank" rel="noopener">واتساب</a>`:`<button class="btn acc" type="button" data-caseopen="${esc(c.user_id)}">افتح المحادثة</button>`}</div></div>`).join("")}</div>`:"";
+}
+document.addEventListener("click",e=>{
+  const w=e.target.closest("[data-casewa]"); if(w){ sb.rpc("admin_team_case_done",{p_id:+w.dataset.casewa,p_how:"whatsapp"}).then(()=>setTimeout(loadCases,500)); return; }
+  const o=e.target.closest("[data-caseopen]"); if(o){ supOpen=o.dataset.caseopen; supF="all"; document.querySelectorAll("[data-supf]").forEach(b=>b.classList.toggle("on",b.dataset.supf==="all")); supLim=Math.max(supLim,SUP.findIndex(x=>x.user_id===supOpen)+1); renderSup(); }
+});
 function supRow(x){ return `<div class="sth" data-sup="${esc(x.user_id)}"><div style="min-width:0"><b>${esc(x.full_name||x.email||"بدون اسم")}</b> ${Number(x.unread)?`<span class="chip warn">${x.unread}</span>`:""}<div class="lb">${esc(x.hit||x.last_body||(x.phone?x.phone:"")||"لا توجد رسائل بعد، اضغط لمراسلته")}</div></div><span class="mute sm" style="white-space:nowrap">${x.last_at||x.hit_at?fdt(x.last_at||x.hit_at):""}</span></div>${supOpen===x.user_id?'<div id="supThread"></div>':""}`; }
 function renderSup(){
   const n=SUP.reduce((t,x)=>t+Number(x.unread||0),0);
@@ -600,7 +612,7 @@ async function openSup(uid,keep){
   if(!keep){ supOpen=uid; return renderSup(); }
   const r=await sb.rpc("admin_support_thread",{p_user:uid}); const el=$("#supThread"); if(!el) return;
   if(r.error){ el.innerHTML=`<div class="mute sm">${esc(r.error.message)}</div>`; return; }
-  el.innerHTML=`<div class="smsgs" id="smsgs">${(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${esc(m.body)}<small>${m.from_admin?"فريق قضيتي · ":""}${fdt(m.created_at)}</small></div>`).join("")}</div>
+  el.innerHTML=`<div class="smsgs" id="smsgs">${(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join("")}</div>
   ${can("support_reply")?`<form id="supR" style="display:flex;gap:8px;margin-bottom:10px"><textarea id="supRT" rows="2" maxlength="4000" placeholder="اكتب ردك…" required style="flex:1"></textarea><button class="btn acc">رد</button></form>`:""}`;
   const b=$("#smsgs"); b.scrollTop=1e9;
   if($("#supR")) $("#supR").onsubmit=async e=>{ e.preventDefault(); const t=$("#supRT").value.trim(); if(!t) return;
@@ -857,7 +869,7 @@ async function openStuDetail(id){
 async function loadStuThread(id){
   const r=await sb.rpc("admin_support_thread",{p_user:id}); const el=$("#stuThread"); if(!el||stuId!==id) return;
   if(r.error){ el.innerHTML=`<div class="mute sm">${esc(ERR(r.error))}</div>`; return; }
-  el.innerHTML=`<div class="smsgs" id="stuMsgs">${(r.data||[]).length?(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${esc(m.body)}<small>${m.from_admin?"فريق قضيتي · ":""}${fdt(m.created_at)}</small></div>`).join(""):'<div class="mute sm">لا توجد رسائل بعد</div>'}</div>
+  el.innerHTML=`<div class="smsgs" id="stuMsgs">${(r.data||[]).length?(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join(""):'<div class="mute sm">لا توجد رسائل بعد</div>'}</div>
   <form id="stuR" style="display:flex;gap:8px"><textarea id="stuRT" rows="2" maxlength="4000" placeholder="اكتب رسالتك إلى الطالب…" required style="flex:1"></textarea><button class="btn acc">إرسال</button></form>`;
   $("#stuMsgs").scrollTop=1e9;
   $("#stuR").onsubmit=async e=>{ e.preventDefault(); const t=$("#stuRT").value.trim(); if(!t) return; const b=e.target.querySelector("button"); b.disabled=true;

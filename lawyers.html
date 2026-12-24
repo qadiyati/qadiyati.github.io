@@ -33,7 +33,7 @@
    PICTURE: لوحة البحث بالمحافظة والاختصاص نفسها، ثم البطاقات
    COLOUR/TYPE: حبر #1b2a41 كحقل علوي، ورق فاتح، خمري للأزرار؛ IBM Plex Sans Arabic
    LAYOUT: رأس داكن بعرض الشاشة بيه البحث، شبكة بطاقات، تذييل بالتنبيه */
-:root{color-scheme:light dark;--bg:#f5f7fa;--card:#fff;--ink:#1b2a41;--deep:#1b2a41;--mute:#5f6876;--line:#e2e6ec;--acc:#8a2a35;--acc2:#f7eaeb;--soft:#eceff3;--ok:#7a5a1f;--ok2:#f6edda;--wa:#1b2a41}@supports not (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7ebf1;--mute:#98a2b0;--line:#26303d;--acc2:#3a1e23;--soft:#1d2632;--ok:#e0c48a;--ok2:#33291a}}}@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f5f7fa,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--deep:#1b2a41;--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e2e6ec,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--wa:#1b2a41}}
+:root{color-scheme:light dark;--bg:#f5f7fa;--card:#fff;--ink:#1b2a41;--deep:#1b2a41;--mute:#5f6876;--line:#e2e6ec;--acc:#8a2a35;--acc2:#f7eaeb;--soft:#eceff3;--ok:#7a5a1f;--ok2:#f6edda;--wa:#1b2a41;--warn:#8a2a35}@supports not (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e7ebf1;--mute:#98a2b0;--line:#26303d;--acc2:#3a1e23;--soft:#1d2632;--ok:#e0c48a;--ok2:#33291a;--warn:#e6a1a9}}}@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f5f7fa,#0f141b);--card:light-dark(#fff,#171e28);--ink:light-dark(#1b2a41,#e7ebf1);--deep:#1b2a41;--mute:light-dark(#5f6876,#98a2b0);--line:light-dark(#e2e6ec,#26303d);--acc:#8a2a35;--acc2:light-dark(#f7eaeb,#3a1e23);--soft:light-dark(#eceff3,#1d2632);--ok:light-dark(#7a5a1f,#e0c48a);--ok2:light-dark(#f6edda,#33291a);--wa:#1b2a41;--warn:light-dark(#8a2a35,#e6a1a9)}}
 :root[data-theme=light]{color-scheme:light}svg.i.ii{width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
@@ -116,7 +116,7 @@ main{padding:22px 0 50px}
 .who h3{margin:0;font-size:18px;line-height:1.3}.who .sub{font-size:14px;color:var(--mute)}
 .vnote{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.6}
 .cdel{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:6px 4px;min-height:44px;margin-inline-start:auto;text-decoration:underline}
-.cdel.sure{color:var(--acc);font-weight:700}
+.cdel.sure{color:var(--warn);font-weight:700}
 .ver{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok2);border-radius:999px;padding:2px 9px;margin-top:3px}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:13px;background:var(--soft);border-radius:999px;padding:3px 10px}
 .bio{margin:0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -164,11 +164,11 @@ footer p{margin:0 0 8px;max-width:760px}
 <div id="modal" class="modal hidden"><div class="box" id="mbox"></div></div>
 <footer><div class="wrap">
   <p><b style="color:var(--ink)">تنبيه:</b> «قضيتي» دليل يساعدك على الوصول إلى المحامي، وليس وسيطاً بينك وبينه. لا يقدّم استشارات قانونية، ولا يتقاضى أي عمولة، ويكون الاتفاق على الأتعاب والعمل مباشرة بينك وبين المحامي.</p>
-  <p><a href="law/" style="color:var(--acc)">تصفح القوانين العراقية وقرارات مجلس قيادة الثورة بنصها الكامل</a></p>
+  <p><a href="law/" style="color:var(--warn)">تصفح القوانين العراقية وقرارات مجلس قيادة الثورة بنصها الكامل</a></p>
   <p>يتحقّق فريق «قضيتي» من رقم الهوية النقابية لكل محامٍ يظهر في الدليل.</p>
-  <p>راسلت محامياً من جهاز آخر؟ <a href="#" data-restore style="color:var(--acc)">استرجع محادثتك برمز الاسترجاع</a></p>
-  <p>«قضيتي» غير تابع لنقابة المحامين العراقيين ولا لأي جهة رسمية. <a href="privacy.html" style="color:var(--acc)">سياسة الخصوصية</a></p>
-  <p>أنت محامٍ وتريد الظهور في الدليل؟ <a href="join.html" style="color:var(--acc)">تعرّف على «قضيتي للقانونيين»</a>، ثم فعّل خيار «أظهِرني في دليل المحامين» من حسابك.</p>
+  <p>راسلت محامياً من جهاز آخر؟ <a href="#" data-restore style="color:var(--warn)">استرجع محادثتك برمز الاسترجاع</a></p>
+  <p>«قضيتي» غير تابع لنقابة المحامين العراقيين ولا لأي جهة رسمية. <a href="privacy.html" style="color:var(--warn)">سياسة الخصوصية</a></p>
+  <p>أنت محامٍ وتريد الظهور في الدليل؟ <a href="join.html" style="color:var(--warn)">تعرّف على «قضيتي للقانونيين»</a>، ثم فعّل خيار «أظهِرني في دليل المحامين» من حسابك.</p>
 </div></footer>
 
 <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
@@ -273,8 +273,8 @@ function chatStart(target){
   <form id="cs" style="display:grid;gap:10px">
     <label class="fld">الاسم الذي يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثال: أبو علي، أو اتركه فارغاً" value="${esc(ls.get("qd_vname")||"")}"></label>
     <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>لا نطلب رقم هاتفك، ولا يظهر للمحامي سوى الاسم الذي تكتبه هنا.</p>
-    <label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="c_terms" required ${ls.get("qd_terms")==="1"?"checked":""} style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a></span></label>
-    <button class="btn call">ابدأ المراسلة</button><button type="button" class="lnk" data-restore>راسلت محامياً من جهاز آخر؟ استرجع محادثتك</button><div id="c_err" class="note hidden" style="color:var(--acc)"></div></form>`;
+    <label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="c_terms" required ${ls.get("qd_terms")==="1"?"checked":""} style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--warn)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn)">سياسة الخصوصية</a></span></label>
+    <button class="btn call">ابدأ المراسلة</button><button type="button" class="lnk" data-restore>راسلت محامياً من جهاز آخر؟ استرجع محادثتك</button><div id="c_err" class="note hidden" style="color:var(--warn)"></div></form>`;
   mOpen();
   $("#cs").onsubmit=async e=>{ e.preventDefault(); const b=e.submitter||e.target.querySelector("button.call")||{}; if(b.disabled) return; b.disabled=true; b.textContent="لحظة…";
     const n=$("#c_n").value.trim()||"زائر", p=""; ls.set("qd_vname",n==="زائر"?"":n); ls.set("qd_vphone","");
@@ -321,7 +321,7 @@ const seen=new Set();
 function bubble(m){ return `<div class="bub ${m.from_client?"me":"them"}">${QVoice.html(m,esc)}<small>${fT(m.created_at)}</small></div>`; }
 function renderMsgs(arr){ seen.clear(); arr.forEach(m=>seen.add(m.id)); $("#msgs").innerHTML=arr.length?arr.map(bubble).join(""):`<div class="note">اكتب سؤالك باختصار أو سجّل رسالة صوتية، وسيظهر ردّ المحامي هنا عند وصوله. يمكنك العودة إلى المحادثة لاحقاً من زر «محادثاتي» أعلى الصفحة.</div>`; $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
 function addMsg(m){ if(seen.has(m.id)||!$("#msgs")) return; seen.add(m.id); if($("#msgs .note")) $("#msgs").innerHTML=""; $("#msgs").insertAdjacentHTML("beforeend",bubble(m)); $("#msgs").scrollTop=1e9; QVoice.hydrate(sb,$("#msgs")); }
-function alertNote(t){ $("#msgs")?.insertAdjacentHTML("beforeend",`<div class="note" style="color:var(--acc)">${esc(t)}</div>`); }
+function alertNote(t){ $("#msgs")?.insertAdjacentHTML("beforeend",`<div class="note" style="color:var(--warn)">${esc(t)}</div>`); }
 /* ===== حفظ المحادثة برمز استرجاع =====
    الزائر يراسل بلا حساب، فالمحادثة مربوطة بهذا المتصفح فقط. نعطيه رمزاً عشوائياً (80 بت) يكتبه على جهاز آخر فتنتقل محادثاته إليه.
    الخادم يحفظ بصمة الرمز فقط، والرمز يُستعمل مرة واحدة، ولا يوضع في أي رابط. لا بريد ولا هاتف ولا حساب جوجل. */
@@ -332,7 +332,7 @@ function keepOffer(){ const f=$("#sf"); if(!f||!me?.is_anonymous||ls.get("qd_cke
 async function keepShow(btn,fresh){ const host=btn.closest(".keepbox")||btn; btn.disabled=true;
   let k=fresh?"":ls.get("qd_ckey"), err="";
   if(!k){ try{ const {data,error}=await sb.rpc("chat_key_new"); if(error) throw error; k=String(data||""); if(!/^[0-9-]{19}$/.test(k)) throw new Error("bad"); ls.set("qd_ckey",k); }catch(e){ console.warn("key",e); err=keyErr(String(e.message||e)); } }
-  if(!k){ btn.disabled=false; host.insertAdjacentHTML("afterend",`<div class="note" style="color:var(--acc)">${esc(err)}</div>`); return; }
+  if(!k){ btn.disabled=false; host.insertAdjacentHTML("afterend",`<div class="note" style="color:var(--warn)">${esc(err)}</div>`); return; }
   host.outerHTML=`<div class="keepbox" role="group" aria-label="رمز الاسترجاع"><b>${KEY_ICO} رمز استرجاع محادثاتك</b>
     <div class="kc"><code id="kcode">${esc(k)}</code><button type="button" class="btn" data-keepcopy style="min-height:40px;padding:6px 14px">نسخ</button></div>
     <p>احفظه في مكان آمن، مثل صورة للشاشة أو ملاحظاتك، ولا تشاركه مع أحد ولا حتى مع المحامي، لأن من يملك الرمز يستطيع فتح المحادثة كلها. من أي جهاز آخر: اضغط «استرجع محادثتك» واكتب الرمز، فتنتقل محادثاتك إليه.</p>
@@ -343,7 +343,7 @@ function restoreShow(){
   <h3 style="margin:0;font-size:20px">استرجاع محادثة سابقة</h3>
   <p class="note">اكتب رمز الاسترجاع الذي حفظته من جهازك السابق. تنتقل محادثاتك وردود المحامي إلى هذا الجهاز، ويتوقف الرمز القديم عن العمل.</p>
   <form id="rf" style="display:grid;gap:10px"><label class="fld">رمز الاسترجاع<input id="r_c" dir="ltr" autocomplete="off" inputmode="numeric" spellcheck="false" maxlength="24" placeholder="0000-0000-0000-0000" required style="letter-spacing:1px;text-align:center"></label>
-  <button class="btn call">استرجاع</button><div id="r_err" class="note hidden" style="color:var(--acc)"></div></form>`;
+  <button class="btn call">استرجاع</button><div id="r_err" class="note hidden" style="color:var(--warn)"></div></form>`;
   mOpen(); $("#r_c").focus();
   $("#rf").onsubmit=async e=>{ e.preventDefault(); const b=e.target.querySelector("button.call"); if(b.disabled) return; const c=$("#r_c").value.trim(); if(!c) return; b.disabled=true; b.textContent="لحظة…"; $("#r_err").classList.add("hidden");
     try{
@@ -414,9 +414,9 @@ async function teamChat(){
     ${!fresh&&ntfWant()?`<button class="ntfin" type="button" data-ntf>${BELL}فعّل الإشعارات ليصلك ردّنا فور وصوله</button>`:""}
     <div style="display:grid;gap:8px">
     ${fresh&&guest?`<label class="fld">اسمك (اختياري)<input id="tmName" maxlength="40" value="${esc(ls.get("qd_vname")||"")}"></label>`:""}
-    ${agreed?"":`<label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tmTerms" form="tmF" required style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--acc)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">سياسة الخصوصية</a></span></label>`}
+    ${agreed?"":`<label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tmTerms" form="tmF" required style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--warn)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn)">سياسة الخصوصية</a></span></label>`}
     <form class="send" id="tmF"><textarea id="tmT" rows="1" maxlength="1000" placeholder="اكتب رسالتك…" required></textarea><button class="btn call">إرسال</button></form>
-    <div id="tmErr" class="note hidden" style="color:var(--acc)"></div></div></div>`;
+    <div id="tmErr" class="note hidden" style="color:var(--warn)"></div></div></div>`;
   mOpen();
   list.forEach(teamAdd);
   if(!fresh){ teamListen(); sb.rpc("support_mark_read").then(teamUnread,()=>{}); }
@@ -559,7 +559,7 @@ function newsDraw(msg){ const el=$("#lnews"); if(!el) return; if(!pushOK()||Noti
   const on=ls.get("qd_news")==="1" && Notification.permission==="granted";
   el.innerHTML=on?`<div class="lnews-on">${BELL}<span>يصلك تنبيه عند صدور قانون أو تعديل جديد</span><button type="button" data-newsoff>إيقاف</button></div>`
     :`<button type="button" class="lnewsb" data-newson>${BELL}نبّهني عند صدور قانون أو تعديل جديد</button><div class="lnews-n">تنبيه واحد عند كل تشريع جديد، بدون تسجيل، وتوقفه متى شئت.</div>`;
-  if(msg) el.insertAdjacentHTML("beforeend",`<div class="lnews-n" style="color:var(--acc)">${esc(msg)}</div>`);
+  if(msg) el.insertAdjacentHTML("beforeend",`<div class="lnews-n" style="color:var(--warn)">${esc(msg)}</div>`);
   el.classList.remove("hidden"); }
 async function newsOn(b){ if(b){ b.disabled=true; b.textContent="لحظة…"; }
   try{ let r=Notification.permission; if(r!=="granted") r=await Notification.requestPermission(); if(r!=="granted") return newsDraw(r==="denied"?"الإشعارات ممنوعة لهذا الموقع من إعدادات الهاتف.":"");
@@ -628,7 +628,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .keepin svg,.keepbox svg{width:18px;height:18px;stroke:#c9a227;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .keepbox{border:1px solid #c9a227;border-radius:14px;padding:10px 12px;margin:6px 0;display:grid;gap:6px;font-size:14px;line-height:1.7}.keepbox p{margin:0;color:var(--mute);font-size:13px}
 .keepbox .kc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.keepbox code{font:700 19px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;color:var(--ink);user-select:all;direction:ltr;unicode-bidi:isolate}
-.lnk{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;min-height:44px;text-decoration:underline;text-align:start}
+.lnk{border:0;background:none;color:var(--warn);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;min-height:44px;text-decoration:underline;text-align:start}
 .keepbox .lnk{min-height:36px;padding:2px 0;font-size:13px}
 @keyframes ntfIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 @keyframes ntfRing{0%,55%,100%{transform:rotate(0)}8%,24%{transform:rotate(14deg)}16%,32%{transform:rotate(-14deg)}}
@@ -702,11 +702,11 @@ main :where(button,a,[tabindex],input,select):focus-visible{outline-color:#8a2a3
 .art .bd{margin:8px 0 10px}
 .art .bd.clip{max-height:7.6em;cursor:pointer;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .art .ax{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
-.art .ax .btn.call{min-height:42px;padding:8px 16px;font-size:15px;background:var(--acc2);color:var(--acc)}
+.art .ax .btn.call{min-height:42px;padding:8px 16px;font-size:15px;background:var(--acc2);color:var(--warn)}
 body.lq-on #lwTop>p,body.lq-on #lwTop>.chipl,body.lq-on #lchips,body.lq-on #lnews{display:none!important}
 @media(max-width:600px){body.lq-on .top{padding-bottom:18px}body.lq-on #lwTop h1{font-size:24px;margin-bottom:12px}}
 .art .lk{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-inline-start:auto}
-.art .lk a,.art .lk button{border:0;background:none;padding:6px 0;min-height:40px;font:inherit;font-size:14px;font-weight:600;color:var(--acc);text-decoration:none;cursor:pointer}
+.art .lk a,.art .lk button{border:0;background:none;padding:6px 0;min-height:40px;font:inherit;font-size:14px;font-weight:600;color:var(--warn);text-decoration:none;cursor:pointer}
 .lgrp{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:12px;overflow:hidden}
 .lgh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--soft);font-size:15px}.lgh span{font-size:13px;color:var(--mute);flex:none}
 .lgrp .art{border:0;border-radius:0;margin:0;border-top:1px solid var(--line)}.lgrp .art:first-of-type{border-top:0}

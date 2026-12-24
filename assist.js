@@ -70,7 +70,7 @@
       const d = document.createElement("div");
       d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(27,42,65,.92);display:flex;align-items:center;justify-content:center;padding:16px";
       d.innerHTML = `<div class="card" style="max-width:480px;width:100%;display:grid;gap:14px;background:var(--card,#fff)"><h2 style="margin:0">موافقة لمرة واحدة</h2>
-        <p class="sm" style="margin:0;line-height:1.9">لإعداد الإجابة يُرسل طلبك (النص، وصورة المسألة إن أرفقتها) إلى Anthropic، مزوّد الذكاء الاصطناعي. ما تكتبه في خانات الأطراف من أسماء وبيانات يبقى على جهازك ولا يُرسل، ولا يحفظ «قضيتي» نص طلبك. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">التفاصيل</a></p>
+        <p class="sm" style="margin:0;line-height:1.9">لإعداد الإجابة يُرسل طلبك (النص، وصورة المسألة إن أرفقتها) إلى Anthropic، مزوّد الذكاء الاصطناعي. ما تكتبه في خانات الأطراف من أسماء وبيانات يبقى على جهازك ولا يُرسل، ولا يحفظ «قضيتي» نص طلبك. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn)">التفاصيل</a></p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-ai="1">موافق</button><button class="btn ghost" data-ai="0">ليس الآن</button></div></div>`;
       document.body.appendChild(d);
       d.onclick = e => { const b = e.target.closest("[data-ai]"); if (!b) return; const ok = b.dataset.ai === "1"; if (ok) { try { localStorage.setItem(AI_OK, "1"); } catch (_) {} } d.remove(); res(ok); };
@@ -218,8 +218,8 @@
     box.innerHTML = `<div class="asst-out" style="display:grid;gap:10px">
       <div class="asst-file">${IC}<span>${esc(name)}</span><button type="button" class="btn ghost" data-dr="dl">تنزيل</button></div>
       <p class="sm mute" style="margin:0">مسودة محفوظة على هذا الجهاز · ${esc(fDay(x.t))}</p>
-      ${g ? `<p class="sm" style="color:var(--acc)">في الوثيقة ${g} مكان مكتوب فيه [يُكمل] لمعلومة لم تُذكر. أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
-      ${x.u && x.u.length ? `<p class="sm" style="color:var(--acc)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${x.u.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
+      ${g ? `<p class="sm" style="color:var(--warn)">في الوثيقة ${g} مكان مكتوب فيه [يُكمل] لمعلومة لم تُذكر. أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
+      ${x.u && x.u.length ? `<p class="sm" style="color:var(--warn)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${x.u.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
       ${preview(x.d)}
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-dr="cp">نسخ النص</button><button type="button" class="btn line" data-dr="del">حذف المسودة</button></div></div>`;
     box.querySelector('[data-dr="dl"]').onclick = async () => { try { save(await docxBlob(x.d, x.v, x.kind), name); } catch (e) { tst("تعذّر إنشاء الملف"); } };
@@ -301,7 +301,7 @@
       const fullText = A.docText ? txt+"\n\nمحتوى المستند المرفق:\n"+A.docText : txt;
       const j = await call({ mode: "draft", kind: A.kind, kind_text: redact($("#as_kt").value, v), court: redact(v.court, v), text: redact(fullText, v), doc_ref: A.doc });
       prog(); A.out = j.out; A.arts = j.articles || []; A.notes = j.notes || []; paintBal(); showDraft(j.unsent); keepDraft(j.unsent);
-    } catch (e) { prog(); $("#as_out").innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
+    } catch (e) { prog(); $("#as_out").innerHTML = `<p class="sm" style="color:var(--warn)">${esc(e.message)}</p>`; }
     busy(btn, false, "إنشاء ملف وورد");
   }
   function showDraft(unsent) {
@@ -310,9 +310,9 @@
     const gaps = gapsOf(d);
     $("#as_out").innerHTML = `<div class="asst-out" style="display:grid;gap:10px">
       <div class="asst-file">${IC}<span>${esc(name)}</span><button type="button" class="btn ghost" id="as_dl">تنزيل</button></div>
-      ${gaps ? `<p class="sm" style="color:var(--acc)">في الوثيقة ${gaps} مكان مكتوب فيه [يُكمل] لمعلومة لم تذكرها. أضفها في شرح الطلب وأعد الصياغة، أو أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
-      ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: في المسودة رقم مادة لم يُقابَل بنصها من المكتبة (${unsent.map(esc).join("، ")}). تأكد منه قبل التقديم.</p>` : ""}
-      ${(A.notes || []).map(n => `<p class="sm" style="color:var(--acc)">${esc(n)}</p>`).join("")}
+      ${gaps ? `<p class="sm" style="color:var(--warn)">في الوثيقة ${gaps} مكان مكتوب فيه [يُكمل] لمعلومة لم تذكرها. أضفها في شرح الطلب وأعد الصياغة، أو أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
+      ${unsent && unsent.length ? `<p class="sm" style="color:var(--warn)">انتبه: في المسودة رقم مادة لم يُقابَل بنصها من المكتبة (${unsent.map(esc).join("، ")}). تأكد منه قبل التقديم.</p>` : ""}
+      ${(A.notes || []).map(n => `<p class="sm" style="color:var(--warn)">${esc(n)}</p>`).join("")}
       ${preview(d)}
       <label class="lk" for="as_note">لم تعجبك المسودة؟ اكتب ملاحظتك</label>
       <textarea id="as_note" rows="2" maxlength="1000" placeholder="مثال: اختصر الوقائع، وأضف طلب النفقة الماضية من تاريخ الترك…"></textarea>
@@ -336,7 +336,7 @@
   const plainMd = t => String(t || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
   const MODEN = { explain: "شرح", quiz: "اختبار", solve: "حل مسألة" };
   const short = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n) + "…" : t; };
-  const textHtml = (text, unsent) => `<div style="line-height:1.9;background:var(--soft);border-radius:12px;padding:12px">${md(text)}</div>${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: ذُكر رقم مادة لم يُرسل نصها (${unsent.map(esc).join("، ")}). تحقق منها.</p>` : ""}`;
+  const textHtml = (text, unsent) => `<div style="line-height:1.9;background:var(--soft);border-radius:12px;padding:12px">${md(text)}</div>${unsent && unsent.length ? `<p class="sm" style="color:var(--warn)">انتبه: ذُكر رقم مادة لم يُرسل نصها (${unsent.map(esc).join("، ")}). تحقق منها.</p>` : ""}`;
   const scoreOf = x => { const Q = x.q || [], p = x.p || []; let r = 0, d = 0; Q.forEach((q, i) => { if (p[i] != null) { d++; if (+p[i] === +q.a) r++; } }); return { r, d, n: Q.length }; };
   // أسئلة الاختبار: تُصحَّح على الجهاز، وتُحفظ إجابة الطالب مع كل لمسة
   function quizInto(out, x, onPick) {
@@ -387,7 +387,7 @@
     <p class="sm mute" style="line-height:1.9;margin-top:-6px">يجيب من القوانين العراقية الموجودة في «قضيتي»، ويذكر رقم كل مادة يستند إليها.</p>
     <div class="asst-balrow"><b>طلباتك التجريبية</b><span id="asBal">جارِ التحقق…</span></div>
     <div id="as_mine"></div><div id="as_mine_out"></div>
-    ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيعرض لك نصه ويشرحه بمثال توضيحي مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
+    ${box("sx", "اشرحها لي", "اكتب اسم القانون ورقم المادة أو الموضوع، فيعرض لك ما يجده من نص المادة في مكتبة «قضيتي» ويشرحه بمثال توضيحي مع المواد المرتبطة.", `<input id="sx_in" maxlength="200" placeholder="مثال: المرافعات 187، أو مدة الطعن بالاستئناف"><button class="btn acc" type="button" id="sx_go">اشرحها لي</button>`)}
     ${box("sq", "اختبرني", "اكتب قانوناً أو موضوعاً، فيعطيك 5 أسئلة اختيار من متعدد تجيب عنها بلمسة، ويظهر لك فوراً إن كانت إجابتك صحيحة.", `<input id="sq_in" maxlength="200" placeholder="مثال: الطعن بالاستئناف في قانون المرافعات"><button class="btn acc" type="button" id="sq_go">اختبرني</button>`)}
     ${box("ss", "ساعدني في حل مسألة أو قضية", "اكتب المسألة القانونية أو وقائع القضية، أو أرفق صورتها أو ملفاً نصياً، فيساعدك خطوة بخطوة: الوقائع المهمة، والتكييف القانوني، والمواد التي تنطبق، وطريقة الوصول إلى الحل.", `<textarea id="ss_in" rows="4" maxlength="3000" placeholder="اكتب المسألة أو القضية هنا…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost" style="cursor:pointer"><input type="file" id="ss_img" accept="image/*,.txt,.md,.csv" hidden> أرفق صورة أو مستند نصي</label><button type="button" class="btn ghost" id="ss_doc_clear" hidden>إزالة المرفق</button><button type="button" class="btn acc" id="ss_go">ساعدني في الحل</button></div><p class="sm mute" id="ss_imgn" style="margin:0">تُصغَّر الصورة على جهازك، ويُقرأ النص دون حفظه، ولا يُحفظ أي مرفق بعد الإجابة.</p>`)}
     <details class="asst-priv"><summary>يُرسل ما تكتبه وصورتك إلى Anthropic، فلا تذكر أسماء حقيقية. حدود المساعد والتفاصيل</summary><p><b>ملتزم بتعليمات وزارة التعليم العالي والبحث العلمي.</b> المساعد يشرح النصوص القانونية ويطبّقها على المسائل للتعلّم والمراجعة، ولا يكتب عنك بحثاً أو تقريراً أو مشروع تخرج أو واجباً أو إجابة امتحان. تحقق بنفسك من نص كل مادة قبل الاعتماد عليها، وإذا استخدمت الذكاء الاصطناعي في بحث أو مشروع فأفصح عن ذلك وفق نموذج جامعتك. لا تستخدمه أثناء الامتحان، ولا تكتب أسماء أشخاص حقيقيين أو بيانات سرية. ما تكتبه وصورتك يُرسلان إلى مزوّد الذكاء الاصطناعي (Anthropic) للإجابة، ولا يحفظهما «قضيتي». تُحفظ نصوص الإجابات فقط في «إجاباتي» على جهازك.</p></details>
@@ -401,7 +401,7 @@
     const run = async (id, body, render) => {
       const btn = $("#" + id + "_go"), lbl = btn.textContent, out = $("#" + id + "_out");
       busy(btn, true, lbl);
-      try { const j = await call(body); render(j, out); } catch (e) { out.innerHTML = `<p class="sm" style="color:var(--acc)">${esc(e.message)}</p>`; }
+      try { const j = await call(body); render(j, out); } catch (e) { out.innerHTML = `<p class="sm" style="color:var(--warn)">${esc(e.message)}</p>`; }
       busy(btn, false, lbl); paintBal();
     };
     // نص «مادة اليوم» يُرسل كاملاً حتى يجد المساعد المادة نفسها، ويظهر للطالب اسمها فقط
@@ -410,7 +410,7 @@
     $("#sx_go").onclick = () => { const t = $("#sx_in").value.trim(); if (t.length < 3) return $("#sx_in").focus(); run("sx", { mode: "explain", text: sendOf("explain", t) }, textDone("explain", MODEN.explain + ": " + short(t, 70))); };
     $("#sq_go").onclick = () => { const t = $("#sq_in").value.trim(); if (t.length < 3) return $("#sq_in").focus(); run("sq", { mode: "quiz", text: sendOf("quiz", t) }, (j, out) => {
       const Q = (j.out.questions || []).slice(0, 5).filter(q => q && q.q && Array.isArray(q.o) && q.o.length);
-      if (!Q.length) { out.innerHTML = `<p class="sm" style="color:var(--acc)">لم تصل الأسئلة كاملة. جرّب موضوعاً أوضح.</p>`; return; }
+      if (!Q.length) { out.innerHTML = `<p class="sm" style="color:var(--warn)">لم تصل الأسئلة كاملة. جرّب موضوعاً أوضح.</p>`; return; }
       const x = keepStu({ id: rid(), t: Date.now(), mode: "quiz", title: MODEN.quiz + ": " + short(t, 70), q: Q, p: Q.map(() => null) });
       const qb = document.createElement("div"); out.innerHTML = ""; out.appendChild(qb); out.insertAdjacentHTML("beforeend", keptRow(x.id));
       quizInto(qb, x, p => { SR.upd(x.id, y => ({ ...y, p })); paintMine(); });

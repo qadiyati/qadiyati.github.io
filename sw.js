@@ -5,7 +5,7 @@ const SHELL = [
   "./lawyers.html", "./lawyers-manifest.json", "./dir-icon-192.png",
   "./vendor/supabase-js-2.45.4/supabase.js", "./team.js?v=2",
   // ملفات الميزات تنزل بعد فتح التطبيق (index.html: LAZY)؛ نحفظها مسبقاً حتى تشتغل بدون إنترنت. نفس أرقام النسخ
-  "./voice.js?v=6", "./docs.js?v=2", "./assist.js?v=20", "./lawoff.js?v=2", "./credit.js?v=2",
+  "./voice.js?v=6", "./docs.js?v=2", "./assist.js?v=21", "./lawoff.js?v=2", "./credit.js?v=3",
   "./fonts/IBMPlexSansArabic-Regular.woff2",
   "./fonts/IBMPlexSansArabic-Medium.woff2",
   "./fonts/IBMPlexSansArabic-SemiBold.woff2",

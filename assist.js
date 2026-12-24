@@ -311,7 +311,7 @@
     $("#as_out").innerHTML = `<div class="asst-out" style="display:grid;gap:10px">
       <div class="asst-file">${IC}<span>${esc(name)}</span><button type="button" class="btn ghost" id="as_dl">تنزيل</button></div>
       ${gaps ? `<p class="sm" style="color:var(--acc)">في الوثيقة ${gaps} مكان مكتوب فيه [يُكمل] لمعلومة لم تذكرها. أضفها في شرح الطلب وأعد الصياغة، أو أكملها في ملف الوورد قبل الطباعة.</p>` : ""}
-      ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: المسودة تذكر رقم مادة لم يُرسل نصها للمساعد (${unsent.map(esc).join("، ")}). تحقق منها قبل التقديم.</p>` : ""}
+      ${unsent && unsent.length ? `<p class="sm" style="color:var(--acc)">انتبه: في المسودة رقم مادة لم يُقابَل بنصها من المكتبة (${unsent.map(esc).join("، ")}). تأكد منه قبل التقديم.</p>` : ""}
       ${(A.notes || []).map(n => `<p class="sm" style="color:var(--acc)">${esc(n)}</p>`).join("")}
       ${preview(d)}
       <label class="lk" for="as_note">لم تعجبك المسودة؟ اكتب ملاحظتك</label>

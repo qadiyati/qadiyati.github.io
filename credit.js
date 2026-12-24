@@ -103,7 +103,7 @@
       <p style="margin:0">المبلغ: <b>${iqd(t.amount)}</b></p>
       <ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px"><li>راسلنا على واتساب قضيتي برقم الطلب، ونرسل لك طريقة الدفع.</li><li>بعد وصول المبلغ يُضاف إلى رصيدك ويصلك إشعار، وتجد الإيصال في «سجل الرصيد».</li></ol>
       <p class="sm mute" style="margin:0">الطلب غير المدفوع يُلغى تلقائياً بعد 7 أيام، ولك إلغاؤه قبل الدفع من بطاقة الرصيد.</p>
-      <div class="sm" style="background:var(--gold2);border-inline-start:4px solid var(--gold);padding:10px 12px;border-radius:12px;color:#1b2a41">طريقة الدفع تصلك من واتساب قضيتي الرسمي فقط: <b dir="ltr">${esc(WA_SHOW())}</b>. لا تدفع بناءً على رسالة من أي رقم آخر.</div>
+      <div class="sm" style="background:var(--gold2);border-inline-start:4px solid var(--gold);padding:10px 12px;border-radius:12px;color:var(--ink)">طريقة الدفع تصلك من واتساب قضيتي الرسمي فقط: <b dir="ltr">${esc(WA_SHOW())}</b>. لا تدفع بناءً على رسالة من أي رقم آخر.</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn acc" href="${waTopup(t)}" target="_blank" rel="noopener">افتح واتساب</a><button class="btn ghost" data-close>تم</button></div>`);
   }
 

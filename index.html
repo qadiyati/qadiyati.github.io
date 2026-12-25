@@ -462,7 +462,7 @@ const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith(
 
 /* ملفات الميزات الثانوية (الرسائل الصوتية، المستندات، المساعد، البحث بدون إنترنت) تنزل عند الحاجة، وبالخلفية بعد فتح التطبيق، حتى يفتح أسرع.
    إذا غيّرت رقم نسخة أي ملف هنا غيّره كذلك بقائمة SHELL في sw.js */
-const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=21","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=3","QCredit"]}, LZP={};
+const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=22","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=3","QCredit"]}, LZP={};
 const LZON={lawoff:()=>{ LawOff.onChange(lawOffUI); lawOffUI(); }};
 function lazy(n){ const [src,g]=LAZY[n]; if(window[g]) return Promise.resolve(true);
   return LZP[n]||(LZP[n]=new Promise(res=>{ const s=document.createElement("script"); s.src=src;

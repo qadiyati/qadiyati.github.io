@@ -406,7 +406,18 @@ const STU = () => !!(typeof S!=="undefined" && S.student);
 try{ const rm=location.search.match(/[?&]ref=([A-Za-z2-9]{6,10})(?:&|$)/); if(rm) localStorage.setItem("qd_ref",JSON.stringify({c:rm[1].toUpperCase(),t:Date.now()})); }catch(e){}
 // رمز «ادعُ صديقك المحامي»: يُحفظ 30 يوماً ويُرسل مع إنشاء الحساب فقط
 const REFC=()=>{ try{ const o=JSON.parse(localStorage.getItem("qd_ref")||"null"); return o&&o.c&&Date.now()-o.t<30*864e5?o.c:null; }catch(e){ return null; } };
-function refNoteUpd(){ const e=document.getElementById("refNote"); if(e) e.classList.toggle("hidden",!(REFC()&&mode==="up"&&ATYPE!=="student")); }
+// رابط المروّج: بلا أي تنبيه لمن يسجّل (طلب المالك)، وما نسجّله مذكور في سياسة الخصوصية
+// من يسجّل من رابط دعوة (زميل أو مروّج) بلا تجربة مجانية: نشيل سطر الـ30 يوم ونكتب متى تبدأ الإضافة
+const TRIAL_TX=" جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.";
+const PROMO10_TX="ومع اشتراكك من هذا الرابط 10 طلبات مجانية كل شهر في المساعد القانوني، إضافةً إلى 30 طلباً مرة واحدة، بعد توثيق حسابك.";
+// النصوص من المراجعة القانونية: المدعو يعرف قبل إنشاء الحساب أن لا تجربة، ومتى تبدأ الإضافة، وبكم
+const notrialTx=()=>" التسجيل من رابط دعوة لا يشمل فترة تجريبية. "+(ATYPE==="office"
+  ?(HIDEPAY?"إضافة القضايا والمواعيد بعد تفعيل الحساب باشتراك.":"إضافة القضايا والمواعيد بعد الاشتراك: 50,000 دينار سنوياً للمكتب، و20,000 لكل محامٍ من 1 إلى 10، و10,000 بعد العاشر، بحد أعلى 500,000. ويتوفر اشتراك شهري.")
+  :(HIDEPAY?"إضافة القضايا والمواعيد والظهور في دليل المحامين بعد تفعيل الحساب باشتراك.":"إضافة القضايا والمواعيد والظهور في دليل المحامين بعد الاشتراك: 30,000 دينار سنوياً أو 5,000 شهرياً."));
+function trialNote(){ const e=document.getElementById("aTypeNote"); if(!e||!REFC()||ATYPE==="student") return; let t=e.textContent.replace(TRIAL_TX,""); if(mode==="up"&&ATYPE&&!t.includes("رابط دعوة")) t+=notrialTx();
+  // رابط مروّج: عرض الطلبات الشهرية (نص المراجعة القانونية). نسخ المتاجر لا تذكره
+  if(mode==="up"&&ATYPE&&!HIDEPAY&&refNoteUpd.yes===REFC()&&!t.includes("10 طلبات")) t+=" "+PROMO10_TX; e.textContent=t; }
+function refNoteUpd(){ trialNote(); const e=document.getElementById("refNote"); if(!e) return; const c=REFC(), on=!!c&&mode==="up"&&ATYPE!=="student", known=!LIVE||refNoteUpd.k===c; e.classList.toggle("hidden",!(on&&known&&!refNoteUpd.promo)); if(on&&!known&&refNoteUpd.c!==c){ refNoteUpd.c=c; const done=p=>{ refNoteUpd.k=c; refNoteUpd.promo=p; refNoteUpd(); }; sb.rpc("ref_is_promo",{p_code:c}).then(r=>{ if(r.data===true) refNoteUpd.yes=c; done(!!r.error||r.data===true); },()=>done(true)); } }
 const STU_ON = () => STU_OPEN || /[?&]student=1\b/.test(location.search);
 const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور"];
 const COURTS = ["محكمة الأحوال الشخصية","محكمة البداءة","محكمة الجنح","محكمة الجنايات","محكمة التحقيق","محكمة العمل","محكمة الاستئناف","محكمة التمييز"];
@@ -713,7 +724,7 @@ const amsg=(t,ok)=>{ const m=$("#aMsg"); m.textContent=t; m.className="msg "+(ok
 /* رسائل الخطأ بالعربي: النص الأصلي (إنكليزي من الخادم) يروح للكونسول بس */
 const ERR=e=>{ const s=String(e?.message||e||""); if(/[\u0621-\u064A]/.test(s)) return s; console.warn(e);
   if(OFF.net(e)) return "تأكد من الاتصال بالإنترنت وحاول مرة أخرى";
-  if(/row-level security|permission denied|violates.*policy/i.test(s)) return (S.user&&locked())?"انتهى اشتراكك، جدّده للمتابعة":"ليست لديك صلاحية على هذا الملف";
+  if(/row-level security|permission denied|violates.*policy/i.test(s)) return (S.user&&locked())?(subInfo().invite?(HIDEPAY?"إضافة القضايا والمواعيد تبدأ بعد تفعيل حسابك":"إضافة القضايا والمواعيد تبدأ بعد الاشتراك"):"انتهى اشتراكك، جدّده للمتابعة"):"ليست لديك صلاحية على هذا الملف";
   if(/Invalid time value|invalid date|invalid input syntax for type (timestamp|date)/i.test(s)) return "اختر التاريخ بشكل صحيح";
   if(/captcha/i.test(s)) return "فشل التحقق، حاول مرة أخرى";
   if(/too large|payload|exceeded the maximum/i.test(s)) return "الملف كبير، اختر ملفاً أصغر";
@@ -799,8 +810,11 @@ async function boot(){
   // طلبات المكتب والرسائل تنطلق مع تحميل القضايا بنفس الوقت بدل ما تنتظر وحدة الثانية (فتح أسرع على النت الضعيف)
   // فتح فوري: نعرض آخر نسخة محفوظة لهذا الحساب بالجهاز، ونحدّثها بهدوء أول ما توصل البيانات الجديدة
   const early=LIVE&&(pre===S.user.id||earlyPaint()), wasStu=STU(), wv=DB.wv;
+  try{ S.promo=JSON.parse(localStorage.getItem(PROMOK())||"null"); }catch(e){ S.promo=null; }
+  const prePromo=LIVE?sb.rpc("my_promo").then(r=>r,e=>({error:e})):null;
   const preOff=LIVE?sb.rpc("office_info").then(r=>r,e=>({error:e})):null, preConv=LIVE?sb.from("conversations").select("*").order("last_at",{ascending:false}).then(r=>r,e=>({error:e})):null;
   try{ Object.assign(S, await DB.load()); if(early&&DB.wv!==wv) Object.assign(S, await DB.load()); }catch(e){ toast("تعذر التحميل: "+ERR(e)); } // تغيير صار أثناء التحميل: نعيد القراءة حتى ما يختفي
+  if(prePromo){ const r=await prePromo; if(!r.error){ S.promo=r.data||null; try{ localStorage.setItem(PROMOK(),JSON.stringify(S.promo)); }catch(e){} } }
   if(STU()) setAcct("lawyer");
   try{ await loadOffice(preOff); await ensureOffice(); }catch(e){ console.warn(e); } try{ await loadConvs(preConv); listenConvs(); }catch(e){ console.warn(e); }
   S.convWait=false;
@@ -1136,12 +1150,14 @@ function subInfo(){
   if(S.ws==="office" && S.office && S.office.paid_until && new Date(S.office.paid_until)>Date.now()){ const e=new Date(S.office.paid_until); return {active:true,trial:false,office:true,days:Math.ceil((e-Date.now())/DAY),ends:e,plan:S.office.plan}; }
   const s=S.sub; if(!s) return {active:false,trial:true,days:0};
   const t=new Date(s.trial_ends).getTime(), p=s.paid_until?new Date(s.paid_until).getTime():0, e=Math.max(t,p), now=Date.now();
+  if(s.plan==="invite"&&e<=now) return {active:false,trial:false,invite:true,days:0};
   return {active:e>now,trial:p<=now,days:Math.max(0,Math.ceil((e-now)/DAY)),ends:new Date(e),plan:s.plan,owner:s.plan==="owner"};
 }
 const locked = () => !subInfo().active;
 function subBar(){
   if(STU()) return "";
   const i=subInfo(); if(i.none||i.owner||i.office) return "";
+  if(i.invite) return HIDEPAY?`<div class="subbar end"><span>حسابك غير مفعّل بعد. إضافة القضايا والمواعيد تبدأ بعد تفعيله.</span></div>`:`<div class="subbar end"><span>إضافة القضايا والمواعيد تبدأ بعد الاشتراك.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
   if(!i.active) return `<div class="subbar end"><span>انتهى ${i.trial?"وقت التجربة المجانية":"اشتراكك"}. قضاياك ومواعيدك محفوظة ويمكنك عرضها، لكن الإضافة والتعديل يحتاجان اشتراكاً.</span><button class="btn acc" data-act="paywall">اشترك</button></div>`;
   if(HIDEPAY){ if(!i.active) return `<div class="subbar end"><span>انتهت فترة استخدام حسابك. قضاياك ومواعيدك محفوظة ويمكنك عرضها.</span></div>`; return i.days<=5?`<div class="subbar warn"><span>تنتهي فترة استخدام حسابك ${i.days<=1?"خلال يوم":i.days===2?"بعد يومين":"بعد "+i.days+" أيام"}.</span></div>`:""; }
   if(i.days>5 && (S.caseId || !["today","office"].includes(S.view))) return "";
@@ -1968,18 +1984,25 @@ async function supportChat(prefill){
     if(error){ $("#supT").value=t; toast("لم تُرسل: "+ERR(error)); } else { add(data); typing(); } };
 }
 // «ادعُ صديقك المحامي لاستخدام قضيتي»: رابط شخصي ثابت يرسله المحامي بنفسه لأي عدد، ولا نخزن أرقام أو إيميلات أصدقائه
-const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه القوانين والقرارات العراقية مع البحث. جرّبه من هنا:\nhttps://qadiyati.app/join.html";
-const REF_TERMS=["رابطك الخاص واحد وثابت، ترسله لأي عدد من أصدقائك المحامين والمكاتب، ولا حد لعدد المكافآت.","عن كل صديق يفتح حساب محامٍ أو مكتب جديداً من رابطك ثم يدفع أول اشتراك له، يُضاف لك تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي. لا تُحتسب الفترة التجريبية أو الأيام المجانية.","تُضاف المكافأة بعد توثيق حساب صديقك برقم الهوية النقابية، أو إذا كان مدير مكتب مسجّلاً. حسابات الطلاب لا تُحتسب.","يُحتسب صديقك إذا فتح حسابه من رابطك خلال 30 يوماً من فتحه الرابط وعلى الجهاز نفسه.","الطلبات المجانية تُستخدم في المساعد القانوني وتُضاف إلى حد طلباتك، ويتطلب استخدامها أن يكون حسابك موثّقاً. لا تُستبدل بنقود أو بأيام اشتراك، ولا تُنقل إلى حساب آخر.","المكافأة يمنحها فريق «قضيتي» داخل التطبيق فقط، وليست أجراً أو عمولة بين المحامين، ولا علاقة لها بأي موكل أو دعوى.","لا تُحتسب الحسابات المكررة أو الوهمية. ولفريق «قضيتي» إلغاء المكافأة وسحب رصيدها عند إساءة استخدام العرض، أو إذا أُلغيت دفعة صديقك أو استُردّت.","لفريق «قضيتي» تعديل العرض أو إيقافه، ولا يمسّ ذلك الرصيد الذي حصلت عليه قبل التعديل، ولا صديقاً دفع أول اشتراك له قبل التعديل وينتظر توثيق حسابه.","يرى صاحب الرابط الاسم الأول لصديقه وحالة حسابه (فتح حساباً، اشترك، وُثّق) فقط، ولا يرى أي بيانات أخرى."];
-const REF_PITCH="أرسل رابطك الخاص لأي عدد من أصدقائك المحامين. عن كل صديق يفتح حساباً منه ويدفع أول اشتراك له، تحصل تلقائياً على <b>50 طلباً مجانياً</b> في المساعد القانوني.";
+const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه القوانين والقرارات العراقية مع البحث. تعرّف عليه من هنا:\nhttps://qadiyati.app/join.html";
+const REF_TERMS=["رابطك الخاص واحد وثابت، ترسله لأي عدد من أصدقائك المحامين والمكاتب، ولا حد لعدد المكافآت.","عن كل صديق يفتح حساب محامٍ أو مكتب جديداً من رابطك ثم يدفع أول اشتراك له، يُضاف لك تلقائياً 50 طلباً مجانياً لميزة الذكاء الاصطناعي. لا تُحتسب الفترة التجريبية أو الأيام المجانية.","تُضاف المكافأة بعد توثيق حساب صديقك برقم الهوية النقابية، أو إذا كان مدير مكتب مسجّلاً. حسابات الطلاب لا تُحتسب.","من يفتح حسابه من رابطك لا يحصل على التجربة المجانية، وتبدأ الإضافة في حسابه بعد الاشتراك.","يُحتسب صديقك إذا فتح حسابه من رابطك خلال 30 يوماً من فتحه الرابط وعلى الجهاز نفسه.","الطلبات المجانية تُستخدم في المساعد القانوني وتُضاف إلى حد طلباتك، ويتطلب استخدامها أن يكون حسابك موثّقاً. لا تُستبدل بنقود أو بأيام اشتراك، ولا تُنقل إلى حساب آخر.","المكافأة يمنحها فريق «قضيتي» داخل التطبيق فقط، وليست أجراً أو عمولة بين المحامين، ولا علاقة لها بأي موكل أو دعوى.","لا تُحتسب الحسابات المكررة أو الوهمية. ولفريق «قضيتي» إلغاء المكافأة وسحب رصيدها عند إساءة استخدام العرض، أو إذا أُلغيت دفعة صديقك أو استُردّت.","لفريق «قضيتي» تعديل العرض أو إيقافه، ولا يمسّ ذلك الرصيد الذي حصلت عليه قبل التعديل، ولا صديقاً دفع أول اشتراك له قبل التعديل وينتظر توثيق حسابه.","يرى صاحب الرابط الاسم الأول لصديقه وحالة حسابه (فتح حساباً، اشترك، وُثّق) فقط، ولا يرى أي بيانات أخرى."];
+const REF_PITCH="أرسل رابطك الخاص لأي عدد من أصدقائك المحامين. عن كل صديق يفتح حساباً منه ويدفع أول اشتراك له، تحصل تلقائياً على <b>50 طلباً مجانياً</b> في المساعد القانوني. التسجيل من رابطك لا يشمل فترة تجريبية.";
 const REFK=()=>"qd_refc_"+(S.user?.id||"");
 function refCode(){ try{ return localStorage.getItem(REFK())||""; }catch(e){ return ""; } }
-function refTx(c){ return INVITE_TXT.replace("https://qadiyati.app/join.html","https://qadiyati.app/join.html?ref="+encodeURIComponent(c))+"\n(هذا رابط دعوتي الخاص: إذا اشتركت منه أحصل من «قضيتي» على طلبات مجانية في المساعد القانوني.)"; }
+const refUrl=c=>"https://qadiyati.app/join.html?ref="+encodeURIComponent(c);
+const PROMO_TXT="السلام عليكم زميلي، «قضيتي» تطبيق عراقي ينظّم قضاياك وجلساتك، ويذكّرك بكل جلسة قبل موعدها، وفيه القوانين والقرارات العراقية مع البحث. ومن يفتح حسابه من رابطي ثم يشترك يحصل على 10 طلبات مجانية في المساعد القانوني عن كل شهر من اشتراكه المدفوع، إضافةً إلى 30 طلباً مرة واحدة، بعد توثيق حسابه. تعرّف عليه من هنا:\n";
+function refTx(c){ return S.promo?PROMO_TXT+refUrl(c):INVITE_TXT.replace("https://qadiyati.app/join.html",refUrl(c))+"\n(هذا رابط دعوتي الخاص: إذا اشتركت منه أحصل من «قضيتي» على طلبات مجانية في المساعد القانوني.)"; }
+// حساب مروّج (باتفاق خاص): بدون عرض الخمسين ولا قائمة أسماء
+const PROMOK=()=>"qd_promo_"+(S.user?.id||"");
+const promoOnly=()=>!!(S.promo&&!S.promo.reward);
+const PROMO_PITCH="هذا رابطك الخاص. أرسله لزملائك المحامين أو انشره على صفحاتك. من يسجّل منه يبدأ بالاشتراك دون فترة تجريبية. من يفتح حسابه من رابطك ثم يشترك يحصل على 10 طلبات مجانية في المساعد القانوني عن كل شهر من اشتراكه المدفوع، بعد توثيق حسابه. لا تَعِد فيه بموكلين، ولا تجعله دعاية لمكتبك.";
+const refPitch=()=>promoOnly()?PROMO_PITCH:REF_PITCH;
 async function refPrep(){ if(!LIVE||STU()||refCode()) return refCode(); const {data,error}=await sb.rpc("my_ref_code"); if(error||!data) return ""; try{ localStorage.setItem(REFK(),data); }catch(e){} return data; }
 function refOk(){ return LIVE&&!HIDEPAY&&!STU()&&(ORG()?!!(S.office&&S.office.role==="manager"):S.verified); }
 function refHome(){ if(!refOk()) return ""; setTimeout(refPrep,0);
-  return `<div class="onb"><div class="oh"><h3>ادعُ صديقك المحامي لاستخدام «قضيتي»</h3></div>
-  <div class="sm" style="line-height:1.8;margin:6px 0 10px">${REF_PITCH}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn acc" data-refshare>أرسل رابطك</button><button class="btn ghost sm" onclick="go('settings');setTimeout(refFocus,300)">التفاصيل والشروط</button></div></div>`; }
+  return `<div class="onb"><div class="oh"><h3>${promoOnly()?"رابطك الخاص في «قضيتي»":"ادعُ صديقك المحامي لاستخدام «قضيتي»"}</h3></div>
+  <div class="sm" style="line-height:1.8;margin:6px 0 10px">${refPitch()}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn acc" data-refshare>أرسل رابطك</button>${promoOnly()?"":`<button class="btn ghost sm" onclick="go('settings');setTimeout(refFocus,300)">التفاصيل والشروط</button>`}</div></div>`; }
 function refFocus(){ const e=document.getElementById("inviteCard"); if(e) e.scrollIntoView({behavior:"smooth",block:"start"}); }
 async function refShare(t){ t.disabled=true; let c=refCode(); if(!c) c=await refPrep(); t.disabled=false;
   if(!c) return toast("تعذّر تجهيز رابطك، حاول مرة ثانية");
@@ -2066,14 +2089,14 @@ function viewSettings(){
     <div class="full"><button class="btn acc">حفظ</button></div>
   </form>
   ${si.none?"":`<div class="card" style="max-width:760px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-    <div><h3 style="margin:0 0 4px">${HIDEPAY?"حسابك":"الاشتراك"}</h3>${HIDEPAY&&!si.owner?(si.active?`<span class="chip ok">فعّال حتى ${fShort(si.ends)}</span>`:'<span class="chip acc">غير مفعّل</span>'):si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?'<span class="chip acc">منتهٍ</span>':si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${arN(si.days,"يوم","يومان","أيام","يوماً")}</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
+    <div><h3 style="margin:0 0 4px">${HIDEPAY?"حسابك":"الاشتراك"}</h3>${HIDEPAY&&!si.owner?(si.active?`<span class="chip ok">فعّال حتى ${fShort(si.ends)}</span>`:'<span class="chip acc">غير مفعّل</span>'):si.owner?'<span class="chip ok">حساب المالك</span>':!si.active?`<span class="chip acc">${si.invite?"غير مشترك":"منتهٍ"}</span>`:si.trial?`<span class="chip warn">تجربة مجانية · تبقّى ${arN(si.days,"يوم","يومان","أيام","يوماً")}</span>`:`<span class="chip ok">${si.plan==="gift"?"مجاني · ":""}فعّال حتى ${fShort(si.ends)}</span>`}</div>
     ${si.owner?"":HIDEPAY?`<a class="btn ghost" href="${supWa("السلام عليكم")}" target="_blank" rel="noopener">تواصل معنا</a>`:`<button class="btn ghost" data-act="paywall">الاشتراك</button>`}</div>`}
   ${LIVE&&!HIDEPAY?`<div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:10px" id="inviteCard">
-    <h3 style="margin:0">ادعُ صديقك المحامي لاستخدام «قضيتي»</h3>
-    <p class="sm" style="margin:0">${REF_PITCH}</p>
+    <h3 style="margin:0">${promoOnly()?"رابطك الخاص في «قضيتي»":"ادعُ صديقك المحامي لاستخدام «قضيتي»"}</h3>
+    <p class="sm" style="margin:0">${refPitch()}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="refBtns"><button class="btn acc" data-refshare>أرسل رابطك</button></div>
     <div id="refList" style="display:grid;gap:8px"></div>
-    <details class="sm mute"><summary style="cursor:pointer">شروط العرض</summary><ul style="margin:6px 0 0;padding-inline-start:18px;display:grid;gap:4px">${REF_TERMS.map(x=>`<li>${x}</li>`).join("")}</ul></details>
+    ${promoOnly()?"":`<details class="sm mute"><summary style="cursor:pointer">شروط العرض</summary><ul style="margin:6px 0 0;padding-inline-start:18px;display:grid;gap:4px">${REF_TERMS.filter(x=>!S.promo||!x.startsWith("يرى صاحب الرابط")).map(x=>`<li>${x}</li>`).join("")}</ul></details>`}
   </div>`:""}
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px" id="dirCard"><h3 style="margin:0">دليل المحامين</h3><div class="sm mute" id="dirTxt">${LIVE?"جارِ التحقق…":"يعمل الدليل بعد الربط بقاعدة البيانات."}</div></div>
   ${LIVE?`<div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${ORG()?"أنت مسجّل كمكتب":"أنت مسجّل كمحامٍ"}</b><div class="sm mute">بالبريد الإلكتروني نفسه يمكنك التنقل بين حساب المحامي وحساب المكتب</div></div><button class="btn ghost" data-act="${ORG()?"asLawyer":"asOffice"}">${ORG()?'<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>ادخل كمحامٍ':'<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>ادخل كمكتب'}</button></div>`:""}
@@ -2398,7 +2421,7 @@ async function dirStats(){
   const {data,error}=await sb.rpc("my_contact_stats"); const el=$("#dirTxt"); if(!el) return;
   if(error){ el.textContent="تعذّر تحميل معلومات الدليل الآن، حاول بعد قليل."; return; }
   const p=S.profile, link=location.origin+location.pathname.replace(/index\.html$/,"")+"lawyers.html#l-"+S.user.id;
-  const why=[]; if(!p.listed) why.push("فعّل «أظهِرني في دليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار توثيق الهوية النقابية"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); const si=subInfo(); if(!si.active && (!si.ends || Date.now()-si.ends>14*DAY)) why.push("انتهى اشتراكك منذ أكثر من 14 يوماً، جدّده ليعود ملفك إلى الدليل");
+  const why=[]; if(!p.listed) why.push("فعّل «أظهِرني في دليل المحامين» واحفظ"); if(!S.verified) why.push("حسابك بانتظار توثيق الهوية النقابية"); if(!p.phone) why.push("اكتب رقم هاتفك"); if(!p.full_name) why.push("اكتب اسمك"); const si=subInfo(); if(!si.active && (!si.ends || Date.now()-si.ends>14*DAY)) why.push(si.invite?(HIDEPAY?"الظهور في الدليل يبدأ بعد تفعيل حسابك":"الظهور في الدليل يبدأ بعد الاشتراك"):"انتهى اشتراكك منذ أكثر من 14 يوماً، جدّده ليعود ملفك إلى الدليل");
   el.innerHTML=data.listed?`<span class="chip ok">ظاهر في الدليل ✓</span>
     <div class="stats" style="margin:10px 0 4px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${data.calls_30d}</b><span>اتصال</span></div><div class="stat"><b>${data.whatsapp_30d}</b><span>رسالة واتساب</span></div><div class="stat"><b>${data.views_30d}</b><span>شاهد ملفك</span></div></div>
     <div class="sm mute">خلال آخر 30 يوماً · المجموع الكلي ${data.total} تواصل</div>
@@ -2633,6 +2656,7 @@ function pwCheck(){ const v=$("#aPass").value, r={len:v.length>=8,mix:/\d/.test(
 pwEyes(); $("#aPass").addEventListener("input",pwCheck); $("#aPass2").addEventListener("input",pwCheck);
 let ATYPE="lawyer";
 $("#aOffPrice").innerHTML=offPriceHtml(""); if(HIDEPAY){ document.querySelectorAll(".noStore").forEach(x=>x.remove()); $("#aTypeNote").textContent=$("#aTypeNote").textContent.replace(" جرّبه 30 يوماً مجاناً، بدون بطاقة دفع.",""); }
+trialNote();
 document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("offN")){ const box=e.target.closest("div").parentElement.querySelector(".offPrice"); if(box) box.innerHTML=offPriceHtml(e.target.value); } });
 document.querySelectorAll("#aType button").forEach(b=>b.onclick=()=>{ ATYPE=b.dataset.t; setTimeout(refNoteUpd,0); setTimeout(stuStep,0); document.querySelectorAll("#aType button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); $("#officeField").classList.toggle("hidden",mode!=="up"||ATYPE!=="office"); $("#stuField").classList.toggle("hidden",mode!=="up"||ATYPE!=="student"); $("#aTypeNote").textContent=ATYPE==="student"?(mode==="up"?"لطلاب كليات القانون: مكتبة القوانين والقرارات وفرص التدريب في مكان واحد. وبعد التخرج تحوّل حسابك إلى حساب محامٍ وتبقى بياناتك.":"الدخول إلى فرص التدريب ومكتبة القوانين."):ATYPE==="office"?(mode==="up"?"حساب تنظيمي لإدارة المكتب: تضيف محاميك وتتابع قضاياهم ومواعيدهم، ويعمل كل محامٍ بحسابه.":"الدخول إلى لوحة المكتب. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."):(mode==="up"?"حساب شخصي لقضاياك ومواعيدك، مع ملف موثّق في دليل المحامين."+(HIDEPAY?"":" جرّبه 30 يوماً مجاناً، بدون بطاقة دفع."):"الدخول إلى قضاياك ومواعيدك. بالبريد نفسه يمكنك الدخول كمحامٍ أو كمكتب."); $("#nameField label").textContent=ATYPE==="office"?"اسم مدير المكتب":"الاسم الكامل"; $("#aName").placeholder=ATYPE==="student"?"اسمك الكامل":"المحامي ..."; });
 $("#aStage").innerHTML=stageOpts(""); $("#aGov").innerHTML=govOpts(""); $("#uniList").innerHTML=UNIS.map(u=>`<option value="${u}">`).join("");

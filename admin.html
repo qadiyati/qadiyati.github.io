@@ -283,6 +283,22 @@ details.note>summary{font-weight:600;color:var(--ink)}
           </div>
         </section>
 
+        <section data-sec="promo" class="hidden">
+          <div class="sech"><h1>المروّجون</h1><button class="btn acc sm" id="pmNew">+ مروّج جديد</button></div>
+          <p class="mute sm" id="pmSum" style="margin:-4px 0 10px">…</p>
+          <form class="card hidden" id="pmForm" style="display:grid;gap:10px;margin-bottom:12px">
+            <h3 id="pmFT" style="font-size:16px">مروّج جديد</h3>
+            <label class="sm">الاسم<input name="nm" required minlength="2" maxlength="80" placeholder="مثال: المحامية …"></label>
+            <label class="sm">حسابه في «قضيتي» (إذا سجّل)<input name="acc" list="pmAccs" placeholder="اتركه فارغاً إذا لم يسجّل بعد، أو اكتب اسمه" autocomplete="off"></label><datalist id="pmAccs"></datalist>
+            <label class="sm">المتفق عليه معه (لك وحدك)<textarea name="note" rows="2" maxlength="500"></textarea></label>
+            <label class="sm" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="rw" style="width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--acc)"><span>يأخذ مكافأة «ادعُ صديقك» العادية أيضاً (50 طلباً لكل صديق يدفع)</span></label>
+            <label class="sm hidden" id="pmOnRow" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="on" checked style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"><span>الرابط يعمل</span></label>
+            <div class="acts"><button class="btn acc">حفظ</button><button type="button" class="btn ghost" id="pmCancel">إلغاء</button></div>
+          </form>
+          <div class="seg" id="pmF" style="margin-bottom:10px"><button class="on" data-pmf="all">كل من سجّل</button><button data-pmf="paid">اللي دفعوا فقط</button></div>
+          <div class="reg" id="pms"></div>
+        </section>
+
         <section data-sec="stats" class="hidden">
           <div class="sech"><h1>الإحصائيات</h1></div>
           <div class="reg">
@@ -384,12 +400,12 @@ const phoneLinks = p => p ? `<div class="sm ph" style="margin-top:3px"><span dir
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية",t_open:"معاملة قيد الإنجاز",t_wait:"معاملة تنتظر نواقص",t_done:"معاملة منجزة",t_stopped:"معاملة متوقفة"};
 const PRICES = {monthly:5000, yearly:30000};
 const OPRICES = {monthly:15000, yearly:100000}; // يتبدل بمبلغ المكتب الفعلي من office_price
-const PLAN_T = {trial:"تجربة",founder:"مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 أشهر",yearly:"سنوي",custom:"مخصص",gift:"مجاني",owner:"المالك",office_monthly:"مكتب شهري",office_yearly:"مكتب سنوي",office_custom:"مكتب مخصص",office_gift:"مكتب مجاني"};
+const PLAN_T = {invite:"دعوة (بلا تجربة)",trial:"تجربة",founder:"مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 أشهر",yearly:"سنوي",custom:"مخصص",gift:"مجاني",owner:"المالك",office_monthly:"مكتب شهري",office_yearly:"مكتب سنوي",office_custom:"مكتب مخصص",office_gift:"مكتب مجاني"};
 const num = n => Number(n||0).toLocaleString("en-US");
 function subOf(l){ const t=l.trial_ends?new Date(l.trial_ends).getTime():0, p=l.paid_until?new Date(l.paid_until).getTime():0, e=Math.max(t,p), now=Date.now();
   return {active:e>now,trial:p<=now,days:Math.max(0,Math.ceil((e-now)/DAY)),ends:new Date(e),owner:l.plan==="owner",none:!l.trial_ends}; }
 function subChip(l){ const s=subOf(l); if(s.none) return '<span class="chip">—</span>'; if(s.owner) return '<span class="chip ok">المالك</span>';
-  if(!s.active) return `<span class="chip acc">منتهٍ</span>`; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`;
+  if(!s.active) return l.plan==="invite"?`<span class="chip">لم يشترك بعد</span>`:`<span class="chip acc">منتهٍ</span>`; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`;
   return `<span class="chip ok">${PLAN_T[l.plan]||"مدفوع"} · حتى ${fDay(s.ends)}</span>`; }
 const HL = {g:["ok","نشط"],y:["warn","متوقف"],r:["acc","لم يبدأ"]};
 const health = l => !Number(l.cases_count) ? "r" : (dAgo(l.last_activity) ?? 99) <= 3 ? "g" : "y";
@@ -441,6 +457,8 @@ async function load(){
   if(can("students_view")){ const r=await sb.rpc("admin_students"); STUD=r.error?[]:(r.data||[]); const sid=new Set(STUD.map(x=>x.user_id)); L=L.filter(l=>!sid.has(l.user_id)); } else STUD=[];
   if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; const q=await sb.rpc("admin_referrals"); REFS=q.error?null:(q.data||[]); }
   if(can("lawyers_view")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
+  if(role==="owner"){ const r=await sb.rpc("admin_promoters"); PM=r.error?null:(r.data||[]); } else PM=null;
+  renderPromos();
   { const r=await sb.rpc("admin_home_stats"); HS=r.error?null:r.data; UNF=new Set(HS?.lawyers?.unfinished_ids||[]); TEAM=new Set(HS?.lawyers?.team_ids||[]); }
   gate(); render(); if(can("support_read")) loadSup(); if(can("visits")) loadPub();
   if(can("ai_usage")) loadAiOv(); if(can("ai_grant")) loadGrants(); loadCredit();
@@ -638,7 +656,7 @@ function render(){
     opened3:LW.filter(l=>d3(l.last_sign_in)).length,worked3:LW.filter(l=>Number(l.cases_count)&&d3(l.last_activity)).length,
     paying:LW.filter(l=>paidP(l)&&!FREE.includes(l.plan)&&l.plan!=="founder"&&l.plan!=="void").length,gift:LW.filter(l=>paidP(l)&&FREE.includes(l.plan)).length,
     founder:LW.filter(l=>{ const s=subOf(l); return s.active&&s.trial&&l.plan==="founder"; }).length,trial:LW.filter(l=>{ const s=subOf(l); return s.active&&s.trial&&l.plan!=="founder"; }).length,
-    expired:LW.filter(l=>!subOf(l).none&&!subOf(l).active).length,unfinished:0,team:L.length-LW.length};
+    expired:LW.filter(l=>!subOf(l).none&&!subOf(l).active&&l.plan!=="invite").length,unfinished:0,team:L.length-LW.length};
   const cs=(HS&&HS.cases)||{total:LW.reduce((t,l)=>t+Number(l.cases_count),0),active:LW.reduce((t,l)=>t+Number(l.active_cases),0),upcoming:LW.reduce((t,l)=>t+Number(l.upcoming),0)};
   const live=o=>o.paid_until&&new Date(o.paid_until)>Date.now();
   const of=(HS&&HS.offices)||{total:O?O.length:0,paid:(O||[]).filter(o=>live(o)&&!FREE.includes(o.plan)).length,free:(O||[]).filter(o=>live(o)&&FREE.includes(o.plan)).length};
@@ -794,6 +812,46 @@ function renderOffices(){
       ${o.lawyers_paid!=null&&paid&&Math.max(o.lawyers||0,o.lawyers_planned||0)>o.lawyers_paid?`<div><span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span></div>`:""}
       <div class="acts">${can("offices_detail")?`<button class="btn sm" data-oopen="${esc(o.id)}">فتح ملف المكتب</button>`:""}${can("subs_grant")?`<button class="btn ghost sm" data-oext="${esc(o.id)}">${paid?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}${paid&&can("subs_stop")?`<button class="btn red sm" data-ostop="${esc(o.id)}">إيقاف الاشتراك</button>`:""}${o.logo_url&&can("photos")?`<button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button>`:""}</div></div></details>`; }).join(""):'<div class="empty">لا توجد مكاتب بعد</div>';
 }
+let PM=null, PMF="all", PMED=null;
+const PM_URL=c=>"https://qadiyati.app/join.html?ref="+encodeURIComponent(c);
+const pmAccLabel=l=>(l.full_name||"بدون اسم")+" — "+(l.email||"");
+function renderPromos(){
+  if(!PM) return;
+  const all=PM.flatMap(p=>p.members), paid=all.filter(m=>+m.paid>0);
+  $("#pmSum").textContent=PM.length?`${num(all.length)} سجّلوا عن طريق المروّجين · ${num(paid.length)} دفعوا · ${num(paid.reduce((t,m)=>t+Number(m.paid),0))} د.ع`:"أضف المروّج فيطلع له رابط خاص، وكل من يسجّل منه يظهر هنا.";
+  $("#pmF").classList.toggle("hidden",!all.length);
+  $("#pms").classList.toggle("hidden",!PM.length);
+  $("#pms").innerHTML=PM.map(p=>{ const M=PMF==="paid"?p.members.filter(m=>+m.paid>0):p.members, n=p.members.length, np=p.members.filter(m=>+m.paid>0).length, k="pm:"+p.id;
+    return `<details class="fold" data-key="${k}"${op(k)}><summary><div><h3>${esc(p.name)} ${p.active?"":'<span class="chip acc">متوقف</span>'}</h3><div class="rsum">سجّلوا <b>${num(n)}</b> · دفعوا <b>${num(np)}</b></div></div></summary><div class="fbody">
+      <div class="note" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span dir="ltr" style="overflow-wrap:anywhere">${esc(PM_URL(p.code))}</span><button type="button" class="btn ghost sm" data-pmcopy="${esc(p.code)}">نسخ الرابط</button></div>
+      <div class="sm mute" style="margin:8px 0">${p.user_id?"حسابه: "+esc(p.user_name||p.user_email||""):"لم يُربط بحساب بعد"} · ${p.reward?"مع مكافأة الدعوة (50 طلباً)":"بدون مكافأة الدعوة (50 طلباً)"}${p.note?" · المتفق: "+esc(p.note):""}</div>
+      <div class="acts" style="margin-bottom:8px"><button type="button" class="btn ghost sm" data-pmedit="${p.id}">تعديل</button></div>
+      ${M.length?`<div class="reg">${M.map(m=>`<div class="line"><div><b>${esc(m.name||"بدون اسم")}</b> ${m.office?'<span class="chip">مكتب</span>':""} ${m.verified?'<span class="chip ok">موثّق</span>':'<span class="chip warn">غير موثّق</span>'}
+        <div class="mute sm">سجّل ${fDay(m.joined_at)}</div>${m.phone?phoneLinks(m.phone):`<div class="sm mute" dir="ltr">${esc(m.email||"")}</div>`}</div>
+        <div style="text-align:left">${+m.paid>0?`<div class="am">${num(m.paid)} د.ع</div><div class="mute sm">${fDay(m.paid_at)}</div>`:'<span class="chip">لم يدفع بعد</span>'}</div></div>`).join("")}</div>`:`<div class="calm">${n?"لم يدفع أحد منهم بعد":"لم يسجّل أحد من هذا الرابط بعد"}</div>`}
+    </div></details>`; }).join("");
+}
+function pmForm(p){
+  PMED=p||null; const f=$("#pmForm"); f.classList.remove("hidden"); $("#pmFT").textContent=p?"تعديل: "+p.name:"مروّج جديد";
+  $("#pmAccs").innerHTML=L.filter(l=>!TEAM.has(l.user_id)&&l.plan!=="owner").map(l=>`<option value="${esc(pmAccLabel(l))}"></option>`).join("");
+  const l=p&&p.user_id?L.find(x=>x.user_id===p.user_id):null;
+  f.nm.value=p?p.name:""; f.acc.value=l?pmAccLabel(l):p&&p.user_id?(p.user_email||""):""; f.note.value=p?p.note||"":""; f.rw.checked=!!(p&&p.reward); f.on.checked=p?p.active:true;
+  $("#pmOnRow").classList.toggle("hidden",!p); f.scrollIntoView({block:"start",behavior:"smooth"});
+}
+const pmClose=()=>{ PMED=null; $("#pmForm").classList.add("hidden"); };
+async function pmReload(){ const r=await sb.rpc("admin_promoters"); if(!r.error) PM=r.data||[]; renderPromos(); }
+$("#pmNew").onclick=()=>pmForm();
+$("#pmCancel").onclick=pmClose;
+$("#pmForm").onsubmit=async e=>{ e.preventDefault(); const f=e.target, v=f.acc.value.trim(); let uid=null;
+  if(v){ const l=L.find(x=>pmAccLabel(x)===v||x.email===v); if(l) uid=l.user_id; else if(PMED&&PMED.user_id&&v===PMED.user_email) uid=PMED.user_id; else return toast("لم نجد هذا الحساب. اختره من القائمة أو اترك الخانة فارغة"); }
+  const b=f.querySelector("button.acc"); b.disabled=true;
+  const {error}=await sb.rpc("admin_promoter_save",{p_id:PMED?PMED.id:null,p_name:f.nm.value.trim(),p_user:uid,p_reward:f.rw.checked,p_note:f.note.value.trim(),p_active:f.on.checked});
+  b.disabled=false; if(error) return toast(/account_taken/.test(error.message)?"هذا الحساب مضاف لمروّج آخر":/students_no_ref/.test(error.message)?"حساب طالب لا يكون مروّجاً":ERR(error));
+  toast("تم الحفظ"); pmClose(); pmReload(); };
+document.addEventListener("click",async e=>{
+  const c=e.target.closest("[data-pmcopy]"); if(c){ try{ await navigator.clipboard.writeText(PM_URL(c.dataset.pmcopy)); toast("نُسخ الرابط"); }catch(x){ toast("انسخ الرابط يدوياً"); } return; }
+  const ed=e.target.closest("[data-pmedit]"); if(ed){ const p=(PM||[]).find(x=>x.id===+ed.dataset.pmedit); if(p) pmForm(p); return; }
+  const f=e.target.closest("[data-pmf]"); if(f){ PMF=f.dataset.pmf; document.querySelectorAll("[data-pmf]").forEach(b=>b.classList.toggle("on",b===f)); renderPromos(); } });
 let REFS=null;
 const REF_ST={signed:["سجّل، لم يدفع",""],earned:["دفع، بانتظار توثيقه","warn"],claimed:["أُضيف 50 طلباً للداعي","ok"],void:["ملغاة","acc"]};
 function renderRefs(){
@@ -1042,10 +1100,10 @@ document.addEventListener("toggle",e=>{ const d=e.target, k=d.dataset&&d.dataset
   if(d.classList.contains("grp")&&($("#q").value.trim()||$("#f").value!=="all")) return;
   if(d.open) OPENS.add(k); else OPENS.delete(k); },true);
 const kv=pairs=>`<dl class="kv">${pairs.filter(p=>p&&p[1]!==""&&p[1]!=null).map(([k,v,w])=>`<div${w?' class="w"':""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
-const subShort=l=>{ const s=subOf(l); if(s.none) return ""; if(s.owner) return '<span class="chip ok">المالك</span>'; if(!s.active) return '<span class="chip acc">منتهٍ</span>'; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`; return `<span class="chip ok">${({founder:"مؤسس",gift:"مجاني"})[l.plan]||PLAN_T[l.plan]||"مدفوع"}</span>`; };
+const subShort=l=>{ const s=subOf(l); if(s.none) return ""; if(s.owner) return '<span class="chip ok">المالك</span>'; if(!s.active) return l.plan==="invite"?'<span class="chip">لم يشترك بعد</span>':'<span class="chip acc">منتهٍ</span>'; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`; return `<span class="chip ok">${({founder:"مؤسس",gift:"مجاني"})[l.plan]||PLAN_T[l.plan]||"مدفوع"}</span>`; };
 
 /* ===== الأقسام: واحد على الشاشة في كل مرة ===== */
-const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",()=>can("lawyers_view")||can("students_view")],["messages","الرسائل",()=>can("support_read")],["training","التدريب والدورات",()=>can("training")||can("courses")],["money","الاشتراكات والرصيد",()=>can("subs_view")||can("ai_grant")||can("credit")],["stats","الإحصائيات",()=>can("stats")||can("visits")],["notify","إشعار للمستخدمين",()=>role==="owner"],["team","الفريق والصلاحيات",()=>role==="owner"]];
+const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",()=>can("lawyers_view")||can("students_view")],["messages","الرسائل",()=>can("support_read")],["training","التدريب والدورات",()=>can("training")||can("courses")],["money","الاشتراكات والرصيد",()=>can("subs_view")||can("ai_grant")||can("credit")],["promo","المروّجون",()=>role==="owner"&&!!PM],["stats","الإحصائيات",()=>can("stats")||can("visits")],["notify","إشعار للمستخدمين",()=>role==="owner"],["team","الفريق والصلاحيات",()=>role==="owner"]];
 let SEC="home", skipHash=false;
 const secOk=k=>{ const s=SECS.find(x=>x[0]===k); return !!s&&s[2](); };
 const closeMenu=()=>{ $("#rail").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false"); document.getElementById("shade")?.remove(); };
@@ -1099,6 +1157,7 @@ const TOOLS=[
   {t:"فرص التدريب في المكاتب",k:"تدريب فرصة مراجعة نشر",ok:()=>can("training"),run:()=>go("training",()=>openFold("#trainCard"))},
   {t:"إهداء محاولات المساعد",k:"مساعد ذكاء اصطناعي محاولات طلبات هدية رصيد",ok:()=>can("ai_grant"),run:()=>openGrant()},
   {t:"سجل دفعات الاشتراك",k:"دفعات ايرادات مبلغ وصل اشتراك",ok:()=>can("subs_view"),run:()=>go("money",()=>openFold("#payCard"))},
+  {t:"المروّجون وروابطهم",k:"مروج برموتر مؤثر رابط تعاون",ok:()=>role==="owner"&&!!PM,run:()=>go("promo")},
   {t:"إحالات «ادعُ صديقك المحامي»",k:"احالة دعوة صديق رابط مكافاة",ok:()=>can("subs_view")&&!!REFS,run:()=>go("money",()=>openFold("#refCard"))},
   {t:"إرسال إشعار لكل المستخدمين",k:"اشعار تنبيه عام قانون تعديل",ok:()=>role==="owner",run:()=>go("notify",()=>{ ntSet("all"); $("#bcT").focus(); })},
   {t:"إرسال إشعار لمستخدم واحد",k:"اشعار تنبيه مستخدم واحد شخص محامي طالب رسالة",ok:()=>role==="owner",run:()=>go("notify",()=>{ ntSet("one"); ntUser(); })},

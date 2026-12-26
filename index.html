@@ -462,7 +462,7 @@ const normPhone = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith(
 
 /* ملفات الميزات الثانوية (الرسائل الصوتية، المستندات، المساعد، البحث بدون إنترنت) تنزل عند الحاجة، وبالخلفية بعد فتح التطبيق، حتى يفتح أسرع.
    إذا غيّرت رقم نسخة أي ملف هنا غيّره كذلك بقائمة SHELL في sw.js */
-const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=22","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=3","QCredit"]}, LZP={};
+const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=23","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=3","QCredit"]}, LZP={};
 const LZON={lawoff:()=>{ LawOff.onChange(lawOffUI); lawOffUI(); }};
 function lazy(n){ const [src,g]=LAZY[n]; if(window[g]) return Promise.resolve(true);
   return LZP[n]||(LZP[n]=new Promise(res=>{ const s=document.createElement("script"); s.src=src;
@@ -2036,7 +2036,7 @@ async function barCardInit(){
   try{ const {data}=await sb.from("bar_card_checks").select("status,reason,created_at").order("created_at",{ascending:false}).limit(1);
     const c=data&&data[0];
     if(S.verified){ const card=$("#barCard"); if(c&&["on_file","auto_verified","approved"].includes(c.status)){ card&&card.remove(); return; } if(card) card.style.display="grid"; }
-    if(c&&c.status==="review"){ $("#bcTxt").textContent=(S.verified?"وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي». حسابك يبقى موثّقاً.":"وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي» قبل توثيق حسابك.")+(c.reason?" السبب: "+c.reason+".":""); $("#bcBtn").firstChild.textContent="صوّر الهوية من جديد"; }
+    if(c&&c.status==="review"){ $("#bcTxt").textContent=(S.verified?"وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي». حسابك يبقى موثّقاً.":"وصلتنا صورة هويتك، وصار حسابك مفتوحاً لكل ميزات التطبيق، ومنها المساعد القانوني. شارة «موثّق» والظهور في دليل المحامين بعد مراجعة فريق «قضيتي».")+(c.reason?" السبب: "+c.reason+".":""); $("#bcBtn").firstChild.textContent="صوّر الهوية من جديد"; }
     else if(c&&c.status==="rejected"){ $("#bcTxt").textContent="لم يقبل فريق التوثيق صورة الهوية السابقة"+(c.reason?": "+c.reason:"")+". صوّر هويتك من جديد بإضاءة جيدة."; }
   }catch(e){}
   barCardScript().catch(()=>{}); // تحميل مبكر للقارئ بالخلفية
@@ -2059,7 +2059,7 @@ async function barCardInit(){
         toast(data.founder?"وُثّق حسابك ✓ وأُضيفت لك سنة مجانية":"وُثّق حسابك ✓"); viewSettings(); return;
       }
       msg("");
-      $("#bcTxt").textContent=(data.verified?"وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي». حسابك يبقى موثّقاً.":"وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي» قبل توثيق حسابك.")+(data.reason?" السبب: "+data.reason+".":"");
+      $("#bcTxt").textContent=(data.verified?"وصلتنا صورة هويتك، وسيراجعها فريق «قضيتي». حسابك يبقى موثّقاً.":"وصلتنا صورة هويتك، وصار حسابك مفتوحاً لكل ميزات التطبيق، ومنها المساعد القانوني. شارة «موثّق» والظهور في دليل المحامين بعد مراجعة فريق «قضيتي».")+(data.reason?" السبب: "+data.reason+".":"");
       $("#bcBtn").firstChild.textContent="صوّر الهوية من جديد";
     }catch(e){ msg(ERR(e)); }
     finally{ btn.style.pointerEvents=""; btn.style.opacity=""; }

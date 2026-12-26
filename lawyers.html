@@ -181,7 +181,7 @@ if(window.top!==window.self){ try{ window.top.location.replace(location.href); }
 const SUPABASE_URL = "https://dxvwfwhoevcasbkeidlk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_O0MC7wv_-BGsrc-NaoAOqA_c4tCma8Y";
 const GOVS = ["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
-const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور","مسجل شركات","معاملات"];
+const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور","تسجيل الشركات","معاملات"];
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

@@ -965,7 +965,8 @@ async function openOffDetail(id){
   aiBox((o.members||[]).map(m=>m.user_id).filter(Boolean),()=>offId!==id);
   const paid=o.paid_until&&new Date(o.paid_until)>Date.now(), ms=o.members||[], c=o.cases||{}, ch=o.chats||{}, inv=o.invites||{}, tr=o.training||[], pays=o.payments;
   const ver=ms.filter(m=>m.verified).length, seeD=can("lawyers_detail"), inL=new Set(L.map(l=>l.user_id));
-  const mon=Math.min(125000,10000+Math.min(o.lawyers||0,10)*5000+Math.max((o.lawyers||0)-10,0)*2500);
+  const pn=Math.max(o.lawyers||0,o.lawyers_planned||0), mon=Math.min(125000,10000+Math.min(pn,10)*5000+Math.max(pn-10,0)*2500); // نفس عدد السنوي: الأكبر من المنضمين والمذكور عند التسجيل
+  const pnT=pn===0?"المدير وحده":pn===1?"محامٍ واحد":pn===2?"محاميَين":pn<=10?pn+" محامين":pn+" محامياً";
   const mRow=m=>{ const h=health({cases_count:m.cases,last_activity:m.last_activity}); return `<tr>
     <td data-l="المحامي">${m.avatar_url?`<img class="avt" data-zoom="${esc(m.avatar_url)}" src="${esc(m.avatar_url)}" alt="" loading="lazy">`:""}${seeD&&inL.has(m.user_id)?`<button class="link" data-open="${esc(m.user_id)}">${esc(m.full_name||"بدون اسم")}</button>`:`<b>${esc(m.full_name||"بدون اسم")}</b>`}<div class="mute sm" dir="ltr" style="text-align:right">${esc(m.email||"")}</div>${phoneLinks(m.phone)}<div class="sm" style="margin-top:2px">${ORL[m.role]||esc(m.role||"محامٍ")} · انضم ${m.joined_at?fDay(m.joined_at):"—"}</div></td>
     <td data-l="رقم النقابة">${can("lawyers_ids")?esc(m.bar_no||"—"):'<span class="hidden-v">مخفي</span>'}</td>
@@ -977,11 +978,11 @@ async function openOffDetail(id){
     <td data-l="آخر ظهور" class="mute sm">${ago(m.last_sign_in)}</td></tr>`; };
   $("#detail").innerHTML=`<button class="back" data-back>› رجوع إلى كل الحسابات</button>
   <div class="head"><div>${o.logo_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(o.logo_url)}" src="${esc(o.logo_url)}" alt="">${can("photos")?`<button class="btn red sm" data-dellogo="${esc(o.id)}">حذف الشعار</button>`:""}</div>`:""}<h1>${esc(o.name)}</h1><div class="mute sm">أُنشئ ${o.created_at?fDay(o.created_at):"—"}${o.lawyers_planned!=null?" · ذكر "+o.lawyers_planned+" محامٍ عند التسجيل":""}</div>
-    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${offSub(o)}<span class="chip">${ms.length} عضو</span><span class="chip ${ver===ms.length?"ok":"warn"}">${ver} موثّق من ${ms.length}</span>${o.lawyers_paid!=null&&paid&&o.lawyers>o.lawyers_paid?`<span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span>`:""}</div></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${offSub(o)}<span class="chip">${ms.length} عضو</span><span class="chip ${ver===ms.length?"ok":"warn"}">${ver} موثّق من ${ms.length}</span>${o.lawyers_paid!=null&&paid&&pn>o.lawyers_paid?`<span class="chip warn">زادت الباقة بعد الدفع: دُفع عن ${o.lawyers_paid} محامٍ</span>`:""}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${can("subs_grant")?`<button class="btn acc" data-oext="${esc(o.id)}">${paid?"تمديد اشتراك المكتب":"تفعيل اشتراك المكتب"}</button>`:""}${paid&&can("subs_stop")?`<button class="btn red" data-ostop="${esc(o.id)}">إيقاف اشتراك المكتب</button>`:""}${(()=>{ const mg=ms.find(m=>m.role==="manager"); return mg?delBtn(mg.user_id,"حذف حساب مدير المكتب"):""; })()}</div></div>
   <div class="stats">
-    <div class="card stat hl"><div class="k">المحامون</div><div class="v">${o.lawyers}</div><div class="s">عدا المدير</div></div>
-    <div class="card stat"><div class="k">المبلغ حسب العدد</div><div class="v" style="font-size:22px">${num(o.amount_due)} د.ع</div><div class="s">سنوياً · أو ${num(mon)} د.ع شهرياً</div></div>
+    <div class="card stat hl"><div class="k">المحامون</div><div class="v">${o.lawyers}</div><div class="s">عدا المدير${o.lawyers_planned!=null&&o.lawyers_planned!==o.lawyers?" · ذكر "+o.lawyers_planned+" عند التسجيل":""}</div></div>
+    <div class="card stat"><div class="k">المبلغ على أساس ${pnT}</div><div class="v" style="font-size:22px">${num(o.amount_due)} د.ع</div><div class="s">سنوياً · أو ${num(mon)} د.ع شهرياً</div></div>
     <div class="card stat"><div class="k">قضايا المكتب</div><div class="v">${c.total||0}</div><div class="s">${c.active||0} فعّالة · ${c.upcoming||0} موعد قادم</div></div>
     <div class="card stat"><div class="k">محادثات المكتب</div><div class="v">${(+ch.clients||0)+(+ch.students||0)}</div><div class="s">${+ch.clients||0} موكلين · ${+ch.students||0} طلاب</div></div>
     <div class="card stat"><div class="k">روابط الدعوة</div><div class="v">${+inv.open||0}</div><div class="s">صالحة · ${+inv.used||0} استُخدمت</div></div>

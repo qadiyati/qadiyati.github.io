@@ -419,7 +419,7 @@ function trialNote(){ const e=document.getElementById("aTypeNote"); if(!e||!REFC
   if(mode==="up"&&ATYPE&&!HIDEPAY&&refNoteUpd.yes===REFC()&&!t.includes("10 طلبات")) t+=" "+PROMO10_TX; e.textContent=t; }
 function refNoteUpd(){ trialNote(); const e=document.getElementById("refNote"); if(!e) return; const c=REFC(), on=!!c&&mode==="up"&&ATYPE!=="student", known=!LIVE||refNoteUpd.k===c; e.classList.toggle("hidden",!(on&&known&&!refNoteUpd.promo)); if(on&&!known&&refNoteUpd.c!==c){ refNoteUpd.c=c; const done=p=>{ refNoteUpd.k=c; refNoteUpd.promo=p; refNoteUpd(); }; sb.rpc("ref_is_promo",{p_code:c}).then(r=>{ if(r.data===true) refNoteUpd.yes=c; done(!!r.error||r.data===true); },()=>done(true)); } }
 const STU_ON = () => STU_OPEN || /[?&]student=1\b/.test(location.search);
-const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور"];
+const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","عمل","عقارات","إداري","مرور","مسجل شركات","معاملات"];
 const COURTS = ["محكمة الأحوال الشخصية","محكمة البداءة","محكمة الجنح","محكمة الجنايات","محكمة التحقيق","محكمة العمل","محكمة الاستئناف","محكمة التمييز"];
 
 const $ = s => document.querySelector(s);

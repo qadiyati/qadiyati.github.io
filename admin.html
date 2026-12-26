@@ -409,7 +409,7 @@ const phoneLinks = p => p ? `<div class="sm ph" style="margin-top:3px"><span dir
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية",t_open:"معاملة قيد الإنجاز",t_wait:"معاملة تنتظر نواقص",t_done:"معاملة منجزة",t_stopped:"معاملة متوقفة"};
 const PRICES = {monthly:5000, yearly:30000};
 const OPRICES = {monthly:15000, yearly:100000}; // يتبدل بمبلغ المكتب الفعلي من office_price
-const PLAN_T = {invite:"دعوة (بلا تجربة)",trial:"تجربة",founder:"مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 أشهر",yearly:"سنوي",custom:"مخصص",gift:"مجاني",owner:"المالك",office_monthly:"مكتب شهري",office_yearly:"مكتب سنوي",office_custom:"مكتب مخصص",office_gift:"مكتب مجاني"};
+const PLAN_T = {invite:"بلا تجربة",trial:"تجربة",founder:"مؤسس (سنة مجانية)",monthly:"شهري",quarterly:"كل 3 أشهر",yearly:"سنوي",custom:"مخصص",gift:"مجاني",owner:"المالك",office_monthly:"مكتب شهري",office_yearly:"مكتب سنوي",office_custom:"مكتب مخصص",office_gift:"مكتب مجاني"};
 const num = n => Number(n||0).toLocaleString("en-US");
 function subOf(l){ const t=l.trial_ends?new Date(l.trial_ends).getTime():0, p=l.paid_until?new Date(l.paid_until).getTime():0, e=Math.max(t,p), now=Date.now();
   return {active:e>now,trial:p<=now,days:Math.max(0,Math.ceil((e-now)/DAY)),ends:new Date(e),owner:l.plan==="owner",none:!l.trial_ends}; }

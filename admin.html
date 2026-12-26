@@ -316,6 +316,15 @@ details.note>summary{font-weight:600;color:var(--ink)}
           </div>
         </section>
 
+        <section data-sec="ai" class="hidden">
+          <div class="sech"><h1>استخدام المساعد</h1><p>من استخدم المساعد القانوني ومساعد الطالب، وكم طلباً. نص الأسئلة والمسودات لا يظهر هنا.</p></div>
+          <div class="seg" id="aiSeg" style="margin-bottom:12px"><button data-aid="1">اليوم</button><button data-aid="7">7 أيام</button><button data-aid="30">30 يوماً</button><button class="on" data-aid="0">الكل</button></div>
+          <div class="stats" id="aiStats"></div>
+          <div class="lbl" style="margin-top:0">من خارج فريق الإدارة</div>
+          <div class="reg" id="aiUsers"><div class="calm">جارِ التحميل…</div></div>
+          <details class="reg fold hidden" id="aiTeam" data-key="aiteam" style="margin-top:12px"><summary><div><h3>فريق الإدارة <span class="chip" id="aiTeamN">0</span></h3><div class="rsum" id="aiTeamSum"></div></div></summary><div id="aiTeamL"></div></details>
+        </section>
+
         <section data-sec="notify" class="hidden">
           <div class="sech"><h1>إشعار للمستخدمين</h1><p>إشعار على الهاتف لكل المستخدمين، أو لمستخدم واحد تختاره. يظهر هذا القسم لك وحدك.</p></div>
           <div class="card hidden" id="bcCard">
@@ -389,7 +398,7 @@ const PGROUPS = [
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
   ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور"}],
-  ["المساعد القانوني",{ai_usage:"يرى استخدام الذكاء الاصطناعي لكل حساب بالدولار",ai_grant:"يهدي محاولات إضافية في المساعد"}],
+  ["المساعد القانوني",{ai_usage:"يرى من استخدم المساعد: الاسم وعدد الطلبات وأنواعها وأوقاتها وكلفتها",ai_grant:"يهدي محاولات إضافية في المساعد"}],
   ["رصيد قضيتي",{credit:"يرى الأرصدة وطلبات الإضافة، ويضيف رصيداً إضافياً (هدية)، ويلغي طلباً. الرصيد المدفوع والتصحيح والاسترداد والإعدادات للمالك وحده"}],
   ["القوانين",{laws:"يستورد القوانين"}]];
 const PERMS = Object.assign({},...PGROUPS.map(g=>g[1]));
@@ -461,7 +470,7 @@ async function load(){
   renderPromos();
   { const r=await sb.rpc("admin_home_stats"); HS=r.error?null:r.data; UNF=new Set(HS?.lawyers?.unfinished_ids||[]); TEAM=new Set(HS?.lawyers?.team_ids||[]); }
   gate(); render(); if(can("support_read")) loadSup(); if(can("visits")) loadPub();
-  if(can("ai_usage")) loadAiOv(); if(can("ai_grant")) loadGrants(); loadCredit();
+  if(can("ai_usage")){ loadAiOv(); loadAiUse(); } if(can("ai_grant")) loadGrants(); loadCredit();
 }
 let pubDays=7;
 async function loadPub(){
@@ -1103,7 +1112,7 @@ const kv=pairs=>`<dl class="kv">${pairs.filter(p=>p&&p[1]!==""&&p[1]!=null).map(
 const subShort=l=>{ const s=subOf(l); if(s.none) return ""; if(s.owner) return '<span class="chip ok">المالك</span>'; if(!s.active) return l.plan==="invite"?'<span class="chip">لم يشترك بعد</span>':'<span class="chip acc">منتهٍ</span>'; if(s.trial) return `<span class="chip warn">تجربة · ${s.days} يوم</span>`; return `<span class="chip ok">${({founder:"مؤسس",gift:"مجاني"})[l.plan]||PLAN_T[l.plan]||"مدفوع"}</span>`; };
 
 /* ===== الأقسام: واحد على الشاشة في كل مرة ===== */
-const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",()=>can("lawyers_view")||can("students_view")],["messages","الرسائل",()=>can("support_read")],["training","التدريب والدورات",()=>can("training")||can("courses")],["money","الاشتراكات والرصيد",()=>can("subs_view")||can("ai_grant")||can("credit")],["promo","المروّجون",()=>role==="owner"&&!!PM],["stats","الإحصائيات",()=>can("stats")||can("visits")],["notify","إشعار للمستخدمين",()=>role==="owner"],["team","الفريق والصلاحيات",()=>role==="owner"]];
+const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",()=>can("lawyers_view")||can("students_view")],["messages","الرسائل",()=>can("support_read")],["training","التدريب والدورات",()=>can("training")||can("courses")],["money","الاشتراكات والرصيد",()=>can("subs_view")||can("ai_grant")||can("credit")],["promo","المروّجون",()=>role==="owner"&&!!PM],["stats","الإحصائيات",()=>can("stats")||can("visits")],["ai","استخدام المساعد",()=>can("ai_usage")],["notify","إشعار للمستخدمين",()=>role==="owner"],["team","الفريق والصلاحيات",()=>role==="owner"]];
 let SEC="home", skipHash=false;
 const secOk=k=>{ const s=SECS.find(x=>x[0]===k); return !!s&&s[2](); };
 const closeMenu=()=>{ $("#rail").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false"); document.getElementById("shade")?.remove(); };
@@ -1156,6 +1165,7 @@ const TOOLS=[
   {t:"تأكيد دفعات المحاضرات",k:"حجز دفع محاضرة تاكيد",ok:()=>can("courses"),run:()=>go("training",()=>openFold("#crsCard"))},
   {t:"فرص التدريب في المكاتب",k:"تدريب فرصة مراجعة نشر",ok:()=>can("training"),run:()=>go("training",()=>openFold("#trainCard"))},
   {t:"إهداء محاولات المساعد",k:"مساعد ذكاء اصطناعي محاولات طلبات هدية رصيد",ok:()=>can("ai_grant"),run:()=>openGrant()},
+  {t:"استخدام المساعد القانوني",k:"مساعد ذكاء اصطناعي من استخدم طلبات عرائض عقود طالب كلفة",ok:()=>can("ai_usage"),run:()=>go("ai")},
   {t:"سجل دفعات الاشتراك",k:"دفعات ايرادات مبلغ وصل اشتراك",ok:()=>can("subs_view"),run:()=>go("money",()=>openFold("#payCard"))},
   {t:"المروّجون وروابطهم",k:"مروج برموتر مؤثر رابط تعاون",ok:()=>role==="owner"&&!!PM,run:()=>go("promo")},
   {t:"إحالات «ادعُ صديقك المحامي»",k:"احالة دعوة صديق رابط مكافاة",ok:()=>can("subs_view")&&!!REFS,run:()=>go("money",()=>openFold("#refCard"))},
@@ -1225,6 +1235,35 @@ async function loadAiOv(){ const el=$("#aiOv"); const {data:a,error}=await sb.rp
     <div><span class="mute sm">الصرف منذ الإطلاق</span><b>${usd(a.spent_total)} <span class="mute sm">من ${usd(a.total_cap)}</span></b>${m(+a.spent_total,+a.total_cap)}</div>
     <div class="wide mute sm">${num(a.req_today)} طلب اليوم · ${num(a.req_total)} طلب منذ الإطلاق من ${num(a.users_total)} حساب${a.team_req_total!=null?"، منها "+num(a.team_req_total)+" لفريق الإدارة":""} · الحد ${num(a.lawyer_limit)} للمحامي و${num(a.student_limit)} للطالب. يتوقف المساعد تلقائياً عند بلوغ أي من السقفين.</div></div>`;
   el.classList.remove("hidden"); }
+/* من استخدم المساعد: أعداد وتواريخ فقط، دون أي نص */
+let aiDays=0, aiSeq=0;
+const AIT={lawyer:"محامٍ",office:"مدير مكتب",student:"طالب قانون",user:"حساب",admin:"فريق الإدارة"};
+const usdS=x=>"$"+Number(x||0).toFixed(Number(x||0)<1?3:2);
+const fWhen=d=>new Date(d).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Baghdad"});
+const aiSum=(a,k)=>a.reduce((t,x)=>t+Number(x[k]||0),0);
+function aiRow(x){
+  const who=!x.user_id?"حسابات محذوفة":(x.name||"بدون اسم"), type=!x.user_id?"محذوف":x.team_role?(x.team_role==="owner"?"المالك":"موظف"):(AIT[x.type]||"حساب");
+  const kv=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`, some=(t,v)=>Number(v)?kv(t,num(v)):"";
+  const open=!x.user_id||x.team_role?"":x.type==="student"?(can("students_detail")?`<button class="btn sm" data-sopen="${esc(x.user_id)}">فتح الملف</button>`:""):(x.type!=="user"&&can("lawyers_view")&&can("lawyers_detail")?`<button class="btn sm" data-open="${esc(x.user_id)}">فتح الملف</button>`:"");
+  const model=[Number(x.haiku)?"هايكو "+num(x.haiku):"",Number(x.sonnet)?"سونيت "+num(x.sonnet):""].filter(Boolean).join(" · ");
+  return `<details class="arow"><summary><div class="nm"><b>${esc(who)}</b><small>آخر استخدام ${new Date(x.last_at).toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",timeZone:"Asia/Baghdad"})}</small></div><div class="tags"><span class="chip">${type}</span><span class="chip acc">طلبات: ${num(Number(x.ok)+Number(x.failed))}</span></div></summary>
+    <div class="abody"><dl class="kv">${kv("طلبات ناجحة",num(x.ok))}${kv("لم تنجح",num(x.failed))}${some("عرائض وطلبات",x.petitions)}${some("عقود",x.contracts)}${some("منها إعادة صياغة",x.rewrites)}${some("اشرحها لي",x.explain)}${some("اختبرني",x.quiz)}${some("حل مسائل",x.solve)}${kv("أول استخدام",fWhen(x.first_at))}${kv("آخر استخدام",fWhen(x.last_at))}${kv("الكلفة",usdS(x.usd))}${model?kv("النموذج",model):""}</dl>${open?`<div class="acts">${open}</div>`:""}</div></details>`; }
+async function loadAiUse(){ if(!can("ai_usage")) return; const seq=++aiSeq;
+  const {data:a,error}=await sb.rpc("admin_assist_usage",{p_days:aiDays||null}); if(seq!==aiSeq) return;
+  if(error){ $("#aiStats").innerHTML=""; $("#aiTeam").classList.add("hidden"); $("#aiUsers").innerHTML=`<div class="calm">تعذّرت قراءة الأرقام: ${esc(error.message)}</div>`; return; }
+  const all=a||[], out=all.filter(x=>!x.team_role), team=all.filter(x=>x.team_role), by=t=>out.filter(x=>x.user_id&&x.type===t).length;
+  const who=[[by("lawyer"),"محامون"],[by("office"),"مدراء مكاتب"],[by("student"),"طلاب"],[by("user"),"حسابات أخرى"]].filter(x=>x[0]).map(x=>x[1]+" "+x[0]).join(" · ");
+  const tile=(k,v,s,c)=>`<div class="card stat${c||""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $("#aiStats").innerHTML=tile("حسابات استخدمته من خارج الفريق",num(out.filter(x=>x.user_id).length),who||"لا أحد في هذه المدة"," hl")
+    +tile("طلبات ناجحة",num(aiSum(out,"ok")),"لم تنجح "+num(aiSum(out,"failed")))
+    +tile("الكلفة",usdS(aiSum(out,"usd")),team.length?"والفريق "+usdS(aiSum(team,"usd")):"دون الفريق")
+    +tile("عرائض وعقود",num(aiSum(out,"petitions")+aiSum(out,"contracts")),"عرائض "+num(aiSum(out,"petitions"))+" · عقود "+num(aiSum(out,"contracts")))
+    +tile("مساعد الطالب",num(aiSum(out,"explain")+aiSum(out,"quiz")+aiSum(out,"solve")),"شرح "+num(aiSum(out,"explain"))+" · اختبار "+num(aiSum(out,"quiz"))+" · حل "+num(aiSum(out,"solve")));
+  $("#aiUsers").innerHTML=out.length?out.map(aiRow).join(""):'<div class="calm">لم يستخدمه أحد من خارج الفريق في هذه المدة.</div>';
+  $("#aiTeam").classList.toggle("hidden",!team.length); $("#aiTeamN").textContent=team.length;
+  $("#aiTeamSum").textContent="طلبات ناجحة "+num(aiSum(team,"ok"))+" · تجارب ولا تدخل في الأرقام أعلاه";
+  $("#aiTeamL").innerHTML=team.map(aiRow).join(""); }
+$("#aiSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-aid]"); if(!b) return; aiDays=+b.dataset.aid; $("#aiSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); loadAiUse(); });
 const AIR={owner:"المالك",student:"طالب قانون",office:"مدير مكتب موثّق",lawyer:"محامٍ موثّق",unverified:"غير موثّق"};
 async function aiPanel(uid,name){ const el=$("#aiP"); if(!el||!(can("ai_grant")||can("ai_usage"))) return;
   const {data:a,error}=await sb.rpc("admin_assist_status",{p_user:uid}); if(!$("#aiP")||error||!a) return;

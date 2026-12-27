@@ -1,0 +1,37 @@
+name: android-aab
+on:
+  push:
+    branches: [android-build]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Generate TWA projects
+        working-directory: android
+        run: |
+          npm i @bubblewrap/core@1.28.1
+          node gen.js
+      - name: Build unsigned bundles
+        working-directory: android
+        run: |
+          for d in lawyers public; do
+            (cd out/$d && chmod +x gradlew && ./gradlew --no-daemon bundleRelease)
+          done
+          mkdir -p ../dist
+          cp out/lawyers/app/build/outputs/bundle/release/*.aab ../dist/lawyers-unsigned.aab
+          cp out/public/app/build/outputs/bundle/release/*.aab ../dist/public-unsigned.aab
+          ls -la ../dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aab-unsigned
+          path: dist/
+          retention-days: 7

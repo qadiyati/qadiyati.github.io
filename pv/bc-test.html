@@ -1,0 +1,14 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://dxvwfwhoevcasbkeidlk.supabase.co; media-src 'self' blob: https://dxvwfwhoevcasbkeidlk.supabase.co; connect-src 'self' https://dxvwfwhoevcasbkeidlk.supabase.co wss://dxvwfwhoevcasbkeidlk.supabase.co https://www.googleapis.com https://*.googleusercontent.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<title>bc test 3</title></head><body><pre id="o">start</pre>
+<script src="bar-card.js?v=3"></script>
+<script>
+const o=document.getElementById("o"); const log=t=>{o.textContent+="\n"+t;};
+(async()=>{ try{
+ const c=document.createElement("canvas");c.width=3000;c.height=2000;const x=c.getContext("2d");x.fillStyle="#ccc";x.fillRect(0,0,3000,2000);
+ const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.9)); const f=new File([b],"blank.jpg",{type:"image/jpeg"});
+ const p=await QDCard.photo(f); log("PHOTO type="+p.type+" size="+p.size);
+ let r=null; try{ r=await QDCard.read(f,{bar:""},()=>{}); }catch(e){ log("READ threw "+e.message); }
+ log("READ cardFound="+(r&&r.cardFound)+" number="+(r&&r.number));
+}catch(e){ log("FAIL "+(e&&e.message||e)); } log("done"); })();
+</script></body></html>

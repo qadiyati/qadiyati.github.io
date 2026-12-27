@@ -3,7 +3,7 @@ const {TwaGenerator, TwaManifest, ConsoleLog} = require('@bubblewrap/core');
 const apps = [
   {dir: 'lawyers', manifest: 'https://qadiyati.app/manifest.json', pkg: 'app.qadiyati.lawyers',
    name: 'قضيتي للقانونيين', start: '/index.html?src=play#today'},
-  {dir: 'public', manifest: 'https://qadiyati.app/lawyers-manifest.json', pkg: 'app.qadiyati.public',
+  {dir: 'public', manifest: 'https://qadiyati.app/lawyers-manifest.json', pkg: 'app.qadiyati.people',
    name: 'قضيتي - قانونك ببساطة', start: '/lawyers.html?src=play'},
 ];
 (async () => {

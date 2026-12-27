@@ -391,7 +391,9 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter"&&e.target.classList?.contains("lcard")) openLawyer(e.target.dataset.id); if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".bd[data-lmore]")){ e.preventDefault(); e.target.click(); } });
 /* ===== راسل فريق قضيتي: فقاعة عائمة. الزائر يراسل بلا حساب، والمحادثة مربوطة بهذا المتصفح ===== */
 let teamChan=null, teamSeen=null;
-const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fT(m.created_at)}</small></div>`;
+/* رقم أو رابط واتساب قضيتي برسائل الفريق ينضغط ويفتح واتساب مباشرة */
+const teamText=m=>m.from_admin?esc(m.body).replace(/(?:على )?(?:الرقم )?(?:https:\/\/wa\.me\/9647835372735|(?:\+964[\s-]?|0)783[\s-]?537[\s-]?2735)(?!\d)/g,'<a href="https://wa.me/9647835372735" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اضغط هنا لفتح واتساب ↗</a>'):esc(m.body);
+const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${teamText(m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fT(m.created_at)}</small></div>`;
 /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
 let teamAI=false, teamWaitT=null;
 const teamAiCheck=async()=>{ try{ const {data}=await sb.rpc("team_ai_on"); teamAI=data===true; }catch(e){ teamAI=false; } };

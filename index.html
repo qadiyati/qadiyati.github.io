@@ -1985,7 +1985,9 @@ async function supPrep(file){
     return {blob,ext:"jpg",type:"image/jpeg",name:String(file.name||"صورة").replace(/\.[a-z0-9]+$/i,"")+".jpg"};
   } finally{ setTimeout(()=>URL.revokeObjectURL(u),1000); }
 }
-function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${supFile(m)}${m.file_path&&Object.values(SUP_PH).includes(m.body)?"":esc(m.body)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
+/* رقم أو رابط واتساب قضيتي برسائل الفريق ينضغط ويفتح واتساب مباشرة */
+const teamText=m=>m.from_admin?esc(m.body).replace(/(?:على )?(?:الرقم )?(?:https:\/\/wa\.me\/9647835372735|(?:\+964[\s-]?|0)783[\s-]?537[\s-]?2735)(?!\d)/g,'<a href="https://wa.me/9647835372735" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اضغط هنا لفتح واتساب ↗</a>'):esc(m.body);
+function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${supFile(m)}${m.file_path&&Object.values(SUP_PH).includes(m.body)?"":teamText(m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
 async function supportChat(prefill){
   if(!LIVE) return toast("المحادثة مع فريق قضيتي متاحة في الحساب الحقيقي فقط");
   /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */

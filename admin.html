@@ -661,7 +661,7 @@ async function openSup(uid,keep){
   if(!keep){ supOpen=uid; return renderSup(); }
   const r=await sb.rpc("admin_support_thread",{p_user:uid}); const el=$("#supThread"); if(!el) return;
   if(r.error){ el.innerHTML=`<div class="mute sm">${esc(r.error.message)}</div>`; return; }
-  el.innerHTML=`<div class="smsgs" id="smsgs">${(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${supBody(m)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join("")}</div>
+  el.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-top:6px">${profBtn(uid)}</div><div class="smsgs" id="smsgs">${(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${supBody(m)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join("")}</div>
   ${can("support_reply")?`<form id="supR" style="display:flex;gap:8px;margin-bottom:10px"><textarea id="supRT" rows="2" maxlength="4000" placeholder="اكتب ردك…" required style="flex:1"></textarea><button class="btn acc">رد</button></form>`:""}`;
   const b=$("#smsgs"); b.scrollTop=1e9; supFiles(b);
   if($("#supR")) $("#supR").onsubmit=async e=>{ e.preventDefault(); const t=$("#supRT").value.trim(); if(!t) return;
@@ -674,10 +674,22 @@ let CHAT=null;
 const canChat=(uid,stu)=>!!uid&&uid!==user?.id&&((can("support_read")&&can("support_reply"))||(!!stu&&can("students_message")));
 const chatBtn=(uid,stu,cls,n)=>canChat(uid,stu)?`<button type="button" class="${cls}" data-chat="${esc(uid)}"${n?` data-n="${esc(n)}"`:""}>مراسلة</button>`:"";
 const VERIFY_HOW="السلام عليكم، لتوثيق حسابك: افتح «حسابي»، ثم اضغط «صوّر هوية النقابة» وصوّر هويتك بإضاءة واضحة. بعدها يراجع فريق قضيتي الصورة ويوثّق حسابك. وإذا واجهتك أي مشكلة فاكتب لنا هنا.";
+/* من المحادثة إلى ملف صاحبها (التوثيق وحالة الحساب)، و«رجوع» يعيد المحادثة */
+let profBack=null;
+function profBtn(uid){
+  const stu=STUD.some(x=>x.user_id===uid), law=!stu&&L.some(x=>x.user_id===uid);
+  const label=stu?(can("students_detail")&&"ملف الطالب"):law?(can("lawyers_view")&&can("lawyers_detail")&&"ملف المحامي"):(can("account_edit")&&"بيانات الحساب");
+  return label?`<button type="button" class="btn sm" data-prof="${esc(uid)}">${label}</button>`:"";
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-prof]"); if(!b) return;
+  const uid=b.dataset.prof, inModal=!!b.closest("#mmodal"), stu=STUD.some(x=>x.user_id===uid);
+  if(!stu&&!L.some(x=>x.user_id===uid)) return openAcct(uid);
+  const back={uid,n:SUP.find(x=>x.user_id===uid)?.full_name||"",modal:inModal};
+  $("#mmodal").classList.add("hidden"); showSec("accounts"); profBack=back; stu?openStuDetail(uid):openDetail(uid); });
 function openChat(uid,n,plain){
   const l=L.find(x=>x.user_id===uid), st=STUD.find(x=>x.user_id===uid);
   CHAT=uid;
-  $("#mf").innerHTML=`<h2>${esc(l?.full_name||st?.full_name||n||"بدون اسم")}</h2><div class="mute sm">تصله رسالتك في «فريق قضيتي» داخل التطبيق.</div>
+  $("#mf").innerHTML=`<h2>${esc(l?.full_name||st?.full_name||n||"بدون اسم")}</h2><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="mute sm">تصله رسالتك في «فريق قضيتي» داخل التطبيق.</span>${profBtn(uid)}</div>
     <div class="smsgs" id="chMsgs"><div class="mute sm">جارِ التحميل…</div></div>
     ${can("support_reply")||!plain?`<textarea id="chT" rows="4" maxlength="4000" placeholder="اكتب رسالتك…" required></textarea>`:""}
     <div style="display:flex;gap:10px">${can("support_reply")||!plain?`<button class="btn acc" id="chGo">إرسال</button>`:""}<button type="button" class="btn ghost" data-mclose>إغلاق</button></div>`;
@@ -1247,11 +1259,12 @@ const SECS=[["home","الرئيسية",()=>true],["accounts","الحسابات",
 let SEC="home", skipHash=false;
 const secOk=k=>{ const s=SECS.find(x=>x[0]===k); return !!s&&s[2](); };
 const closeMenu=()=>{ $("#rail").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false"); document.getElementById("shade")?.remove(); };
-function showSec(k){ if(!secOk(k)) k="home"; if(detailId||stuId||offId){ backOff=null; closeDetail(); } SEC=k;
+function showSec(k){ profBack=null; if(!secOk(k)) k="home"; if(detailId||stuId||offId){ backOff=null; closeDetail(); } SEC=k;
   document.querySelectorAll("[data-sec]").forEach(s=>s.classList.toggle("hidden",s.dataset.sec!==k)); renderNav(); closeMenu(); window.scrollTo(0,0); }
 function go(k,after){ showSec(k); if((location.hash||"#home")!=="#"+SEC){ skipHash=true; location.hash=SEC; } if(after) after(); }
 window.addEventListener("hashchange",()=>{ if(skipHash){ skipHash=false; return; } if(user&&role) showSec((location.hash||"").slice(1)||"home"); });
-window.addEventListener("popstate",()=>{ if(detailId||stuId||offId){ backOff=null; closeDetail(); } });
+window.addEventListener("popstate",()=>{ if(detailId||stuId||offId){ backOff=null; closeDetail();
+  if(profBack){ const b=profBack; showSec("messages"); if(b.modal) openChat(b.uid,b.n,true); else { supOpen=b.uid; renderSup(); } } } });
 const detHist=()=>{ if(!(history.state&&history.state.d)) history.pushState({d:1},"",location.href); };
 $("#menuBtn").onclick=()=>{ const o=!$("#rail").classList.contains("open"); if(!o) return closeMenu(); $("#rail").classList.add("open"); $("#menuBtn").setAttribute("aria-expanded","true");
   const s=document.createElement("div"); s.id="shade"; s.onclick=closeMenu; document.body.appendChild(s); };

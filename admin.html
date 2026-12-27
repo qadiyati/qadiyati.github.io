@@ -1232,7 +1232,11 @@ let bcLaw=null, bcReady=false;
 /* ===== ما ينفتح يبقى مفتوحاً بعد إعادة الرسم ===== */
 const OPENS=new Set(["crs","pay","act"]);
 const op=k=>OPENS.has(k)?" open":"";
-document.addEventListener("toggle",e=>{ const d=e.target, k=d.dataset&&d.dataset.key; if(!k) return;
+document.addEventListener("toggle",e=>{ const d=e.target;
+  /* اسم واحد مفتوح بس: فتح صف (محامٍ، طالب، مكتب، موظف) يسد الباقين، ويبقى المفتوح ظاهراً */
+  if(d.open&&d.classList&&d.classList.contains("arow")){ const others=[...document.querySelectorAll("details.arow[open]")].filter(x=>x!==d);
+    if(others.length){ others.forEach(x=>{ x.open=false; if(x.dataset.key) OPENS.delete(x.dataset.key); }); if(d.getBoundingClientRect().top<70) d.scrollIntoView({block:"center"}); } }
+  const k=d.dataset&&d.dataset.key; if(!k) return;
   if(d.classList.contains("grp")&&($("#q").value.trim()||$("#f").value!=="all")) return;
   if(d.open) OPENS.add(k); else OPENS.delete(k); },true);
 const kv=pairs=>`<dl class="kv">${pairs.filter(p=>p&&p[1]!==""&&p[1]!=null).map(([k,v,w])=>`<div${w?' class="w"':""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;

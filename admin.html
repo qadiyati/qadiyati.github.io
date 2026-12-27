@@ -614,11 +614,12 @@ async function loadCases(){
   const r=await sb.rpc("admin_team_cases"); const el=$("#teamCases"); if(!el) return; if(r.error){ el.innerHTML=""; return; }
   const list=r.data||[], LV={urgent:"عاجل",problem:"مشكلة",handoff:"تحتاج رداً"}, wa=p=>"https://wa.me/"+p+"?text="+encodeURIComponent("السلام عليكم، معك فريق قضيتي بخصوص رسالتك في التطبيق.");
   el.innerHTML=list.length?`<div style="display:grid;gap:8px;margin-bottom:10px"><b>تحتاج رداً من شخص (${list.length})</b>${list.map(c=>`<div class="sth"><div style="min-width:0"><b>${esc(c.full_name||(c.kind==="guest"?"زائر":"بدون اسم"))}</b> <span class="chip warn">${LV[c.level]||""}</span><div class="lb">${esc(c.summary||"")} · ${fdt(c.opened_at)}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${c.phone?`<a class="btn acc" data-casewa="${c.id}" href="${wa(esc(c.phone))}" target="_blank" rel="noopener">واتساب</a>`:`<button class="btn acc" type="button" data-caseopen="${esc(c.user_id)}">افتح المحادثة</button>`}</div></div>`).join("")}</div>`:"";
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${c.user_id?`<button class="btn acc" type="button" data-caseopen="${esc(c.user_id)}" data-n="${esc(c.full_name||"")}">افتح المحادثة</button>`:""}${c.phone?`<a class="btn ${c.user_id?"ghost":"acc"}" data-casewa="${c.id}" href="${wa(esc(c.phone))}" target="_blank" rel="noopener">واتساب</a>`:""}</div></div>`).join("")}</div>`:"";
 }
 document.addEventListener("click",e=>{
   const w=e.target.closest("[data-casewa]"); if(w){ sb.rpc("admin_team_case_done",{p_id:+w.dataset.casewa,p_how:"whatsapp"}).then(()=>setTimeout(loadCases,500)); return; }
-  const o=e.target.closest("[data-caseopen]"); if(o){ supOpen=o.dataset.caseopen; supF="all"; document.querySelectorAll("[data-supf]").forEach(b=>b.classList.toggle("on",b.dataset.supf==="all")); supLim=Math.max(supLim,SUP.findIndex(x=>x.user_id===supOpen)+1); renderSup(); }
+  /* تنفتح المحادثة بنافذة فوق الصفحة: كانت تنفتح أسفل قائمة الرسائل خارج الشاشة فتبين كأنها ما انفتحت */
+  const o=e.target.closest("[data-caseopen]"); if(o) openChat(o.dataset.caseopen,o.dataset.n,true);
 });
 function supRow(x){ return `<div class="sth" data-sup="${esc(x.user_id)}"><div style="min-width:0"><b>${esc(x.full_name||x.email||"بدون اسم")}</b> ${Number(x.unread)?`<span class="chip warn">${x.unread}</span>`:""}<div class="lb">${esc(x.hit||x.last_body||(x.phone?x.phone:"")||"لا توجد رسائل بعد، اضغط لمراسلته")}</div></div><span class="mute sm" style="white-space:nowrap">${x.last_at||x.hit_at?fdt(x.last_at||x.hit_at):""}</span></div>${supOpen===x.user_id?'<div id="supThread"></div>':""}`; }
 function renderSup(){
@@ -673,15 +674,15 @@ let CHAT=null;
 const canChat=(uid,stu)=>!!uid&&uid!==user?.id&&((can("support_read")&&can("support_reply"))||(!!stu&&can("students_message")));
 const chatBtn=(uid,stu,cls,n)=>canChat(uid,stu)?`<button type="button" class="${cls}" data-chat="${esc(uid)}"${n?` data-n="${esc(n)}"`:""}>مراسلة</button>`:"";
 const VERIFY_HOW="السلام عليكم، لتوثيق حسابك: افتح «حسابي»، ثم اضغط «صوّر هوية النقابة» وصوّر هويتك بإضاءة واضحة. بعدها يراجع فريق قضيتي الصورة ويوثّق حسابك. وإذا واجهتك أي مشكلة فاكتب لنا هنا.";
-function openChat(uid,n){
+function openChat(uid,n,plain){
   const l=L.find(x=>x.user_id===uid), st=STUD.find(x=>x.user_id===uid);
   CHAT=uid;
   $("#mf").innerHTML=`<h2>${esc(l?.full_name||st?.full_name||n||"بدون اسم")}</h2><div class="mute sm">تصله رسالتك في «فريق قضيتي» داخل التطبيق.</div>
     <div class="smsgs" id="chMsgs"><div class="mute sm">جارِ التحميل…</div></div>
-    <textarea id="chT" rows="4" maxlength="4000" placeholder="اكتب رسالتك…" required></textarea>
-    <div style="display:flex;gap:10px"><button class="btn acc" id="chGo">إرسال</button><button type="button" class="btn ghost" data-mclose>إغلاق</button></div>`;
+    ${can("support_reply")||!plain?`<textarea id="chT" rows="4" maxlength="4000" placeholder="اكتب رسالتك…" required></textarea>`:""}
+    <div style="display:flex;gap:10px">${can("support_reply")||!plain?`<button class="btn acc" id="chGo">إرسال</button>`:""}<button type="button" class="btn ghost" data-mclose>إغلاق</button></div>`;
   $("#mmodal").classList.remove("hidden");
-  loadChat(uid,!!l&&!l.verified&&!CARDREV.has(uid));
+  loadChat(uid,!plain&&!!l&&!l.verified&&!CARDREV.has(uid));
 }
 async function loadChat(uid,how){
   const r=await sb.rpc("admin_support_thread",{p_user:uid}), el=$("#chMsgs"); if(!el||CHAT!==uid) return;

@@ -153,7 +153,9 @@
   // الطالب: كم طلباً تجريبياً بقي، بسطر واحد. كل أدوات الطالب بالكلفة نفسها (طلب واحد) والخادم هو من يعدّ.
   const leftOf = q => Math.max(0, (+q.limit || 0) - (+q.used || 0));
   const stuLine = (q, pre) => !q ? "" : !q.open ? closedTxt(q) : q.limit >= 100000 ? "طلباتك بلا حد لحسابك." : leftOf(q) ? pre ? `بقي لك ${leftOf(q)} من ${q.limit} طلبات تجريبية` : `بقي ${leftOf(q)} من ${q.limit}. كل أداة تستهلك طلباً واحداً، وفتح «إجاباتي» لا يُحسب.` : `استخدمت طلباتك التجريبية كلها (${q.limit}). يمكنك مراجعة «إجاباتي» متى شئت.`;
-  const balTxt = q => !q ? "" : crLine(q) ? crLine(q) : q.role === "student" ? stuLine(q) : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} طلباً.`) : closedTxt(q);
+  // لغير المشترك: يظهر أن المشترك له 30 (ليس في نسخ المتاجر)
+  const subHint = q => q && q.sub === false && !(typeof STORE !== "undefined" && STORE) ? ` للمشترك ${q.sub_limit || 30} طلباً لمرة واحدة.` : "";
+  const balTxt = q => !q ? "" : crLine(q) ? crLine(q) : q.role === "student" ? stuLine(q) : q.open ? (q.limit >= 100000 ? `استخدمت ${q.used} طلباً، بلا حد لحسابك.` : `استخدمت ${q.used} من ${q.limit} ${q.limit <= 10 ? "طلبات" : "طلباً"}.${subHint(q)}`) : closedTxt(q);
   function paintBal() {
     const e = $("#asBal"); if (e) e.textContent = balTxt(A.q);
     const off = A.q && (!A.q.open || (A.q.role === "student" && A.q.limit < 100000 && !leftOf(A.q) && !(CR() && CR().pay())));

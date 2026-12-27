@@ -1364,7 +1364,7 @@ async function loadAiOv(){ const el=$("#aiOv"); const {data:a,error}=await sb.rp
   el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px"><h3 style="font-size:16px">المساعد القانوني</h3><span class="chip ${a.enabled?"ok":"warn"}">${a.enabled?"يعمل":"متوقف"}</span></div>
     <div class="aiov"><div><span class="mute sm">صرف اليوم</span><b>${usd(a.spent_today)} <span class="mute sm">من ${usd(a.daily_cap)}</span></b>${m(+a.spent_today,+a.daily_cap)}</div>
     <div><span class="mute sm">الصرف منذ الإطلاق</span><b>${usd(a.spent_total)} <span class="mute sm">من ${usd(a.total_cap)}</span></b>${m(+a.spent_total,+a.total_cap)}</div>
-    <div class="wide mute sm">${num(a.req_today)} طلب اليوم · ${num(a.req_total)} طلب منذ الإطلاق من ${num(a.users_total)} حساب${a.team_req_total!=null?"، منها "+num(a.team_req_total)+" لفريق الإدارة":""} · الحد ${num(a.lawyer_limit)} للمحامي و${num(a.student_limit)} للطالب. يتوقف المساعد تلقائياً عند بلوغ أي من السقفين.</div></div>`;
+    <div class="wide mute sm">${num(a.req_today)} طلب اليوم · ${num(a.req_total)} طلب منذ الإطلاق من ${num(a.users_total)} حساب${a.team_req_total!=null?"، منها "+num(a.team_req_total)+" لفريق الإدارة":""} · الحد ${num(a.lawyer_limit)} للمحامي المشترك و${num(a.lawyer_free_limit)} لغير المشترك و${num(a.student_limit)} للطالب. يتوقف المساعد تلقائياً عند بلوغ أي من السقفين.</div></div>`;
   el.classList.remove("hidden"); }
 /* من استخدم المساعد: أعداد وتواريخ فقط، دون أي نص */
 let aiDays=0, aiSeq=0;

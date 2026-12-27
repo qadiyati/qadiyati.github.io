@@ -358,6 +358,7 @@ details.note>summary{font-weight:600;color:var(--ink)}
                 <div class="mute sm" style="margin-bottom:8px">ابحث بالبريد أو الاسم عن أي حساب: محامٍ أو مكتب أو طالب أو مستخدم. الحذف نهائي ولا يمكن التراجع عنه، ويُسجَّل في سجل الحذف.</div>
                 <form id="dqF" class="tools" style="margin:0"><input id="dq" placeholder="البريد أو الاسم (3 أحرف على الأقل)" minlength="3" required aria-label="بحث عن حساب للحذف"><button class="btn">بحث</button></form>
                 <div id="dres"></div></div></details>
+              <details class="fold hidden" id="aeLog"><summary><div><h3>سجل تعديل الحسابات</h3><div class="rsum">من عدّل، وماذا، ومتى</div></div></summary><div class="fbody sm" id="aeLogL"></div></details>
               <details class="fold" id="dlog"><summary><div><h3>سجل الحذف</h3></div></summary><div class="fbody sm" id="dlogL"><div class="mute">جارِ التحميل…</div></div></details>
             </div>
           </div>
@@ -372,6 +373,7 @@ details.note>summary{font-weight:600;color:var(--ink)}
 <div id="dmodal" class="modal hidden"><form id="dfm"></form></div>
 <div id="gmodal" class="modal hidden"><form id="gf"></form></div>
 <div id="kmodal" class="modal hidden"><form id="kf"></form></div>
+<div id="emodal" class="modal hidden"><form id="ef" novalidate></form></div>
 <div id="cmodal" class="modal hidden"><form id="cf0"></form></div>
 <div id="mmodal" class="modal hidden"><form id="mf"></form></div>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -397,6 +399,7 @@ const PGROUPS = [
   
   ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب",courses:"يدير محاضرات التدريب والتطوير ويؤكد دفعاتها"}],
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
+  ["تصحيح بيانات الحسابات",{account_edit:"يصحّح بيانات المستخدمين ونوع الحساب، ويُسجَّل كل تعديل باسمه"}],
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
   ["الإحصائيات",{stats:"يعرض نشاط المحامين",visits:"يعرض الزيارات والظهور"}],
   ["المساعد القانوني",{ai_usage:"يرى من استخدم المساعد: الاسم وعدد الطلبات وأنواعها وأوقاتها وكلفتها",ai_grant:"يهدي محاولات إضافية في المساعد"}],
@@ -468,6 +471,7 @@ async function load(){
   if(can("subs_view")){ const r=await sb.rpc("admin_sub_payments"); P=r.data||[]; const q=await sb.rpc("admin_referrals"); REFS=q.error?null:(q.data||[]); }
   if(can("lawyers_view")){ const r=await sb.rpc("admin_offices"); O=r.error?null:(r.data||[]); } else O=[];
   if(role==="owner"){ const r=await sb.rpc("admin_promoters"); PM=r.error?null:(r.data||[]); } else PM=null;
+  loadAcctLog();
   renderPromos();
   { const r=await sb.rpc("admin_home_stats"); HS=r.error?null:r.data; UNF=new Set(HS?.lawyers?.unfinished_ids||[]); TEAM=new Set(HS?.lawyers?.team_ids||[]); }
   gate(); render(); if(can("support_read")) loadSup(); if(can("visits")) loadPub();
@@ -755,11 +759,11 @@ function lawRow(l){ const h=health(l), seeP=can("lawyers_view"), seeD=can("lawye
   <div class="abody">${kv([seeP&&["البريد",`<span dir="ltr">${esc(l.email)}</span>`,1],seeP&&l.phone&&["الهاتف",phoneLinks(l.phone),1],["الاشتراك",subChip(l),1],["رقم النقابة",seeP?esc(l.bar_no||"—"):'<span class="hidden-v">مخفي</span>'],
       ["التوثيق",l.verified?`<span class="chip ok">موثّق ✓</span>${CARDAUTO.has(l.user_id)?' <span class="chip">تلقائي</span>':""}`:CARDREV.has(l.user_id)?`<span class="chip warn">صورة هوية للمراجعة</span>`:`<span class="chip warn">بانتظار (ما رفع صورة)</span>`],["النشاط",`<span class="chip ${HL[h][0]}">${HL[h][1]}</span>`],
       ["القضايا",`${l.cases_count} <span class="mute sm">(${l.active_cases} فعّالة)</span>`],["مواعيد قادمة",l.upcoming],["آخر ظهور",ago(l.last_sign_in)],["التسجيل",ago(l.signed_up)]])}
-    <div class="acts">${chatBtn(l.user_id,0,"btn acc sm")}${seeP&&seeD?`<button class="btn sm" data-open="${esc(l.user_id)}">فتح الملف</button>`:""}${can("verify")?`<button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button>`:""}${can("subs_grant")&&!s.owner?`<button class="btn ghost sm" data-ext="${esc(l.user_id)}">${s.active&&!s.trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}${s.active&&can("subs_stop")&&!s.owner?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف الاشتراك</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(l.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${can("credit")&&CR?`<button class="btn ghost sm" data-cr="${esc(l.user_id)}" data-n="${nm}">أضف رصيداً</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(l.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
+    <div class="acts">${chatBtn(l.user_id,0,"btn acc sm")}${acctBtn(l.user_id)}${seeP&&seeD?`<button class="btn sm" data-open="${esc(l.user_id)}">فتح الملف</button>`:""}${can("verify")?`<button class="btn ${l.verified?"red":"acc"} sm" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق"}</button>`:""}${can("subs_grant")&&!s.owner?`<button class="btn ghost sm" data-ext="${esc(l.user_id)}">${s.active&&!s.trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}${s.active&&can("subs_stop")&&!s.owner?`<button class="btn red sm" data-stop="${esc(l.user_id)}">إيقاف الاشتراك</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(l.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${can("credit")&&CR?`<button class="btn ghost sm" data-cr="${esc(l.user_id)}" data-n="${nm}">أضف رصيداً</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(l.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
 function stuRow(s){ const seeP=can("students_view"), k="r:"+s.user_id, nm=esc(s.full_name||"بدون اسم");
   return `<details class="arow" data-key="${k}"${op(k)}><summary><span class="nm"><b>${seeP?nm:"حساب مخفي"}</b><small>طالب قانون${s.university?" · "+esc(s.university):""}${s.stage?" · "+esc(STG[s.stage]||s.stage):""}</small></span><span class="tags"><span class="chip">مجاني</span></span></summary>
   <div class="abody">${kv([seeP&&["البريد",`<span dir="ltr">${esc(s.email)}</span>`,1],seeP&&s.phone&&["الهاتف",phoneLinks(s.phone),1],["المحافظة",esc(s.governorate||"—")],["آخر ظهور",ago(s.last_sign_in)],["التسجيل",ago(s.signed_up)]])}
-    <div class="acts">${chatBtn(s.user_id,1,"btn acc sm")}${can("students_detail")?`<button class="btn sm" data-sopen="${esc(s.user_id)}">فتح الملف</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(s.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${can("credit")&&CR?`<button class="btn ghost sm" data-cr="${esc(s.user_id)}" data-n="${nm}">أضف رصيداً</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(s.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
+    <div class="acts">${chatBtn(s.user_id,1,"btn acc sm")}${acctBtn(s.user_id)}${can("students_detail")?`<button class="btn sm" data-sopen="${esc(s.user_id)}">فتح الملف</button>`:""}${can("ai_grant")?`<button class="btn ghost sm" data-aig="${esc(s.user_id)}" data-n="${nm}">إهداء محاولات المساعد</button>`:""}${can("credit")&&CR?`<button class="btn ghost sm" data-cr="${esc(s.user_id)}" data-n="${nm}">أضف رصيداً</button>`:""}${role==="owner"?`<button class="btn ghost sm" data-ntu="${esc(s.user_id)}" data-n="${nm}">أرسل له إشعاراً</button>`:""}</div></div></details>`; }
 function renderList(){
   const list=filtered(), q=$("#q").value.trim(), fv=$("#f").value;
   if(!list.length){ $("#list").innerHTML=(KIND==="office"||KIND==="all")&&!$("#offCard").classList.contains("hidden")&&q?"":`<div class="reg"><div class="empty">${q||fv!=="all"?"لا توجد نتائج بهذا البحث":KIND==="office"?"لا يوجد محامون تابعون لمكاتب بعد":KIND==="student"?"لا يوجد طلاب بعد":"لا يوجد محامون بعد"}</div></div>`; return; }
@@ -814,7 +818,7 @@ async function openDetail(id){
   <div class="head"><div>${l.avatar_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(l.avatar_url)}" src="${esc(l.avatar_url)}" alt="">${can("photos")?`<button class="btn red sm" data-delav="${esc(l.user_id)}">حذف الصورة</button>`:""}</div>`:""}<h1>${esc(l.full_name||"بدون اسم")}</h1><div class="mute sm"><span dir="ltr">${esc(l.email)}</span>${l.phone?" · <span dir='ltr'>"+esc(l.phone)+"</span>":""} · رقم النقابة: ${esc(l.bar_no||"—")} · ${esc(l.governorate||"")}</div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${l.verified?`<span class="chip ok">موثّق ✓ ${l.verified_at?fDay(l.verified_at):""}</span>`:offChip(l)}<span class="chip ${HL[h][0]}">${HL[h][1]}</span><span class="chip">سجّل ${ago(l.signed_up)}</span>${subChip(l)}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${chatBtn(l.user_id,0,"btn acc")}${can("subs_grant")&&!subOf(l).owner?`<button class="btn acc" data-ext="${esc(l.user_id)}">${subOf(l).active&&!subOf(l).trial?"تمديد الاشتراك":"تفعيل الاشتراك"}</button>`:""}
-    ${can("verify")?`<button class="btn ${l.verified?"red":"acc"}" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق المحامي"}</button>`:""}${delBtn(l.user_id)}</div></div>
+    ${can("verify")?`<button class="btn ${l.verified?"red":"acc"}" data-ver="${esc(l.user_id)}" data-to="${l.verified?0:1}">${l.verified?"إلغاء التوثيق":"توثيق المحامي"}</button>`:""}${acctBtn(l.user_id,"btn ghost")}${delBtn(l.user_id)}</div></div>
   ${can("verify")?'<div id="cardChecks"></div>':""}
   <div class="stats">
     <div class="card stat hl"><div class="k">القضايا</div><div class="v">${l.cases_count}</div><div class="s">${l.active_cases} فعّالة</div></div>
@@ -948,7 +952,7 @@ async function openStuDetail(id){
   <div class="head"><div>${s.avatar_url?`<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px"><img class="avbig2" data-zoom="${esc(s.avatar_url)}" src="${esc(s.avatar_url)}" alt="">${can("photos")?`<button class="btn red sm" data-delav="${esc(s.user_id)}">حذف الصورة</button>`:""}</div>`:""}<h1>${esc(s.full_name||s0.full_name||"بدون اسم")}</h1><div class="mute sm"><span dir="ltr">${esc(s.email||"")}</span>${s.governorate?" · "+esc(s.governorate):""}</div>${phoneLinks(s.phone)}
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip">طالب قانون</span>${s.university?`<span class="chip">${esc(s.university)}</span>`:""}${s.stage?`<span class="chip">${esc(STG[s.stage]||s.stage)}</span>`:""}<span class="chip">سجّل ${ago(s.signed_up)}</span><span class="chip">مجاني، لا يُوثّق</span></div>
     ${(s.interests||[]).length?`<div class="sm" style="margin-top:8px">الاهتمامات: ${(s.interests||[]).map(esc).join("، ")}</div>`:""}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${canMsg?`<button class="btn acc" data-smsg="1">مراسلة الطالب</button>`:""}${delBtn(s.user_id||id)}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${canMsg?`<button class="btn acc" data-smsg="1">مراسلة الطالب</button>`:""}${acctBtn(s.user_id||id,"btn ghost")}${delBtn(s.user_id||id)}</div></div>
   <div class="stats">
     <div class="card stat hl"><div class="k">طلبات التدريب</div><div class="v">${live}</div><div class="s">${apps.length-live} مسحوبة</div></div>
     <div class="card stat"><div class="k">قُبل فيها</div><div class="v">${acc}</div><div class="s">من مكاتب «قضيتي»</div></div>
@@ -1128,6 +1132,79 @@ document.addEventListener("click",async e=>{
   if(d.rm){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_remove",{p_user:d.rm}); if(error) return toast(ERR(error)); toast("حُذف"); load(); }
 });
 document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(!$("#modal").classList.contains("hidden")) $("#modal").classList.add("hidden"); else if(detailId||stuId||offId) closeDetail(); });
+
+/* ===== تعديل بيانات الحساب (صلاحية account_edit، والفحص الحقيقي في قاعدة البيانات) ===== */
+const AKEY={full_name:"الاسم",phone:"الهاتف",governorate:"المحافظة",university:"الجامعة",stage:"المرحلة",office_name:"اسم المكتب",bar_no:"رقم الهوية النقابية",type:"نوع الحساب",verified:"التوثيق"};
+const ARSN={request:"طلب صاحب الحساب",card:"مطابقة هوية النقابة",fix:"تصحيح خطأ إدخال"};
+const ACTY={lawyer:"محامٍ",student:"طالب قانون",office:"مدير مكتب"};
+const AGOVS=["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
+const AUNIS=["جامعة بغداد","الجامعة المستنصرية","جامعة النهرين","الجامعة العراقية","جامعة البصرة","جامعة الموصل","جامعة الكوفة","جامعة بابل","جامعة القادسية","جامعة كربلاء","جامعة تكريت","جامعة الأنبار","جامعة ديالى","جامعة كركوك","جامعة واسط","جامعة ذي قار","جامعة ميسان","جامعة المثنى","جامعة الفلوجة","جامعة سامراء"];
+const aShow=(k,v)=>v===null||v===undefined||v===""?"—":k==="type"?ACTY[v]||v:k==="stage"?STG[v]||v:k==="verified"?(v===true?"موثّق":v===false?"غير موثّق":v):String(v);
+const aLines=ch=>Object.keys(AKEY).filter(k=>ch[k]).map(k=>`<div class="sm"><b>${AKEY[k]}:</b> ${esc(aShow(k,ch[k].old))} ← <b>${esc(aShow(k,ch[k].new))}</b></div>`).join("");
+const aWhen=d=>new Intl.DateTimeFormat("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Baghdad"}).format(new Date(d));
+const aItem=x=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="mute sm">${x.name?`<b>${esc(x.name)}</b> · `:""}${esc(x.by||"—")} · ${esc(aWhen(x.at))} · ${ARSN[x.reason]||""}</div>${aLines(x.changes||{})}</div>`;
+const acctBtn=(uid,cls)=>can("account_edit")&&uid?`<button type="button" class="${cls||"btn ghost sm"}" data-acct="${esc(uid)}">تعديل الحساب</button>`:"";
+const aErr=e=>{ const m=e?.message||""; const M=[[/no_permission/,"ليست لديك صلاحية لهذا التعديل"],[/admin_account/,"حسابات الإدارة يعدّلها المالك وحده"],[/not_self/,"لا تعدّل حسابك من هنا، عدّله من التطبيق"],[/fix_limited/,"«تصحيح خطأ» لا يغيّر الهاتف ولا رقم الهوية ولا نوع الحساب ولا يوثّق. اختر سبباً آخر"],[/reason_required/,"اختر سبب التعديل"],[/bar_taken/,"رقم الهوية مسجّل لحساب آخر موثّق"],[/bar_required/,"لا يوثَّق حساب دون رقم هوية نقابية"],[/bad_bar/,"رقم الهوية من 3 إلى 7 أرقام"],[/bad_phone/,"رقم الهاتف غير صحيح"],[/bad_name/,"اكتب الاسم الكامل"],[/verify_needs_card/,"للتوثيق اختر السبب «مطابقة هوية النقابة»"],[/verified_needs_verify/,"الحساب موثّق، وتغيير اسمه أو رقمه يحتاج صلاحية التوثيق"],[/in_office/,"الحساب ضمن مكتب، أخرجه من المكتب أولاً"],[/paid_owner_only/,"الحساب مشترك، فتحويله للمالك وحده"],[/type_needs_request/,"التحويل إلى طالب يكون بطلب صاحب الحساب"],[/office_name_required/,"اكتب اسم المكتب"],[/admin_account_(get|edit).*(does not exist|schema)|Could not find/,"الميزة لم تُفعَّل في قاعدة البيانات بعد"]]; const f=M.find(x=>x[0].test(m)); return f?f[1]:ERR(e); };
+let AE=null, ALOG=null;
+async function openAcct(uid){
+  if(!can("account_edit")) return; const f=$("#ef"); AE=null;
+  f.innerHTML='<div class="empty">جارِ التحميل…</div>'; $("#emodal").classList.remove("hidden");
+  const {data,error}=await sb.rpc("admin_account_get",{p_user:uid});
+  if(error||!data){ f.innerHTML=`<h2>تعديل الحساب</h2><div class="note">${esc(aErr(error))}</div><div><button type="button" class="btn ghost" data-eclose>إغلاق</button></div>`; return; }
+  AE={uid,d:data,type:data.type,sure:false,v:{full_name:data.full_name||"",phone:data.phone||"",governorate:data.governorate||"",office_name:data.office_name||"",bar_no:data.bar_no||"",university:data.university||"",stage:data.stage||"",verify:false,reason:""}};
+  aeDraw();
+}
+function aeDraw(){
+  const {d,v,type}=AE, lw=type!=="student", inp=(id,lbl,extra)=>`<div><label for="ae_${id}">${lbl}</label><input id="ae_${id}" data-ae="${id}" value="${esc(v[id])}" autocomplete="off" ${extra||""}></div>`;
+  $("#ef").innerHTML=`<h2>تعديل الحساب</h2>
+    <div class="mute sm" dir="ltr" style="text-align:right">${esc(d.email||"")}</div>
+    <div class="note">لا تعدّل إلا بطلب وصل من رقم الهاتف أو البريد المسجل في الحساب، أو من «راسل فريق قضيتي». وطلب تغيير الهاتف لا يُقبل من الرقم الجديد وحده. بعد فحص صورة الهوية على واتساب احذفها في اليوم نفسه.</div>
+    ${d.card_review?'<div><span class="chip warn">في ملفه صورة هوية بانتظار المراجعة</span></div>':""}
+    ${d.type!=="office"&&!d.is_admin?`<div><label>نوع الحساب</label><div class="seg" id="aeType">${["lawyer","student"].map(k=>`<button type="button" data-aet="${k}" class="${type===k?"on":""}">${ACTY[k]}</button>`).join("")}</div></div>`:""}
+    ${type!==d.type&&type==="student"?`<div class="msg">يختفي من دليل المحامين وتُلغى شارة «موثّق» ورقم الهوية.${d.cases?" قضاياه تبقى محفوظة ولا تظهر في حساب الطالب.":""}</div>`:""}
+    ${inp("full_name","الاسم الكامل",'maxlength="120"')}
+    ${d.see_phone?inp("phone","رقم الهاتف",'dir="ltr" inputmode="tel" maxlength="30"'):""}
+    <div><label for="ae_governorate">المحافظة</label><select id="ae_governorate" data-ae="governorate"><option value="">—</option>${AGOVS.concat(v.governorate&&!AGOVS.includes(v.governorate)?[v.governorate]:[]).map(g=>`<option ${v.governorate===g?"selected":""}>${esc(g)}</option>`).join("")}</select></div>
+    ${lw?`${d.see_bar?inp("bar_no","رقم الهوية النقابية",'dir="ltr" inputmode="numeric" maxlength="10"'):""}
+      ${inp("office_name","اسم المكتب",'maxlength="200"')}`
+    :`${inp("university","الجامعة",'maxlength="120" list="aeUni"')}<datalist id="aeUni">${AUNIS.map(u=>`<option value="${u}">`).join("")}</datalist>
+      <div><label for="ae_stage">المرحلة</label><select id="ae_stage" data-ae="stage"><option value="">—</option>${Object.entries(STG).map(([k,t])=>`<option value="${k}" ${v.stage===k?"selected":""}>${t}</option>`).join("")}</select></div>`}
+    ${lw&&d.verified&&type===d.type?'<div class="mute sm">الحساب موثّق ويبقى موثّقاً بعد الحفظ. لا تغيّر الاسم أو رقم الهوية إلا بعد رؤية الهوية.</div>':""}
+    ${lw&&!(d.verified&&type===d.type)&&d.can_verify?`<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-ae="verify" ${v.verify?"checked":""} style="width:20px;height:20px;min-height:0;flex:none;accent-color:var(--acc)"><b>وثّق الحساب: طابقتُ هوية النقابة مع البيانات</b></label>`:""}
+    <div><label for="ae_reason">سبب التعديل</label><select id="ae_reason" data-ae="reason"><option value="">اختر</option>${Object.entries(ARSN).map(([k,t])=>`<option value="${k}" ${v.reason===k?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div id="aeSum" class="hidden note"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" id="aeGo">حفظ التعديل</button><button type="button" class="btn ghost" data-eclose>إلغاء</button></div>
+    ${d.log&&d.log.length?`<details><summary class="sm" style="cursor:pointer;min-height:36px">تعديلات سابقة على هذا الحساب (${d.log.length})</summary>${d.log.map(aItem).join("")}</details>`:""}`;
+}
+function aeChanges(){
+  const {d,v,type}=AE, p={}, ch={}, t=s=>String(s??"").trim();
+  if(type!==d.type){ p.type=type; ch.type={old:d.type,new:type}; }
+  const keys=["full_name","governorate"].concat(d.see_phone?["phone"]:[],type==="student"?["university","stage"]:["office_name"].concat(d.see_bar?["bar_no"]:[]));
+  for(const k of keys){ const was=type!==d.type&&["university","stage","office_name","bar_no"].includes(k)?"":t(d[k]); if(t(v[k])!==was){ p[k]=t(v[k]); ch[k]={old:was,new:t(v[k])}; } }
+  if(v.verify&&type!=="student"&&!(d.verified&&type===d.type)){ p.verify=true; ch.verified={old:false,new:true}; }
+  return {p,ch};
+}
+const aeReset=()=>{ if(!AE) return; AE.sure=false; $("#aeSum")?.classList.add("hidden"); const b=$("#aeGo"); if(b) b.textContent="حفظ التعديل"; };
+$("#ef").addEventListener("input",e=>{ const k=e.target.dataset.ae; if(!k||!AE) return; AE.v[k]=e.target.type==="checkbox"?e.target.checked:e.target.value; aeReset(); });
+$("#ef").addEventListener("change",e=>{ const k=e.target.dataset.ae; if(!k||!AE) return; AE.v[k]=e.target.type==="checkbox"?e.target.checked:e.target.value; aeReset(); });
+$("#ef").addEventListener("click",e=>{ const b=e.target.closest("[data-aet]"); if(!b||!AE) return; AE.type=b.dataset.aet; if(AE.type==="student") AE.v.verify=false; AE.sure=false; aeDraw(); });
+$("#ef").onsubmit=async e=>{ e.preventDefault(); if(!AE) return;
+  const {p,ch}=aeChanges(), reason=AE.v.reason;
+  if(!Object.keys(p).length) return toast("لم تغيّر شيئاً");
+  if(!reason){ $("#ae_reason").focus(); return toast("اختر سبب التعديل"); }
+  const b=$("#aeGo"), s=$("#aeSum");
+  if(!AE.sure){ AE.sure=true; s.innerHTML=`<b>راجع قبل الحفظ:</b>${aLines(ch)}${Object.keys(ch).some(k=>k!=="verified")?'<div class="sm" style="margin-top:6px">تصل صاحبَ الحساب رسالة بأسماء ما تغيّر.</div>':""}`; s.classList.remove("hidden"); b.textContent="تأكيد الحفظ"; s.scrollIntoView({block:"nearest"}); return; }
+  b.disabled=true; const r=await sb.rpc("admin_account_edit",{p_user:AE.uid,p,p_reason:reason}); b.disabled=false;
+  if(r.error) return toast(aErr(r.error));
+  $("#emodal").classList.add("hidden"); toast(r.data?.changed?"حُفظ التعديل ✓":"لم يتغيّر شيء");
+  const id=AE.uid; AE=null; await load(); if(detailId===id) openDetail(id); else if(stuId===id){ if(STUD.some(x=>x.user_id===id)) openStuDetail(id); else openDetail(id); } else if(offId) openOffDetail(offId);
+};
+$("#emodal").addEventListener("click",e=>{ if(e.target.id==="emodal"||e.target.closest("[data-eclose]")){ $("#emodal").classList.add("hidden"); AE=null; } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#emodal").classList.contains("hidden")){ $("#emodal").classList.add("hidden"); AE=null; e.stopImmediatePropagation(); } },true);
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-acct]"); if(t){ e.preventDefault(); openAcct(t.dataset.acct); } });
+async function loadAcctLog(){ const box=$("#aeLog"), el=$("#aeLogL"); if(!box||role!=="owner") return;
+  const {data,error}=await sb.rpc("admin_account_log"); if(error){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden"); el.innerHTML=data&&data.length?data.map(aItem).join(""):'<div class="mute">لا توجد تعديلات بعد.</div>'; }
 
 if(!sb) $("#loading").textContent="تعذّر التحميل، تأكد من الإنترنت وحدّث الصفحة.";
 else boot().catch(e=>{ console.error(e); show("loginBox"); });

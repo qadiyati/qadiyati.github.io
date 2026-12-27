@@ -345,7 +345,12 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .bub{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
 .bub small{display:block;opacity:.8;margin-top:2px}
 .bub.me{align-self:flex-start;background:var(--ink);color:var(--bg);border-end-start-radius:4px}.bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
-.send{display:flex;gap:8px}.send textarea{flex:1;resize:none;min-height:48px;max-height:120px}
+.send{display:flex;gap:8px}.send textarea{flex:1;min-width:0;resize:none;min-height:48px;max-height:120px}
+.attbtn{width:48px;min-height:48px;padding:0;flex:none}
+.attpick{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-size:14px}
+.attpick img{width:52px;height:52px;object-fit:cover;border-radius:10px}.attpick span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bub .attimg{display:block;margin:2px 0 4px}.bub .attimg img{display:block;width:200px;max-width:100%;min-height:60px;max-height:240px;object-fit:cover;object-position:top;border-radius:10px;background:var(--soft)}
+.bub .attfile{display:flex;align-items:center;gap:8px;margin:2px 0 4px;color:inherit;font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
 .avrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .avbig{width:84px;height:84px;border-radius:20px;object-fit:cover;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:32px;font-weight:700;flex:none}
 .avsm{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-inline-end:4px}
@@ -1953,16 +1958,44 @@ function teamBubble(){
   if(supBadgeChan) return;
   supBadgeChan=sb.channel("supb-"+S.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+S.user.id},p=>{ if(p.new.from_admin && !$("#supMsgs")) supportUnread().then(supportLast); }).subscribe();
 }
-function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
+/* مرفقات محادثة الفريق: صور (تُصغَّر وتُحذف منها بيانات الموقع) و PDF و Word، بتخزين خاص */
+const SUP_PH={img:"[صورة مرفقة]",doc:"[ملف مرفق]"}, SUP_MAX=5*1024*1024;
+const SUP_DOC={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"};
+const CLIP_ICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>';
+const FILE_ICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+function supFile(m){ if(!m.file_path) return "";
+  return String(m.file_type||"").startsWith("image/")?`<a class="attimg" data-att="${esc(m.file_path)}" target="_blank" rel="noopener"><img alt="صورة مرفقة"></a>`
+    :`<a class="attfile" data-att="${esc(m.file_path)}" data-name="${esc(m.file_name||"")}" target="_blank" rel="noopener">${FILE_ICO}<span>${esc(m.file_name||"ملف مرفق")}</span></a>`; }
+async function supOpenFiles(box){
+  for(const a of box.querySelectorAll("a[data-att]:not([href])")){
+    const n=a.dataset.name, {data}=await sb.storage.from("support-files").createSignedUrl(a.dataset.att,3600,n&&/\.docx?$/i.test(n)?{download:n}:undefined);
+    if(!data) continue; a.href=data.signedUrl; const i=a.querySelector("img");
+    if(i){ i.onload=()=>{ box.scrollTop=1e9; }; i.src=data.signedUrl; }
+  }
+}
+async function supPrep(file){
+  const ext=(String(file.name||"").split(".").pop()||"").toLowerCase();
+  if(SUP_DOC[ext]){ if(file.size>SUP_MAX) throw new Error("حجم الملف أكبر من 5 ميغا"); return {blob:file,ext,type:SUP_DOC[ext],name:file.name}; }
+  if(!/^image\//.test(file.type||"")) throw new Error("يمكنك إرفاق صورة أو ملف PDF أو Word فقط");
+  const u=URL.createObjectURL(file), img=new Image();
+  try{ await new Promise((ok,no)=>{ img.onload=ok; img.onerror=()=>no(new Error("تعذّرت قراءة الصورة، التقط لها لقطة شاشة وأرفقها")); img.src=u; });
+    const k=Math.min(1,2000/Math.max(img.width,img.height)), c=document.createElement("canvas"); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85)); if(!blob||blob.size>SUP_MAX) throw new Error("الصورة كبيرة جداً");
+    return {blob,ext:"jpg",type:"image/jpeg",name:String(file.name||"صورة").replace(/\.[a-z0-9]+$/i,"")+".jpg"};
+  } finally{ setTimeout(()=>URL.revokeObjectURL(u),1000); }
+}
+function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${supFile(m)}${m.file_path&&Object.values(SUP_PH).includes(m.body)?"":esc(m.body)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
 async function supportChat(prefill){
   if(!LIVE) return toast("المحادثة مع فريق قضيتي متاحة في الحساب الحقيقي فقط");
   /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
   let ai=false; try{ ai=(await sb.rpc("team_ai_on")).data===true; }catch(e){}
   modal(`<h2>راسل فريق قضيتي<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p class="sm mute" style="margin:0">لديك ملاحظة أو مشكلة أو فكرة، أو ترغب في الاشتراك؟ اكتب لنا هنا وسنرد عليك في المكان نفسه، أو <a href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">راسلنا عبر واتساب</a>.</p>
+  <p class="sm mute" style="margin:0">لديك ملاحظة أو مشكلة أو فكرة، أو ترغب في الاشتراك؟ اكتب لنا هنا وسنرد عليك في المكان نفسه، ويمكنك إرفاق صورة التحويل أو مستند يخص حسابك، ولا ترفق أوراق قضية أو بيانات غيرك. أو <a href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">راسلنا عبر واتساب</a>.</p>
   ${ai?`<p class="sm" style="margin:0">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">سياسة الخصوصية</a></p>`:""}
   <div class="msgs" id="supMsgs" style="height:min(52vh,420px)" aria-busy="true" role="status">${skel(3)}</div>
-  <form class="send" id="supF"><textarea id="supT" rows="1" maxlength="4000" placeholder="اكتب رسالتك…" required></textarea><button class="btn acc">إرسال</button></form>`);
+  <div class="attpick hidden" id="supPick" aria-live="polite"></div>
+  <form class="send" id="supF"><button type="button" class="btn ghost attbtn" id="supAtt" aria-label="إرفاق صورة أو ملف">${CLIP_ICO}</button><input type="file" id="supFile" accept="image/*,.pdf,.doc,.docx" hidden><textarea id="supT" rows="1" maxlength="4000" placeholder="اكتب رسالتك…"></textarea><button class="btn acc" id="supGo">إرسال</button></form>`);
   if(prefill) $("#supT").value=prefill;
   const box=$("#supMsgs"), seen=new Set();
   let waitT=null;
@@ -1970,7 +2003,7 @@ async function supportChat(prefill){
   const typing=()=>{ if(!ai) return; typingOff(); box.insertAdjacentHTML("beforeend",`<div class="bub them" id="supTyping" aria-live="polite">يكتب…</div>`); box.scrollTop=1e9;
     const again=async n=>{ if(!box.querySelector("#supTyping")||!document.body.contains(box)) return; const {data}=await sb.from("support_messages").select("*").order("created_at"); if((data||[]).at(-1)?.from_admin){ data.forEach(add); return; } if(n<3) waitT=setTimeout(()=>again(n+1),8000); else typingOff(); };
     waitT=setTimeout(()=>again(1),9000); };
-  const add=m=>{ if(seen.has(m.id)) return; seen.add(m.id); if(m.from_admin) typingOff(); S.supLast=m; if(box.querySelector(".mute")) box.innerHTML=""; box.insertAdjacentHTML("beforeend",supBubble(m)); box.scrollTop=1e9; };
+  const add=m=>{ if(seen.has(m.id)) return; seen.add(m.id); if(m.from_admin) typingOff(); S.supLast=m; if(box.querySelector(".mute")) box.innerHTML=""; box.insertAdjacentHTML("beforeend",supBubble(m)); box.scrollTop=1e9; if(m.file_path) supOpenFiles(box); };
   try{
     const {data,error}=await sb.from("support_messages").select("*").order("created_at"); if(error) throw error;
     box.innerHTML=(data||[]).length?"":`<div class="mute sm" style="text-align:center;padding:20px">${ai?"اكتب سؤالك أو ملاحظتك عن التطبيق.":"أول رسالة منك تبدأ المحادثة. نقرأ كل رسالة ونرد في أسرع وقت."}</div>`;
@@ -1981,9 +2014,27 @@ async function supportChat(prefill){
   supChan=sb.channel("sup-"+S.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"user_id=eq."+S.user.id},p=>{ if(!$("#supMsgs")) return; add(p.new); if(p.new.from_admin) sb.rpc("support_mark_read").then(()=>{},()=>{}); }).subscribe();
   $("#supT").focus();
   $("#supT").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#supF").requestSubmit(); } });
-  $("#supF").onsubmit=async e=>{ e.preventDefault(); const t=$("#supT").value.trim(); if(!t) return; $("#supT").value="";
-    const {data,error}=await sb.from("support_messages").insert({user_id:S.user.id,body:t}).select().single();
-    if(error){ $("#supT").value=t; toast("لم تُرسل: "+ERR(error)); } else { add(data); typing(); } };
+  let att=null, sending=false;
+  const pick=$("#supPick");
+  const drop=()=>{ att=null; pick.classList.add("hidden"); pick.innerHTML=""; };
+  $("#supAtt").onclick=()=>$("#supFile").click();
+  $("#supFile").onchange=async()=>{ const f=$("#supFile").files[0]; $("#supFile").value=""; if(!f) return;
+    try{ att=await supPrep(f); }catch(x){ return toast(ERR(x)); }
+    const th=att.type==="image/jpeg"?`<img src="${URL.createObjectURL(att.blob)}" alt="">`:FILE_ICO;
+    pick.innerHTML=`${th}<span>${esc(att.name)}</span><button type="button" class="x" aria-label="إزالة المرفق">×</button>`; pick.classList.remove("hidden");
+    pick.querySelector("button").onclick=drop; };
+  $("#supF").onsubmit=async e=>{ e.preventDefault(); const t=$("#supT").value.trim(); if(sending||(!t&&!att)) return;
+    const a=att, go=$("#supGo"); sending=true; go.disabled=true; $("#supT").value="";
+    try{
+      const row={user_id:S.user.id,body:t};
+      if(a){ go.textContent="يُرفع…";
+        const path=S.user.id+"/"+rndName()+"."+a.ext, up=await sb.storage.from("support-files").upload(path,a.blob,{upsert:false,contentType:a.type});
+        if(up.error) throw up.error;
+        Object.assign(row,{file_path:path,file_name:a.name.slice(0,80),body:t||(a.type==="image/jpeg"?SUP_PH.img:SUP_PH.doc)}); }
+      const {data,error}=await sb.from("support_messages").insert(row).select().single(); if(error) throw error;
+      add(data); if(a) drop(); else typing();
+    }catch(x){ $("#supT").value=t; toast("لم تُرسل: "+ERR(x)); }
+    sending=false; go.disabled=false; go.textContent="إرسال"; };
 }
 // «ادعُ صديقك المحامي لاستخدام قضيتي»: رابط شخصي ثابت يرسله المحامي بنفسه لأي عدد، ولا نخزن أرقام أو إيميلات أصدقائه
 const INVITE_TXT="السلام عليكم زميلي، أستخدم تطبيق «قضيتي» لتنظيم قضاياي وجلساتي، ويذكّرني بكل جلسة قبل موعدها، وفيه القوانين والقرارات العراقية مع البحث. تعرّف عليه من هنا:\nhttps://qadiyati.app/join.html";

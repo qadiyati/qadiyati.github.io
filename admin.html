@@ -168,7 +168,9 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .sth:hover{background:var(--soft)}.sth .lb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch}
 .smsgs{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:var(--r1);max-height:380px;overflow-y:auto;margin:8px 0}
 .sb{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
-.sb small{display:block;font-size:11px;opacity:.6}.sb.l{align-self:flex-end;background:var(--card);border:1px solid var(--line)}.sb.a{align-self:flex-start;background:var(--rail);color:#fff}
+.sb small{display:block;font-size:11px;opacity:.6}
+.sb .attimg{display:block;margin:2px 0 4px}.sb .attimg img{display:block;width:220px;max-width:100%;min-height:60px;max-height:280px;object-fit:cover;object-position:top;border-radius:10px;background:var(--soft)}
+.sb .attfile{display:inline-block;margin:2px 0 4px;color:inherit;font-weight:600;text-decoration:underline;overflow-wrap:anywhere}.sb.l{align-self:flex-end;background:var(--card);border:1px solid var(--line)}.sb.a{align-self:flex-start;background:var(--rail);color:#fff}
 .note{font-size:14px;color:var(--mute);background:var(--soft);border-radius:var(--r2);padding:10px 12px}
 .foot{font-size:13px;color:var(--mute);margin:18px 0 0}
 @media(max-width:900px){
@@ -639,14 +641,28 @@ function supSearch(){ clearTimeout(supT); const q=($("#supQ").value||"").trim();
   if(q.length<2){ SUPF=null; return renderSup(); }
   SUPF=null; renderSup();
   supT=setTimeout(async()=>{ const r=await sb.rpc("admin_support_find",{p_q:q}); if(($("#supQ").value||"").trim()!==q) return; SUPF=r.error?[]:(r.data||[]); if(r.error) toast(ERR(r.error)); renderSup(); },350); }
+/* مرفقات المستخدم: تخزين خاص، برابط مؤقت ساعة يُعاد استعماله حتى لا تتنزّل الصورة مع كل تحديث */
+const ATT=new Map();
+const supBody=m=>{ if(!m.file_path) return esc(m.body);
+  const a=String(m.file_type||"").startsWith("image/")?`<a class="attimg" data-att="${esc(m.file_path)}" target="_blank" rel="noopener"><img alt="صورة مرفقة، اضغط لفتحها" loading="lazy"></a>`
+    :`<a class="attfile" data-att="${esc(m.file_path)}" data-name="${esc(m.file_name||"")}" target="_blank" rel="noopener">فتح الملف: ${esc(m.file_name||"ملف مرفق")}</a>`;
+  return a+(/^\[(صورة مرفقة|ملف مرفق)\]$/.test(m.body)?"":esc(m.body)); };
+async function supFiles(box){ if(!box) return;
+  for(const a of box.querySelectorAll("a[data-att]:not([href])")){
+    let c=ATT.get(a.dataset.att);
+    if(!c||c.until<Date.now()){ const n=a.dataset.name, {data}=await sb.storage.from("support-files").createSignedUrl(a.dataset.att,3600,n&&/\.docx?$/i.test(n)?{download:n}:undefined);
+      if(!data){ a.textContent="تعذّر فتح المرفق"; continue; } c={url:data.signedUrl,until:Date.now()+50*60000}; ATT.set(a.dataset.att,c); }
+    a.href=c.url; const i=a.querySelector("img"); if(i){ i.onload=()=>{ box.scrollTop=1e9; }; i.src=c.url; }
+  }
+}
 async function openSup(uid,keep){
   if(!keep && supOpen===uid){ supOpen=null; return renderSup(); }
   if(!keep){ supOpen=uid; return renderSup(); }
   const r=await sb.rpc("admin_support_thread",{p_user:uid}); const el=$("#supThread"); if(!el) return;
   if(r.error){ el.innerHTML=`<div class="mute sm">${esc(r.error.message)}</div>`; return; }
-  el.innerHTML=`<div class="smsgs" id="smsgs">${(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join("")}</div>
+  el.innerHTML=`<div class="smsgs" id="smsgs">${(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${supBody(m)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join("")}</div>
   ${can("support_reply")?`<form id="supR" style="display:flex;gap:8px;margin-bottom:10px"><textarea id="supRT" rows="2" maxlength="4000" placeholder="اكتب ردك…" required style="flex:1"></textarea><button class="btn acc">رد</button></form>`:""}`;
-  const b=$("#smsgs"); b.scrollTop=1e9;
+  const b=$("#smsgs"); b.scrollTop=1e9; supFiles(b);
   if($("#supR")) $("#supR").onsubmit=async e=>{ e.preventDefault(); const t=$("#supRT").value.trim(); if(!t) return;
     const x=await sb.rpc("admin_support_reply",{p_user:uid,p_body:t}); if(x.error) return toast("لم يُرسل: "+x.error.message); toast("تم إرسال الرد"); loadSup(); };
   const su=SUP.find(x=>x.user_id===uid); if(su && Number(su.unread)){ su.unread=0; const n=SUP.reduce((t,x)=>t+Number(x.unread||0),0); $("#supN").textContent=n+" جديدة"; $("#supN").className="chip"+(n?" warn":""); homeSync(); }
@@ -672,8 +688,8 @@ async function loadChat(uid,how){
   if(r.error){ el.innerHTML=`<div class="mute sm">${esc(ERR(r.error))}</div>`; return; }
   const M=r.data||[], end=el.scrollHeight-el.scrollTop-el.clientHeight<40||!el.dataset.n;
   if(el.dataset.n!==String(M.length)){ el.dataset.n=M.length;
-    el.innerHTML=M.length?M.map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join(""):'<div class="mute sm">لا توجد رسائل بعد</div>';
-    if(end) el.scrollTop=1e9; }
+    el.innerHTML=M.length?M.map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${supBody(m)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join(""):'<div class="mute sm">لا توجد رسائل بعد</div>';
+    if(end) el.scrollTop=1e9; supFiles(el); }
   /* محامٍ غير موثّق ولم يكتب له أحد من الفريق: طريقة التوثيق جاهزة في الحقل، يعدّلها أو يرسلها */
   if(how&&!M.some(m=>m.from_admin&&!m.ai&&m.admin_id)&&!$("#chT").value) $("#chT").value=VERIFY_HOW;
 }
@@ -972,9 +988,9 @@ async function openStuDetail(id){
 async function loadStuThread(id){
   const r=await sb.rpc("admin_support_thread",{p_user:id}); const el=$("#stuThread"); if(!el||stuId!==id) return;
   if(r.error){ el.innerHTML=`<div class="mute sm">${esc(ERR(r.error))}</div>`; return; }
-  el.innerHTML=`<div class="smsgs" id="stuMsgs">${(r.data||[]).length?(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${esc(m.body)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join(""):'<div class="mute sm">لا توجد رسائل بعد</div>'}</div>
+  el.innerHTML=`<div class="smsgs" id="stuMsgs">${(r.data||[]).length?(r.data||[]).map(m=>`<div class="sb ${m.from_admin?"a":"l"}">${supBody(m)}<small>${m.from_admin?(m.ai?"المساعد الذكي · ":"فريق قضيتي · "):""}${fdt(m.created_at)}</small></div>`).join(""):'<div class="mute sm">لا توجد رسائل بعد</div>'}</div>
   <form id="stuR" style="display:flex;gap:8px"><textarea id="stuRT" rows="2" maxlength="4000" placeholder="اكتب رسالتك إلى الطالب…" required style="flex:1"></textarea><button class="btn acc">إرسال</button></form>`;
-  $("#stuMsgs").scrollTop=1e9;
+  $("#stuMsgs").scrollTop=1e9; supFiles($("#stuMsgs"));
   $("#stuR").onsubmit=async e=>{ e.preventDefault(); const t=$("#stuRT").value.trim(); if(!t) return; const b=e.target.querySelector("button"); b.disabled=true;
     const x=await sb.rpc("admin_support_reply",{p_user:id,p_body:t}); b.disabled=false; if(x.error) return toast("لم تُرسل: "+ERR(x.error)); toast("أُرسلت الرسالة إلى الطالب"); loadStuThread(id); if(can("support_read")) loadSup(); };
 }

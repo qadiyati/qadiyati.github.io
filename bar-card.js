@@ -25,7 +25,7 @@
   const norm = s => toLatin(clean(s).replace(/[\u064B-\u0652\u0670\u0640]/g, ""))
     .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/[ىئ]/g, "ي").replace(/ؤ/g, "و")
     .replace(/[^\u0621-\u064A0-9]+/g, " ").replace(/\s+/g, " ").trim();
-  const KEYS = /نقابه|المحامين|محامي|العراقيين/;
+  const KEYS = /نقاب|محام|هويه|عضويه|الانتماء/;
 
   // الصورة: تدوير حسب الكاميرا، تصغير، رمادي مع رفع التباين
   async function toCanvas(file, max) {
@@ -53,7 +53,11 @@
     const x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(src, -src.width / 2, -src.height / 2);
     return c;
   }
-  const lines = r => (r.data.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines));
+  // نشيل الأسطر اللي هي ضوضاء (خلفية، ظلال، نقوش): سطر يبقى إذا بيه كلمة واضحة من 3 حروف على الأقل
+  const goodWord = w => w.confidence >= 55 && norm(w.text).replace(/ /g, "").length >= 3;
+  const lines = r => (r.data.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines))
+    .filter(l => (l.words || []).some(goodWord) || /[0-9٠-٩]{3,7}/.test(l.text || ""));
+  const score = ls => ls.reduce((n, l) => n + (l.words || []).filter(goodWord).length, 0);
 
   // الرقم: من سطر «رقم الهوية/العضوية»، والأرقام الهندية تُعدّ غير مؤكدة إلا إذا طابقت رقم الحساب
   function findNumber(ls, bar) {
@@ -75,6 +79,13 @@
     }
     sure = [...new Set(sure)];
     if (sure.length === 1) return { number: sure[0] };
+    if (!sure.length && !unsure) {
+      // ما لگينا سطر «رقم»: إذا بالهوية رقم لاتيني واحد بس (مو سنة ولا تاريخ ولا هاتف) نعتمده، والفريق يأكده
+      const cand = new Set();
+      for (const t of txt) { if (/تاريخ|هاتف|موبايل|جوال|اصدار|إصدار|انتهاء/.test(t)) continue;
+        for (const k of t.match(/(?<![0-9\/.-])[0-9]{4,7}(?![0-9\/.-])/g) || []) if (!/^(19|20)[0-9]{2}$/.test(k)) cand.add(k); }
+      if (cand.size === 1) return { number: [...cand][0], reason: "الرقم مأخوذ من الهوية بدون كلمة «رقم» بجانبه" };
+    }
     if (sure.length > 1) return { number: null, reason: "ظهر أكثر من رقم في الهوية" };
     return { number: null, reason: unsure ? "رقم الهوية مكتوب بأرقام يصعب قراءتها آلياً" : "لم يُقرأ رقم الهوية بوضوح" };
   }
@@ -105,14 +116,14 @@
     step("تجهيز قارئ الهوية…");
     const w = await worker();
     const color = await toCanvas(file, 1800), g = gray(color);
+    // نختار الاتجاه اللي يطلع بيه أكثر كلمات واضحة، ونوقف أول ما يبين نص الهوية بوضوح
     let best = null;
     for (const deg of [0, 90, 270, 180]) {
       step(deg ? "تعديل اتجاه الصورة…" : "قراءة الهوية…");
       const img = rotate(g, deg), r = await w.recognize(img, {}, { text: true, blocks: true });
-      const ls = lines(r), txt = ls.map(l => clean(l.text)).join("\n");
-      const hit = KEYS.test(norm(txt));
-      if (!best || hit) best = { deg, ls, txt, img };
-      if (hit) break;
+      const ls = lines(r), txt = ls.map(l => clean(l.text)).join("\n"), sc = score(ls), hit = KEYS.test(norm(txt));
+      if (!best || sc + (hit ? 5 : 0) > best.sc + (best.hit ? 5 : 0)) best = { deg, ls, txt, img, sc, hit };
+      if ((hit && sc >= 6) || sc >= 12) break;
     }
     const num = findNumber(best.ls, opts.bar);
     const colorRot = rotate(color, best.deg);

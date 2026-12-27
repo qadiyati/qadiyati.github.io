@@ -71,12 +71,21 @@
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/><path d="M19 1.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
 
   /* ---------- الخصوصية: رموز بدل الهوية ---------- */
-  const rx = v => v.trim().split("").map(ch => /\s/.test(ch) ? "\\s+" : /[اأإآ]/.test(ch) ? "[اأإآ]" : /[هة]/.test(ch) ? "[هة]" : /[يى]/.test(ch) ? "[يى]" : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("");
+  // آخر «ي» في الكلمة حرفية: «علي» لا تطابق «على». و«ى» المكتوبة بالاسم تطابق الاثنين.
+  const rx = v => v.trim().split(/\s+/).map(w => w.split("").map((ch, i, a) => /[اأإآ]/.test(ch) ? "[اأإآ]" : /[هة]/.test(ch) ? "[هة]" : ch === "ى" || (ch === "ي" && i < a.length - 1) ? "[يى]" : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("")).join("\\s+");
+  // الكلمة كاملة فقط (مع و/ف/ب/ل/ك الملتصقة وتنوين النصب): الاسم لا يُستبدل داخل كلمة أخرى مثل «عليه» أو «العليا»
+  const AR = "\\u0621-\\u063F\\u0641-\\u065F\\u0671-\\u06D3", DG = "0-9\\u0660-\\u0669\\u06F0-\\u06F9";
+  // first: الاسم الأول وحده يُستبدل بالاسم الكامل، فنقبل معه و/ل فقط (حتى لا يتبدل «تعويض فعلي»)
+  function whole(v, first) {
+    const t = v.trim(), cls = c => new RegExp("[" + DG + "]").test(c) ? DG : AR;
+    const pre = first ? "(و?ل?)" : "((?:[وفبلك]{1,3})?)", end = first ? "" : "(?:\\u064Bا|ا\\u064B|[\\u064B-\\u0652])*";
+    return new RegExp("(^|[^" + cls(t[0]) + "])" + pre + rx(t) + "(?=" + end + "(?![" + cls(t[t.length - 1]) + "]))", "g");
+  }
   function vals() { const o = {}; for (const [k] of PH) { const e = $("#as_" + k); o[k] = e ? e.value.trim() : ""; } const c = $("#as_court"); o.court = c ? c.value.trim() : ""; const sd = $("#as_side"); o.side = isC(A.kind) && A.kind !== "c_atab" && sd ? sd.value : ""; return o; }
   function redact(text, v, kind) {
     let t = String(text || "");
-    for (const [k, ph] of phFor(kind)) if (v[k] && v[k].length >= 2) t = t.replace(new RegExp(rx(v[k]), "g"), ph);
-    for (const [k, ph] of phFor(kind).filter(p => p[0] === "cn" || p[0] === "on")) { const f = (v[k] || "").split(/\s+/)[0]; if (f && f.length >= 3) t = t.replace(new RegExp("(^|[^\\u0600-\\u06FF])" + rx(f) + "(?![\\u0600-\\u06FF])", "g"), "$1" + ph); }
+    for (const [k, ph] of phFor(kind)) if (v[k] && v[k].trim().length >= 2) t = t.replace(whole(v[k]), "$1$2" + ph);
+    for (const [k, ph] of phFor(kind).filter(p => p[0] === "cn" || p[0] === "on")) { const f = (v[k] || "").split(/\s+/)[0]; if (f && f.length >= 3) t = t.replace(whole(f, true), "$1$2" + ph); }
     return t;
   }
   function restore(s, v, kind) { let t = isC(kind) ? canonC(s, kind) : canon(s); for (const [k, ph] of phFor(kind)) t = t.split(ph).join(v[k] || "[يُكمل]"); return t; }

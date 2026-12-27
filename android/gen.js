@@ -1,6 +1,8 @@
 // Builds two TWA Android projects for Google Play from the live web manifests.
 const {TwaGenerator, TwaManifest, ConsoleLog} = require('@bubblewrap/core');
 const apps = [
+  {dir: 'lawyerchi', manifest: 'https://qadiyati.app/manifest.json', pkg: 'com.lawyerchi.app',
+   name: 'قضيتي للقانونيين', start: '/index.html?src=play#today'},
   {dir: 'lawyers', manifest: 'https://qadiyati.app/manifest.json', pkg: 'app.qadiyati.lawyers',
    name: 'قضيتي للقانونيين', start: '/index.html?src=play#today'},
   {dir: 'public', manifest: 'https://qadiyati.app/lawyers-manifest.json', pkg: 'app.qadiyati.people',

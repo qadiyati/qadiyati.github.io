@@ -25,10 +25,11 @@ jobs:
       - name: Build unsigned bundles
         working-directory: android
         run: |
-          for d in lawyers public; do
+          for d in lawyerchi lawyers public; do
             (cd out/$d && chmod +x gradlew && ./gradlew --no-daemon bundleRelease)
           done
           mkdir -p ../dist
+          cp out/lawyerchi/app/build/outputs/bundle/release/*.aab ../dist/lawyerchi-unsigned.aab
           cp out/lawyers/app/build/outputs/bundle/release/*.aab ../dist/lawyers-unsigned.aab
           cp out/public/app/build/outputs/bundle/release/*.aab ../dist/public-unsigned.aab
           ls -la ../dist

@@ -19,7 +19,7 @@ const apps = [
     m.themeColor = m.themeColor; m.navigationColor = m.themeColor;
     m.enableNotifications = true;
     m.appVersionCode = 1; m.appVersionName = '1.0.0';
-    m.minSdkVersion = 23;
+    m.minSdkVersion = 24;
     m.fallbackType = 'customtabs';
     m.signingKey = {path: '../upload.keystore', alias: 'upload'};
     await new TwaGenerator().createTwaProject('out/' + a.dir, m, log);

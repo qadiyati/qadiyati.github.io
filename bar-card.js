@@ -116,12 +116,14 @@
     }
     const num = findNumber(best.ls, opts.bar);
     const colorRot = rotate(color, best.deg);
-    const blob = await jpeg(colorRot, cropBox(best.ls, colorRot.width, colorRot.height), 1400);
+    const blob = await jpeg(colorRot, null, 1600); // الصورة كاملة بدون قص، حتى يشوفها فريق التوثيق كما هي
     return {
       cardFound: KEYS.test(norm(best.txt)),
       number: num.number, reason: num.reason || null,
       nameLine: findName(best.ls), ocr: best.txt.slice(0, 3000), blob
     };
   }
-  window.QDCard = { read, norm, _t: { findNumber, findName } };
+  // نسخة كاملة مصغّرة من الصورة قبل القراءة، حتى تنرفع وتروح للمراجعة حتى لو فشلت القراءة
+  async function photo(file) { return jpeg(await toCanvas(file, 1600), null, 1600); }
+  window.QDCard = { read, photo, norm, _t: { findNumber, findName } };
 })();

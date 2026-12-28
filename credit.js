@@ -167,7 +167,7 @@
   /* ---------- طلبات المساعد: السعر، الخصم التلقائي، والشراء المقدم ---------- */
   function requests() {
     if (!shown() || !web()) return;
-    const p = +C.price_assist || 50;
+    const p = +C.price_assist || 100;
     E.modal(`<h2>طلبات المساعد${X}</h2>
       <p style="margin:0">بعد انتهاء طلباتك المجانية، سعر الطلب الواحد <b>${iqd(p)}</b> من رصيدك. أول إعادة صياغة للمستند نفسه تبقى مجانية، والطلب الذي لا يكتمل لسبب تقني يرجع مبلغه إلى رصيدك فوراً.</p>
       <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.8;margin:0;background:var(--soft);padding:12px;border-radius:12px"><input type="checkbox" id="crAuto" ${C.auto ? "checked" : ""} style="width:22px;height:22px;min-height:0;flex:none;margin-top:3px;accent-color:var(--acc)"> <span><b>أوافق أن تُخصم طلبات المساعد من رصيدي${C.office ? " أو من المتاح لي من رصيد مكتبي" : ""}</b><br><span class="sm mute">${iqd(p)} لكل طلب بعد انتهاء المجاني. يظهر لك المبلغ ورصيدك قبل كل طلب، وتستطيع إيقاف الخصم من هنا متى شئت.</span></span></label>
@@ -179,11 +179,11 @@
   /* يستدعيها assist.js: هل يُرسل الطلب مع «ادفع من الرصيد»، وما السطر الذي يظهر قبل الإرسال */
   const availAssist = () => !shown() ? 0 : Math.max(total(), C.office ? +C.office.available || 0 : 0);
   const assist = {
-    pay: () => shown() && web() && !!C.auto && availAssist() >= (+C.price_assist || 50),
-    line: () => { if (!shown() || !web()) return ""; const p = +C.price_assist || 50, o = C.office && +C.office.available >= p;
+    pay: () => shown() && web() && !!C.auto && availAssist() >= (+C.price_assist || 100),
+    line: () => { if (!shown() || !web()) return ""; const p = +C.price_assist || 100, o = C.office && +C.office.available >= p;
       return C.auto ? (availAssist() >= p ? "انتهت طلباتك المجانية. هذا الطلب يُخصم من " + (o ? "رصيد مكتبك: " : "رصيدك: ") + iqd(p) + " · " + (o ? "المتاح " + iqd(C.office.available) : "رصيدك " + iqd(total())) + "." : "انتهت طلباتك المجانية ورصيدك لا يكفي لطلب جديد (" + iqd(p) + ").")
         : "انتهت طلباتك المجانية. تستطيع المتابعة من رصيدك: " + iqd(p) + " للطلب."; },
-    blocked: () => { if (!shown() || !web()) return false; if (!C.auto) requests(); else E.modal(`<h2>الرصيد لا يكفي${X}</h2><p style="margin:0">سعر الطلب ${iqd(+C.price_assist || 50)}، ورصيدك ${iqd(total())}.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-cr="topup">أضف رصيداً</button><button class="btn ghost" data-close>لاحقاً</button></div>`); return true; },
+    blocked: () => { if (!shown() || !web()) return false; if (!C.auto) requests(); else E.modal(`<h2>الرصيد لا يكفي${X}</h2><p style="margin:0">سعر الطلب ${iqd(+C.price_assist || 100)}، ورصيدك ${iqd(total())}.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-cr="topup">أضف رصيداً</button><button class="btn ghost" data-close>لاحقاً</button></div>`); return true; },
     refresh: () => load(true)
   };
 
@@ -214,7 +214,7 @@
       ev.target.disabled = false;
       if (!r || !r.found) { $("#crGift").innerHTML = '<p class="sm" style="margin:0">لم نجد حساباً بهذا الرقم أو البريد.</p>'; return; }
       try { courses = ((await rpc("courses_list")) || []).filter(c => +c.price > 0 && !c.closed && (c.audience === "all" || (c.audience === "students") === (r.role === "student"))); } catch (e) {}
-      const p = +C.price_assist || 50, ROLE = { student: "طالب قانون", office: "مكتب محاماة", lawyer: "محامٍ" };
+      const p = +C.price_assist || 100, ROLE = { student: "طالب قانون", office: "مكتب محاماة", lawyer: "محامٍ" };
       const opt = (what, ref, bill, amount, label) => `<button class="btn line" style="justify-content:space-between;width:100%" data-g='${esc(JSON.stringify({ what, ref, bill, amount, label }))}'><span>${esc(label)}</span><b>${iqd(amount)}</b></button>`;
       $("#crGift").innerHTML = `<div style="display:grid;gap:8px"><div style="background:var(--soft);padding:10px 12px;border-radius:12px">الهدية إلى: <b>${esc(r.name)}</b> <span class="sm mute">(${ROLE[r.role] || ""})</span></div>
         ${[20, 50, 100].map(q => opt("requests", String(q), "", q * p, rq(q) + " للمساعد")).join("")}

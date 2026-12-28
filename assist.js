@@ -151,7 +151,7 @@
     const j = await r.json().catch(() => ({}));
     if (!r.ok && ["api", "error", "busy"].includes(j.error) || r.status >= 520 || (r.status === 503 && !j.error)) { const x = new Error(ERR[j.error] || "تعذّر الاتصال بالمساعد. حاول مرة أخرى بعد قليل."); x.retry = j.error === "busy" ? 6000 : 2500; throw x; }
     if (j.error === "not_open") { const q = await quota(); if (q) A.q = q; }
-    // انتهت الطلبات المجانية: في الموقع يُعرض الخصم من «رصيد قضيتي» (50 د.ع للطلب) أو إضافة رصيد. في نسخ المتاجر تبقى رسالة الحد فقط.
+    // انتهت الطلبات المجانية: في الموقع يُعرض الخصم من «رصيد قضيتي» (100 د.ع للطلب، والسعر يُقرأ من الإعدادات) أو إضافة رصيد. في نسخ المتاجر تبقى رسالة الحد فقط.
     if (r.status === 402 && ["limit", "credit_low", "credit_consent"].includes(j.error) && CR()) { await CR().refresh(); if (CR().blocked()) throw new Error(CR().line() || ERR.limit); }
     if (!r.ok || !j.ok) throw new Error((j.error === "not_open" && A.q ? closedTxt(A.q) : ERR[j.error]) || "تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول.");
     if (j.quota) A.q = { ...(A.q || {}), ...j.quota };

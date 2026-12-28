@@ -365,6 +365,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="loading" aria-busy="true" role="status"><span class="sr">جارِ التحميل</span><div class="skel-status" aria-hidden="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 
+<script src="stat.js?v=1"></script>
 <script src="team.js?v=2"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
@@ -479,6 +480,7 @@ const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):s
 /* ===== طبقة البيانات ===== */
 /* وضع حقيقي = وسم مكتبة Supabase موجود بالصفحة (حتى لو بعده ما نزل). بدونه = وضع تجريبي */
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.QSB);
+if(LIVE && window.qdStats) qdStats.visit(); // عدّ زيارات تطبيق المحامين (رقم مجمّع بلا هوية)
 /* تذكرني: إذا مفعّلة الجلسة تنحفظ بالجهاز، وإذا لا تنحفظ لحد ما يتسكّر المتصفح */
 const STANDALONE = (()=>{ try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true || document.referrer.startsWith("android-app://"); }catch(e){ return false; } })();
 /* «تذكّرني» يبدأ غير مفعّل بمتصفح الحاسبة (ممكن تكون مشتركة)، ومفعّل بالتطبيق المثبّت وبالموبايل (جهاز شخصي). اللي سجّل قبل ويه الاختيار القديم يبقى مثل ما هو. */

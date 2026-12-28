@@ -148,6 +148,7 @@ footer a{color:var(--ink)}
   <span>«قضيتي» غير تابع لنقابة المحامين العراقيين ولا لأي جهة رسمية · <a href="privacy.html">سياسة الخصوصية</a> · <a href="index.html">دخول المحامين</a></span>
 </footer>
 
+<script src="stat.js?v=1" data-site="join"></script>
 <script>(function(){ var m=location.search.match(/[?&]ref=([A-Za-z2-9]{6,10})(?:&|$)/), c=m&&m[1].toUpperCase();
   if(c){ try{ localStorage.setItem("qd_ref",JSON.stringify({c:c,t:Date.now()})); }catch(e){} document.querySelectorAll('a[href^="index.html"]').forEach(function(a){ var h=a.getAttribute("href"); if(/student=1/.test(h)) return; a.setAttribute("href",h+(h.indexOf("?")>-1?"&":"?")+"ref="+c); }); }
   else { try{ var o=JSON.parse(localStorage.getItem("qd_ref")||"null"); if(o&&o.c&&Date.now()-o.t<30*864e5) c=o.c; }catch(e){} }

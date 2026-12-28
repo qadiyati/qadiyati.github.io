@@ -2005,13 +2005,16 @@ async function supportChat(prefill){
   if(!LIVE) return toast("المحادثة مع فريق قضيتي متاحة في الحساب الحقيقي فقط");
   /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
   let ai=false; try{ ai=(await sb.rpc("team_ai_on")).data===true; }catch(e){}
+  /* ملاحظة المساعد تظهر حتى يضغط «فهمت»، ثم لا تعود لهذا الحساب على هذا الجهاز (ارفع الرقم إذا تغير معناها) */
+  const noteKey="qd_chatnote1_"+(S.user?.id||""), note=ai&&!ls.get(noteKey);
   modal(`<h2>راسل فريق قضيتي<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <p class="sm mute" style="margin:0">لديك ملاحظة أو مشكلة أو فكرة، أو ترغب في الاشتراك؟ اكتب لنا هنا وسنرد عليك في المكان نفسه، ويمكنك إرفاق صورة التحويل أو مستند يخص حسابك، ولا ترفق أوراق قضية أو بيانات غيرك. أو <a href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">راسلنا عبر واتساب</a>.</p>
-  ${ai?`<p class="sm" style="margin:0">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">سياسة الخصوصية</a></p>`:""}
+  ${note?`<div class="sm" id="aiNote">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">سياسة الخصوصية</a><button type="button" id="aiOk" style="justify-self:start;margin-top:6px;padding:6px 18px;border-radius:999px;border:1px solid var(--line,#d9d3c7);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;display:block">فهمت</button></div>`:""}
   <div class="msgs" id="supMsgs" style="height:min(52vh,420px)" aria-busy="true" role="status">${skel(3)}</div>
   <div class="attpick hidden" id="supPick" aria-live="polite"></div>
-  <form class="send" id="supF"><button type="button" class="btn ghost attbtn" id="supAtt" aria-label="إرفاق صورة أو ملف">${CLIP_ICO}</button><input type="file" id="supFile" accept="image/*,.pdf,.doc,.docx" hidden><textarea id="supT" rows="1" maxlength="4000" placeholder="اكتب رسالتك…"></textarea><button class="btn acc" id="supGo">إرسال</button></form>`);
+  <form class="send" id="supF"><button type="button" class="btn ghost attbtn" id="supAtt" aria-label="إرفاق صورة أو ملف">${CLIP_ICO}</button><input type="file" id="supFile" accept="image/*,.pdf,.doc,.docx" hidden><textarea id="supT" rows="1" maxlength="4000" placeholder="${ai?"اكتب سؤالك عن التطبيق، دون تفاصيل قضية":"اكتب رسالتك…"}"></textarea><button class="btn acc" id="supGo">إرسال</button></form>`);
   if(prefill) $("#supT").value=prefill;
+  if(note) $("#aiOk").onclick=()=>{ ls.set(noteKey,1); $("#aiNote").remove(); };
   const box=$("#supMsgs"), seen=new Set();
   let waitT=null;
   const typingOff=()=>{ clearTimeout(waitT); box.querySelector("#supTyping")?.remove(); };

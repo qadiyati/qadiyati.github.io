@@ -423,16 +423,21 @@ async function teamChat(){
   await teamAiCheck();
   const fresh=!list.length, guest=!me||me.is_anonymous, agreed=ls.get("qd_terms")==="1";
   curConv="team"; teamSeen=new Set();
+  /* ملاحظة المساعد تظهر حتى يضغط «فهمت»، لكل حساب على هذا الجهاز (ارفع الرقم إذا تغير معناها) */
+  const noteKey="qd_chatnote1_"+(me?.id||"guest");
+  if(me?.is_anonymous&&ls.get("qd_chatnote1_guest")){ ls.set(noteKey,"1"); ls.del("qd_chatnote1_guest"); }
+  const note=teamAI&&!ls.get(noteKey);
   $("#mbox").innerHTML=`<div class="chat${fresh?" tmnew":""}"><div class="chead"><b style="font-size:18px">راسل فريق قضيتي</b>${!fresh&&guest?`<button class="cdel" id="tmDel" type="button">حذف المحادثة</button>`:""}<button class="x" data-close aria-label="إغلاق">×</button></div>
-    ${teamAI?`<div class="sm">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">سياسة الخصوصية</a></div>`:""}
+    ${note?`<div class="sm" id="aiNote">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">سياسة الخصوصية</a><button type="button" id="aiOk" style="justify-self:start;margin-top:6px;padding:6px 18px;border-radius:999px;border:1px solid var(--line,#d9d3c7);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;display:block">فهمت</button></div>`:""}
     <div class="msgs" id="tmMsgs">${fresh?`<div class="note">اكتب لنا ملاحظتك أو سؤالك عن التطبيق، ونرد عليك هنا${guest?"، دون الحاجة إلى حساب":""}. لا نقدّم استشارات قانونية، فلا تكتب هنا تفاصيل قضيتك أو بيانات أشخاص آخرين. لسؤالك القانوني راسل محامياً من الدليل.</div>`:""}</div>
     ${!fresh&&ntfWant()?`<button class="ntfin" type="button" data-ntf>${BELL}فعّل الإشعارات ليصلك ردّنا فور وصوله</button>`:""}
     <div style="display:grid;gap:8px">
     ${fresh&&guest?`<label class="fld">اسمك (اختياري)<input id="tmName" maxlength="40" value="${esc(ls.get("qd_vname")||"")}"></label>`:""}
     ${agreed?"":`<label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tmTerms" form="tmF" required style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--warn)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn)">سياسة الخصوصية</a></span></label>`}
-    <form class="send" id="tmF"><textarea id="tmT" rows="1" maxlength="1000" placeholder="اكتب رسالتك…" required></textarea><button class="btn call">إرسال</button></form>
+    <form class="send" id="tmF"><textarea id="tmT" rows="1" maxlength="1000" placeholder="${teamAI?"اكتب سؤالك عن التطبيق، دون تفاصيل قضية":"اكتب رسالتك…"}" required></textarea><button class="btn call">إرسال</button></form>
     <div id="tmErr" class="note hidden" style="color:var(--warn)"></div></div></div>`;
   mOpen();
+  if(note) $("#aiOk").onclick=()=>{ ls.set(noteKey,"1"); $("#aiNote").remove(); };
   list.forEach(teamAdd);
   if(!fresh){ teamListen(); sb.rpc("support_mark_read").then(teamUnread,()=>{}); }
   const del=$("#tmDel"); if(del) del.onclick=async()=>{ if(!del.classList.contains("sure")){ del.classList.add("sure"); del.textContent="اضغط مرة ثانية للحذف"; return; }

@@ -186,7 +186,9 @@ const SPECS = ["أحوال شخصية","جنائي","مدني","تجاري","ع�
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const intl = p => { let s=String(p||"").replace(/\D/g,""); if(s.startsWith("964")) s=s.slice(3); if(s.startsWith("0")) s=s.slice(1); return "964"+s; };
+/* الأرقام المكتوبة بالعربي (٠٧٧…) تتحول لأرقام لاتينية قبل أي تنظيف، وإلا تنمسح */
+const enNum = s => String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+const intl = p => { let s=enNum(p).replace(/\D/g,""); if(s.startsWith("964")) s=s.slice(3); if(s.startsWith("0")) s=s.slice(1); return "964"+s; };
 const local0 = p => "0"+intl(p).slice(3);
 const av = (l,big) => l.avatar_url?`<img class="av${big?" big":""}" src="${esc(l.avatar_url)}" alt="صورة ${esc(l.name)}" loading="lazy">`:`<div class="av${big?" big":""}">${esc(initial(l.name))}</div>`;
 const initial = n => String(n||"؟").replace(/^(المحامي|المحامية|الأستاذ|الأستاذة|المحامي\/ة)\s*/,"").trim().charAt(0) || "؟";
@@ -490,19 +492,24 @@ async function lawArtHit(q){ const s=" "+q.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦
   try{ const f=await sb.rpc("law_find",{q:name,only_kind:"law",max_results:1}); const law=f.data&&f.data[0]; if(f.error||!law) return null;
     const {data,error}=await sb.from("law_articles").select("law_id,seq,article_label,heading,body").eq("law_id",law.id).eq("article_no",n).order("seq").limit(3);
     if(error||!data||!data.length) return null; return {n,title:law.title,rows:data.filter(a=>a.heading!=="الهوامش والتعديلات").map(a=>({...a,law_title:law.title}))}; }catch(e){ return null; } }
-async function lsearch(){ const q=$("#lq").value.trim(); const my=++lseq;
+/* بحث واحد بالشغل بكل وقت: البطء ما يخلّي الطلبات تتكدس على الخادم، وآخر ما كتبه المستخدم ينبحث بعده */
+let lbusy=false, lagain=false;
+const busyErr=e=>/57014|PGRST003/.test((e&&e.code)||"")||/timeout|timed out|abort/i.test((e&&e.message)||"");
+const rpcT=(fn,args)=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),12000); return sb.rpc(fn,args).abortSignal(c.signal).then(r=>{ clearTimeout(t); return r; }); };
+async function lsearch(){ if(lbusy){ lagain=true; return; } lbusy=true; try{ await lrun(); } finally{ lbusy=false; if(lagain){ lagain=false; lsearch(); } } }
+async function lrun(){ const q=$("#lq").value.trim(); const my=++lseq;
   if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; $("#lres").innerHTML=""; return; }
   $("#lcount").textContent="جارِ البحث…";
   // البحث بالعبارة أولاً (law_search2)، وبدون إنترنت من النسخة المحفوظة على الجهاز
   const netErr=e=>!navigator.onLine||/fetch|network|load failed/i.test((e&&e.message)||"");
   let data=null,error={message:"offline"},offl=false;
   const artP=navigator.onLine&&lkind!=="decision"?lawArtHit(q):Promise.resolve(null);
-  if(navigator.onLine){ ({data,error}=await sb.rpc("law_search2",{q,max_results:20,only_kind:lkind})); if(error&&!netErr(error)) ({data,error}=await sb.rpc("law_search",{q,max_results:20,only_kind:lkind})); }
+  if(navigator.onLine){ ({data,error}=await rpcT("law_search2",{q,max_results:20,only_kind:lkind})); if(error&&!netErr(error)&&!busyErr(error)) ({data,error}=await rpcT("law_search",{q,max_results:20,only_kind:lkind})); }
   if(error&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:lkind,limit:20}); error=null; offl=true; }catch(e){} }
-  const art=await artP; if(my!==lseq) return;
+  const art=await artP; if(my!==lseq||lagain) return;
   if(art&&art.rows.length){ const k=new Set(art.rows.map(a=>a.law_id+"."+a.seq)); data=art.rows.concat((error?[]:data||[]).filter(a=>!k.has(a.law_id+"."+a.seq))).slice(0,20); error=null;
     $("#lcount").textContent="المادة "+art.n+" من "+art.title; $("#lres").innerHTML=data.map((a,i)=>lcard(a,i<art.rows.length?"":q)).join(""); return; }
-  if(error){ $("#lcount").textContent=netErr(error)?"لا يوجد اتصال بالإنترنت. البحث دون إنترنت يتاح بعد تنزيل القوانين على جهازك.":"تعذّر البحث، حاول مرة أخرى."; return; }
+  if(error){ $("#lcount").textContent=netErr(error)&&!busyErr(error)?"لا يوجد اتصال بالإنترنت. البحث دون إنترنت يتاح بعد تنزيل القوانين على جهازك.":"تعذّر البحث، حاول مرة أخرى."; return; }
   $("#lcount").textContent=(data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.")+(offl?(navigator.onLine?" (من النسخة المحفوظة على جهازك)":" (دون إنترنت)"):"");
   $("#lres").innerHTML=lrender(data,q);
   clearTimeout(lsT); lsT=setTimeout(()=>{ if($("#lq").value.trim()===q) stat("law_search",specFor(q)||"أخرى"); },2500); }

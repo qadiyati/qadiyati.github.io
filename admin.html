@@ -424,8 +424,10 @@ const PGROUPS = [
 const PERMS = Object.assign({},...PGROUPS.map(g=>g[1]));
 const STG = {"1":"المرحلة الأولى","2":"المرحلة الثانية","3":"المرحلة الثالثة","4":"المرحلة الرابعة","grad":"خريج"};
 const TRS = {sent:["قدّم، بانتظار رد المكتب",""],accepted:["مقبول","ok"],declined:["لم يُقبل","warn"],withdrawn:["سحب الطلب",""]};
-const waNum = p => { let d=String(p||"").replace(/\D/g,""); if(d.startsWith("00")) d=d.slice(2); if(d.startsWith("0")) d="964"+d.slice(1); else if(d.length===10&&d[0]==="7") d="964"+d; return d; };
-const phoneLinks = p => p ? `<div class="sm ph" style="margin-top:3px"><span dir="ltr">${esc(p)}</span><a class="chip" href="tel:${esc(String(p).replace(/[^\d+]/g,""))}">اتصال</a><a class="chip ok" href="https://wa.me/${waNum(p)}" target="_blank" rel="noopener">واتساب</a></div>` : "";
+/* الأرقام المكتوبة بالعربي (٠٧٧…) تتحول لأرقام لاتينية قبل أي تنظيف، وإلا تنمسح */
+const enNum = s => String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+const waNum = p => { let d=enNum(p).replace(/\D/g,""); if(d.startsWith("00")) d=d.slice(2); if(d.startsWith("0")) d="964"+d.slice(1); else if(d.length===10&&d[0]==="7") d="964"+d; return d; };
+const phoneLinks = p => p ? `<div class="sm ph" style="margin-top:3px"><span dir="ltr">${esc(p)}</span><a class="chip" href="tel:${esc(enNum(p).replace(/[^\d+]/g,""))}">اتصال</a><a class="chip ok" href="https://wa.me/${waNum(p)}" target="_blank" rel="noopener">واتساب</a></div>` : "";
 const ST = {open:"قيد النظر",postponed:"مؤجلة",reserved:"محجوزة للحكم",judged:"صدر حكم",appeal:"طعن / استئناف",closed:"منتهية",t_open:"معاملة قيد الإنجاز",t_wait:"معاملة تنتظر نواقص",t_done:"معاملة منجزة",t_stopped:"معاملة متوقفة"};
 const PRICES = {monthly:5000, yearly:30000};
 const OPRICES = {monthly:15000, yearly:100000}; // يتبدل بمبلغ المكتب الفعلي من office_price
@@ -778,7 +780,7 @@ async function loadCases(){
   const r=await sb.rpc("admin_team_cases"); const el=$("#teamCases"); if(!el) return; if(r.error){ el.innerHTML=""; return; }
   const list=r.data||[], LV={urgent:"عاجل",problem:"مشكلة",handoff:"تحتاج رداً"}, wa=p=>"https://wa.me/"+p+"?text="+encodeURIComponent("السلام عليكم، معك فريق قضيتي بخصوص رسالتك في التطبيق.");
   el.innerHTML=list.length?`<div style="display:grid;gap:8px;margin-bottom:10px"><b>تحتاج رداً من شخص (${list.length})</b>${list.map(c=>`<div class="sth"><div style="min-width:0"><b>${esc(c.full_name||(c.kind==="guest"?"زائر":"بدون اسم"))}</b> <span class="chip warn">${LV[c.level]||""}</span><div class="lb">${esc(c.summary||"")} · ${fdt(c.opened_at)}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${c.user_id?`<button class="btn acc" type="button" data-caseopen="${esc(c.user_id)}" data-n="${esc(c.full_name||"")}">افتح المحادثة</button>`:""}${c.phone?`<a class="btn ${c.user_id?"ghost":"acc"}" data-casewa="${c.id}" href="${wa(esc(c.phone))}" target="_blank" rel="noopener">واتساب</a>`:""}</div></div>`).join("")}</div>`:"";
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${c.user_id?`<button class="btn acc" type="button" data-caseopen="${esc(c.user_id)}" data-n="${esc(c.full_name||"")}">افتح المحادثة</button>`:""}${c.phone?`<a class="btn ${c.user_id?"ghost":"acc"}" data-casewa="${c.id}" href="${wa(waNum(c.phone))}" target="_blank" rel="noopener">واتساب</a>`:""}</div></div>`).join("")}</div>`:"";
 }
 document.addEventListener("click",e=>{
   const w=e.target.closest("[data-casewa]"); if(w){ sb.rpc("admin_team_case_done",{p_id:+w.dataset.casewa,p_how:"whatsapp"}).then(()=>setTimeout(loadCases,500)); return; }

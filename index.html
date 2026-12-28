@@ -737,7 +737,7 @@ const ERR=e=>{ const s=String(e?.message||e||""); if(/[\u0621-\u064A]/.test(s)) 
   if(/too large|payload|exceeded the maximum/i.test(s)) return "الملف كبير، اختر ملفاً أصغر";
   if(/rate.?limit|too many/i.test(s)) return "محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة";
   return "حدث خطأ، حاول مرة أخرى. إذا تكرر راسلنا من «حسابي»"; };
-const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) return "البريد أو كلمة المرور غير صحيحة"; if(/already registered/i.test(s)) return "البريد مسجّل، سجّل الدخول"; if(/not confirmed/i.test(s)) return "فعّل حسابك من رابط البريد أولاً"; if(/password should|weak.?password|at least \d+ char/i.test(s)) return "كلمة المرور ضعيفة: 6 أحرف أو أكثر، ويُفضّل مزج حروف وأرقام"; if(/valid email|invalid.*email/i.test(s)) return "اكتب البريد بشكل صحيح"; return ERR(e); };
+const AERR=e=>{ const s=String(e?.message||e); if(/Invalid login/i.test(s)) return "البريد أو كلمة المرور غير صحيحة"; if(/already registered/i.test(s)) return "البريد مسجّل، سجّل الدخول"; if(/not confirmed/i.test(s)) return "فعّل حسابك من رابط البريد أولاً"; if(/different from the old/i.test(s)) return "اختر كلمة مرور تختلف عن القديمة"; if(e?.reasons?.includes("pwned")||/known to be weak|easy to guess|pwned/i.test(s)) return "كلمة المرور هذه شائعة وسهلة التخمين، لذلك لا تُقبل. اختر كلمة أطول لا تستخدمها في مكان آخر، مثل كلمتين أو ثلاث تتذكرها مع أرقام"; if(/password should|weak.?password|at least \d+ char/i.test(s)) return "كلمة المرور ضعيفة: 6 أحرف أو أكثر، ويُفضّل مزج حروف وأرقام"; if(/valid email|invalid.*email/i.test(s)) return "اكتب البريد بشكل صحيح"; return ERR(e); };
 
 /* ===== التشغيل ===== */
 
@@ -2883,8 +2883,8 @@ if(LIVE) sbReady.then(()=>sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){
 /* رابط «نسيت كلمة المرور»: يفتح نافذة كلمة مرور جديدة مباشرة */
 function newPassForm(){ modal(`<h2>كلمة مرور جديدة<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="npf" style="display:grid;gap:12px"><div><label for="np1">اكتب كلمة المرور الجديدة (8 أحرف أو أكثر)</label><div class="pw"><input id="np1" type="password" required minlength="8" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np1" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div><div><label for="np2">اكتبها مرة أخرى للتأكيد</label><div class="pw"><input id="np2" type="password" required minlength="6" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np2" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div>
-  <button class="btn acc">حفظ كلمة المرور</button></form>`);
-  pwEyes($("#npf")); $("#npf").onsubmit=async e=>{ e.preventDefault(); if($("#np2").value!==$("#np1").value){ $("#np2").focus(); return toast("التأكيد لا يطابق كلمة المرور، اكتبها نفسها مرتين"); } const b=e.submitter||e.target.querySelector("button.acc,button[type=submit]")||{}; b.disabled=true; const {error}=await sb.auth.updateUser({password:$("#np1").value}); b.disabled=false; if(error) return toast("لم تُحفظ: "+error.message); closeM(); toast("تغيّرت كلمة المرور ✓"); }; }
+  <div class="msg err hidden" id="npMsg" role="alert"></div><button class="btn acc">حفظ كلمة المرور</button></form>`);
+  pwEyes($("#npf")); $("#npf").onsubmit=async e=>{ e.preventDefault(); if($("#np2").value!==$("#np1").value){ $("#np2").focus(); return toast("التأكيد لا يطابق كلمة المرور، اكتبها نفسها مرتين"); } const b=e.submitter||e.target.querySelector("button.acc,button[type=submit]")||{}; b.disabled=true; const {error}=await sb.auth.updateUser({password:$("#np1").value}); b.disabled=false; if(error){ const m=$("#npMsg"); m.textContent="لم تُحفظ: "+AERR(error); m.classList.remove("hidden"); return; } closeM(); toast("تغيّرت كلمة المرور ✓"); }; }
 boot().catch(e=>{ console.error(e); showAuth(); });
 }
 </script>

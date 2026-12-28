@@ -62,6 +62,8 @@
     too_long: "الطلب طويل جداً. اختصره وحاول مرة ثانية.",
     no_articles: "لم أجد مواد مطابقة في مكتبة «قضيتي». اكتب اسم القانون ورقم المادة، مثل: المرافعات 187.",
     auth: "سجّل الدخول مرة ثانية ثم حاول.",
+    case_full: "اكتملت أسئلة هذه الحالة. ابدأ حالة جديدة.",
+    too_short: "اكتب تفاصيل أكثر.",
   };
   const A = { q: null, out: null, arts: [], doc: null, kind: "nafaqa", rewrites: 0 };
   const $ = s => document.querySelector(s);
@@ -125,9 +127,9 @@
       p.onclick = async e => {
         const c = e.target.closest("button"); if (!c) return;
         const law = !!document.querySelector("#as_kt"); // صفحة المحامي: الإجابة المعروضة فيها أسماء حقيقية، فنرسل نسخة الرموز فقط
-        const ex = String(law ? (box.closest("#as_out") ? A.out || "" : "") : box.innerText || "").slice(0, 800);
+        const inStudy = !!box.closest("#as_study"); const ex = String(law && !inStudy ? (box.closest("#as_out") ? A.out || "" : "") : box.innerText || "").slice(0, 800);
         p.querySelectorAll("button").forEach(x => x.disabled = true);
-        const { error } = await E.sb.rpc("assist_report", { p_kind: String(A.kind || "student"), p_reason: c.textContent, p_excerpt: ex });
+        const { error } = await E.sb.rpc("assist_report", { p_kind: String(inStudy ? "study" : A.kind || "student"), p_reason: c.textContent, p_excerpt: ex });
         p.innerHTML = `<span class="sm mute">${error ? (/rate_limited/.test(error.message) ? "وصلت حد البلاغات اليوم" : "تعذّر الإرسال، حاول مرة أخرى") : "وصل بلاغك، شكراً لك"}</span>`;
       };
       b.after(p);
@@ -144,7 +146,7 @@
     const { data: { session } } = await E.sb.auth.getSession();
     if (!session) throw new Error(ERR.auth);
     let r;
-    try { r = await fetch(E.url + "/functions/v1/" + (isC(body.kind) ? "assist-contract" : "assist"), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(CR() && CR().pay() ? { ...body, pay: true } : body) }); }
+    try { r = await fetch(E.url + "/functions/v1/" + (body.mode === "study" ? "assist-study" : isC(body.kind) ? "assist-contract" : "assist"), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: E.key }, body: JSON.stringify(CR() && CR().pay() ? { ...body, pay: true } : body) }); }
     catch (e) { const x = new Error("تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول."); if (navigator.onLine !== false) x.retry = 2500; throw x; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok && ["api", "error", "busy"].includes(j.error) || r.status >= 520 || (r.status === 503 && !j.error)) { const x = new Error(ERR[j.error] || "تعذّر الاتصال بالمساعد. حاول مرة أخرى بعد قليل."); x.retry = j.error === "busy" ? 6000 : 2500; throw x; }
@@ -301,13 +303,110 @@
     list(env, caseId) { if (env) E = env; return DR.all().filter(x => !caseId || x.c === caseId).map(x => ({ id: x.id, t: x.t, title: x.title, c: x.c })); },
     show(env, id, box, onDel) { if (env) E = env; showSaved(id, box, onDel); },
     delCase(env, caseId) { if (env) E = env; if (caseId) DR.write(DR.all().filter(x => x.c !== caseId)); },
-    wipe(env) { if (env) E = env; const k = DR.key(); if (k) try { localStorage.removeItem(k); } catch (e) {} },
+    wipe(env) { if (env) E = env; for (const k of [DR.key(), CS.key()]) if (k) try { localStorage.removeItem(k); } catch (e) {} },
   };
   if (!document.getElementById("asDrCss")) { const st = document.createElement("style"); st.id = "asDrCss"; st.textContent = ".asst-drafts{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.asst-drafts summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px}.dr-list{display:grid;gap:6px}.dr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;text-align:start;cursor:pointer}.dr-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.dr-row small{flex:none;color:var(--mute);font-size:12.5px}"; document.head.appendChild(st); }
+
+  /* ---------- دراسة حالة (المحامي والمكتب): المحادثة على الجهاز فقط ---------- */
+  const CS = store("qd_cs_");
+  const C = { cur: null };
+  const DIG = "[0-9\\u0660-\\u0669\\u06F0-\\u06F9]";
+  const RXN = [[/\b[A-Z]\d{7,8}\b/g, ""], [new RegExp("(?<!" + DIG + ")(?:(?:\\+|00)?(?:964|٩٦٤)[ -]?)?[0٠]?[7٧]" + DIG + "{2}[ -]?" + DIG + "{3}[ -]?" + DIG + "{4}(?!" + DIG + ")", "g"), ""],
+    [new RegExp("((?:هوي[ةه]|البطاقة الوطنية|بطاقته الوطنية|بطاقتها الوطنية|جواز(?: السفر)?)[^0-9\\u0660-\\u0669\\n]{0,20}?)" + DIG + "{5,}", "g"), "$1"], [new RegExp("(?<!" + DIG + ")" + DIG + "{11,}(?!" + DIG + ")", "g"), ""]];
+  const noNums = s => RXN.reduce((t, [r, keep]) => t.replace(r, (keep || "") + "[رقم محجوب]"), String(s || ""));
+  const studyText = o => [o.answer, ...(o.points || []), ...(o.steps || [])].filter(Boolean).join("\n").slice(0, 2500);
+  function studyCss() {
+    if (document.getElementById("asCsCss")) return;
+    const st = document.createElement("style"); st.id = "asCsCss";
+    st.textContent = "#as_side_l[hidden],#as_doc_clear[hidden]{display:none}.as-form{display:contents}.as-form[hidden]{display:none}#as_study{display:grid;gap:10px}#as_study[hidden]{display:none}#as_grp button{white-space:nowrap;padding-inline:6px;font-size:14px}.cs-q{justify-self:start;max-width:90%;padding:10px 14px;border-radius:16px;background:var(--soft);line-height:1.8;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}.cs-sec{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.cs-sec>b{color:var(--warn)}.cs-sec ul{margin:0;padding-inline-start:18px;line-height:1.85;font-size:14.5px}.cs-sec p{margin:0;line-height:1.85;font-size:14.5px;white-space:pre-wrap}.cs-file{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:var(--soft);line-height:1.7;font-size:14px}.cs-file .btn{flex:none}.cs-art summary{cursor:pointer;min-height:36px;line-height:36px;font-size:14px;font-weight:600}.cs-art div{white-space:pre-wrap;line-height:1.9;font-size:13.5px}";
+    document.head.appendChild(st);
+  }
+  function csAnswer(t) {
+    const o = t.out || {}, ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    const sec = (h, b) => `<div class="cs-sec">${h ? `<b>${h}</b>` : ""}${b}</div>`;
+    const file = f => `<div class="cs-file"><span><b>${esc(f.title)}</b>${f.note ? `<br><span class="sm mute">${esc(f.note)}</span>` : ""}</span>${f.kind && f.kind !== "other" && KINDS.some(k => k[0] === f.kind) ? `<button type="button" class="btn ghost" data-make="${esc(f.kind)}">حضّرها</button>` : ""}</div>`;
+    return `<div class="asst-out">${o.answer ? sec("", `<p>${esc(o.answer)}</p>`) : ""}
+      ${o.points && o.points.length ? sec("حيثيات الحالة", ul(o.points)) : ""}
+      ${o.steps && o.steps.length ? sec("آلية الحل", ul(o.steps)) : ""}
+      ${o.filings && o.filings.length ? sec("ما يمكنك تقديمه", o.filings.map(file).join("")) : ""}
+      ${o.ask && o.ask.length ? sec("أسئلة تغيّر الجواب", ul(o.ask)) : ""}
+      ${t.unsent && t.unsent.length ? `<p class="sm" style="color:var(--warn)">انتبه: ذُكر رقم مادة لم يُقابَل بنصها من المكتبة (${t.unsent.map(esc).join("، ")}). تحقق منها.</p>` : ""}
+      ${t.articles && t.articles.length ? sec("المواد المعتمدة", t.articles.map(a => `<details class="cs-art"><summary>${esc(a.label)} · ${esc(String(a.law).split(" رقم")[0])}</summary><div>${esc(a.body)}</div></details>`).join("")) : ""}</div>`;
+  }
+  function csSave() { if (C.cur && C.cur.turns.length) CS.put(C.cur); }
+  function csPaint() {
+    const box = $("#as_study"); if (!box) return;
+    const c = C.cur;
+    if (!c || !c.turns.length) {
+      box.innerHTML = `<label class="lk" for="cs_t">اشرح الحالة</label>
+        <textarea id="cs_t" rows="7" maxlength="4000" placeholder="مثال: موكلتي تركها زوجها منذ ثمانية أشهر بلا نفقة، ولها منه طفلان… (تستطيع استخدام مايك الكيبورد للكتابة بصوتك)"></textarea>
+        <p class="sm mute" style="margin:0">لا تكتب أسماء ولا عناوين ولا ما يدل على شخص بعينه. تُحجب أرقام الهواتف والهويات قبل الإرسال، أما الأسماء فلا تُحجب.</p>
+        <button class="btn acc" type="button" id="cs_go">ادرس الحالة</button><div id="cs_out" aria-live="polite"></div>`;
+      $("#cs_go").onclick = () => csAsk($("#cs_t"), $("#cs_go"), "ادرس الحالة");
+    } else {
+      box.innerHTML = c.turns.map(t => `<div class="cs-q">${esc(t.q)}</div>${csAnswer(t)}`).join("") +
+        `<textarea id="cs_f" rows="2" maxlength="1500" placeholder="اسأل سؤالاً لاحقاً عن الحالة نفسها…" aria-label="سؤال لاحق"></textarea>
+        <button class="btn acc" type="button" id="cs_send">إرسال</button><div id="cs_out" aria-live="polite"></div>
+        <p class="sm mute" style="margin:0;text-align:center">كل جواب يُحسب طلباً واحداً من طلباتك</p>
+        <button type="button" class="btn ghost" id="cs_new">حالة جديدة</button>`;
+      $("#cs_send").onclick = () => csAsk($("#cs_f"), $("#cs_send"), "إرسال");
+      $("#cs_new").onclick = () => { C.cur = null; csPaint(); };
+      box.querySelectorAll("[data-make]").forEach(b => b.onclick = () => csMake(b.dataset.make));
+    }
+    csList(); paintBal();
+  }
+  async function csAsk(input, btn, label) {
+    const q = noNums(input.value.trim()), out = $("#cs_out");
+    if (q.length < (C.cur ? 3 : 15)) { tst(C.cur ? "اكتب سؤالك أولاً" : "اشرح الحالة أولاً"); return input.focus(); }
+    const c = C.cur || { id: rid(), t: Date.now(), turns: [] };
+    const last = c.turns[c.turns.length - 1];
+    busy(btn, true, label);
+    const prog = progress(out, ["يقرأ الحالة…", "يجمع المواد القانونية المناسبة…", "يدرس الحالة…", "يراجع الصياغة…"]);
+    try {
+      const j = await call({ mode: "study", text: q, doc_ref: c.id, history: c.turns.slice(-4).map(t => ({ q: t.q, a: studyText(t.out) })), prev_articles: last ? (last.articles || []).map(a => ({ law: a.law, label: a.label })) : [] });
+      if (j.uncovered) {
+        prog(); busy(btn, false, label); paintBal();
+        if (out) out.innerHTML = `<div class="cs-sec"><b>${j.followup ? "لا يوجد جواب مراجَع على هذا السؤال بعد" : "هذا الموضوع غير مغطّى بعد"}</b><p>لم يُحسب من طلباتك.</p><p class="sm mute">المغطّى حالياً: ${(j.covered || []).map(esc).join("، ")}.</p></div>`;
+        return;
+      }
+      prog(); c.turns.push({ q, out: j.out, articles: j.articles || [], unsent: j.unsent || [] }); c.t = Date.now(); c.title = c.turns[0].q.replace(/\s+/g, " ").slice(0, 60);
+      C.cur = c; csSave(); paintBal();
+      if ($("#as_study")) { csPaint(); const all = document.querySelectorAll("#as_study .cs-q"); const el = all[all.length - 1]; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    } catch (e) { prog(); if (out) out.innerHTML = `<p class="sm" style="color:var(--warn)">${esc(e.message)}</p>`; busy(btn, false, label); paintBal(); }
+  }
+  // «حضّرها»: يفتح الصياغة بنوعها والوقائع معبّأة من الحالة، دون طلب جديد حتى يضغط المحامي الإنشاء
+  function csMake(kind) {
+    const facts = C.cur.turns.map(t => t.q).join("\n").slice(0, 4000);
+    const b = document.querySelector('#as_grp button[data-g="suit"]'); if (b) b.click();
+    A.kind = kind; A.last.suit = kind; const s = $("#as_kind"); if (s) s.value = kind; paintKind();
+    const t = $("#as_txt"); if (t) t.value = (A.pre || "") + facts;
+    tst("عُبّئت الوقائع من دراسة الحالة. راجعها وأكمل البيانات.");
+    if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function csList() {
+    const el = $("#as_cases"); if (!el) return;
+    const l = CS.all(); if (!l.length) { el.innerHTML = ""; return; }
+    const open = el.querySelector("details") && el.querySelector("details").open;
+    el.innerHTML = `<details class="asst-drafts"${open ? " open" : ""}><summary><b>حالاتي</b> <span class="sm mute">(${l.length}) محفوظة على هذا الجهاز فقط</span></summary>
+      <div class="dr-list" style="margin-top:8px">${l.map(x => `<div style="display:flex;gap:6px"><button type="button" class="dr-row" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${esc(fDay(x.t))}</small></button><button type="button" class="btn line" data-del="${esc(x.id)}">حذف</button></div>`).join("")}</div></details>`;
+    el.querySelectorAll("[data-id]").forEach(b => b.onclick = () => { C.cur = CS.all().find(x => x.id === b.dataset.id) || null; csPaint(); $("#as_study").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "متأكد؟"; return; } CS.del(b.dataset.del); if (C.cur && C.cur.id === b.dataset.del) C.cur = null; csPaint(); });
+  }
+  function csShow(on) {
+    $("#as_form").hidden = on; $("#as_study").hidden = !on;
+    const pv = document.querySelector(".asst-priv summary"), pb = document.querySelector(".asst-priv p");
+    if (pv && pb) { if (!pv.dataset.o) { pv.dataset.o = pv.textContent; pb.dataset.o = pb.textContent; }
+      pv.textContent = on ? "يُرسل ما تكتبه إلى Anthropic بعد حجب أرقام الهواتف والهويات، ولا تُحجب الأسماء. التفاصيل" : pv.dataset.o;
+      pb.textContent = on ? "في «دراسة حالة» لا توجد خانات أسماء، فيُرسل ما تكتبه إلى مزوّد الذكاء الاصطناعي (Anthropic) بعد حجب أرقام الهواتف والهويات وجوازات السفر فقط. لا تكتب أسماء ولا عناوين ولا ما يدل على شخص بعينه. لا يحفظ «قضيتي» نص الحالة على خوادمه، و«حالاتي» تُحفظ على جهازك." : pb.dataset.o; }
+    const d = $("#as_drafts"), l = $("#as_cases"); if (d) d.hidden = on; if (l) l.hidden = !on;
+    const p = $("#as_intro"); if (p) p.textContent = on ? "اشرح الحالة، فيبيّن لك المساعد حيثياتها وآلية حلها وما يمكنك تقديمه." : "اشرح ما تحتاجه، ويجهز لك مسودة العريضة أو الطلب أو العقد بملف وورد. راجعها وعدّلها قبل التوقيع.";
+    if (on) { if (C.cur && !CS.all().some(x => x.id === C.cur.id)) C.cur = null; csPaint(); }
+  }
 
   /* ---------- المحامي ---------- */
   function lawyerView(ctx) {
     E = ctx.env || {};
+    studyCss(); C.cur = null;
     const isOrg = ctx.org, pre = ctx.prefill || null;
     A.caseId = pre && pre.caseId || null; A.pre = "";
     if (isC(A.kind)) A.kind = "nafaqa";
@@ -317,11 +416,13 @@
     const REQ = ["cn", "on", "lw"], phIn = ([k, , l]) => `<input id="as_${k}" placeholder="${l}" aria-label="${l}" autocomplete="off" ${/^(cid|cph|oid|oph)$/.test(k) ? 'inputmode="numeric" dir="ltr"' : ""}>`;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
     <div class="head"><h1>المساعد القانوني</h1></div>
-    <p class="sm mute" style="line-height:1.9;margin-top:-6px">اشرح ما تحتاجه، ويجهز لك مسودة العريضة أو الطلب أو العقد بملف وورد. راجعها وعدّلها قبل التوقيع.</p>
+    <p class="sm mute" id="as_intro" style="line-height:1.9;margin-top:-6px">اشرح ما تحتاجه، ويجهز لك مسودة العريضة أو الطلب أو العقد بملف وورد. راجعها وعدّلها قبل التوقيع.</p>
     <div class="asst-win"><div class="wb live">
       <div class="asst-balrow"><b>${isOrg ? "طلبات المكتب" : "طلباتك"}</b><span id="asBal">جارِ التحقق…</span></div>
       ${pre && pre.title ? `<p class="sm mute" id="as_from" style="margin:0">عُبّئت المحكمة والأطراف من ملف «${esc(pre.title)}». راجعها قبل الإنشاء.</p>` : ""}
-      <div class="tabs" id="as_grp" role="group" aria-label="ماذا تريد أن تعد؟" style="margin:0"><button type="button" data-g="suit" class="on" aria-pressed="true">عرائض وطلبات</button><button type="button" data-g="contract" aria-pressed="false">تنظيم عقود</button></div>
+      <div class="tabs" id="as_grp" role="group" aria-label="ماذا تريد أن تعد؟" style="margin:0"><button type="button" data-g="suit" class="on" aria-pressed="true">عرائض وطلبات</button><button type="button" data-g="contract" aria-pressed="false">تنظيم عقود</button><button type="button" data-g="study" aria-pressed="false">دراسة حالة</button></div>
+      <div id="as_study" hidden></div>
+      <div class="as-form" id="as_form">
       <label class="lk" for="as_kind" id="as_kind_l">نوع الوثيقة</label>
       <div class="fg"><select id="as_kind">${suitOptions()}</select><input id="as_kt" placeholder="غير ذلك: اكتب نوع الوثيقة" maxlength="80" ${A.kind === "other" ? "" : "hidden"}></div>
       <label class="lk" for="as_side" id="as_side_l" hidden>صفتك في العقد</label>
@@ -340,18 +441,21 @@
       <p class="sm mute" id="as_docn" style="margin:0">يدعم ملفات نصية حتى 100 ك.ب، ولا يُرسل اسمها ولا تُحفظ على الخادم.</p>
       <button class="btn acc" id="as_go" type="button">إنشاء ملف وورد</button>
       <div id="as_out" aria-live="polite"></div>
+      </div>
     </div></div>
-    <div id="as_drafts"></div>
+    <div id="as_drafts"></div><div id="as_cases"></div>
     <details class="asst-priv"><summary>يُرسل نص طلبك إلى Anthropic، وتُستبدل بيانات الأطراف برموز. التفاصيل</summary><p>الاسم ورقم الهوية والعنوان والهاتف واسم الخصم أو الطرف الثاني في العقد لا تُرسل إلى الذكاء الاصطناعي. يُرسل طلبك برموز بدلها، مثل [اسم الموكل]، ثم يضع التطبيق البيانات الحقيقية في ملف الوورد على جهازك. وإذا كررت في خانة الطلب ما كتبته في خانات الأطراف، يستبدله التطبيق برمز قبل الإرسال. أما ما لم تكتبه في تلك الخانات فلا يتعرف عليه، فلا تذكره في الطلب. اشرح الوقائع دون ذكر ما يكشف هوية الموكل. نص الطلب بعد استبدال هذه البيانات يُرسل إلى مزوّد الذكاء الاصطناعي (Anthropic) لإعداد المسودة، ولا يحفظ «قضيتي» نص طلبك ولا الوثيقة على خوادمه.</p></details>
-    <p class="sm mute" style="line-height:1.9">المساعد أداة صياغة للمحامي، يعتمد على مواد القوانين الموجودة في «قضيتي» ويذكرها برقمها. المسودة تحتاج مراجعتك وتوقيعك، والعقد يحتاج مراجعتك وتوقيع طرفيه، وقد تحتوي أخطاء، ولا يقدّم استشارة قانونية ولا يضمن نتيجة أي دعوى.</p>
+    <p class="sm mute" style="line-height:1.9">المساعد أداة مساعدة للمحامي، يعتمد على مواد القوانين الموجودة في «قضيتي» ويذكرها برقمها، وقد يخطئ. المسودة تحتاج مراجعتك وتوقيعك، والعقد يحتاج مراجعتك وتوقيع طرفيه. ودراسة الحالة تحليل أولي يساعدك في عملك، وليست استشارة قانونية للموكل، والرأي والقرار لك. ولا يضمن المساعد نتيجة أي دعوى.</p>
     </div>`;
     $("#as_kind").onchange = e => { A.kind = e.target.value; A.last[isC(A.kind) ? "contract" : "suit"] = A.kind; if (isC(A.kind)) A.lastContract = A.kind; paintKind(); };
     $("#as_side").onchange = fillSelf;
     $("#as_grp").onclick = e => {
       const b = e.target.closest("button[data-g]"); if (!b) return;
+      $("#as_grp").querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+      if (b.dataset.g === "study") return csShow(true);
+      csShow(false);
       const c = b.dataset.g === "contract"; if (c === isC(A.kind)) return;
       A.kind = A.last[b.dataset.g];
-      $("#as_grp").querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
       $("#as_kind").innerHTML = c ? CONTRACTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("") : suitOptions();
       $("#as_kind").value = A.kind; $("#as_out").innerHTML = ""; paintKind();
     };

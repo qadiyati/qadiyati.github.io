@@ -248,7 +248,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .chip.acc{background:var(--acc2)}.chip.warn{box-shadow:inset 0 0 0 1px currentColor}.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}
 .empty{text-align:center;padding:34px 16px;color:var(--mute);background:var(--card);border:1px dashed var(--line)}
 .empty[data-fab]{cursor:pointer}
-.onb{background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);padding:18px;margin-bottom:16px}
+[hidden]{display:none!important} .onb{background:var(--card);border:1px solid var(--cl);box-shadow:var(--sh);padding:18px;margin-bottom:16px}
 .onb .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
 .onb h3{margin:0;font-size:18px}.onb .x2{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;min-height:44px}
 .onb .pb{height:6px;background:var(--soft);border-radius:10px;overflow:hidden;margin:10px 0 12px}.onb .pb i{display:block;height:100%;background:var(--acc);border-radius:10px}
@@ -1209,12 +1209,21 @@ function onbSteps(){
   const p=S.profile||{};
   return [
     {k:"case",t:"أضف أول قضية",d:"اسم القضية والمحكمة والموكل",ok:S.cases.length>0},
-    {k:"hearing",t:"سجّل أول جلسة",d:"وسيصلك تنبيه الساعة 9 مساءً قبلها، والساعة 9 صباح يومها، وقبلها بساعة",ok:S.hearings.length>0},
+    {k:"hearing",t:"سجّل أول جلسة",d:"وسيصلك تنبيه الساعة 9 مساءً قبلها، وصباح يومها، وقبلها بساعة",ok:S.hearings.length>0},
     {k:"profile",t:"أكمل ملفك",d:"اسمك ورقم هاتفك ورقم الهوية النقابية",ok:!!(p.full_name&&p.phone&&p.bar_no)},
     {k:"listed",t:"اظهر في دليل المحامين",d:p.listed&&LIVE&&!S.verified?"صوّر هوية النقابة من «حسابي»، ويوثّق فريق «قضيتي» حسابك بعد مراجعتها":"ليجدك الناس في محافظتك واختصاصك",ok:!!(p.listed&&(S.verified||!LIVE))}
   ];
 }
+/* محامٍ بلا اشتراك وبلا قضايا: خطوات «أضف قضية» تنتهي بنافذة الاشتراك، فنعرض له ما يقدر يستعمله هسه */
+function freeCard(){
+  const v=!LIVE||!!S.verified, p=S.profile||{};
+  const li=(go,n,t,d)=>`<li tabindex="0" role="button" onclick="${go}"><div class="n">${n}</div><div><b>${t}</b><span>${d}</span></div><span class="go">افتح ←</span></li>`;
+  return `<div class="onb"><div class="oh"><h3>متاح لك الآن مجاناً</h3></div>
+  <ol>${li("go('laws')",1,"القوانين والقرارات العراقية","ابحث واقرأ بلا اشتراك")}${li(v?"go('assist')":"go('settings')",2,"المساعد القانوني",v?"أول 5 طلبات مجانية":"أول 5 طلبات مجانية بعد رفع هوية النقابة")}${p.full_name&&p.phone&&p.bar_no?"":li("go('settings')",3,"أكمل ملفك","اسمك ورقم هاتفك ورقم الهوية النقابية")}</ol>
+  <p class="sm mute" style="margin:10px 0 0">${HIDEPAY?"بعد تفعيل حسابك":"بعد الاشتراك"}: القضايا والمواعيد وتنبيهاتها، والظهور في دليل المحامين.</p></div>`;
+}
 function onbCard(){
+  if(LIVE && !STU() && !ORG() && subInfo().invite && !S.cases.length) return freeCard();
   let hide=false; try{ hide=localStorage.getItem("qd_onb_hide")==="1"; }catch(e){}
   const st=onbSteps(), done=st.filter(x=>x.ok).length;
   if(hide||done===st.length) return "";
@@ -1251,7 +1260,7 @@ function homeStrip(o={}){
 function homeReminders(){
   const it=[], row=(go,txt,hide,lab)=>`<div class="remind"><button type="button" class="rgo" ${go}>${txt}</button>${hide?`<button type="button" class="rx" onclick="${hide}" aria-label="إخفاء ${lab}">×</button>`:""}</div>`;
   const st=onbSteps(), done=st.filter(x=>x.ok).length, nxt=st.find(x=>!x.ok);
-  if(onbCard()&&nxt) it.push(row("onclick=\"onbGo('"+nxt.k+"')\"",`أكمل إعداد حسابك (${done} من ${st.length})`,"onbHide()","خطوات البدء"));
+  if(onbCard()&&nxt&&!(subInfo().invite&&!S.cases.length)) it.push(row("onclick=\"onbGo('"+nxt.k+"')\"",`أكمل إعداد حسابك (${done} من ${st.length})`,"onbHide()","خطوات البدء"));
   if(dirCard()) it.push(row("onclick=\"go('settings')\"","أظهِر ملفك في دليل المحامين","dirHide()","تذكير دليل المحامين"));
   if(refOk()&&!stripHidden("ref")){ setTimeout(refPrep,0); it.push(row("onclick=\"go('settings');setTimeout(refFocus,300)\"","ادعُ زميلاً إلى «قضيتي»","stripHide('ref')","دعوة صديق")); }
   return it.length?`<div class="reminders">${it.join("")}</div>`:"";

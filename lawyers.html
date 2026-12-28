@@ -70,6 +70,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .ptrust{margin-top:10px;font-size:13px;opacity:.85;position:relative;z-index:1}
 .more{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.more>div{background:var(--soft);border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start}.more b{font-size:16px}.more p{margin:0;font-size:14px;color:var(--mute);line-height:1.7}@media(max-width:600px){.more{grid-template-columns:1fr}}
 .art{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.lnames{margin:0 0 12px}.lnames b{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}.lnames a{display:block;background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:12px;padding:11px 14px;margin-bottom:6px;color:var(--ink);font-weight:600;text-decoration:none;line-height:1.6}
 .art .lt{font-size:13px;color:var(--mute)}.art h3{margin:2px 0 0;font-size:18px}.art .hd{font-size:13px;color:var(--mute)}
 .art .bd{white-space:pre-wrap;margin:10px 0;line-height:1.8;overflow-wrap:anywhere}.art .bd.clip{max-height:170px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
 .art mark{background:#8a2a35;color:#fff;border-radius:3px}
@@ -477,6 +478,8 @@ function specFor(t){ t=arN(t); const R=[[/احوال|جعفري|قاصرين|ن�
 function lcard(a,q,grp){ const long=(a.body||"").length>300; const sp=specFor(a.law_title+" "+(a.heading||"")+" "+(a.body||"").slice(0,200));
   return `<div class="art${grp?" ing":""}">${grp?"":`<div class="lt">${esc(a.law_title||"")}</div>`}<h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}<div class="bd ${long?"clip":""}"${long?' data-lmore role="button" tabindex="0" aria-label="اقرأ النص كاملاً"':""}>${(([h,t])=>hi(h,q)+(t?`<span class="bdt" hidden>${esc(t)}</span>`:""))(hiSplit(a.body))}</div>
   <div class="ax"><button class="btn call" data-needlawyer="${esc(sp)}">تحتاج محامياً؟</button><div class="lk">${long?`<button type="button" data-lmore>اقرأ كاملاً</button>`:""}<a href="${lawUrl(a)}">القانون كاملاً</a><button type="button" data-lshare="${esc(shareTxt(a))}">مشاركة</button></div></div></div>`; }
+/* التشريع المسمّى بنص البحث (مثل «قانون العمل») يظهر أولاً، فوق المواد */
+function lnames(l){ return l.length?`<div class="lnames"><b>تشريعات بهذا الاسم</b>${l.map(x=>`<a href="law/${encodeURIComponent(x.id)}.html">${esc(x.title||"")}</a>`).join("")}</div>`:""; }
 /* النتائج مجمّعة حسب القانون: القانون صاحب أفضل نتيجة أولاً، ومواده تحته */
 function lrender(rows,q){ const G=new Map(); rows.forEach(a=>{ const k=a.law_id+"|"+(a.law_title||""); if(!G.has(k)) G.set(k,[]); G.get(k).push(a); });
   return [...G.values()].map(g=>g.length<2?lcard(g[0],q):`<section class="lgrp"><div class="lgh"><b>${esc(g[0].law_title||"")}</b><span>${g.length} مواد</span></div>${g.map(a=>lcard(a,q,1)).join("")}</section>`).join(""); }
@@ -506,12 +509,13 @@ async function lrun(){ const q=$("#lq").value.trim(); const my=++lseq;
   const artP=navigator.onLine&&lkind!=="decision"?lawArtHit(q):Promise.resolve(null);
   if(navigator.onLine){ ({data,error}=await rpcT("law_search2",{q,max_results:20,only_kind:lkind})); if(error&&!netErr(error)&&!busyErr(error)) ({data,error}=await rpcT("law_search",{q,max_results:20,only_kind:lkind})); }
   if(error&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:lkind,limit:20}); error=null; offl=true; }catch(e){} }
-  const art=await artP; if(my!==lseq||lagain) return;
+  const nmP=navigator.onLine&&lkind!=="decision"&&q.split(/\s+/).length<=5?rpcT("law_find",{q,only_kind:lkind,max_results:3}).then(r=>r.error?[]:(r.data||[]),()=>[]):Promise.resolve([]);
+  const art=await artP, names=await nmP; if(my!==lseq||lagain) return;
   if(art&&art.rows.length){ const k=new Set(art.rows.map(a=>a.law_id+"."+a.seq)); data=art.rows.concat((error?[]:data||[]).filter(a=>!k.has(a.law_id+"."+a.seq))).slice(0,20); error=null;
     $("#lcount").textContent="المادة "+art.n+" من "+art.title; $("#lres").innerHTML=data.map((a,i)=>lcard(a,i<art.rows.length?"":q)).join(""); return; }
   if(error){ $("#lcount").textContent=netErr(error)&&!busyErr(error)?"لا يوجد اتصال بالإنترنت. البحث دون إنترنت يتاح بعد تنزيل القوانين على جهازك.":"تعذّر البحث، حاول مرة أخرى."; return; }
   $("#lcount").textContent=(data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.")+(offl?(navigator.onLine?" (من النسخة المحفوظة على جهازك)":" (دون إنترنت)"):"");
-  $("#lres").innerHTML=lrender(data,q);
+  $("#lres").innerHTML=lnames(names)+lrender(data,q);
   clearTimeout(lsT); lsT=setTimeout(()=>{ if($("#lq").value.trim()===q) stat("law_search",specFor(q)||"أخرى"); },2500); }
 let lsT=null;
 function loffUI(){ const el=$("#loffst"); if(!el||!window.LawOff) return; const s=LawOff.status(); if(!s.supported){ el.innerHTML=""; return; }

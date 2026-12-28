@@ -6,7 +6,15 @@
 <meta name="robots" content="noindex">
 <title>قضيتي - لوحة الإدارة</title>
 <link rel="icon" href="icon-192.png">
-<style>@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");font-weight:700;font-display:swap}.seg.anp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px}.anc{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}.anc label{font-size:13px;color:var(--mute);display:grid;gap:2px}.anc.hidden{display:none}
+<style>@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");font-weight:700;font-display:swap}.andates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;max-width:420px}.andates label{display:grid;gap:3px;font-size:14px;font-weight:600}.andates input{width:100%;min-width:0;min-height:44px}
+.seg.anp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:8px;max-width:520px}
+@media(max-width:560px){.seg.anp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ln{direction:ltr}.lnc{display:block;touch-action:pan-y;cursor:crosshair;overflow:visible}
+.lnc text{font-size:11px;fill:var(--mute)}.lnc .g{stroke:var(--line);stroke-width:1}
+.lnc .cv{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.lnc .ar{fill:var(--ink);opacity:.08}.lnc .cd{fill:var(--ink)}
+.lnc .pv{fill:none;stroke:#8d97a8;stroke-width:1.8;stroke-dasharray:5 4}.lnc .pvd{fill:#8d97a8}
+.lnc .mk{stroke:var(--acc);stroke-width:1.5}.lnc .mkd{fill:var(--acc)}.lnc .hl{stroke:var(--mute);stroke-dasharray:3 3}.lnc .hd{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.legend i.l1,.legend i.lp{width:18px;height:0;border-radius:0;border-top:3px solid var(--ink)}.legend i.lp{border-top:2px dashed #8d97a8}
 #anR{margin-bottom:10px}#an.busy{opacity:.55}#an>.card{margin-bottom:12px}
 .anh{font-size:15px;margin:14px 0 6px}
 .ank{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-bottom:8px}
@@ -14,8 +22,6 @@
 .ank button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .ank span{font-size:12px;color:var(--mute);line-height:1.35}.ank b{font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}.ank small{font-size:12px;color:var(--mute)}
 #an em{font-style:normal;font-size:12px;font-weight:600}#an em.up{color:var(--ok)}#an em.dn{color:var(--warn)}#an em.flat{color:var(--mute)}
-.anch .chart{gap:2px}.anch .day{cursor:pointer;min-width:0}.cp{background:#aab3c2}.legend .cp{background:#aab3c2}
-.anmax{font-size:11px;color:var(--mute);text-align:left;direction:ltr;border-bottom:1px dashed var(--line);margin-bottom:2px}
 .asr{margin:7px 0}.asr>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}.asr>i{display:block;height:8px;border-radius:4px;background:var(--ink);min-width:3px;margin-top:3px}
 .antw{max-height:430px;overflow:auto;margin-top:8px}
 .antb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
@@ -319,9 +325,9 @@ details.note>summary{font-weight:600;color:var(--ink)}
         </section>
 
         <section data-sec="stats" class="hidden">
-          <div class="sech"><h1>الإحصائيات</h1><p>أرقام مجمّعة بتوقيت بغداد، دون فريق الإدارة. اختر الفترة، واضغط أي رقم لتشوف رسمه.</p></div>
-          <div class="seg anp" id="anP" role="group" aria-label="الفترة"><button data-an="today">اليوم</button><button data-an="yday">أمس</button><button data-an="7" class="on">7 أيام</button><button data-an="30">30 يوم</button><button data-an="90">90 يوم</button><button data-an="365">سنة</button><button data-an="custom">أحدد تاريخ</button></div>
-          <form id="anC" class="anc hidden"><label>من<input type="date" id="anF"></label><label>إلى<input type="date" id="anT"></label><button class="btn acc">اعرض</button></form>
+          <div class="sech"><h1>الإحصائيات</h1><p>أرقام مجمّعة بتوقيت بغداد، دون فريق الإدارة. حدد «من» و«إلى»، واضغط أي رقم لتشوف خطّه.</p></div>
+          <div class="andates" id="anC"><label>من تاريخ<input type="date" id="anF"></label><label>إلى تاريخ<input type="date" id="anT"></label></div>
+          <div class="seg anp" id="anP" role="group" aria-label="فترات جاهزة"><button data-an="today">اليوم</button><button data-an="yday">أمس</button><button data-an="7" class="on">7 أيام</button><button data-an="30">30 يوم</button><button data-an="90">90 يوم</button><button data-an="365">سنة</button></div>
           <div class="mute sm" id="anR"></div>
           <div id="an"></div>
         </section>
@@ -511,6 +517,7 @@ const AFRESH="2026-12-28", AGAP=["2026-12-21","2026-12-23"];
 const dayStr=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Baghdad"}).format(d);
 const addDays=(s,n)=>new Date(Date.parse(s+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
 const dShort=s=>new Date(s+"T12:00:00Z").toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",timeZone:"UTC"});
+const dNum=s=>Number(s.slice(8,10))+"/"+Number(s.slice(5,7));
 const dLong=s=>new Date(s+"T12:00:00Z").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
 const AGROUPS=[["people","تطبيق الناس وصفحات القوانين"],["pro","تطبيق المحامين"],["work","التسجيل والعمل"]];
 const AM={
@@ -543,7 +550,7 @@ function anDates(){
 }
 async function loadAn(){
   if(!can("visits")&&!can("stats")) return;
-  const [f,t]=anDates(), seq=++anSeq;
+  const [f,t]=anDates(), seq=++anSeq; anSync();
   if(!AN) $("#an").innerHTML='<div class="calm">جارِ التحميل…</div>'; else $("#an").classList.add("busy");
   const r=await sb.rpc("admin_analytics",{p_from:f,p_to:t}); if(seq!==anSeq) return;
   $("#an").classList.remove("busy");
@@ -565,28 +572,48 @@ function anTile(k){
   const note=s&&AN.from<s?`العدّ من ${dShort(s)}`:!pOk?`لا مقارنة: العدّ من ${dShort(s)}`:`قبلها ${num(p)}`;
   return `<button type="button" data-am="${k}" class="${anM===k?"on":""}" aria-pressed="${anM===k}"><span>${m.s}${m.avg&&!anOne()?" (باليوم)":""}</span><b>${c===null?"—":num(c)}</b>${pOk?anPct(c,p):""}<small>${note}</small></button>`;
 }
-/* الرسم: عمود الفترة الحالية، وبجانبه عمود باهت للسابقة */
+/* الرسم الخطي: خط الفترة، وخط منقّط للفترة السابقة. اللمس على الرسم يطلع رقم اليوم */
+const niceMax=m=>{ if(m<=4) return 4; const p=Math.pow(10,Math.floor(Math.log10(m))); for(const k of [1,2,4,5,10]) if(m<=k*p) return k*p; return 10*p; };
+function lineChart(el,pts,o={}){
+  if(!el) return; const n=pts.length, W=Math.max(260,el.clientWidth||320), H=210, L=38, R=10, T=10, B=24;
+  const max=niceMax(Math.max(1,...pts.map(x=>Math.max(x.c||0,x.p||0))));
+  const X=i=>n<2?L+(W-L-R)/2:L+i*(W-L-R)/(n-1), Y=v=>T+(H-T-B)*(1-v/max);
+  const segs=k=>{ const out=[]; let cur=[]; pts.forEach((x,i)=>{ if(x[k]===null||x[k]===undefined){ if(cur.length) out.push(cur); cur=[]; } else cur.push([X(i),Y(x[k])]); }); if(cur.length) out.push(cur); return out; };
+  const path=a=>a.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join("");
+  const grid=[0,max/2,max].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`).join("");
+  const prev=segs("p").map(a=>a.length>1?`<path d="${path(a)}" class="pv"/>`:`<circle cx="${a[0][0]}" cy="${a[0][1]}" r="2.5" class="pvd"/>`).join("");
+  const cur=segs("c").map(a=>(a.length>1?`<path d="${path(a)}L${a[a.length-1][0].toFixed(1)} ${Y(0)}L${a[0][0].toFixed(1)} ${Y(0)}Z" class="ar"/><path d="${path(a)}" class="cv"/>`:"")+(a.length===1||n<=31?a.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" class="cd"/>`).join(""):"")).join("");
+  const mk=o.mark>=0&&o.mark<n?`<line x1="${X(o.mark)}" x2="${X(o.mark)}" y1="${T}" y2="${H-B}" class="mk"/>${pts[o.mark].c===null?"":`<circle cx="${X(o.mark)}" cy="${Y(pts[o.mark].c)}" r="5" class="mkd"/>`}`:"";
+  const ix=n<3?[0,n-1]:n<8||W<520?[0,Math.floor((n-1)/2),n-1]:[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1];
+  const xl=[...new Set(ix)].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${n<2?"middle":i===0?"start":i===n-1?"end":"middle"}">${esc(pts[i].label)}</text>`).join("");
+  el.innerHTML=`<svg class="lnc" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="رسم بياني خطي">${grid}${prev}${cur}${mk}<g class="hv"></g>${xl}</svg>`;
+  const svg=el.querySelector("svg"), hv=svg.querySelector(".hv");
+  const pick=e=>{ const r=svg.getBoundingClientRect(); if(!r.width) return; const px=(e.clientX-r.left)*W/r.width, i=n<2?0:Math.max(0,Math.min(n-1,Math.round((px-L)/((W-L-R)/(n-1))))), x=pts[i];
+    hv.innerHTML=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" class="hl"/>${x.c===null?"":`<circle cx="${X(i)}" cy="${Y(x.c)}" r="5" class="hd"/>`}`; if(o.onPick) o.onPick(x,i); };
+  svg.addEventListener("pointerdown",pick); svg.addEventListener("pointermove",pick);
+}
 function anSeries(m){
   const s=anSince(m), val=d=>!d||(s&&d.day<s)?null:Number(m.v(d)||0);
-  if(anOne()) return {single:true,pts:AN.days.slice(-14).map(d=>({label:dShort(d.day),full:dLong(d.day),c:val(d),sel:d.day===AN.to}))};
-  const cur=anCur(), prev=anPrev(), size=cur.length<=45?1:cur.length<=190?7:30, pts=[];
+  if(anOne()){ const last=AN.days.filter(d=>d.day<=AN.to).slice(-14); return {single:true,mark:last.length-1,size:1,pts:last.map(d=>({label:dNum(d.day),full:dLong(d.day),c:val(d)}))}; }
+  const cur=anCur(), prev=anPrev(), size=cur.length<=120?1:cur.length<=400?7:30, pts=[];
   for(let end=cur.length;end>0;end-=size){
     const a=Math.max(0,end-size), cc=cur.slice(a,end), pp=prev.slice(a,end);
     const agg=xs=>{ const v=xs.map(val).filter(x=>x!==null); if(!v.length) return null; const t=v.reduce((x,y)=>x+y,0); return m.avg?Math.round(t/v.length):t; };
     const span=x=>x.length>1?dShort(x[0].day)+" – "+dShort(x[x.length-1].day):x.length?(size===1?dLong(x[0].day):dShort(x[0].day)):"";
-    pts.unshift({label:dShort(cc[0].day),full:span(cc),pfull:span(pp),c:agg(cc),p:agg(pp)});
+    pts.unshift({label:dNum(cc[0].day),full:span(cc),pfull:span(pp),c:agg(cc),p:agg(pp)});
   }
-  return {single:false,size,pts};
+  return {single:false,size,mark:-1,pts};
 }
 function anChart(){
-  const m=AM[anM], S=anSeries(m), pts=S.pts, max=Math.max(1,...pts.map(x=>Math.max(x.c||0,x.p||0)));
-  const h=v=>v?Math.max(2,v/max*100):0, mid=pts[Math.floor(pts.length/2)];
-  const sub=S.single?"آخر 14 يوم، واليوم المختار بالعنابي":S.size===7?"كل عمود أسبوع":S.size===30?"كل عمود 30 يوم":"كل عمود يوم";
-  return `<div class="card anch"><h3>${m.t}</h3><div class="legend">${S.single?`<span class="mute">${sub}</span>`:`<span><i class="c1"></i>هذي الفترة</span><span><i class="cp"></i>السابقة</span><span class="mute">${sub}</span>`}</div>
-    <div class="anmax">${num(max)}</div>
-    <div class="chart" id="anChart">${pts.map((x,i)=>`<div class="day${x.sel?" sel":""}" data-ai="${i}">${S.single?"":`<span class="cp" style="height:${h(x.p)}%"></span>`}<span class="${x.sel?"c2":"c1"}" style="height:${h(x.c)}%"></span></div>`).join("")}</div>
-    <div class="axis"><span>${pts[0]?pts[0].label:""}</span>${pts.length>2?`<span>${mid.label}</span>`:""}<span>${pts.length>1?pts[pts.length-1].label:""}</span></div>
-    <div class="tip" id="anTip">اضغط على أي عمود لتشوف رقمه.</div></div>`;
+  const m=AM[anM];
+  const sub=anOne()?"آخر 14 يوم، واليوم المختار معلّم":anCur().length>400?"كل نقطة 30 يوم":anCur().length>120?"كل نقطة أسبوع":"كل نقطة يوم";
+  const st=anSince(m), late=st&&AN.from<st?` · العدّ بدأ ${dShort(st)}`:"";
+  return `<div class="card anch"><h3>${m.t}</h3><div class="legend">${anOne()?"":`<span><i class="l1"></i>هذي الفترة</span><span><i class="lp"></i>السابقة</span>`}<span class="mute">${sub}${late}</span></div>
+    <div id="anChart" class="ln"></div><div class="tip" id="anTip">اضغط على الخط لتشوف رقم اليوم.</div></div>`;
+}
+function drawAn(){
+  const S=anSeries(AM[anM]);
+  lineChart($("#anChart"),S.pts,{mark:S.mark,onPick:x=>{ $("#anTip").innerHTML=`<b>${esc(x.full)}: ${x.c===null?"—":num(x.c)}</b>`+(S.single||x.p===undefined?"":` · قبلها (${esc(x.pfull)}): ${x.p===null?"—":num(x.p)} ${anPct(x.c,x.p)}`); }});
 }
 const ASRC={google:"گوگل (بحث)",facebook:"فيسبوك",instagram:"إنستغرام",tiktok:"تيك توك",snapchat:"سناب شات",whatsapp:"واتساب",telegram:"تلغرام",direct:"مباشر أو غير معروف",installed:"التطبيق المثبّت",internal:"من داخل الموقع",search:"محركات بحث أخرى",other:"مواقع أخرى"};
 function anSources(){
@@ -628,20 +655,18 @@ function renderAn(){
     const worked=g==="work"&&AN.worked?`<div class="anw mute sm">محامون عملوا على قضايا بهالفترة: <b>${num(AN.worked.cur)}</b> · بالفترة السابقة: ${num(AN.worked.prev)}</div>`:"";
     return `<h3 class="anh">${t}</h3><div class="ank">${ks.map(anTile).join("")}</div>${worked}`; }).join("");
   $("#an").innerHTML=(notes.length?`<div class="note" style="margin-bottom:10px">${notes.join(" ")}</div>`:"")+anChart()+groups+(can("visits")?anSources():"")+anLog()+anTops();
+  drawAn();
 }
-$("#anP").addEventListener("click",e=>{ const b=e.target.closest("[data-an]"); if(!b) return; anPick=b.dataset.an;
-  $("#anP").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); $("#anC").classList.toggle("hidden",anPick!=="custom");
-  if(anPick==="custom"){ const [f,t]=anRange||[addDays(dayStr(new Date()),-6),dayStr(new Date())]; $("#anF").value=f; $("#anT").value=t; $("#anF").max=$("#anT").max=dayStr(new Date()); return; }
-  loadAn(); });
-$("#anC").addEventListener("submit",e=>{ e.preventDefault(); let f=$("#anF").value, t=$("#anT").value; if(!f||!t) return toast("حدد التاريخين"); if(f>t) [f,t]=[t,f]; anRange=[f,t]; loadAn(); });
+const anSync=()=>{ const [f,t]=anDates(); $("#anF").value=f; $("#anT").value=t; $("#anF").max=$("#anT").max=dayStr(new Date());
+  $("#anP").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.an===anPick)); };
+$("#anP").addEventListener("click",e=>{ const b=e.target.closest("[data-an]"); if(!b) return; anPick=b.dataset.an; loadAn(); });
+$("#anC").addEventListener("change",()=>{ let f=$("#anF").value, t=$("#anT").value; if(!f||!t) return; if(f>t) [f,t]=[t,f]; anRange=[f,t]; anPick="custom"; loadAn(); });
+let anW=window.innerWidth; window.addEventListener("resize",()=>{ if(window.innerWidth===anW) return; anW=window.innerWidth; if(SEC==="stats"&&AN) drawAn(); });
 $("#an").addEventListener("click",e=>{
   const m=e.target.closest("[data-am]"); if(m){ anM=m.dataset.am; renderAn(); $("#an .anch")?.scrollIntoView({block:"nearest",behavior:"smooth"}); return; }
   const s=e.target.closest("[data-asrc]"); if(s){ anSrc=s.dataset.asrc; return renderAn(); }
   const t=e.target.closest("[data-atab]"); if(t){ anTab=t.dataset.atab; return renderAn(); }
-  anHit(e); });
-$("#an").addEventListener("mouseover",e=>anHit(e));
-function anHit(e){ const d=e.target.closest("#anChart .day"); if(!d) return; const S=anSeries(AM[anM]), x=S.pts[+d.dataset.ai]; if(!x) return;
-  $("#anTip").innerHTML=`<b>${esc(x.full)}: ${x.c===null?"—":num(x.c)}</b>`+(S.single||x.p===undefined?"":` · قبلها (${esc(x.pfull)}): ${x.p===null?"—":num(x.p)} ${anPct(x.c,x.p)}`); }
+});
 /* ===== التدريب والتطوير: المحاضرات (الإدارة) ===== */
 let CRS=[], crsEdit=null, crsF="pay";
 const CGOV=["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
@@ -985,14 +1010,13 @@ async function openDetail(id){
   </div>
   <div class="card hidden" id="aiP" style="margin-bottom:12px"></div>
   <div class="card hidden" id="crP" style="margin-bottom:12px"></div>
-  <div class="card"><h3>جلساته: آخر 30 يوماً والأسبوعان القادمان</h3><div class="mute sm">عدد المواعيد في كل يوم. اللون الخمري = اليوم وما بعده</div>
-    <div class="chart" id="dc" style="margin-top:10px">${(d.daily||[]).map((x,i)=>`<div class="day" data-di="${i}"><span class="${i>=todayIdx?"c2":"c1"}" style="height:${x.n/max*100}%"></span></div>`).join("")}</div>
-    <div class="axis" style="position:relative"><span>قبل 30 يوماً</span><span style="position:absolute;left:${(todayIdx+.5)/((d.daily||[]).length||1)*100}%;transform:translateX(-50%);color:var(--acc);font-weight:600">اليوم ▲</span><span>بعد أسبوعين</span></div><div class="tip" id="dtip"></div></div>
+  <div class="card"><h3>جلساته: آخر 30 يوماً والأسبوعان القادمان</h3><div class="mute sm">عدد المواعيد في كل يوم. الخط الخمري = اليوم، وما بعده قادم</div>
+    <div class="ln" id="dc" style="margin-top:10px"></div><div class="tip" id="dtip"></div></div>
   <div class="g2" style="margin-top:12px"><div class="card"><h3>القضايا حسب الحالة</h3>${bars(d.by_status||[],ST)}</div><div class="card"><h3>القضايا حسب النوع</h3>${bars(d.by_type||[],{})}</div></div>
   <div class="card" style="margin-top:14px" id="phist"></div>
   <p class="sm mute">أرقام فقط. محتوى القضايا والموكلين سري.</p>`;
   loadPhotoHist(id); aiPanel(id,l.full_name); crAll=false; crPanel(id,l.full_name);
-  $("#dc").onmouseover=e=>{ const x=d.daily[e.target.closest(".day")?.dataset.di]; if(x) $("#dtip").textContent=new Date(x.day+"T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})+": "+x.n+" موعد"; };
+  lineChart($("#dc"),(d.daily||[]).map(x=>({c:+x.n,label:dNum(x.day),full:dLong(x.day)})),{mark:todayIdx,onPick:x=>{ $("#dtip").textContent=x.full+": "+x.c+" موعد"; }});
 }
 async function loadPhotoHist(id){
   const el=$("#phist"); if(!el) return; if(!can("photos")){ el.remove(); return; }

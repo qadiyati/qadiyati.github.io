@@ -506,25 +506,31 @@ async function lawArtHit(q){ const s=" "+q.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦
     if(error||!data||!data.length) return null; return {n,title:law.title,rows:data.filter(a=>a.heading!=="الهوامش والتعديلات").map(a=>({...a,law_title:law.title}))}; }catch(e){ return null; } }
 /* بحث واحد بالشغل بكل وقت: البطء ما يخلّي الطلبات تتكدس على الخادم، وآخر ما كتبه المستخدم ينبحث بعده */
 let lbusy=false, lagain=false;
+const LSC=new Map(); // نتائج نفس البحث خلال الجلسة
 const busyErr=e=>/57014|PGRST003/.test((e&&e.code)||"")||/timeout|timed out|abort/i.test((e&&e.message)||"");
 const rpcT=(fn,args)=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),12000); return sb.rpc(fn,args).abortSignal(c.signal).then(r=>{ clearTimeout(t); return r; }); };
 async function lsearch(){ if(lbusy){ lagain=true; return; } lbusy=true; try{ await lrun(); } finally{ lbusy=false; if(lagain){ lagain=false; lsearch(); } } }
-async function lrun(){ const q=$("#lq").value.trim(); const my=++lseq;
+async function lrun(){ const q=$("#lq").value.trim(); const my=++lseq, kd=lkind; // النوع وقت الطلب، حتى لو بدّله المستخدم أثناء الانتظار
   if(q.length<2){ $("#lcount").textContent="اكتب كلمتين عن موضوعك، أو اختر أحد الأمثلة في الأعلى."; $("#lres").innerHTML=""; return; }
   $("#lcount").textContent="جارِ البحث…";
   // البحث بالعبارة أولاً (law_search2)، وبدون إنترنت من النسخة المحفوظة على الجهاز
   const netErr=e=>!navigator.onLine||/fetch|network|load failed/i.test((e&&e.message)||"");
   let data=null,error={message:"offline"},offl=false;
-  const artP=navigator.onLine&&lkind!=="decision"?lawArtHit(q):Promise.resolve(null);
-  if(navigator.onLine){ ({data,error}=await rpcT("law_search2",{q,max_results:20,only_kind:lkind})); if(error&&!netErr(error)&&!busyErr(error)) ({data,error}=await rpcT("law_search",{q,max_results:20,only_kind:lkind})); }
-  if(error&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:lkind,limit:20}); error=null; offl=true; }catch(e){} }
-  const nmP=navigator.onLine&&lkind!=="decision"&&q.split(/\s+/).length<=5?rpcT("law_find",{q,only_kind:lkind,max_results:3}).then(r=>r.error?[]:(r.data||[]),()=>[]):Promise.resolve([]);
-  const art=await artP, names=await nmP; if(my!==lseq||lagain) return;
+  const artP=navigator.onLine&&kd!=="decision"?lawArtHit(q):Promise.resolve(null);
+  // أسماء التشريعات تُطلب مع البحث لا بعده، ولا تؤخّر ظهور النتائج
+  const nmP=navigator.onLine&&kd!=="decision"&&q.split(/\s+/).length<=5?rpcT("law_find",{q,only_kind:kd,max_results:3}).then(r=>r.error?[]:(r.data||[]),()=>[]):Promise.resolve([]);
+  const ck=kd+"|"+q, hit=LSC.get(ck);
+  if(hit){ data=hit; error=null; }
+  else if(navigator.onLine){ ({data,error}=await rpcT("law_search2",{q,max_results:20,only_kind:kd})); if(error&&!netErr(error)&&!busyErr(error)) ({data,error}=await rpcT("law_search",{q,max_results:20,only_kind:kd})); }
+  if(!error&&data&&!hit){ LSC.set(ck,data); if(LSC.size>30) LSC.delete(LSC.keys().next().value); }
+  if(error&&window.LawOff&&LawOff.status().ready){ try{ data=await LawOff.search(q,{kind:kd,limit:20}); error=null; offl=true; }catch(e){} }
+  const art=await artP; if(my!==lseq||lagain) return;
   if(art&&art.rows.length){ const k=new Set(art.rows.map(a=>a.law_id+"."+a.seq)); data=art.rows.concat((error?[]:data||[]).filter(a=>!k.has(a.law_id+"."+a.seq))).slice(0,20); error=null;
     $("#lcount").textContent="المادة "+art.n+" من "+art.title; $("#lres").innerHTML=data.map((a,i)=>lcard(a,i<art.rows.length?"":q)).join(""); return; }
   if(error){ $("#lcount").textContent=netErr(error)&&!busyErr(error)?"لا يوجد اتصال بالإنترنت. البحث دون إنترنت يتاح بعد تنزيل القوانين على جهازك.":"تعذّر البحث، حاول مرة أخرى."; return; }
   $("#lcount").textContent=(data.length?`${data.length===20?"أقرب 20 نتيجة":data.length+" نتيجة"} لـ«${q}»`:"لا توجد نتائج، جرّب كلمة أخرى.")+(offl?(navigator.onLine?" (من النسخة المحفوظة على جهازك)":" (دون إنترنت)"):"");
-  $("#lres").innerHTML=lnames(names,q)+lrender(data,q);
+  $("#lres").innerHTML=lrender(data,q);
+  nmP.then(names=>{ const h=names.length?lnames(names,q):""; if(h&&my===lseq&&$("#lq").value.trim()===q) $("#lres").insertAdjacentHTML("afterbegin",h); });
   clearTimeout(lsT); lsT=setTimeout(()=>{ if($("#lq").value.trim()===q) stat("law_search",specFor(q)||"أخرى"); },2500); }
 let lsT=null;
 function loffUI(){ const el=$("#loffst"); if(!el||!window.LawOff) return; const s=LawOff.status(); if(!s.supported){ el.innerHTML=""; return; }
@@ -534,7 +540,7 @@ function loffUI(){ const el=$("#loffst"); if(!el||!window.LawOff) return; const 
 if(window.LawOff) LawOff.onChange(loffUI);
 function setMode(m){ const laws=m==="laws"; document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
   $("#lyTop").classList.toggle("hidden",laws); $("#lyMain").classList.toggle("hidden",laws); $("#lwTop").classList.toggle("hidden",!laws); $("#lwMain").classList.toggle("hidden",!laws);
-  if(laws){ lchips(); loffUI(); if(window.LawOff) setTimeout(()=>LawOff.sync(),4000); if(!$("#lq").value) lsearch(); if(location.hash!=="#laws") history.replaceState(null,"","#laws"); } else if(location.hash==="#laws") history.replaceState(null,"",location.pathname); }
+  if(laws){ lchips(); loffUI(); if(window.LawOff) setTimeout(()=>LawOff.sync(),20000); if(!$("#lq").value) lsearch(); if(location.hash!=="#laws") history.replaceState(null,"","#laws"); } else if(location.hash==="#laws") history.replaceState(null,"",location.pathname); }
 document.addEventListener("click",e=>{
   const md=e.target.closest("[data-mode]"); if(md){ if(md.closest(".more")) scrollTo(0,0); return setMode(md.dataset.mode); }
   const lk=e.target.closest("[data-lkind]"); if(lk){ lkind=lk.dataset.lkind; lchips(); return lsearch(); }
@@ -865,6 +871,7 @@ body.lq-on .top{padding-bottom:0}
 @media (prefers-color-scheme:dark){.tabs button.on,.ws button.on{background:#31405f!important}.ccard,.ccard::before{box-shadow:none!important}.tool.ai{box-shadow:none!important}.asst-file svg{stroke:var(--link)!important}.nav .dot{color:#fff}}
 .citem b.n,.mychats b{background:#b6364a!important;color:#fff!important}
 .sec h3::before,.empty:before{display:none!important}
+.art{content-visibility:auto;contain-intrinsic-size:auto 220px}
 </style>
 </body>
 </html>

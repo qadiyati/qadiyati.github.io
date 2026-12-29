@@ -2226,7 +2226,7 @@ function viewSettings(){
 }
 /* ===== المساعد القانوني ومساعد الطالب (assist.js + الدالة assist) ===== */
 const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6M8 13h5M8 17h3"/><path fill="currentColor" stroke="none" d="M17.5 1l1.3 3.700 3.700 1.300-3.700 1.300L17.500 11l-1.300-3.700L12.500 6l3.700-1.300zM22 10.500l.600 1.600 1.400.600-1.400.600-.600 1.600-.600-1.600-1.400-.600 1.400-.600z"/></svg>';
-const AI_TAG='<span class="aitag">✦ ذكاء اصطناعي</span>';
+const AI_TAG='<span class="aitag" role="img" aria-label="ذكاء اصطناعي">✦</span>';
 const envA=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
 /* المساعد ينزل عند فتحه أول مرة (أو بالخلفية بعد فتح التطبيق) */
 function asstWait(v,fn){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; lazy("assist").then(ok=>{ if(S.view!==v||S.caseId) return; if(ok) fn(); else $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }); }
@@ -3325,6 +3325,7 @@ a[style*="--warn"],summary[style*="--warn"],.back[data-act=editC],.back[data-act
 .tool.ai svg,.tool.ai svg.i{background:rgba(255,255,255,.18);stroke:#fff;color:#ffd76a}
 .tool.ai .aitag{position:absolute;top:12px;inset-inline-end:10px;background:#fff;color:var(--ai1)}
 .head h1 .aitag{margin-inline-start:6px}
+.aitag{justify-content:center;width:24px;height:24px;padding:0;font-size:14px;line-height:1}
 </style>
 </body>
 </html>

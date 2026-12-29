@@ -180,7 +180,7 @@ footer p{margin:0 0 8px;max-width:760px}
 <script src="team.js?v=2"></script>
 <script>
 if(window.top!==window.self){ try{ window.top.location.replace(location.href); }catch(e){ document.documentElement.innerHTML=""; } } /* ما نسمح التطبيق ينفتح داخل موقع ثاني */
-{
+/* لا تُعِد لفّ هذا السكربت بقوسين {…}: محرك آيفون القديم (iOS 16 وأقدم) لا يرى const/let من داخل الدوال المعرَّفة داخل كتلة، فيتوقف التطبيق كله (خلل WebKit رقم 238149). */
 const SUPABASE_URL = "https://dxvwfwhoevcasbkeidlk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_O0MC7wv_-BGsrc-NaoAOqA_c4tCma8Y";
 const GOVS = ["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
@@ -602,7 +602,7 @@ async function newsOff(){ try{ if(await session()) await sb.rpc("news_optin",{p_
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-newson]"); if(b) newsOn(b); else if(e.target.closest("[data-newsoff]")) newsOff(); });
 newsDraw();
 /* ===== طلب تنبيه القوانين عند فتح التطبيق: طلب إذن المتصفح مباشرة، ووين المتصفح يحتاج ضغطة سطر واحد بزر ===== */
-{ const NK="qd_news_ask";
+(()=>{ const NK="qd_news_ask";
   const quiet=()=>{ let t=0; try{ t=+localStorage.getItem(NK)||0; }catch(e){} return Date.now()-t<7*864e5; };
   const later=()=>{ ls.set(NK,String(Date.now())); $("#nwb")?.classList.add("hidden"); };
   const tapOnly=/iphone|ipad|ipod|firefox|fxios/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -615,7 +615,7 @@ newsDraw();
   }
   document.addEventListener("click",e=>{ if(e.target.closest("#nwbGo")){ $("#nwb").classList.add("hidden"); newsOn(); } else if(e.target.closest("#nwbNo")) later(); });
   setTimeout(newsAsk,2500);
-}
+})();
 
 (async()=>{
   if(!sb){ $("#count").textContent="تعذّر التحميل. تأكد من الاتصال بالإنترنت."; $("#grid").innerHTML=""; return; }
@@ -626,7 +626,6 @@ newsDraw();
   try{ if(window.qdStats) qdStats.land("web",stat); if(!sessionStorage.getItem("qd_v")){ sessionStorage.setItem("qd_v","1"); stat("visit",(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?"app":"web"); if($("#gov").value) logFilter(); } }catch(e){}
   const h=location.hash.match(/^#l-([0-9a-f-]{36})$/); if(h) openLawyer(h[1]);
 })();
-}
 </script>
 <style>
 /* شكل التطبيق لما ينضاف للشاشة الرئيسية */

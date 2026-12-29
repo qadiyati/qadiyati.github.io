@@ -83,7 +83,7 @@
       // ما لگينا سطر «رقم»: إذا بالهوية رقم لاتيني واحد بس (مو سنة ولا تاريخ ولا هاتف) نعتمده، والفريق يأكده
       const cand = new Set();
       for (const t of txt) { if (/تاريخ|هاتف|موبايل|جوال|اصدار|إصدار|انتهاء/.test(t)) continue;
-        for (const k of t.match(/(?<![0-9\/.-])[0-9]{4,7}(?![0-9\/.-])/g) || []) if (!/^(19|20)[0-9]{2}$/.test(k)) cand.add(k); }
+        for (const [, k] of t.matchAll(/(?:^|[^0-9\/.-])([0-9]{4,7})(?![0-9\/.-])/g)) if (!/^(19|20)[0-9]{2}$/.test(k)) cand.add(k); }
       if (cand.size === 1) return { number: [...cand][0], reason: "الرقم مأخوذ من الهوية بدون كلمة «رقم» بجانبه" };
     }
     if (sure.length > 1) return { number: null, reason: "ظهر أكثر من رقم في الهوية" };

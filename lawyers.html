@@ -196,6 +196,8 @@ const local0 = p => "0"+intl(p).slice(3);
 const av = (l,big) => l.avatar_url?`<img class="av${big?" big":""}" src="${esc(l.avatar_url)}" alt="صورة ${esc(l.name)}" loading="lazy">`:`<div class="av${big?" big":""}">${esc(initial(l.name))}</div>`;
 const initial = n => String(n||"؟").replace(/^(المحامي|المحامية|الأستاذ|الأستاذة|المحامي\/ة)\s*/,"").trim().charAt(0) || "؟";
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+/* نسخة المتجر (?src=ios أو play): يُسجَّل مع رسالة «فريق قضيتي» حتى لا يذكر الرد الآلي الدفع داخل تطبيق الآيفون */
+const APP_SRC=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="ios"||q==="play"){ sessionStorage.setItem("qd_store",q); return q; } if(window.Capacitor) return "ios"; if((document.referrer||"").startsWith("android-app://")) return "play"; const k=sessionStorage.getItem("qd_store"); return k==="ios"||k==="play"?k:""; }catch(e){ return ""; } })();
 // التحقق ضد الروبوتات (Cloudflare Turnstile). إذا المفتاح فارغ، التحقق طافي.
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGry4plCXLl1V5ij";
 function captcha(){
@@ -399,7 +401,9 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#modal").class
 let teamChan=null, teamSeen=null;
 /* رقم أو رابط واتساب قضيتي برسائل الفريق ينضغط ويفتح واتساب مباشرة */
 const teamText=m=>m.from_admin?esc(m.body).replace(/(?:على )?(?:الرقم )?(?:https:\/\/wa\.me\/9647835372735|(?:\+964[\s-]?|0)783[\s-]?537[\s-]?2735)(?!\d)/g,'<a href="https://wa.me/9647835372735" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اضغط هنا لفتح واتساب ↗</a>'):esc(m.body);
-const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${teamText(m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fT(m.created_at)}</small></div>`;
+/* تطبيق الآيفون: رد آلي قديم فيه سعر أو طريقة دفع يظهر بجملة محايدة */
+const IOS_OLD_PAY=/دينار|\d[,.٬،]000(?!\d)|للاشتراك|لإكمال الاشتراك|سوبر\s*كي|تسديد|رصيد قضيتي|اشتراك[^]{0,80}(?:واتساب|7835372735|wa\.me)/;
+const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${teamText(APP_SRC==="ios"&&m.from_admin&&(m.ai||!m.admin_id)&&IOS_OLD_PAY.test(m.body)?{...m,body:"الاشتراك غير متاح داخل تطبيق الآيفون."}:m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fT(m.created_at)}</small></div>`;
 /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
 let teamAI=false, teamWaitT=null;
 const teamAiCheck=async()=>{ try{ const {data}=await sb.rpc("team_ai_on"); teamAI=data===true; }catch(e){ teamAI=false; } };
@@ -450,7 +454,7 @@ async function teamChat(){
       if(!await session()){ const {error}=await sb.auth.signInAnonymously({options:{captchaToken:await captcha()}}); if(error) throw error; await session(); }
       if(ls.get("qd_terms")!=="1"){ const {error:te}=await sb.rpc("terms_agree",{p_version:"3"}); if(te) throw te; ls.set("qd_terms","1"); }
       const n=$("#tmName")?.value.trim(); if(n&&me.is_anonymous){ ls.set("qd_vname",n); await sb.auth.updateUser({data:{full_name:n}}); }
-      const {data:m,error}=await sb.from("support_messages").insert({user_id:me.id,body:t}).select().single(); if(error) throw error;
+      const {data:m,error}=await sb.from("support_messages").insert({user_id:me.id,body:t,...(APP_SRC?{src:APP_SRC}:{})}).select().single(); if(error) throw error;
       $("#tmT").value=""; teamListen(); if(fresh){ pushReg(); await teamChat(); return teamTyping(); } teamAdd(m); teamTyping();
     }catch(x){ const s=String(x.message||x); if(/terms_required/.test(s)){ ls.del("qd_terms"); await teamChat(); $("#tmT").value=t; return; } err.textContent=/rate_limited/.test(s)?"أرسلت عدة رسائل خلال وقت قصير، انتظر قليلاً ثم أعد المحاولة.":"لم تُرسل الرسالة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."; err.classList.remove("hidden"); }
     b.disabled=false; };

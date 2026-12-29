@@ -2041,7 +2041,9 @@ async function supPrep(file){
 }
 /* رقم أو رابط واتساب قضيتي برسائل الفريق ينضغط ويفتح واتساب مباشرة */
 const teamText=m=>m.from_admin?esc(m.body).replace(/(?:على )?(?:الرقم )?(?:https:\/\/wa\.me\/9647835372735|(?:\+964[\s-]?|0)783[\s-]?537[\s-]?2735)(?!\d)/g,'<a href="https://wa.me/9647835372735" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اضغط هنا لفتح واتساب ↗</a>'):esc(m.body);
-function supBubble(m){ return `<div class="bub ${m.from_admin?"them":"me"}">${supFile(m)}${m.file_path&&Object.values(SUP_PH).includes(m.body)?"":teamText(m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
+/* تطبيق الآيفون: رد آلي قديم فيه سعر أو طريقة دفع يظهر بجملة محايدة */
+const IOS_OLD_PAY=/دينار|\d[,.٬،]000(?!\d)|للاشتراك|لإكمال الاشتراك|سوبر\s*كي|تسديد|رصيد قضيتي|اشتراك[^]{0,80}(?:واتساب|7835372735|wa\.me)/;
+function supBubble(m){ if(IOS_WRAP&&m.from_admin&&(m.ai||!m.admin_id)&&IOS_OLD_PAY.test(m.body)) m={...m,body:"الاشتراك غير متاح داخل تطبيق الآيفون. حالة حسابك تظهر في «حسابي»."}; return `<div class="bub ${m.from_admin?"them":"me"}">${supFile(m)}${m.file_path&&Object.values(SUP_PH).includes(m.body)?"":teamText(m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
 async function supportChat(prefill){
   if(!LIVE) return toast("المحادثة مع فريق قضيتي متاحة في الحساب الحقيقي فقط");
   /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
@@ -2049,7 +2051,7 @@ async function supportChat(prefill){
   /* ملاحظة المساعد تظهر حتى يضغط «فهمت»، ثم لا تعود لهذا الحساب على هذا الجهاز (ارفع الرقم إذا تغير معناها) */
   const noteKey="qd_chatnote1_"+(S.user?.id||""), note=ai&&!ls.get(noteKey);
   modal(`<h2>راسل فريق قضيتي<button class="x" data-close aria-label="إغلاق">×</button></h2>
-  <p class="sm mute" style="margin:0">لديك ملاحظة أو مشكلة أو فكرة، أو ترغب في الاشتراك؟ اكتب لنا هنا وسنرد عليك في المكان نفسه، ويمكنك إرفاق صورة التحويل أو مستند يخص حسابك، ولا ترفق أوراق قضية أو بيانات غيرك. أو <a href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">راسلنا عبر واتساب</a>.</p>
+  ${HIDEPAY?`<p class="sm mute" style="margin:0">لديك ملاحظة أو مشكلة أو فكرة؟ اكتب لنا هنا وسنرد عليك في المكان نفسه، ويمكنك إرفاق صورة أو مستند يخص حسابك، ولا ترفق أوراق قضية أو بيانات غيرك.</p>`:`<p class="sm mute" style="margin:0">لديك ملاحظة أو مشكلة أو فكرة، أو ترغب في الاشتراك؟ اكتب لنا هنا وسنرد عليك في المكان نفسه، ويمكنك إرفاق صورة التحويل أو مستند يخص حسابك، ولا ترفق أوراق قضية أو بيانات غيرك. أو <a href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">راسلنا عبر واتساب</a>.</p>`}
   ${note?`<div class="sm" id="aiNote">يرد عليك هنا مساعد ذكاء اصطناعي، وقد يخطئ، ويتولى شخص من فريق قضيتي ما يحتاج إليه. تُرسل رسائل هذه المحادثة إلى مزوّد ذكاء اصطناعي خارج العراق لإعداد الرد. لا نقدّم استشارات قانونية، فلا تكتب تفاصيل قضية أو بيانات أشخاص آخرين. هذه المحادثة ليست للطوارئ. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn);font-weight:600">سياسة الخصوصية</a><button type="button" id="aiOk" style="justify-self:start;margin-top:6px;padding:6px 18px;border-radius:999px;border:1px solid var(--line,#d9d3c7);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;display:block">فهمت</button></div>`:""}
   <div class="msgs" id="supMsgs" style="height:min(52vh,420px)" aria-busy="true" role="status">${skel(3)}</div>
   <div class="attpick hidden" id="supPick" aria-live="polite"></div>
@@ -2086,6 +2088,7 @@ async function supportChat(prefill){
     const a=att, go=$("#supGo"); sending=true; go.disabled=true; $("#supT").value="";
     try{
       const row={user_id:S.user.id,body:t};
+      if(STORE) row.src=IOS_WRAP?"ios":"play"; // الرد الآلي لا يذكر الدفع لمن يكتب من تطبيق الآيفون
       if(a){ go.textContent="يُرفع…";
         const path=S.user.id+"/"+rndName()+"."+a.ext, up=await sb.storage.from("support-files").upload(path,a.blob,{upsert:false,contentType:a.type});
         if(up.error) throw up.error;

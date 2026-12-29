@@ -109,7 +109,7 @@
       const d = document.createElement("div");
       d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(27,42,65,.92);display:flex;align-items:center;justify-content:center;padding:16px";
       d.innerHTML = `<div class="card" style="max-width:480px;width:100%;display:grid;gap:14px;background:var(--card,#fff)"><h2 style="margin:0">موافقة لمرة واحدة</h2>
-        <p class="sm" style="margin:0;line-height:1.9">لإعداد الإجابة يُرسل طلبك (النص، وصورة المسألة إن أرفقتها) إلى Anthropic، مزوّد الذكاء الاصطناعي. ما تكتبه في خانات الأطراف من أسماء وبيانات يبقى على جهازك ولا يُرسل، ولا يحفظ «قضيتي» نص طلبك. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn)">التفاصيل</a></p>
+        <p class="sm" style="margin:0;line-height:1.9">لإعداد الإجابة يُرسل طلبك (النص، وأي صورة أو ملف ترفقه) إلى Anthropic، مزوّد الذكاء الاصطناعي. ما تكتبه في خانات الأطراف من أسماء وبيانات يبقى على جهازك ولا يُرسل، ولا يحفظ «قضيتي» نص طلبك. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn)">التفاصيل</a></p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-ai="1">موافق</button><button class="btn ghost" data-ai="0">ليس الآن</button></div></div>`;
       document.body.appendChild(d);
       d.onclick = e => { const b = e.target.closest("[data-ai]"); if (!b) return; const ok = b.dataset.ai === "1"; if (ok) { try { localStorage.setItem(AI_OK, "1"); } catch (_) {} } d.remove(); res(ok); };
@@ -341,11 +341,13 @@
       box.innerHTML = `<label class="lk" for="cs_t">اشرح الحالة</label>
         <textarea id="cs_t" rows="7" maxlength="4000" placeholder="مثال: موكلتي تركها زوجها منذ ثمانية أشهر بلا نفقة، ولها منه طفلان… (تستطيع استخدام مايك الكيبورد للكتابة بصوتك)"></textarea>
         <p class="sm mute" style="margin:0">لا تكتب أسماء ولا عناوين ولا ما يدل على شخص بعينه. تُحجب أرقام الهواتف والهويات قبل الإرسال، أما الأسماء فلا تُحجب.</p>
+        <div id="cs_att"></div>
         <button class="btn acc" type="button" id="cs_go">ادرس الحالة</button><div id="cs_out" aria-live="polite"></div>`;
       $("#cs_go").onclick = () => csAsk($("#cs_t"), $("#cs_go"), "ادرس الحالة");
     } else {
-      box.innerHTML = c.turns.map(t => `<div class="cs-q">${esc(t.q)}</div>${csAnswer(t)}`).join("") +
+      box.innerHTML = c.turns.map(t => `<div class="cs-q">${esc(t.q)}</div>${csDoc(t)}${csAnswer(t)}`).join("") +
         `<textarea id="cs_f" rows="2" maxlength="1500" placeholder="اسأل سؤالاً لاحقاً عن الحالة نفسها…" aria-label="سؤال لاحق"></textarea>
+        <div id="cs_att"></div>
         <button class="btn acc" type="button" id="cs_send">إرسال</button><div id="cs_out" aria-live="polite"></div>
         <p class="sm mute" style="margin:0;text-align:center">كل جواب يُحسب طلباً واحداً من طلباتك</p>
         <button type="button" class="btn ghost" id="cs_new">حالة جديدة</button>`;
@@ -353,30 +355,50 @@
       $("#cs_new").onclick = () => { C.cur = null; csPaint(); };
       box.querySelectorAll("[data-make]").forEach(b => b.onclick = () => csMake(b.dataset.make));
     }
+    C.att = null;
+    const slot = $("#cs_att");
+    if (slot) attachReady().then(ok => { if (ok && slot.isConnected) C.att = QAttach.mount(slot, tst); });
     csList(); paintBal();
   }
+  // ملف المرفقات يُحمَّل عند فتح «دراسة حالة» فقط
+  let attP = null;
+  function attachReady() {
+    if (window.QAttach) return Promise.resolve(true);
+    return attP || (attP = new Promise(res => { const s = document.createElement("script"); s.src = "attach.js?v=1"; s.onload = () => res(!!window.QAttach); s.onerror = () => { attP = null; s.remove(); res(false); }; document.head.appendChild(s); }));
+  }
+  // ما قرأه المساعد من المستند: خارج صندوق الجواب حتى لا يدخل في مقتطف البلاغ
+  const csDoc = t => t.doc && t.doc.length ? `<div class="cs-sec"><b>ما قرأته من المستند</b><ul>${t.doc.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="sm mute">طابقه مع الأصل، وخصوصاً التواريخ والمبالغ.</p></div>` : "";
   async function csAsk(input, btn, label) {
     const q = noNums(input.value.trim()), out = $("#cs_out");
-    if (q.length < (C.cur ? 3 : 15)) { tst(C.cur ? "اكتب سؤالك أولاً" : "اشرح الحالة أولاً"); return input.focus(); }
+    const att = C.att;
+    if (att && att.busy()) return tst("انتظر حتى يجهز المرفق");
+    if (q.length < (C.cur ? 3 : 15)) { tst(C.cur ? "اكتب سؤالك أولاً" : att && att.has() ? "اكتب سطراً: من موكلك وماذا تريد" : "اشرح الحالة أولاً"); return input.focus(); }
     const c = C.cur || { id: rid(), t: Date.now(), turns: [] };
     const last = c.turns[c.turns.length - 1];
     busy(btn, true, label);
-    const prog = progress(out, ["يقرأ الحالة…", "يجمع المواد القانونية المناسبة…", "يدرس الحالة…", "يراجع الصياغة…"]);
+    const file = att && att.has() ? att.value() : null;
+    const prev = c.turns.flatMap(t => t.doc || []).join("\n").slice(0, 3000);
+    const prog = progress(out, [...(file ? ["يقرأ المستند…"] : []), "يقرأ الحالة…", "يجمع المواد القانونية المناسبة…", "يدرس الحالة…", "يراجع الصياغة…"]);
     try {
-      const j = await call({ mode: "study", text: q, doc_ref: c.id, history: c.turns.slice(-4).map(t => ({ q: t.q, a: studyText(t.out) })), prev_articles: last ? (last.articles || []).map(a => ({ law: a.law, label: a.label })) : [] });
+      const j = await call({ mode: "study", text: q, doc_ref: c.id, history: c.turns.slice(-4).map(t => ({ q: t.q, a: studyText(t.out) })), prev_articles: last ? (last.articles || []).map(a => ({ law: a.law, label: a.label })) : [], ...(file ? { images: file.images, doc_text: noNums(file.text) } : {}), ...(prev ? { doc_prev: prev } : {}) });
+      if (j.unreadable) {
+        prog(); busy(btn, false, label); paintBal();
+        if (out) out.innerHTML = `<div class="cs-sec"><b>تعذّرت قراءة المستند بوضوح</b><p>صوّره من جديد بإضاءة أفضل وأرفقه. لم يُحسب من طلباتك.</p></div>`;
+        return;
+      }
       if (j.uncovered) {
         prog(); busy(btn, false, label); paintBal();
         if (out) out.innerHTML = `<div class="cs-sec"><b>${j.followup ? "لا يوجد جواب مراجَع على هذا السؤال بعد" : "هذا الموضوع غير مغطّى بعد"}</b><p>لم يُحسب من طلباتك.</p><p class="sm mute">المغطّى حالياً: ${(j.covered || []).map(esc).join("، ")}.</p></div>`;
         return;
       }
-      prog(); c.turns.push({ q, out: j.out, articles: j.articles || [], unsent: j.unsent || [] }); c.t = Date.now(); c.title = c.turns[0].q.replace(/\s+/g, " ").slice(0, 60);
+      prog(); c.turns.push({ q, out: j.out, articles: j.articles || [], unsent: j.unsent || [], ...(j.doc && j.doc.length ? { doc: j.doc } : {}) }); c.t = Date.now(); c.title = c.turns[0].q.replace(/\s+/g, " ").slice(0, 60);
       C.cur = c; csSave(); paintBal();
       if ($("#as_study")) { csPaint(); const all = document.querySelectorAll("#as_study .cs-q"); const el = all[all.length - 1]; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
     } catch (e) { prog(); if (out) out.innerHTML = `<p class="sm" style="color:var(--warn)">${esc(e.message)}</p>`; busy(btn, false, label); paintBal(); }
   }
   // «حضّرها»: يفتح الصياغة بنوعها والوقائع معبّأة من الحالة، دون طلب جديد حتى يضغط المحامي الإنشاء
   function csMake(kind) {
-    const facts = C.cur.turns.map(t => t.q).join("\n").slice(0, 4000);
+    const facts = C.cur.turns.map(t => [t.q, ...(t.doc || [])].join("\n")).join("\n").slice(0, 4000);
     const b = document.querySelector('#as_grp button[data-g="suit"]'); if (b) b.click();
     A.kind = kind; A.last.suit = kind; const s = $("#as_kind"); if (s) s.value = kind; paintKind();
     const t = $("#as_txt"); if (t) t.value = (A.pre || "") + facts;
@@ -396,8 +418,8 @@
     $("#as_form").hidden = on; $("#as_study").hidden = !on;
     const pv = document.querySelector(".asst-priv summary"), pb = document.querySelector(".asst-priv p");
     if (pv && pb) { if (!pv.dataset.o) { pv.dataset.o = pv.textContent; pb.dataset.o = pb.textContent; }
-      pv.textContent = on ? "يُرسل ما تكتبه إلى Anthropic بعد حجب أرقام الهواتف والهويات، ولا تُحجب الأسماء. التفاصيل" : pv.dataset.o;
-      pb.textContent = on ? "في «دراسة حالة» لا توجد خانات أسماء، فيُرسل ما تكتبه إلى مزوّد الذكاء الاصطناعي (Anthropic) بعد حجب أرقام الهواتف والهويات وجوازات السفر فقط. لا تكتب أسماء ولا عناوين ولا ما يدل على شخص بعينه. لا يحفظ «قضيتي» نص الحالة على خوادمه، و«حالاتي» تُحفظ على جهازك." : pb.dataset.o; }
+      pv.textContent = on ? "يُرسل ما تكتبه وترفقه إلى Anthropic، ولا تُحجب الأسماء من نفسها. التفاصيل" : pv.dataset.o;
+      pb.textContent = on ? "في «دراسة حالة» لا توجد خانات أسماء، فيُرسل ما تكتبه إلى مزوّد الذكاء الاصطناعي (Anthropic) بعد حجب أرقام الهواتف والهويات وجوازات السفر فقط. لا تكتب أسماء ولا عناوين ولا ما يدل على شخص بعينه. وللمستند المرفق تفصيل تحت زر الإرفاق. لا يحفظ «قضيتي» نص الحالة على خوادمه، و«حالاتي» تُحفظ على جهازك." : pb.dataset.o; }
     const d = $("#as_drafts"), l = $("#as_cases"); if (d) d.hidden = on; if (l) l.hidden = !on;
     const p = $("#as_intro"); if (p) p.textContent = on ? "اشرح الحالة، فيبيّن لك المساعد حيثياتها وآلية حلها وما يمكنك تقديمه." : "اشرح ما تحتاجه، ويجهز لك مسودة العريضة أو الطلب أو العقد بملف وورد. راجعها وعدّلها قبل التوقيع.";
     if (on) { if (C.cur && !CS.all().some(x => x.id === C.cur.id)) C.cur = null; csPaint(); }

@@ -444,7 +444,7 @@ const ERR = e => { const m=e?.message||""; if(/no_user/.test(m)) return "لم ن
 
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const CACHED=new Set(["admin_lawyer_detail","admin_office_detail","admin_student_detail","admin_photo_history","admin_photo_archive","admin_card_checks","admin_ai_usage","admin_analytics","admin_assist_usage","admin_assist_overview","admin_assist_grants","admin_credit_user"]);
-const POLLED=new Set(["admin_student_photos","admin_support_threads","admin_support_thread","admin_team_cases","admin_lawyers","admin_team","admin_card_list","admin_students","admin_sub_payments","admin_referrals","admin_offices","admin_promoters","admin_home_stats","admin_account_log","admin_account_get","admin_card_image","admin_courses","admin_training","admin_broadcasts","admin_notices","admin_credit_summary","admin_credit_topups","admin_credit_settings","admin_credit_closed","admin_credit_statement","admin_deletions_list","admin_delete_preview","admin_find_account","admin_support_find","admin_assist_status","my_admin","is_admin"]);
+const POLLED=new Set(["admin_student_photos","admin_support_threads","admin_support_thread","admin_team_cases","admin_lawyers","admin_team","admin_card_list","admin_students","admin_sub_payments","admin_referrals","admin_offices","admin_promoters","admin_home_stats","admin_account_log","admin_account_get","admin_reset_info","admin_card_image","admin_courses","admin_training","admin_broadcasts","admin_notices","admin_credit_summary","admin_credit_topups","admin_credit_settings","admin_credit_closed","admin_credit_statement","admin_deletions_list","admin_delete_preview","admin_find_account","admin_support_find","admin_assist_status","my_admin","is_admin"]);
 const RC=new Map(), rcClear=()=>RC.clear();
 if(sb){ const raw=sb.rpc.bind(sb);
   sb.rpc=(name,args)=>{
@@ -1322,9 +1322,33 @@ const aShow=(k,v)=>v===null||v===undefined||v===""?"—":k==="type"?ACTY[v]||v:k
 const aLines=ch=>Object.keys(AKEY).filter(k=>ch[k]).map(k=>`<div class="sm"><b>${AKEY[k]}:</b> ${esc(aShow(k,ch[k].old))} ← <b>${esc(aShow(k,ch[k].new))}</b></div>`).join("");
 const aWhen=d=>new Intl.DateTimeFormat("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Baghdad"}).format(new Date(d));
 const aItem=x=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="mute sm">${x.name?`<b>${esc(x.name)}</b> · `:""}${esc(x.by||"—")} · ${esc(aWhen(x.at))} · ${ARSN[x.reason]||""}</div>${aLines(x.changes||{})}</div>`;
-const acctBtn=(uid,cls)=>can("account_edit")&&uid?`<button type="button" class="${cls||"btn ghost sm"}" data-acct="${esc(uid)}">تعديل الحساب</button>`:"";
+const acctBtn=(uid,cls)=>can("account_edit")&&uid?`<button type="button" class="${cls||"btn ghost sm"}" data-acct="${esc(uid)}">تعديل الحساب</button><button type="button" class="${cls||"btn ghost sm"}" data-pwr="${esc(uid)}">إعادة تعيين كلمة السر</button>`:"";
 const aErr=e=>{ const m=e?.message||""; const M=[[/no_permission/,"ليست لديك صلاحية لهذا التعديل"],[/admin_account/,"حسابات الإدارة يعدّلها المالك وحده"],[/not_self/,"لا تعدّل حسابك من هنا، عدّله من التطبيق"],[/fix_limited/,"«تصحيح خطأ» لا يغيّر الهاتف ولا رقم الهوية ولا نوع الحساب ولا يوثّق. اختر سبباً آخر"],[/reason_required/,"اختر سبب التعديل"],[/bar_taken/,"رقم الهوية مسجّل لحساب آخر موثّق"],[/bar_required/,"لا يوثَّق حساب دون رقم هوية نقابية"],[/bad_bar/,"رقم الهوية من 3 إلى 7 أرقام"],[/bad_phone/,"رقم الهاتف غير صحيح"],[/bad_name/,"اكتب الاسم الكامل"],[/verify_needs_card/,"للتوثيق اختر السبب «مطابقة هوية النقابة»"],[/verified_needs_verify/,"الحساب موثّق، وتغيير اسمه أو رقمه يحتاج صلاحية التوثيق"],[/in_office/,"الحساب ضمن مكتب، أخرجه من المكتب أولاً"],[/paid_owner_only/,"الحساب مشترك، فتحويله للمالك وحده"],[/type_needs_request/,"التحويل إلى طالب يكون بطلب صاحب الحساب"],[/office_name_required/,"اكتب اسم المكتب"],[/admin_account_(get|edit).*(does not exist|schema)|Could not find/,"الميزة لم تُفعَّل في قاعدة البيانات بعد"]]; const f=M.find(x=>x[0].test(m)); return f?f[1]:ERR(e); };
 let AE=null, ALOG=null;
+/* ===== إعادة تعيين كلمة السر: نرسل رابطاً لبريد صاحب الحساب، والإدارة لا ترى كلمة السر ولا تكتبها (صلاحية account_edit، والفحص في قاعدة البيانات) ===== */
+async function openPwReset(uid){
+  if(!can("account_edit")) return; const f=$("#ef"); AE=null;
+  f.dataset.pw=uid; f.innerHTML='<div class="empty">جارِ التحميل…</div>'; $("#emodal").classList.remove("hidden");
+  const {data,error}=await sb.rpc("admin_reset_info",{p_user:uid});
+  if(f.dataset.pw!==uid||$("#emodal").classList.contains("hidden")) return;
+  const head=`<h2>إعادة تعيين كلمة السر</h2>`, shut=`<button type="button" class="btn ghost" data-eclose>إغلاق</button>`;
+  if(error||!data||!data.email){ f.innerHTML=head+`<div class="note">${esc(error?aErr(error):"لا يوجد بريد لهذا الحساب")}</div><div>${shut}</div>`; return; }
+  const note=data.google&&!data.password?"هذا الحساب يدخل <b>بجوجل</b> وما له كلمة سر. يكفي أن يضغط «الدخول بجوجل». أرسل الرابط فقط إذا يريد كلمة سر أيضاً."
+    :data.google?"هذا الحساب يقدر يدخل بجوجل أيضاً."
+    :!data.last_sign_in?"لم يدخل أحد بهذا الحساب قط. تأكد أنه البريد الذي يفتحه صاحبه.":"";
+  f.innerHTML=head+`<div>يروح رابط تغيير كلمة السر إلى بريده:<div style="font-weight:700;direction:ltr;text-align:right;overflow-wrap:anywhere">${esc(data.email)}</div></div>
+    ${note?`<div class="note">${note}</div>`:""}
+    <div class="mute sm">هو يكتب كلمة السر الجديدة بنفسه، ولا تظهر لأحد.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn acc" id="pwGo">أرسل الرابط</button><button type="button" class="btn ghost" data-eclose>إلغاء</button></div>`;
+  $("#pwGo").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="جارِ الإرسال…";
+    const back=m=>{ b.disabled=false; b.textContent="أرسل الرابط"; toast(m); };
+    let tok; try{ tok=await captcha(); }catch(er){ return back(er.message); }
+    const r=await sb.auth.resetPasswordForEmail(data.email,{captchaToken:tok,redirectTo:new URL("index.html",location.href).href});
+    if(r.error) return back(/rate|seconds/i.test(r.error.message)?"أُرسل رابط قبل قليل، انتظر دقيقة وحاول مرة أخرى":"لم يُرسل: "+ERR(r.error));
+    if(f.dataset.pw!==uid) return;
+    f.innerHTML=head+`<div class="calm">أُرسل الرابط ✓</div><div class="sm">قل له يفتح <b>آخر</b> رسالة من قضيتي، ويتفقد البريد المزعج. الرابط يُستعمل مرة واحدة.</div><div>${shut}</div>`; };
+}
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-pwr]"); if(t) openPwReset(t.dataset.pwr); });
 async function openAcct(uid){
   if(!can("account_edit")) return; const f=$("#ef"); AE=null;
   f.innerHTML='<div class="empty">جارِ التحميل…</div>'; $("#emodal").classList.remove("hidden");

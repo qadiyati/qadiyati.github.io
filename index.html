@@ -724,6 +724,7 @@ async function finSubmit(){ const b=$("#aBtn"), old=b.textContent; const m=aMiss
   try{ localStorage.removeItem("qd_oauth"); }catch(e){} setAcct(ATYPE); FIN=false; location.reload(); }
 /* رجوع من جوجل أو أبل بخطأ (رفض، أو الحساب مربوط بحساب آخر) */
 function oErr(){ const q=new URLSearchParams((location.hash||"").replace(/^#/,"")+"&"+location.search.slice(1)); const d=q.get("error_description")||q.get("error"); if(!d) return null; history.replaceState(null,"",location.pathname+location.search.replace(/[?&](error|error_code|error_description)=[^&]*/g,""));
+  if(/email link|has expired|otp_expired/i.test(d)) return "رابط البريد انتهت صلاحيته أو استُعمل من قبل. اطلب رابطاً جديداً من «نسيت كلمة المرور» وافتح آخر رسالة تصلك.";
   return /already linked|identity_already_exists/i.test(d)?"حساب جوجل هذا مربوط بحساب آخر في «قضيتي»":/manual linking/i.test(d)?"ربط الحسابات غير مفعّل بعد، جرّب لاحقاً":/access_denied|cancel/i.test(d)?"ألغيت الدخول، تقدر تحاول مرة ثانية":"تعذّر الدخول بحساب جوجل، حاول مرة ثانية"; }
 /* «حسابي»: ربط حساب قائم بجوجل أو أبل */
 async function oLinkFill(){ const el=$("#oLink"); if(!el||IOS_WRAP) return; const P=await oProviders(); const ks=["google"].filter(k=>P[k]); if(!ks.length) return;
@@ -824,7 +825,7 @@ async function boot(){
     if(pre==="auth"){ SESS=true; return; } } // ماكو جلسة محفوظة: صفحة الدخول ظاهرة، والدخول نفسه يشغّل boot من جديد
   const gse=LIVE?await gSignBack():null;
   S.user=await DB.session(); SESS=true; const oe=oErr()||gse;
-  if(!S.user){ if(pre&&pre!=="auth"){ Object.assign(S,{cases:[],hearings:[],updates:[],fee_payments:[],profile:{},office:null}); $("#view").innerHTML=""; } if(pre!=="auth") showAuth(); if(oe) amsg(oe); return; }
+  if(!S.user){ if(pre&&pre!=="auth"){ Object.assign(S,{cases:[],hearings:[],updates:[],fee_payments:[],profile:{},office:null}); $("#view").innerHTML=""; } if(pre!=="auth") showAuth(); if(oe){ if(oe.includes("رابط البريد")) setMode("in"); amsg(oe); $("#aMsg")?.scrollIntoView({block:"center"}); } return; }
   if(pre&&pre!=="auth"&&pre!==S.user.id){ pre=false; Object.assign(S,{cases:[],hearings:[],updates:[],fee_payments:[],profile:{},office:null}); }
   if(oe) setTimeout(()=>toast(oe),800);
   if(!(await oFinish())) return showFinish();

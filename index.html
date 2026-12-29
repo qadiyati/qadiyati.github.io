@@ -1093,7 +1093,7 @@ function viewOffice(){
   ${R2.length?`<details class="hm-more"${R2.some(r=>r.m.user_id===sel)?" open":""}><summary>عرض بقية المحامين (${R2.length})</summary>${R2.map(mrow).join("")}</details>`:""}</div>
   ${sel&&selRow?`<div class="sec"><h3>قضايا ${esc(memberName(sel))} في المكتب</h3><button class="back" data-omem="">إغلاق</button></div>
     <p class="sm mute" style="margin:-4px 0 8px">إجمالي ما استُلم من هذه القضايا: <b>${num(selRow.all)}</b> د.ع · ${selRow.total} قضية</p>
-    ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}"><div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">لا توجد قضايا مكتب لدى هذا المحامي</div>`}
+    ${selCases.length?`<div class="clist">${selCases.map(c=>{ const n=nextHearing(c.id); return `<div class="ccard tap" tabindex="0" data-case="${esc(c.id)}">${medHtml(n)}<div class="no">${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3><div class="meta">${esc(c.client_name||"")} · ${esc(c.court||"")}</div><div class="foot">${chip(c.status)}${n?`<span class="nx">${rel(n.starts_at)} · ${fTime(n.starts_at)}</span>`:""}</div></div>`; }).join("")}</div>`:`<div class="empty">لا توجد قضايا مكتب لدى هذا المحامي</div>`}
     ${selRow.m.role!=="manager"?`<button class="back" data-orm="${esc(sel)}" style="color:var(--warn);margin-top:8px;font-size:14px">إخراج ${esc(memberName(sel))} من المكتب</button>`:""}`:""}
   ${LIVE&&STU_ON()?'<div id="trOffice"></div>':""}</div>`;
   if(LIVE&&STU_ON()) trOffice();
@@ -1267,12 +1267,34 @@ function onbGo(k){
    التذكيرات (خطوات البدء، الدليل، دعوة صديق) روابط صغيرة أسفل الصفحة، وكل واحد يُخفى وحده. */
 function stripHidden(k){ try{ return !!(JSON.parse(localStorage.getItem("qd_strip_hide")||"{}")[k]); }catch(e){ return false; } }
 function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hide")||"{}"); o[k]=1; localStorage.setItem("qd_strip_hide",JSON.stringify(o)); }catch(e){} refresh(); }
+/* ختم الإضبارة: يوم الجلسة القادمة، أو أيقونة ملف */
+const medHtml=n=>`<span class="med" aria-hidden="true">${n?`<b>${new Date(n.starts_at).getDate()}</b><small>${new Date(n.starts_at).toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</small>`:`<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>`}</span>`;
+const ANS_IC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6 4h12v17l-6-4-6 4z"/><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
+/* نقطة حمراء على «التدريب والتطوير» عند وجود محاضرة أو فرصة تدريب لم يطّلع عليها؛ تختفي عند فتح القسم وتعود مع الجديد */
+const DEV={uid:"",ids:[],at:0,p:null};
+const devKey=()=>"qd_dev_seen_"+(S.user?.id||"");
+const devNew=()=>{ if(DEV.uid!==(S.user?.id||"")) return false; const seen=new Set(ls.get(devKey())||[]); return DEV.ids.some(i=>!seen.has(i)); };
+function devPaint(){ const b=$('#view .tool[data-act="courses"]'); if(!b) return; const on=devNew(); b.classList.toggle("news",on); if(on) b.setAttribute("aria-label","التدريب والتطوير، توجد فرص جديدة"); else b.removeAttribute("aria-label"); }
+function devLoad(){
+  const uid=S.user?.id||"";
+  if(!LIVE||!uid||navigator.onLine===false||(DEV.uid===uid&&Date.now()-DEV.at<6e5)){ devPaint(); return Promise.resolve(); }
+  if(!DEV.p) DEV.p=(async()=>{ try{
+      /* المكتب هو ناشر فرص التدريب، فتُحسب له المحاضرات فقط */
+      const [c,t]=await Promise.all([sb.rpc("courses_list"), ORG()?Promise.resolve({data:[]}):sb.rpc("training_list")]);
+      if(c.error||t.error) return;
+      const open=x=>!x.closed&&!x.my_status;
+      DEV.uid=uid; DEV.at=Date.now(); DEV.ids=[...(c.data||[]).filter(x=>crShow(x)&&open(x)).map(x=>"c"+x.id), ...(t.data||[]).filter(open).map(x=>"t"+x.id)];
+    }catch(e){} finally{ DEV.p=null; devPaint(); } })();
+  return DEV.p;
+}
+const devSeen=()=>devLoad().then(()=>{ if(DEV.ids.length) ls.set(devKey(),[...new Set([...(ls.get(devKey())||[]),...DEV.ids])].slice(-400)); });
 const hmItem=(go,ic,txt,sub,ai)=>`<button type="button" class="tool${ai?" ai":""}" ${go}>${ai?AI_TAG:""}${ic||""}<span><b>${txt}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 function homeStrip(o={}){
   const stu=STU(), it=[];
   it.push(stu?hmItem('data-act="sassist"',ASST_IC,"مساعد الطالب","",1):hmItem('data-act="assist"',ASST_IC,"المساعد القانوني","عرائض ودراسة حالة",1));
   it.push(hmItem('data-act="courses"',LEC_IC,"التدريب والتطوير",stu?"":"محاضرات وفرص"));
   if(o.extra) it.push(o.extra);
+  setTimeout(devLoad,0);
   return `<div class="tools-row">${it.join("")}</div>`;
 }
 function homeReminders(){
@@ -1344,7 +1366,7 @@ function renderCases(){
   const dc=id=>{ const n=(DOCS.byCase||{})[id]; return n?`<span class="sm mute" title="مستندات محفوظة على هذا الجهاز"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>${n}</span>`:""; };
   const none=K==="transaction"?"معاملة":K==="case"?"قضية":"قضية أو معاملة";
   $("#clist").innerHTML=list.length?`<div class="clist">${list.map(c=>{ const n=nextHearing(c.id), t=TX(c); const waiting=pending().some(h=>h.case_id===c.id); const statusClass=ENDED.includes(c.status)?"st-end":waiting?"st-wait":"st-on"; return `<div class="ccard ${statusClass} tap" tabindex="0" data-case="${esc(c.id)}">
-    <span class="med" aria-hidden="true">${n?`<b>${new Date(n.starts_at).getDate()}</b><small>${new Date(n.starts_at).toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</small>`:`<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>`}</span>
+    ${medHtml(n)}
     <div class="no">${t?`<span class="chip tx">معاملة</span> `:""}${esc(c.case_no||"بدون رقم")}</div><h3>${esc(c.title)}</h3>
     <div class="meta">${esc(c.client_name||"")}${!t&&c.opponent&&c.opponent!=="—"?" ضد "+esc(c.opponent):""}</div>
     <div class="meta">${esc(c.court||"")}</div>
@@ -2212,7 +2234,7 @@ function viewSettings(){
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px">
     <h3 style="margin:0">المساعدة والبيانات</h3>
     ${fees||paid?`<div class="sm">الأتعاب: مستلم <b>${num(paid)}</b> من <b>${num(fees)}</b> د.ع · المتبقي <b style="color:var(--warn)">${num(Math.max(0,fees-paid))}</b> · المستلم هذا الشهر <b>${num(month)}</b></div>`:""}
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--warn)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a><button class="btn ghost" data-act="csv">تصدير القضايا والمعاملات (جدول)</button>${LIVE?"":`<button class="btn danger" data-act="reset">مسح بيانات التجربة</button>`}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:#8a5200">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a><button class="btn ghost" data-act="csv">تصدير القضايا والمعاملات (جدول)</button>${LIVE?"":`<button class="btn danger" data-act="reset">مسح بيانات التجربة</button>`}</div>
   </div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">ثبّت «قضيتي» على هاتفك</h3>
     <p class="sm mute" style="margin:0">أندرويد (كروم): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (سفاري): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». وستظهر لديك أيقونة مثل أي تطبيق.</p></div>
@@ -2270,6 +2292,7 @@ async function viewCourseOpps(){
   const {data,error}=await sb.rpc("training_list"); TR.list=error?[]:(data||[]); if(S.view==="courses"&&CR.tab==="opp") trRender();
 }
 async function viewCourses(){
+  devSeen();
   if(CR.tab==="opp") return viewCourseOpps();
   $("#view").innerHTML=`${crTop()}
     <p class="sm mute" style="max-width:760px;margin:-8px 0 8px">محاضرات حضورية وأونلاين يقدّمها محامون وأكاديميون.</p>
@@ -2370,7 +2393,7 @@ document.addEventListener("click",e=>{
   if(k==="mine"){ S.stuMine=true; return go("sassist"); }
 });
 async function viewTraining(){
-  const mineN=()=>{ try{ if(window.QAssist&&QAssist.student) return QAssist.student.count(envS()); }catch(e){} return 0; }, mineB=n=>n?hmItem('data-stu="mine"',"","إجاباتي",n===1?"إجابة واحدة":n===2?"إجابتان":n+(n<=10?" إجابات":" إجابة")):"";
+  const mineN=()=>{ try{ if(window.QAssist&&QAssist.student) return QAssist.student.count(envS()); }catch(e){} return 0; }, mineB=n=>n?hmItem('data-stu="mine"',ANS_IC,"إجاباتي",n===1?"إجابة واحدة":n===2?"إجابتان":n+(n<=10?" إجابات":" إجابة")):"";
   const nMine=mineN(), mineLz=!window.QAssist;
   $("#view").innerHTML=`<div class="hm"><div class="hm-hd"><h1>الرئيسية</h1></div>
     ${ntfRow()}${homeStrip({extra:mineLz?`<span id="stuMineLz" hidden></span>`:mineB(nMine)})}
@@ -2395,7 +2418,7 @@ function trRender(){
     <div class="sm">${x.duration?`المدة: <b>${esc(x.duration)}</b>`:""}${x.seats?`${x.duration?" · ":""}المقاعد: <b>${x.seats}</b>`:""}</div>
     ${x.details?`<div style="white-space:pre-wrap;line-height:1.8">${esc(x.details)}</div>`:""}
     ${st&&x.my_status!=="withdrawn"?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${st[1]}">${st[0]}</span>${x.closed?`<span class="chip">أغلق المكتب الفرصة</span>`:""}${x.my_status==="sent"?`<button class="back" data-tr="withdraw" data-id="${esc(x.id)}" style="font-size:13px">سحب الطلب</button>`:""}</div>${x.my_reply?`<div class="sm" style="background:var(--soft);padding:10px;border-radius:12px"><b>رد المكتب:</b> ${esc(x.my_reply)}</div>`:""}`:""}
-    ${!x.closed||(st&&x.my_status!=="withdrawn")?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${st&&x.my_status!=="withdrawn"?"":`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}">قدّم</button>`}${x.office_phone?`<span class="sm">رقم المكتب: <b dir="ltr">${esc(x.office_phone)}</b></span><a class="btn ghost" href="tel:${esc(x.office_phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(x.office_phone))}" target="_blank" rel="noopener">واتساب</a>`:""}<button class="btn ghost" data-tr="chat" data-id="${esc(x.id)}">راسل المكتب${+x.chat_unread?` <b class="chip" style="background:var(--acc);color:#fff">${x.chat_unread}</b>`:""}</button></div>`:""}
+    ${!x.closed||(st&&x.my_status!=="withdrawn")?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${st&&x.my_status!=="withdrawn"?"":`<button class="btn acc" data-tr="apply" data-id="${esc(x.id)}">قدّم</button>`}${x.office_phone?`<span class="sm">رقم المكتب: <b dir="ltr">${esc(x.office_phone)}</b></span><a class="btn ghost" href="tel:${esc(x.office_phone)}">اتصال</a><a class="btn ghost" href="https://wa.me/${esc(normPhone(x.office_phone))}" target="_blank" rel="noopener">واتساب</a>`:""}<button class="btn ghost" data-tr="chat" data-id="${esc(x.id)}">راسل المكتب${+x.chat_unread?` <b class="chip" style="background:var(--acc);color:var(--onacc)">${x.chat_unread}</b>`:""}</button></div>`:""}
   </div>`; };
   box.innerHTML=(L.length?L.map(card).join(""):`<p class="sm mute stu-none">${g?"لا توجد فرص تدريب منشورة بـ"+esc(g)+" الآن. جرّب «كل المحافظات».":"لا توجد فرص تدريب منشورة الآن، وستظهر هنا فور نشرها. في الأثناء: ابحث في القوانين، أو اختبر نفسك مع مساعد الطالب."}</p>`)
     +(mine.length&&g?`<div class="sec"><h3>طلباتي</h3></div>${mine.filter(x=>x.governorate!==g).map(card).join("")}`:"");
@@ -2482,7 +2505,7 @@ function viewStudentSettings(){
   <div class="card" style="max-width:760px;margin-top:14px;display:grid;gap:8px"><h3 style="margin:0">هل تخرجت ولديك هوية نقابية؟</h3>
     <p class="sm mute" style="margin:0">حوّل حسابك إلى حساب محامٍ مع الاحتفاظ بكل بياناتك. بعدها صوّر هوية النقابة من «حسابي» ليوثّق فريق «قضيتي» حسابك بعد مراجعتها.</p>
     <button class="btn ghost" data-act="stuup" style="justify-self:start">حوّل حسابي إلى محامٍ</button></div>
-  <div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:var(--warn)">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a></div>
+  <div class="card" style="max-width:760px;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-act="support"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>راسل فريق قضيتي <b id="supDot" class="chip hidden" style="background:#fff;color:#8a5200">0</b></button><a class="btn ghost" href="${supWa("السلام عليكم، لدي سؤال عن تطبيق قضيتي")}" target="_blank" rel="noopener">واتساب فريق قضيتي</a></div>
   <div class="card" style="max-width:760px;margin-top:14px"><h3 style="margin:0 0 6px">ثبّت «قضيتي» على هاتفك</h3>
     <p class="sm mute" style="margin:0">أندرويد (كروم): القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية». آيفون (سفاري): زر المشاركة ← «إضافة إلى الشاشة الرئيسية». وستظهر لديك أيقونة مثل أي تطبيق.</p></div>
   <div id="oLink" style="max-width:760px;margin-top:14px"></div>
@@ -3337,6 +3360,59 @@ a[style*="--warn"],summary[style*="--warn"],.back[data-act=editC],.back[data-act
 .hm .hl .hrow.ow{grid-template-columns:62px minmax(0,1fr) auto}.hl .hrow.ow>div.owa{border:0;padding:12px 0}.hl .hrow.ow>div.owa::before{display:none}
 .hm-st b.mn{font-size:12px;overflow-wrap:normal;white-space:nowrap}
 .tools-row{flex-wrap:wrap}.tool.ai{flex-basis:220px}
+</style>
+<style>
+/* ===== واجهة الأضابير، نيلي وذهبي (29 ك1): الموعد القادم تذكرة، وكل قضية إضبارة ===== */
+:root{--bg:#fff;--card:#fff;--page:#f5f5f2;--ink:#17223a;--mute:#575f70;--line:#e3e5ea;--soft:#eef0f4;--navy:#1b2a41;--deep:#1b2a41;--acc:#1f3358;--onacc:#fff;--acc2:#e8edf7;--link:#1f3358;--warn:#8a5200;--warn2:#fff1d8;--ok:#2c5f45;--ok2:#e4f1e9;--gold:#d9b25e;--dash:#cdd3e0;--ai1:#17223a;--ai2:#1f3358;--sheet:none}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1522;--card:#18202f;--page:#0f1522;--ink:#e9edf4;--mute:#a2adbf;--line:#2a3446;--soft:#212b3c;--navy:#1c2943;--deep:#1b2a41;--acc:#d9b25e;--onacc:#141d30;--acc2:#2b3348;--link:#e6c476;--warn:#f0b760;--warn2:#33291a;--ok:#86d8b8;--ok2:#163a2f;--dash:#3a475f;--ai1:#2b3a5e;--ai2:#405a92}}
+.hero,#auth .aside{background-color:#1b2a41!important;background-image:linear-gradient(160deg,#111c33,#28406b)!important;background-size:auto!important;background-position:0 0!important}
+.hero{border-radius:28px!important}
+#view>.hm:first-child>.hero{border-radius:0 0 34px 34px!important}
+.hero::after{height:20px!important;background:none!important}
+#auth .aside{border-radius:0 0 34px 34px;padding-bottom:6px!important}#auth .aside::after{height:20px!important;background:none!important}
+.hm .hero .next{background:var(--card)!important;border-radius:22px!important;padding:14px!important;position:relative;color:var(--ink)!important;box-shadow:0 16px 30px rgba(10,18,36,.35)!important;gap:16px!important}
+.hm .hero .next::before,.hm .hero .next::after{content:"";position:absolute;inset-inline-start:93px;width:20px;height:20px;border-radius:50%;background:#1b2a41}
+.hm .hero .next::before{top:-10px}.hm .hero .next::after{bottom:-10px}
+.hm .hero .next .cal{width:74px!important;height:auto!important;align-self:stretch!important;background:none!important;border-inline-end:2px dashed var(--dash);justify-content:center!important;padding:0!important;padding-inline-end:14px!important;box-sizing:content-box}
+.hm .hero .next .cal .d{font-size:42px!important;color:var(--link)!important}
+.hm .hero .next .k{color:var(--link)!important}.hm .hero .next h2{color:var(--ink)!important;font-size:20px!important}.hm .hero .next .t{color:var(--mute)!important}
+.hm .hero .next .cd{background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--link)!important;font-weight:700}
+.hero .hdadd{background:#fff!important;color:#1b2a41!important;border-color:#fff!important}
+.hm-st{background:var(--card);border-radius:999px;box-shadow:var(--soft-sh);padding:10px 8px!important}
+.hm-st>div,.hm-st>.alert{gap:0!important}
+.hm-st b,.hm-st .alert b{width:auto!important;height:auto!important;border:0!important;box-shadow:none!important;background:none!important;font-size:30px!important;color:var(--link)!important;line-height:1.3}
+.hm-st .alert b,.hm-st>.alert span{color:var(--warn)!important}
+.hm-st b.mn{font-size:15px!important;white-space:nowrap}
+.hm-st>div+div{border-inline-start:1px solid var(--line)!important}
+.tool.ai{border-radius:22px!important}
+.tool.ai .aitag{background:#d9b25e!important;color:#17223a!important}
+.side{background:var(--card)!important;border-radius:26px!important;box-shadow:0 12px 30px rgba(10,18,36,.2)!important}
+.nav,.nav.on{color:var(--mute)!important}.nav.on{color:var(--link)!important}
+.nav.on svg.i{background:var(--acc)!important;stroke:var(--onacc)!important;border-radius:12px 12px 4px 4px!important}
+.nav svg .d{fill:#d9b25e;opacity:.55}
+.clist{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;gap:0!important;padding-top:6px!important}
+.ccard,.ccard.st-on,.ccard.st-wait,.ccard.st-end{background:var(--card)!important;border-radius:20px 0 20px 20px!important;box-shadow:0 -3px 14px rgba(10,18,36,.07),var(--soft-sh)!important;margin-top:22px}
+.ccard::before,.ccard+.ccard::before{content:""!important;position:absolute;display:block!important;top:-15px!important;inset-inline:0 auto!important;width:112px;height:16px!important;border-radius:16px 16px 0 0;background:var(--card)!important}
+.ccard.st-wait::before{background:var(--warn2)!important}.ccard.st-wait{background:linear-gradient(var(--warn2),var(--card) 34px)!important}
+.ccard>.med{background:none!important;border-inline-end:2px dashed var(--line);width:56px!important;justify-content:flex-start!important;padding:4px 0 0!important;color:var(--link)!important}
+.ccard.st-wait>.med{color:var(--warn)!important}
+.lcard{border-radius:24px 0 24px 24px!important;margin-top:8px}
+.lcard .av{border-color:#d9b25e!important}
+.tmb .tmb-av,.inst,.bub.me{background:#1b2a41!important}
+.ccard.st-wait{background:linear-gradient(var(--warn2),var(--card) 34px)!important}
+@media (prefers-color-scheme:dark){.tabs button.on,.ws button.on{background:#31405f!important}.ccard,.ccard::before{box-shadow:none!important}.tool.ai{box-shadow:none!important}.asst-file svg{stroke:var(--link)!important}.nav .dot{color:#fff}}
+.hm .hero .next .cal .m{color:var(--link)!important}.hm .hero .next .cal .w{color:var(--mute)!important}
+.hero .ntfrow .btn.acc{background:#d9b25e!important;color:#17223a!important}
+.tool{min-height:44px}
+.btn.owt{min-height:40px}
+.conv .n{background:#b6364a!important;color:#fff!important}
+.ccard>.med small{font-size:10px;white-space:normal;line-height:1.25}
+.sec h3::before,.empty:before{display:none!important}
+@media (min-width:701px){.clist{column-gap:14px!important}}
+.tool{position:relative}
+.tool.news::after{content:"";position:absolute;top:-3px;left:50%;margin-left:-28px;width:16px;height:16px;border-radius:50%;background:#e0243a;border:2.5px solid var(--page);box-sizing:border-box;animation:devdot 1.1s ease-out 3}
+@keyframes devdot{0%{box-shadow:0 0 0 0 rgba(224,36,58,.6)}100%{box-shadow:0 0 0 11px rgba(224,36,58,0)}}
+@media (prefers-reduced-motion:reduce){.tool.news::after{animation:none}}
 </style>
 </body>
 </html>

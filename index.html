@@ -897,7 +897,7 @@ function go(v){
   document.querySelectorAll(".nav[data-v]").forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
   const render=()=>{ VIEWS[v](); bar(); badge(); window.scrollTo(0,0); };
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches && document.startViewTransition) document.startViewTransition(render); else render();
+  if(!document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.startViewTransition) document.startViewTransition(render).ready.catch(()=>{}); else render();
 }
 /* لينك #profile: يفتح «حسابي» على أول حقل ناقص (رقم النقابة أو الهاتف) */
 function focusProfile(){ const f=["#p_bar","#p_phone"].map(x=>$(x)).find(x=>x&&!x.value.trim())||$("#p_bar"); if(!f) return; f.scrollIntoView({block:"center"}); try{ f.focus({preventScroll:true}); }catch(e){} }

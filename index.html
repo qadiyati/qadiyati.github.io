@@ -1237,7 +1237,7 @@ function freeCard(){
   const v=!LIVE||!!S.verified, p=S.profile||{};
   const li=(go,n,t,d)=>`<li tabindex="0" role="button" onclick="${go}"><div class="n">${n}</div><div><b>${t}</b><span>${d}</span></div><span class="go">افتح ←</span></li>`;
   return `<div class="onb"><div class="oh"><h3>متاح لك الآن مجاناً</h3></div>
-  <ol>${li("go('laws')",1,"القوانين والقرارات العراقية","ابحث واقرأ بلا اشتراك")}${li(v?"go('assist')":"go('settings')",2,"المساعد القانوني",v?"أول 5 طلبات مجانية":"أول 5 طلبات مجانية بعد رفع هوية النقابة")}${p.full_name&&p.phone&&p.bar_no?"":li("go('settings')",3,"أكمل ملفك","اسمك ورقم هاتفك ورقم الهوية النقابية")}</ol>
+  <ol>${li("go('laws')",1,"القوانين والقرارات العراقية","ابحث واقرأ بلا اشتراك")}${li(v?"go('assist')":"go('settings')",2,"المساعد القانوني "+AI_TAG,v?"أول 5 طلبات مجانية":"أول 5 طلبات مجانية بعد رفع هوية النقابة")}${p.full_name&&p.phone&&p.bar_no?"":li("go('settings')",3,"أكمل ملفك","اسمك ورقم هاتفك ورقم الهوية النقابية")}</ol>
   <p class="sm mute" style="margin:10px 0 0">${HIDEPAY?"بعد تفعيل حسابك":"بعد الاشتراك"}: القضايا والمواعيد وتنبيهاتها، والظهور في دليل المحامين.</p></div>`;
 }
 function onbCard(){
@@ -1267,10 +1267,10 @@ function onbGo(k){
    التذكيرات (خطوات البدء، الدليل، دعوة صديق) روابط صغيرة أسفل الصفحة، وكل واحد يُخفى وحده. */
 function stripHidden(k){ try{ return !!(JSON.parse(localStorage.getItem("qd_strip_hide")||"{}")[k]); }catch(e){ return false; } }
 function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hide")||"{}"); o[k]=1; localStorage.setItem("qd_strip_hide",JSON.stringify(o)); }catch(e){} refresh(); }
-const hmItem=(go,ic,txt,sub)=>`<button type="button" class="tool" ${go}>${ic||""}<span><b>${txt}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
+const hmItem=(go,ic,txt,sub,ai)=>`<button type="button" class="tool${ai?" ai":""}" ${go}>${ai?AI_TAG:""}${ic||""}<span><b>${txt}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 function homeStrip(o={}){
   const stu=STU(), it=[];
-  it.push(stu?hmItem('data-act="sassist"',STU_IC,"مساعد الطالب"):hmItem('data-act="assist"',ASST_IC,"المساعد القانوني","عرائض ودراسة حالة"));
+  it.push(stu?hmItem('data-act="sassist"',ASST_IC,"مساعد الطالب","",1):hmItem('data-act="assist"',ASST_IC,"المساعد القانوني","عرائض ودراسة حالة",1));
   it.push(hmItem('data-act="courses"',LEC_IC,"التدريب والتطوير",stu?"":"محاضرات وفرص"));
   if(o.extra) it.push(o.extra);
   return `<div class="tools-row">${it.join("")}</div>`;
@@ -2225,7 +2225,8 @@ function viewSettings(){
     try{ await DB.saveProfile(n); S.profile=n; whoLabel(); toast("تم الحفظ"); if(LIVE) dirStats(); }catch(err){ toast("تعذّر الحفظ: "+ERR(err)); } };
 }
 /* ===== المساعد القانوني ومساعد الطالب (assist.js + الدالة assist) ===== */
-const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const ASST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6M8 13h5M8 17h3"/><path fill="currentColor" stroke="none" d="M17.5 1l1.3 3.700 3.700 1.300-3.700 1.300L17.500 11l-1.300-3.700L12.500 6l3.700-1.300zM22 10.500l.600 1.600 1.400.600-1.400.600-.600 1.600-.600-1.600-1.400-.600 1.400-.600z"/></svg>';
+const AI_TAG='<span class="aitag">✦ ذكاء اصطناعي</span>';
 const envA=()=>({sb,url:SUPABASE_URL,key:SUPABASE_ANON_KEY,S,toast});
 /* المساعد ينزل عند فتحه أول مرة (أو بالخلفية بعد فتح التطبيق) */
 function asstWait(v,fn){ $("#view").innerHTML=`<div class="empty">جارِ تحميل المساعد…</div>`; lazy("assist").then(ok=>{ if(S.view!==v||S.caseId) return; if(ok) fn(); else $("#view").innerHTML=`<div class="empty">تعذّر تحميل المساعد. تحقق من الإنترنت وافتح الصفحة مرة ثانية.</div>`; }); }
@@ -3316,6 +3317,14 @@ a[style*="--warn"],summary[style*="--warn"],.back[data-act=editC],.back[data-act
 .hm-oacts .btn,.btn.owt,.hm .stu-madda .ax .btn{min-height:44px}
 @media(max-width:860px){.chat{height:calc(100vh - 218px);height:calc(100dvh - 218px)}}
 .tmb .tmb-av{background:var(--acc)}.tmb-pv{background:var(--card);color:var(--ink);border-color:var(--line)}.tmb-pv b{color:var(--link)}.tmb-x.on.hot{background:#b6364a}
+/* المساعد القانوني: علامة الذكاء الاصطناعي دائماً وبطاقة مميزة */
+:root{--ai1:#3b3fb0;--ai2:#8a3a9e}
+.aitag{display:inline-flex;align-items:center;gap:3px;border-radius:999px;background:linear-gradient(135deg,var(--ai1),var(--ai2));color:#fff;font-size:11.5px;font-weight:700;line-height:1.8;padding:1px 9px;white-space:nowrap;vertical-align:middle}
+.tool.ai{position:relative;flex:1.2 1 0;background:linear-gradient(135deg,var(--ai1),var(--ai2));color:#fff;border:0;box-shadow:0 8px 20px rgba(70,50,150,.28)}
+.tool.ai small{color:#fff}
+.tool.ai svg,.tool.ai svg.i{background:rgba(255,255,255,.18);stroke:#fff;color:#ffd76a}
+.tool.ai .aitag{position:absolute;top:12px;inset-inline-end:10px;background:#fff;color:var(--ai1)}
+.head h1 .aitag{margin-inline-start:6px}
 </style>
 </body>
 </html>

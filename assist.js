@@ -437,7 +437,7 @@
     else if (pre) { const t = (pre.title || "") + " " + (pre.ct || ""); const M = [[/تخلي/, "takhliya"], [/نفق/, "nafaqa"], [/تفريق|طلاق/, "tafreeq"], [/حضان|ضم/, "hadana"], [/مشاهد|اصطحاب/, "mushahada"], [/مهر/, "mahr"], [/مطاوع/, "taa"], [/شيوع/, "izala"], [/منع معارض/, "manea"]].find(([r]) => r.test(t)); A.kind = M ? M[1] : /مدني|تجاري|عقار|عمل/.test(pre.ct || "") ? "civil" : "other"; }
     const REQ = ["cn", "on", "lw"], phIn = ([k, , l]) => `<input id="as_${k}" placeholder="${l}" aria-label="${l}" autocomplete="off" ${/^(cid|cph|oid|oph)$/.test(k) ? 'inputmode="numeric" dir="ltr"' : ""}>`;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
-    <div class="head"><h1>المساعد القانوني</h1></div>
+    <div class="head"><h1>المساعد القانوني <span class="aitag">✦ ذكاء اصطناعي</span></h1></div>
     <p class="sm mute" id="as_intro" style="line-height:1.9;margin-top:-6px">اشرح ما تحتاجه، ويجهز لك مسودة العريضة أو الطلب أو العقد بملف وورد. راجعها وعدّلها قبل التوقيع.</p>
     <div class="asst-win"><div class="wb live">
       <div class="asst-balrow"><b>${isOrg ? "طلبات المكتب" : "طلباتك"}</b><span id="asBal">جارِ التحقق…</span></div>
@@ -629,7 +629,7 @@
     const pre = (ctx && ctx.prefill) || null; // من «مادة اليوم»: {mode, label, text}
     const box = (id, t, d, body) => `<div class="asst-win"><div class="wh"><span>${t}</span></div><div class="wb live"><p class="sm mute" style="margin:0;line-height:1.8">${d}</p>${body}<div id="${id}_out" aria-live="polite"></div></div></div>`;
     $("#view").innerHTML = `<div class="asst-v"><button class="back" data-act="asstBack">→ رجوع</button>
-    <div class="head"><h1>مساعد الطالب</h1></div>
+    <div class="head"><h1>مساعد الطالب <span class="aitag">✦ ذكاء اصطناعي</span></h1></div>
     <p class="sm mute" style="line-height:1.9;margin-top:-6px">يجيب من القوانين العراقية الموجودة في «قضيتي»، ويذكر رقم كل مادة يستند إليها.</p>
     <div class="asst-balrow"><b>طلباتك التجريبية</b><span id="asBal">جارِ التحقق…</span></div>
     <div id="as_mine"></div><div id="as_mine_out"></div>

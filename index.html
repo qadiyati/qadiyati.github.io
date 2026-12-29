@@ -1270,11 +1270,11 @@ function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hi
 /* ختم الإضبارة: يوم الجلسة القادمة، أو أيقونة ملف */
 const medHtml=n=>`<span class="med" aria-hidden="true">${n?`<b>${new Date(n.starts_at).getDate()}</b><small>${new Date(n.starts_at).toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</small>`:`<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>`}</span>`;
 const ANS_IC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6 4h12v17l-6-4-6 4z"/><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
-/* نقطة حمراء على «التدريب والتطوير» عند وجود محاضرة أو فرصة تدريب لم يطّلع عليها؛ تختفي عند فتح القسم وتعود مع الجديد */
+/* دائرة حمراء برقم على «التدريب والتطوير»: عدد المحاضرات وفرص التدريب التي لم يطّلع عليها؛ تختفي عند فتح القسم وتعود مع الجديد */
 const DEV={uid:"",ids:[],at:0,p:null};
 const devKey=()=>"qd_dev_seen_"+(S.user?.id||"");
-const devNew=()=>{ if(DEV.uid!==(S.user?.id||"")) return false; const seen=new Set(ls.get(devKey())||[]); return DEV.ids.some(i=>!seen.has(i)); };
-function devPaint(){ const b=$('#view .tool[data-act="courses"]'); if(!b) return; const on=devNew(); b.classList.toggle("news",on); if(on) b.setAttribute("aria-label","التدريب والتطوير، توجد فرص جديدة"); else b.removeAttribute("aria-label"); }
+const devNew=()=>{ if(DEV.uid!==(S.user?.id||"")) return 0; const seen=new Set(ls.get(devKey())||[]); return DEV.ids.filter(i=>!seen.has(i)).length; };
+function devPaint(){ const b=$('#view .tool[data-act="courses"]'); if(!b) return; const n=devNew(); b.classList.toggle("news",n>0); if(n){ b.dataset.n=n>9?"9+":String(n); b.setAttribute("aria-label","التدريب والتطوير، "+(n===1?"فرصة جديدة":n===2?"فرصتان جديدتان":n+(n<=10?" فرص جديدة":" فرصة جديدة"))); } else { delete b.dataset.n; b.removeAttribute("aria-label"); } }
 function devLoad(){
   const uid=S.user?.id||"";
   if(!LIVE||!uid||navigator.onLine===false||(DEV.uid===uid&&Date.now()-DEV.at<6e5)){ devPaint(); return Promise.resolve(); }
@@ -3410,7 +3410,7 @@ a[style*="--warn"],summary[style*="--warn"],.back[data-act=editC],.back[data-act
 .sec h3::before,.empty:before{display:none!important}
 @media (min-width:701px){.clist{column-gap:14px!important}}
 .tool{position:relative}
-.tool.news::after{content:"";position:absolute;top:-3px;left:50%;margin-left:-28px;width:16px;height:16px;border-radius:50%;background:#e0243a;border:2.5px solid var(--page);box-sizing:border-box;animation:devdot 1.1s ease-out 3}
+.tool.news::after{content:attr(data-n);position:absolute;top:-6px;left:50%;margin-left:-31px;min-width:23px;height:23px;padding:0 5px;border-radius:999px;background:#e0243a;color:#fff;border:2px solid var(--page);box-sizing:border-box;font-size:12.5px;font-weight:700;line-height:19px;text-align:center;direction:ltr;animation:devdot 1.1s ease-out 3}
 @keyframes devdot{0%{box-shadow:0 0 0 0 rgba(224,36,58,.6)}100%{box-shadow:0 0 0 11px rgba(224,36,58,0)}}
 @media (prefers-reduced-motion:reduce){.tool.news::after{animation:none}}
 </style>

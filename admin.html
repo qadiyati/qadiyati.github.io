@@ -1313,7 +1313,7 @@ document.addEventListener("click",async e=>{
 document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(!$("#modal").classList.contains("hidden")) $("#modal").classList.add("hidden"); else if(detailId||stuId||offId) closeDetail(); });
 
 /* ===== تعديل بيانات الحساب (صلاحية account_edit، والفحص الحقيقي في قاعدة البيانات) ===== */
-const AKEY={full_name:"الاسم",phone:"الهاتف",governorate:"المحافظة",university:"الجامعة",stage:"المرحلة",office_name:"اسم المكتب",bar_no:"رقم الهوية النقابية",type:"نوع الحساب",verified:"التوثيق"};
+const AKEY={email:"البريد",google:"دخول جوجل",full_name:"الاسم",phone:"الهاتف",governorate:"المحافظة",university:"الجامعة",stage:"المرحلة",office_name:"اسم المكتب",bar_no:"رقم الهوية النقابية",type:"نوع الحساب",verified:"التوثيق"};
 const ARSN={request:"طلب صاحب الحساب",card:"مطابقة هوية النقابة",fix:"تصحيح خطأ إدخال"};
 const ACTY={lawyer:"محامٍ",student:"طالب قانون",office:"مدير مكتب"};
 const AGOVS=["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
@@ -1323,7 +1323,7 @@ const aLines=ch=>Object.keys(AKEY).filter(k=>ch[k]).map(k=>`<div class="sm"><b>$
 const aWhen=d=>new Intl.DateTimeFormat("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Baghdad"}).format(new Date(d));
 const aItem=x=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="mute sm">${x.name?`<b>${esc(x.name)}</b> · `:""}${esc(x.by||"—")} · ${esc(aWhen(x.at))} · ${ARSN[x.reason]||""}</div>${aLines(x.changes||{})}</div>`;
 const acctBtn=(uid,cls)=>can("account_edit")&&uid?`<button type="button" class="${cls||"btn ghost sm"}" data-acct="${esc(uid)}">تعديل الحساب</button><button type="button" class="${cls||"btn ghost sm"}" data-pwr="${esc(uid)}">إعادة تعيين كلمة السر</button>`:"";
-const aErr=e=>{ const m=e?.message||""; const M=[[/no_permission/,"ليست لديك صلاحية لهذا التعديل"],[/admin_account/,"حسابات الإدارة يعدّلها المالك وحده"],[/not_self/,"لا تعدّل حسابك من هنا، عدّله من التطبيق"],[/fix_limited/,"«تصحيح خطأ» لا يغيّر الهاتف ولا رقم الهوية ولا نوع الحساب ولا يوثّق. اختر سبباً آخر"],[/reason_required/,"اختر سبب التعديل"],[/bar_taken/,"رقم الهوية مسجّل لحساب آخر موثّق"],[/bar_required/,"لا يوثَّق حساب دون رقم هوية نقابية"],[/bad_bar/,"رقم الهوية من 3 إلى 7 أرقام"],[/bad_phone/,"رقم الهاتف غير صحيح"],[/bad_name/,"اكتب الاسم الكامل"],[/verify_needs_card/,"للتوثيق اختر السبب «مطابقة هوية النقابة»"],[/verified_needs_verify/,"الحساب موثّق، وتغيير اسمه أو رقمه يحتاج صلاحية التوثيق"],[/in_office/,"الحساب ضمن مكتب، أخرجه من المكتب أولاً"],[/paid_owner_only/,"الحساب مشترك، فتحويله للمالك وحده"],[/type_needs_request/,"التحويل إلى طالب يكون بطلب صاحب الحساب"],[/office_name_required/,"اكتب اسم المكتب"],[/admin_account_(get|edit).*(does not exist|schema)|Could not find/,"الميزة لم تُفعَّل في قاعدة البيانات بعد"]]; const f=M.find(x=>x[0].test(m)); return f?f[1]:ERR(e); };
+const aErr=e=>{ const m=e?.message||""; const M=[[/no_permission/,"ليست لديك صلاحية لهذا التعديل"],[/owner_only/,"تغيير البريد للمالك وحده"],[/email_taken/,"هذا البريد مستعمل في حساب آخر"],[/bad_email/,"البريد غير صحيح"],[/same_email/,"هذا هو بريد الحساب الحالي"],[/email_reason/,"لتغيير البريد اختر السبب «طلب صاحب الحساب»"],[/admin_account/,"حسابات الإدارة يعدّلها المالك وحده"],[/not_self/,"لا تعدّل حسابك من هنا، عدّله من التطبيق"],[/fix_limited/,"«تصحيح خطأ» لا يغيّر الهاتف ولا رقم الهوية ولا نوع الحساب ولا يوثّق. اختر سبباً آخر"],[/reason_required/,"اختر سبب التعديل"],[/bar_taken/,"رقم الهوية مسجّل لحساب آخر موثّق"],[/bar_required/,"لا يوثَّق حساب دون رقم هوية نقابية"],[/bad_bar/,"رقم الهوية من 3 إلى 7 أرقام"],[/bad_phone/,"رقم الهاتف غير صحيح"],[/bad_name/,"اكتب الاسم الكامل"],[/verify_needs_card/,"للتوثيق اختر السبب «مطابقة هوية النقابة»"],[/verified_needs_verify/,"الحساب موثّق، وتغيير اسمه أو رقمه يحتاج صلاحية التوثيق"],[/in_office/,"الحساب ضمن مكتب، أخرجه من المكتب أولاً"],[/paid_owner_only/,"الحساب مشترك، فتحويله للمالك وحده"],[/type_needs_request/,"التحويل إلى طالب يكون بطلب صاحب الحساب"],[/office_name_required/,"اكتب اسم المكتب"],[/admin_account_(get|edit).*(does not exist|schema)|Could not find/,"الميزة لم تُفعَّل في قاعدة البيانات بعد"]]; const f=M.find(x=>x[0].test(m)); return f?f[1]:ERR(e); };
 let AE=null, ALOG=null;
 /* ===== إعادة تعيين كلمة السر: نرسل رابطاً لبريد صاحب الحساب، والإدارة لا ترى كلمة السر ولا تكتبها (صلاحية account_edit، والفحص في قاعدة البيانات) ===== */
 async function openPwReset(uid){
@@ -1338,6 +1338,7 @@ async function openPwReset(uid){
     :!data.last_sign_in?"لم يدخل أحد بهذا الحساب قط. تأكد أنه البريد الذي يفتحه صاحبه.":"";
   f.innerHTML=head+`<div>يروح رابط تغيير كلمة السر إلى بريده:<div style="font-weight:700;direction:ltr;text-align:right;overflow-wrap:anywhere">${esc(data.email)}</div></div>
     ${note?`<div class="note">${note}</div>`:""}
+    ${data.google_email&&data.google_email.toLowerCase()!==data.email.toLowerCase()?`<div class="note">دخول جوجل مربوط ببريد آخر: <bdi dir="ltr">${esc(data.google_email)}</bdi>. تأكد أن صاحب الحساب يفتح البريد المكتوب فوق.</div>`:""}
     <div class="mute sm">هو يكتب كلمة السر الجديدة بنفسه، ولا تظهر لأحد.</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn acc" id="pwGo">أرسل الرابط</button><button type="button" class="btn ghost" data-eclose>إلغاء</button></div>`;
   $("#pwGo").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="جارِ الإرسال…";
@@ -1352,19 +1353,22 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-pwr]"); i
 async function openAcct(uid){
   if(!can("account_edit")) return; const f=$("#ef"); AE=null;
   f.innerHTML='<div class="empty">جارِ التحميل…</div>'; $("#emodal").classList.remove("hidden");
-  const {data,error}=await sb.rpc("admin_account_get",{p_user:uid});
+  const [{data,error},si]=await Promise.all([sb.rpc("admin_account_get",{p_user:uid}),role==="owner"?sb.rpc("admin_reset_info",{p_user:uid}):Promise.resolve({})]);
   if(error||!data){ f.innerHTML=`<h2>تعديل الحساب</h2><div class="note">${esc(aErr(error))}</div><div><button type="button" class="btn ghost" data-eclose>إغلاق</button></div>`; return; }
-  AE={uid,d:data,type:data.type,sure:false,v:{full_name:data.full_name||"",phone:data.phone||"",governorate:data.governorate||"",office_name:data.office_name||"",bar_no:data.bar_no||"",university:data.university||"",stage:data.stage||"",verify:false,reason:""}};
+  /* البريد يتغيّر للمالك وحده، ولا يتغيّر لحسابات الإدارة */
+  AE={uid,d:data,type:data.type,sure:false,canMail:role==="owner"&&!data.is_admin&&!!si.data,gmail:si.data?.google_email||"",v:{email:data.email||"",full_name:data.full_name||"",phone:data.phone||"",governorate:data.governorate||"",office_name:data.office_name||"",bar_no:data.bar_no||"",university:data.university||"",stage:data.stage||"",verify:false,reason:""}};
   aeDraw();
 }
 function aeDraw(){
   const {d,v,type}=AE, lw=type!=="student", inp=(id,lbl,extra)=>`<div><label for="ae_${id}">${lbl}</label><input id="ae_${id}" data-ae="${id}" value="${esc(v[id])}" autocomplete="off" ${extra||""}></div>`;
   $("#ef").innerHTML=`<h2>تعديل الحساب</h2>
-    <div class="mute sm" dir="ltr" style="text-align:right">${esc(d.email||"")}</div>
-    <div class="note">لا تعدّل إلا بطلب وصل من رقم الهاتف أو البريد المسجل في الحساب، أو من «راسل فريق قضيتي». وطلب تغيير الهاتف لا يُقبل من الرقم الجديد وحده. بعد فحص صورة الهوية على واتساب احذفها في اليوم نفسه.</div>
+    ${AE.canMail?"":`<div class="mute sm" dir="ltr" style="text-align:right">${esc(d.email||"")}</div>`}
+    <div class="note">لا تعدّل إلا بطلب وصل من رقم الهاتف أو البريد المسجل في الحساب، أو من «راسل فريق قضيتي». وطلب تغيير الهاتف لا يُقبل من الرقم الجديد وحده. بعد فحص صورة الهوية على واتساب احذفها في اليوم نفسه.${AE.canMail?" طلب تغيير البريد لا يُقبل من البريد الجديد وحده. أكّده برقم الهاتف المسجل، وتأكد أن صاحبه يفتح البريد الجديد.":""}</div>
     ${d.card_review?'<div><span class="chip warn">في ملفه صورة هوية بانتظار المراجعة</span></div>':""}
     ${d.type!=="office"&&!d.is_admin?`<div><label>نوع الحساب</label><div class="seg" id="aeType">${["lawyer","student"].map(k=>`<button type="button" data-aet="${k}" class="${type===k?"on":""}">${ACTY[k]}</button>`).join("")}</div></div>`:""}
     ${type!==d.type&&type==="student"?`<div class="msg">يختفي من دليل المحامين وتُلغى شارة «موثّق» ورقم الهوية.${d.cases?" قضاياه تبقى محفوظة ولا تظهر في حساب الطالب.":""}</div>`:""}
+    ${AE.canMail?inp("email","البريد الإلكتروني",'type="email" dir="ltr" inputmode="email" maxlength="254"'):""}
+    ${AE.gmail&&AE.gmail.toLowerCase()!==String(d.email||"").toLowerCase()?`<div class="mute sm">دخول جوجل لهذا الحساب مربوط ببريد <bdi dir="ltr">${esc(AE.gmail)}</bdi></div>`:""}
     ${inp("full_name","الاسم الكامل",'maxlength="120"')}
     ${d.see_phone?inp("phone","رقم الهاتف",'dir="ltr" inputmode="tel" maxlength="30"'):""}
     <div><label for="ae_governorate">المحافظة</label><select id="ae_governorate" data-ae="governorate"><option value="">—</option>${AGOVS.concat(v.governorate&&!AGOVS.includes(v.governorate)?[v.governorate]:[]).map(g=>`<option ${v.governorate===g?"selected":""}>${esc(g)}</option>`).join("")}</select></div>
@@ -1384,6 +1388,7 @@ function aeChanges(){
   if(type!==d.type){ p.type=type; ch.type={old:d.type,new:type}; }
   const keys=["full_name","governorate"].concat(d.see_phone?["phone"]:[],type==="student"?["university","stage"]:["office_name"].concat(d.see_bar?["bar_no"]:[]));
   for(const k of keys){ const was=type!==d.type&&["university","stage","office_name","bar_no"].includes(k)?"":t(d[k]); if(t(v[k])!==was){ p[k]=t(v[k]); ch[k]={old:was,new:t(v[k])}; } }
+  if(AE.canMail&&t(v.email).toLowerCase()!==t(d.email).toLowerCase()) ch.email={old:d.email,new:t(v.email).toLowerCase()};
   if(v.verify&&type!=="student"&&!(d.verified&&type===d.type)){ p.verify=true; ch.verified={old:false,new:true}; }
   return {p,ch};
 }
@@ -1393,13 +1398,16 @@ $("#ef").addEventListener("change",e=>{ const k=e.target.dataset.ae; if(!k||!AE)
 $("#ef").addEventListener("click",e=>{ const b=e.target.closest("[data-aet]"); if(!b||!AE) return; AE.type=b.dataset.aet; if(AE.type==="student") AE.v.verify=false; AE.sure=false; aeDraw(); });
 $("#ef").onsubmit=async e=>{ e.preventDefault(); if(!AE) return;
   const {p,ch}=aeChanges(), reason=AE.v.reason;
-  if(!Object.keys(p).length) return toast("لم تغيّر شيئاً");
+  if(!Object.keys(p).length&&!ch.email) return toast("لم تغيّر شيئاً");
+  if(ch.email&&reason&&reason!=="request"){ $("#ae_reason").focus(); return toast("لتغيير البريد اختر السبب «طلب صاحب الحساب»"); }
   if(!reason){ $("#ae_reason").focus(); return toast("اختر سبب التعديل"); }
   const b=$("#aeGo"), s=$("#aeSum");
-  if(!AE.sure){ AE.sure=true; s.innerHTML=`<b>راجع قبل الحفظ:</b>${aLines(ch)}${Object.keys(ch).some(k=>k!=="verified")?'<div class="sm" style="margin-top:6px">تصل صاحبَ الحساب رسالة بأسماء ما تغيّر.</div>':""}`; s.classList.remove("hidden"); b.textContent="تأكيد الحفظ"; s.scrollIntoView({block:"nearest"}); return; }
-  b.disabled=true; const r=await sb.rpc("admin_account_edit",{p_user:AE.uid,p,p_reason:reason}); b.disabled=false;
-  if(r.error) return toast(aErr(r.error));
-  $("#emodal").classList.add("hidden"); toast(r.data?.changed?"حُفظ التعديل ✓":"لم يتغيّر شيء");
+  if(!AE.sure){ AE.sure=true; s.innerHTML=`<b>راجع قبل الحفظ:</b>${aLines(ch)}${Object.keys(ch).some(k=>k!=="verified")?'<div class="sm" style="margin-top:6px">تصل صاحبَ الحساب رسالة بأسماء ما تغيّر.</div>':""}${ch.email?`<div class="sm" style="margin-top:8px"><b>تأكد أنه يفتح البريد الجديد</b>، لأن من يملك هذا البريد يقدر يدخل الحساب.</div>${AE.gmail&&AE.gmail.toLowerCase()!==ch.email.new?`<div class="sm" style="margin-top:8px">دخول جوجل يبقى على <bdi dir="ltr">${esc(AE.gmail)}</bdi>، وصاحب ذاك البريد يقدر يدخل به.</div><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="aeUnlink" style="width:20px;height:20px;min-height:0;flex:none;accent-color:var(--acc)">افصل دخول جوجل القديم (فقط إذا ذاك البريد مو إله)</label>`:""}`:""}`; s.classList.remove("hidden"); b.textContent="تأكيد الحفظ"; s.scrollIntoView({block:"nearest"}); return; }
+  b.disabled=true; let r={data:{changed:0}};
+  if(ch.email){ const m=await sb.rpc("admin_set_email",{p_user:AE.uid,p_email:ch.email.new,p_reason:reason,p_unlink_google:!!$("#aeUnlink")?.checked}); if(m.error){ b.disabled=false; return toast(aErr(m.error)); } r.data.changed=1; AE.d.email=m.data?.email||ch.email.new; AE.v.email=AE.d.email; }
+  if(Object.keys(p).length){ const x=await sb.rpc("admin_account_edit",{p_user:AE.uid,p,p_reason:reason}); if(x.error){ b.disabled=false; AE.sure=false; return toast((ch.email?"تغيّر البريد، وباقي البيانات لم تُحفظ: ":"")+aErr(x.error)); } r.data.changed+=x.data?.changed||0; }
+  b.disabled=false;
+  $("#emodal").classList.add("hidden"); toast(r.data.changed?"حُفظ التعديل ✓":"لم يتغيّر شيء");
   const id=AE.uid; AE=null; await load(); if(detailId===id) openDetail(id); else if(stuId===id){ if(STUD.some(x=>x.user_id===id)) openStuDetail(id); else openDetail(id); } else if(offId) openOffDetail(offId);
 };
 $("#emodal").addEventListener("click",e=>{ if(e.target.id==="emodal"||e.target.closest("[data-eclose]")){ $("#emodal").classList.add("hidden"); AE=null; } });

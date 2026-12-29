@@ -331,7 +331,7 @@
       ${o.filings && o.filings.length ? sec("ما يمكنك تقديمه", o.filings.map(file).join("")) : ""}
       ${o.ask && o.ask.length ? sec("أسئلة تغيّر الجواب", ul(o.ask)) : ""}
       ${t.unsent && t.unsent.length ? `<p class="sm" style="color:var(--warn)">انتبه: ذُكر رقم مادة لم يُقابَل بنصها من المكتبة (${t.unsent.map(esc).join("، ")}). تحقق منها.</p>` : ""}
-      ${t.articles && t.articles.length ? sec("المواد المعتمدة", t.articles.map(a => `<details class="cs-art"><summary>${esc(a.label)} · ${esc(String(a.law).split(" رقم")[0])}</summary><div>${esc(a.body)}</div></details>`).join("")) : ""}</div>`;
+      ${t.articles && t.articles.length ? sec(o.general ? "مواد من المكتبة قد تنطبق" : "المواد المعتمدة", t.articles.map(a => `<details class="cs-art"><summary>${esc(a.label)} · ${esc(String(a.law).split(" رقم")[0])}</summary><div>${esc(a.body)}</div></details>`).join("")) : ""}</div>`;
   }
   function csSave() { if (C.cur && C.cur.turns.length) CS.put(C.cur); }
   function csPaint() {
@@ -349,7 +349,7 @@
         `<textarea id="cs_f" rows="2" maxlength="1500" placeholder="اسأل سؤالاً لاحقاً عن الحالة نفسها…" aria-label="سؤال لاحق"></textarea>
         <div id="cs_att"></div>
         <button class="btn acc" type="button" id="cs_send">إرسال</button><div id="cs_out" aria-live="polite"></div>
-        <p class="sm mute" style="margin:0;text-align:center">كل جواب يُحسب طلباً واحداً من طلباتك</p>
+        <p class="sm mute" style="margin:0;text-align:center">كل جواب من المواضيع الجاهزة يُحسب طلباً واحداً من طلباتك</p>
         <button type="button" class="btn ghost" id="cs_new">حالة جديدة</button>`;
       $("#cs_send").onclick = () => csAsk($("#cs_f"), $("#cs_send"), "إرسال");
       $("#cs_new").onclick = () => { C.cur = null; csPaint(); };

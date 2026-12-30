@@ -292,6 +292,7 @@ details.note>summary{font-weight:600;color:var(--ink)}
           <div class="sech"><h1>التدريب والدورات</h1><button class="btn acc hidden" id="crsNew" data-crs="new">+ إضافة دورة</button></div>
           <div class="reg">
             <details class="fold hidden" id="crsCard" data-key="crs" open><summary><div><h3>الدورات والمحاضرات <span class="chip" id="crsN">0</span></h3><div class="rsum" id="crsSum">…</div></div></summary><div class="fbody"><div class="lbar"><div class="seg"><button class="on" data-crsf="pay">بانتظار الدفع</button><button data-crsf="live">منشورة</button><button data-crsf="all">الكل</button></div></div><div id="crsList"></div></div></details>
+            <details class="fold hidden" id="wcCard" data-key="wcrs"><summary><div><h3>متابعة الكورسات المكتوبة</h3><div class="rsum" id="wcSum">…</div></div></summary><div class="fbody"><div id="wcList"></div></div></details>
             <details class="fold hidden" id="trainCard" data-key="train"><summary><div><h3>فرص التدريب في المكاتب <span class="chip" id="trN">0</span></h3><div class="rsum" id="trSum">…</div></div></summary><div class="fbody"><div class="lbar"><div class="seg" id="trF"><button class="on" data-trf="pending">بانتظار المراجعة</button><button data-trf="live">منشورة</button><button data-trf="all">الكل</button></div></div><div id="trList"></div><div class="lmore" id="trMore"></div></div></details>
           </div>
         </section>
@@ -414,7 +415,7 @@ const PGROUPS = [
   ["المحامون والمكاتب",{lawyers_view:"يعرض قائمة المحامين والمكاتب",lawyers_phones:"يرى أرقام هواتف المحامين",lawyers_ids:"يرى رقم النقابة",lawyers_detail:"يفتح تفاصيل نشاط المحامي",offices_detail:"يفتح ملف المكتب ومحاميه",photos:"يحذف الصور والشعارات"}],
   ["طلاب القانون",{students_view:"يعرض قائمة الطلاب",students_detail:"يفتح ملف الطالب",students_phones:"يرى أرقام هواتف الطلاب",students_message:"يراسل الطلاب من فريق قضيتي",photo_archive:"يفتح الصور القديمة المحفوظة للتحقق من البلاغات"}],
   
-  ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب",courses:"يدير محاضرات التدريب والتطوير ويؤكد دفعاتها"}],
+  ["التوثيق والتدريب",{verify:"يوثّق المحامين",training:"يراجع فرص التدريب",courses:"يدير الكورسات والمحاضرات ويؤكد دفعاتها، ويرى أسماء متدربي الكورسات المكتوبة ودرجاتهم"}],
   ["الاشتراكات",{subs_view:"يعرض سجل الدفعات",subs_grant:"يفعّل ويمدّد الاشتراكات",subs_stop:"يوقف الاشتراكات"}],
   ["تصحيح بيانات الحسابات",{account_edit:"يصحّح بيانات المستخدمين ونوع الحساب، ويُسجَّل كل تعديل باسمه"}],
   ["رسائل الدعم",{support_read:"يقرأ رسائل الدعم",support_reply:"يرد على رسائل الدعم"}],
@@ -676,7 +677,14 @@ $("#an").addEventListener("click",e=>{
 let CRS=[], crsEdit=null, crsF="pay";
 const CGOV=["بغداد","البصرة","نينوى","النجف","كربلاء","الأنبار","بابل","ديالى","ذي قار","صلاح الدين","كركوك","القادسية","المثنى","ميسان","واسط"];
 const CRSS={draft:["مسودة",""],live:["منشور","ok"],closed:["مغلق",""]}, CRRS={pending_payment:["بانتظار الدفع","warn"],confirmed:["مؤكد","ok"],cancelled:["ألغى",""],declined:["مرفوض",""]};
-async function loadCourses(){ const box=$("#crsCard"); if(!box) return; const r=await sb.rpc("admin_courses"); if(r.error){ box.classList.add("hidden"); return; } CRS=r.data||[]; box.classList.remove("hidden"); renderCourses(); }
+/* متابعة الكورسات المكتوبة: من بدأ، ومن أكمل الدروس، ومن نجح */
+async function loadWritten(){ const box=$("#wcCard"); if(!box) return; const r=await sb.rpc("admin_wcourses"); if(r.error){ box.classList.add("hidden"); return; }
+  const L=r.data||[]; box.classList.remove("hidden");
+  $("#wcSum").innerHTML=`<b>${L.reduce((n,c)=>n+c.started,0)}</b> بدأوا · <b>${L.reduce((n,c)=>n+c.passed,0)}</b> نجحوا`;
+  $("#wcList").innerHTML=L.map(c=>`<div style="border-top:1px solid var(--line);padding:10px 0;display:grid;gap:5px"><b>${esc(c.title)}</b><div class="mute sm">بدأوا ${c.started} · أكملوا الدروس ${c.finished} · نجحوا ${c.passed}</div>
+    ${c.users.length?`<details data-key="wc:${esc(c.id)}"><summary class="sm link" style="display:inline-block;min-height:32px">المتدربون (${c.users.length})</summary>${c.users.map(u=>`<div style="border-top:1px dashed var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(u.name)}</b> <span class="mute sm">${u.student?"طالب":"محامٍ"} · أكمل ${u.done} من ${c.lessons}${u.best!=null?" · أعلى درجة "+u.best+" من "+c.exam_n:""}</span></span><span class="chip ${u.passed?"ok":u.tried?"warn":""}">${u.passed?"ناجح":u.tried?"لم ينجح بعد":u.done>=c.lessons?"لم يختبر":"في الدروس"}</span></div>`).join("")}</details>`:""}</div>`).join("");
+}
+async function loadCourses(){ loadWritten(); const box=$("#crsCard"); if(!box) return; const r=await sb.rpc("admin_courses"); if(r.error){ box.classList.add("hidden"); return; } CRS=r.data||[]; box.classList.remove("hidden"); renderCourses(); }
 const crsKind=c=>c.kind==="inperson"?"حضوري":c.recorded?"مسجّلة (فيديو)":"أونلاين مباشر";
 function renderCourses(){
   const pend=CRS.reduce((n,c)=>n+c.regs.filter(r=>r.status==="pending_payment").length,0), live=CRS.filter(c=>c.status==="live").length;

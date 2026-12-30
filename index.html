@@ -867,7 +867,8 @@ function showApp(){
   whoLabel();
   let h=location.hash.slice(1); const wantProfile=h==="profile", wantSup=h==="support", wantInv=h==="invite"; if(wantProfile||wantSup||wantInv||h==="credit") h="settings";
   if(lawHash(h)) h="laws"; // من إشعار «تعديل قانوني»: يفتح القانون مباشرة
-  if(STU()){ go(["training","courses","laws","settings","sassist"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("tchat-")){ go(ORG()?"office":"courses"); openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","courses","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
+  if(h==="opps"){ CR.tab="opp"; h="courses"; }
+  if(STU()){ go(["training","courses","laws","settings","sassist"].includes(h)?h:"training"); if(h.startsWith("tchat-")) openTChat(h.slice(6)); } else if(h.startsWith("tchat-")){ if(!ORG()) CR.tab="opp"; go(ORG()?"office":"courses"); openTChat(h.slice(6)); } else if(h.startsWith("case-") && caseOf(h.slice(5))) openCase(h.slice(5)); else if(ORG()) go(["office","messages","courses","settings","laws"].includes(h)?h:"office"); else go(h==="agenda"?"today":(VIEWS[h]?h:"today"));
   if(wantProfile) focusProfile();
   if(wantSup) supportChat(); // من إشعار «فريق قضيتي»
   if(wantInv) setTimeout(refFocus,300); // من إشعار «ادعُ صديقك المحامي»
@@ -890,6 +891,7 @@ function softRefresh(){
   if(S.caseId||S.view==="today"||S.view==="cases") refresh(); else if(S.view==="messages"&&!S.chatId) viewMessages();
 }
 function go(v){
+  wcStop();
   if(STU() && !["training","courses","laws","settings","sassist"].includes(v)) v="training";
   if(!STU() && v==="training") v=ORG()?"office":"today";
   if(v==="agenda") v="today";
@@ -902,7 +904,7 @@ function go(v){
 }
 /* لينك #profile: يفتح «حسابي» على أول حقل ناقص (رقم النقابة أو الهاتف) */
 function focusProfile(){ const f=["#p_bar","#p_phone"].map(x=>$(x)).find(x=>x&&!x.value.trim())||$("#p_bar"); if(!f) return; f.scrollIntoView({block:"center"}); try{ f.focus({preventScroll:true}); }catch(e){} }
-function refresh(){ if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
+function refresh(){ if(S.view==="courses"&&!S.caseId&&document.querySelector("#view .wc")) return; if(S.caseId) openCase(S.caseId,true); else VIEWS[S.view](); bar(); badge(); scheduleAlerts(); }
 function bar(){
   const h=subBar(); if(h) $("#view").insertAdjacentHTML("afterbegin",h);
   if(false && S.office && S.view!=="office" && S.view!=="messages"){ $("#view").insertAdjacentHTML("afterbegin",`<div class="ws"><button data-ws="personal" class="${S.ws==="personal"?"on":""}">قضاياي الشخصية</button><button data-ws="office" class="${S.ws==="office"?"on":""}">${S.office.logo_url?`<img class="avsm" src="${esc(S.office.logo_url)}" alt="">`:"🏢 "}${esc(S.office.name)}</button></div>`); }
@@ -1027,10 +1029,11 @@ function addM(m){ if(seenM.has(m.id)||!$("#msgs")) return; seenM.add(m.id); cons
 const bubS=m=>`<div class="bub ${m.from_client?"me":"them"}">${vHtml(m)}<small>${fT(m.created_at)}</small></div>`;
 async function openTChat(cid){
   if(!LIVE) return;
+  wcStop();
   const {data:c,error}=await sb.from("conversations").select("*").eq("id",cid).eq("client_id",S.user.id).maybeSingle();
   if(error||!c) return toast("تعذّر فتح المراسلة");
   S.chatId=cid; window.scrollTo(0,0);
-  $("#view").innerHTML=`<div class="chat"><div><button class="back" data-v2="${STU()?"training":"courses"}">${STU()?"→ الرئيسية":"→ رجوع"}</button><h2 style="margin:0;font-size:22px">${esc((TR.list||[]).find(x=>x.office&&x.title===c.opp_title)?.office||"المكتب")}</h2>
+  $("#view").innerHTML=`<div class="chat"><div><button class="back" ${STU()?'data-v2="training"':'data-act="opps"'}>${STU()?"→ الرئيسية":"→ رجوع"}</button><h2 style="margin:0;font-size:22px">${esc((TR.list||[]).find(x=>x.office&&x.title===c.opp_title)?.office||"المكتب")}</h2>
     <div class="sm mute"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${c.opp_title?"بخصوص: "+esc(c.opp_title)+". ":""}رقم هاتفك لا يظهر للمكتب</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn ghost sm" id="tcBlock">${c.student_blocked?"السماح للمكتب بالرد":"إيقاف مراسلة المكتب"}</button><button type="button" class="btn ghost sm" id="tcReport">إبلاغ عن المكتب</button></div></div>
     ${c.student_blocked?`<div class="trnote off">أوقفت مراسلة هذا المكتب، فلا يستطيع الرد عليك.</div>`:""}
@@ -1270,32 +1273,33 @@ function stripHide(k){ try{ const o=JSON.parse(localStorage.getItem("qd_strip_hi
 /* ختم الإضبارة: يوم الجلسة القادمة، أو أيقونة ملف */
 const medHtml=n=>`<span class="med" aria-hidden="true">${n?`<b>${new Date(n.starts_at).getDate()}</b><small>${new Date(n.starts_at).toLocaleDateString("ar-IQ-u-nu-latn",{month:"long"})}</small>`:`<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>`}</span>`;
 const ANS_IC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6 4h12v17l-6-4-6 4z"/><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
-/* دائرة حمراء برقم على «التدريب والتطوير»: عدد المحاضرات وفرص التدريب التي لم يطّلع عليها؛ تختفي عند فتح القسم وتعود مع الجديد */
-const DEV={uid:"",ids:[],at:0,p:null};
-const devKey=()=>"qd_dev_seen_"+(S.user?.id||"");
-const devNew=()=>{ if(DEV.uid!==(S.user?.id||"")) return 0; const seen=new Set(ls.get(devKey())||[]); return DEV.ids.filter(i=>!seen.has(i)).length; };
-function devPaint(){ const b=$('#view .tool[data-act="courses"]'); if(!b) return; const n=devNew(); b.classList.toggle("news",n>0); if(n){ b.dataset.n=n>9?"9+":String(n); b.setAttribute("aria-label","التدريب والتطوير، "+(n===1?"فرصة جديدة":n===2?"فرصتان جديدتان":n+(n<=10?" فرص جديدة":" فرصة جديدة"))); } else { delete b.dataset.n; b.removeAttribute("aria-label"); } }
+/* دائرة حمراء برقم على «الكورسات» و«التدريب»: عدد الموجود بكل واحد حالياً (طلب طارق 30 ك1)، ولا تظهر إذا لا يوجد شيء */
+const DEV={uid:"",c:0,t:0,at:0,p:null};
+function devPaint(){ const mine=DEV.uid===(S.user?.id||"");
+  [["courses",mine?DEV.c:0,"الكورسات"],["opps",mine?DEV.t:0,"التدريب"]].forEach(([k,n,t])=>{ const b=$(`#view .tool[data-act="${k}"]`); if(!b) return; b.classList.toggle("news",n>0);
+    if(n){ b.dataset.n=n>99?"99+":String(n); b.setAttribute("aria-label",t+": "+n); } else { delete b.dataset.n; b.removeAttribute("aria-label"); } }); }
 function devLoad(){
   const uid=S.user?.id||"";
   if(!LIVE||!uid||navigator.onLine===false||(DEV.uid===uid&&Date.now()-DEV.at<6e5)){ devPaint(); return Promise.resolve(); }
   if(!DEV.p) DEV.p=(async()=>{ try{
-      /* المكتب هو ناشر فرص التدريب، فتُحسب له المحاضرات فقط */
-      const [c,t]=await Promise.all([sb.rpc("courses_list"), ORG()?Promise.resolve({data:[]}):sb.rpc("training_list")]);
-      if(c.error||t.error) return;
-      const open=x=>!x.closed&&!x.my_status;
-      DEV.uid=uid; DEV.at=Date.now(); DEV.ids=[...(c.data||[]).filter(x=>crShow(x)&&open(x)).map(x=>"c"+x.id), ...(t.data||[]).filter(open).map(x=>"t"+x.id)];
+      /* المكتب هو ناشر فرص التدريب، فلا يُعدّ له */
+      const [c,w,t]=await Promise.all([sb.rpc("courses_list"), sb.rpc("wcourses_list"), ORG()?Promise.resolve({data:[]}):sb.rpc("training_list")]);
+      /* دالة غير موجودة بعد = لا يوجد شيء؛ أي خطأ آخر لا يغيّر العدد ولا يُخزَّن */
+      const none=r=>r.error&&r.error.code==="PGRST202", bad=r=>r.error&&!none(r);
+      if(DEV.uid!==uid){ DEV.c=0; DEV.t=0; DEV.at=0; } DEV.uid=uid;
+      if(!bad(c)&&!bad(w)) DEV.c=(c.data||[]).filter(x=>crShow(x)&&!x.closed).length+(w.data||[]).length;
+      if(!bad(t)) DEV.t=(t.data||[]).filter(x=>!x.closed).length;
+      if(!bad(c)&&!bad(w)&&!bad(t)) DEV.at=Date.now();
     }catch(e){} finally{ DEV.p=null; devPaint(); } })();
   return DEV.p;
 }
-const devSeen=()=>devLoad().then(()=>{ if(DEV.ids.length) ls.set(devKey(),[...new Set([...(ls.get(devKey())||[]),...DEV.ids])].slice(-400)); });
 const hmItem=(go,ic,txt,sub,ai)=>`<button type="button" class="tool${ai?" ai":""}" ${go}>${ai?AI_TAG:""}${ic||""}<span><b>${txt}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 function homeStrip(o={}){
   const stu=STU(), it=[];
   it.push(stu?hmItem('data-act="sassist"',ASST_IC,"مساعد الطالب","",1):hmItem('data-act="assist"',ASST_IC,"المساعد القانوني","عرائض ودراسة حالة",1));
-  it.push(hmItem('data-act="courses"',LEC_IC,"التدريب والتطوير",stu?"":"محاضرات وفرص"));
   if(o.extra) it.push(o.extra);
   setTimeout(devLoad,0);
-  return `<div class="tools-row">${it.join("")}</div>`;
+  return `<div class="tools-row">${it.join("")}</div><div class="tools-row wc-tools">${hmItem('data-act="courses"',LEC_IC,"الكورسات","")}${hmItem('data-act="opps"',STU_IC,"التدريب","")}</div>`;
 }
 function homeReminders(){
   const it=[], row=(go,txt,hide,lab)=>`<div class="remind"><button type="button" class="rgo" ${go}>${txt}</button>${hide?`<button type="button" class="rx" onclick="${hide}" aria-label="إخفاء ${lab}">×</button>`:""}</div>`;
@@ -1376,6 +1380,7 @@ function renderCases(){
 
 /* ===== ملف القضية ===== */
 function openCase(id,keep){
+  wcStop();
   const c=caseOf(id); if(!c) return go("cases");
   S.caseId=id; if(location.hash!=="#case-"+id) history.replaceState(null,"","#case-"+id);
   const hs=hearingsOf(id), ups=S.updates.filter(u=>u.case_id===id);
@@ -2283,11 +2288,11 @@ const CR={list:null,f:"all",tab:"lec"};
 const CRST={pending_payment:["محجوز، بانتظار الدفع","warn"],confirmed:["مسجّل ✓","ok"]};
 const crPrice=p=>+p>0?num(p)+" دينار":"مجاني";
 const crShow=x=>!(HIDEPAY && x.kind==="online" && +x.price>0);
-const crTop=()=>`<div><button class="back" data-v2="${STU()?"training":ORG()?"office":"today"}">→ رجوع</button></div><div class="head"><h1>التدريب والتطوير</h1></div>
-    <div class="chips" role="group" aria-label="أقسام التدريب والتطوير" style="display:flex;gap:6px;margin:-6px 0 12px">${[["lec","المحاضرات"],["opp","فرص التدريب في المكاتب"]].map(([k,t])=>`<button type="button" class="fchip ${CR.tab===k?"on":""}" data-crt="${k}" aria-pressed="${CR.tab===k}">${t}</button>`).join("")}</div>`;
+const crTop=t=>`<div><button class="back" data-v2="${STU()?"training":ORG()?"office":"today"}">→ رجوع</button></div><div class="head"><h1>${t}</h1></div>`;
 async function viewCourseOpps(){
-  $("#view").innerHTML=`${crTop()}
-    <p class="sm mute" style="max-width:760px;margin:0 0 12px">فرص تدريب تنشرها مكاتب المحاماة ${STU()?"لطلاب القانون":"للمحامين"}، ويراجعها فريق «قضيتي» قبل النشر. التقديم مجاني، والتدريب اتفاق بينك وبين المكتب.${STU()?"":" هذه الفرص ليست بديلاً عن التمرين الذي تنظّمه نقابة المحامين."} «قضيتي» غير تابع لنقابة المحامين ولا يمنح شهادات تدريب.</p>
+  WCRS.seq++;
+  $("#view").innerHTML=`${crTop("التدريب")}
+    <p class="sm mute" style="max-width:760px;margin:-8px 0 12px">فرص تدريب تنشرها مكاتب المحاماة ${STU()?"لطلاب القانون":"للمحامين"}، ويراجعها فريق «قضيتي» قبل النشر. التقديم مجاني، والتدريب اتفاق بينك وبين المكتب.${STU()?"":" هذه الفرص ليست بديلاً عن التمرين الذي تنظّمه نقابة المحامين."} «قضيتي» غير تابع لنقابة المحامين ولا يمنح شهادات تدريب.</p>
     <select id="trGov" aria-label="المحافظة" style="max-width:220px;margin-bottom:12px"><option value="*">كل المحافظات</option>${GOVS.map(g=>`<option ${TR.gov===g?"selected":""}>${g}</option>`).join("")}</select>
     <div id="trList">${skel(3)}</div>`;
   $("#trGov").onchange=e=>{ TR.gov=e.target.value; trRender(); };
@@ -2295,21 +2300,27 @@ async function viewCourseOpps(){
   const {data,error}=await sb.rpc("training_list"); TR.list=error?[]:(data||[]); if(S.view==="courses"&&CR.tab==="opp") trRender();
 }
 async function viewCourses(){
-  devSeen();
   if(CR.tab==="opp") return viewCourseOpps();
-  $("#view").innerHTML=`${crTop()}
-    <p class="sm mute" style="max-width:760px;margin:-8px 0 8px">محاضرات حضورية وأونلاين يقدّمها محامون وأكاديميون.</p>
-    <details style="max-width:760px;margin:0 0 12px"><summary class="sm" style="cursor:pointer;color:var(--warn);font-weight:600;min-height:32px">عن المحاضرات وسياسة الإلغاء</summary><p class="sm mute" style="line-height:1.9">المحتوى تعليمي وليس استشارة قانونية. «قضيتي» غير تابع لنقابة المحامين، وشهادة الحضور إن وُجدت شهادة مشاركة وليست اعتماداً رسمياً.</p>${CR_POLICY}</details>
-    <div class="chips" id="crF" role="group" aria-label="تصفية المحاضرات" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px">${[["all","الكل"],["inperson","حضوري"],["online","أونلاين"],["recorded","دورات مسجّلة"],["free","مجاني"],["mine","تسجيلاتي"]].map(([k,t])=>`<button type="button" class="fchip ${CR.f===k?"on":""}" data-crf="${k}" aria-pressed="${CR.f===k}">${t}</button>`).join("")}</div>
+  WCRS.seq++;
+  $("#view").innerHTML=`${crTop("الكورسات")}
+    <p class="sm mute" style="max-width:760px;margin:-8px 0 8px">حضوري وأونلاين ومكتوبة، بمكان واحد.</p>
+    <details style="max-width:760px;margin:0 0 8px"><summary class="sm" style="cursor:pointer;color:var(--warn);font-weight:600;min-height:32px">عن الكورسات وسياسة الإلغاء</summary><p class="sm mute" style="line-height:1.9">المحتوى تعليمي وليس استشارة قانونية. «قضيتي» غير تابع لنقابة المحامين. الكورسات المكتوبة لا تمنح شهادة، وشهادة حضور المحاضرات إن وُجدت شهادة مشاركة وليست اعتماداً رسمياً.</p>${CR_POLICY}</details>
+    <div class="chips" id="crF" role="group" aria-label="تصفية الكورسات">${[["all","الكل"],["inperson","حضوري"],["online","أونلاين"],["written","مكتوبة"],["recorded","دورات مسجّلة"],["free","مجاني"],["mine","تسجيلاتي"]].map(([k,t])=>`<button type="button" class="fchip ${CR.f===k?"on":""}" data-crf="${k}" aria-pressed="${CR.f===k}">${t}</button>`).join("")}</div>
     <div id="crList">${skel(3)}</div>`;
-  if(!LIVE){ CR.list=[]; return crRender(); }
-  const {data,error}=await sb.rpc("courses_list"); CR.list=error?[]:(data||[]); CR.err=!!error; if(S.view==="courses") crRender();
+  if(!LIVE){ CR.list=[]; WCRS.list=[]; return crRender(); }
+  const seq=WCRS.seq, [l,w]=await Promise.all([sb.rpc("courses_list"), sb.rpc("wcourses_list")]);
+  CR.list=l.error?[]:(l.data||[]); WCRS.list=w.error?[]:(w.data||[]); CR.lerr=!!l.error; CR.werr=!!w.error&&w.error.code!=="PGRST202";
+  if(S.view==="courses"&&seq===WCRS.seq) crRender();
 }
+/* تصفية القائمة الواحدة: المحاضرات ثم الكورسات المكتوبة */
+const crLec=(all,f)=>all.filter(x=>f==="mine"?CRST[x.my_status]:f!=="written"&&!x.closed&&(f==="all"||(f==="free"?!(+x.price>0):f==="recorded"?!!x.recorded:x.kind===f&&!x.recorded)));
+const crWr=f=>(WCRS.list||[]).filter(c=>f==="all"||f==="written"||(f==="mine"&&(c.done>0||c.passed)));
 function crRender(){
   const box=$("#crList"); if(!box) return;
   const all=(CR.list||[]).filter(crShow), f=CR.f, my=(S.student?.governorate||S.profile?.governorate||"");
-  const L=all.filter(x=>f==="mine"?CRST[x.my_status]:!x.closed&&(f==="all"||(f==="free"?!(+x.price>0):f==="recorded"?!!x.recorded:x.kind===f&&!x.recorded)))
-    .sort((a,b)=>(b.kind==="inperson"&&b.governorate===my)-(a.kind==="inperson"&&a.governorate===my));
+  const L=crLec(all,f).sort((a,b)=>(b.kind==="inperson"&&b.governorate===my)-(a.kind==="inperson"&&a.governorate===my)), W=crWr(f);
+  document.querySelectorAll("#crF [data-crf]").forEach(btn=>{ const n=crLec(all,btn.dataset.crf).length+crWr(btn.dataset.crf).length; let d=btn.querySelector(".bdg");
+    if(!n){ d&&d.remove(); return; } if(!d){ d=document.createElement("i"); d.className="bdg"; btn.appendChild(d); } d.textContent=n>99?"99+":n; });
   const card=x=>{ const st=CRST[x.my_status], full=x.seats_left===0&&!st, ip=x.kind==="inperson";
     return `<div class="card" style="max-width:760px;margin-bottom:10px;display:grid;gap:7px">
     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip ${ip?"tx":""}">${ip?"حضوري":x.recorded?"دورة مسجّلة":"أونلاين"}</span><span class="chip ${+x.price>0?"acc":"ok"}">${crPrice(x.price)}</span>${x.audience==="students"?'<span class="chip">لطلاب القانون</span>':x.audience==="lawyers"?'<span class="chip">للمحامين</span>':""}${st?`<span class="chip ${st[1]}">${st[0]}</span>`:""}</div>
@@ -2322,7 +2333,8 @@ function crRender(){
     ${x.my_status==="confirmed"&&!(+x.price>0)&&!x.closed?`<button class="back" data-cr="cancel" data-id="${esc(x.id)}" style="font-size:13px;justify-self:start">إلغاء التسجيل</button>`:""}
     ${!st&&!x.closed?(full?"":`<button class="btn acc" data-cr="reg" data-id="${esc(x.id)}" style="justify-self:start">${+x.price>0?"احجز مقعدك":"سجّل مجاناً"}</button>`):""}
   </div>`; };
-  box.innerHTML=L.length?L.map(card).join(""):`<div class="empty"><b>${CR.err?"تعذّر تحميل المحاضرات":f==="mine"?"لم تسجّل في أي محاضرة بعد":"لا توجد محاضرات منشورة حالياً"}</b>${CR.err?"تحقق من الإنترنت وأعد المحاولة بعد قليل":f==="mine"?"":"نعلن هنا عن أول المحاضرات الحضورية والأونلاين قريباً، ونرسل لك إشعاراً عند نشرها."}</div>`;
+  const err=f==="written"?CR.werr:["inperson","online","recorded","free"].includes(f)?CR.lerr:CR.lerr||CR.werr;
+  box.innerHTML=L.length||W.length?L.map(card).join("")+W.map(wcCard).join(""):`<div class="empty"><b>${err?"تعذّر تحميل الكورسات":f==="mine"?"لم تسجّل في أي كورس بعد":f==="written"?"لا توجد كورسات مكتوبة حالياً":"لا توجد محاضرات منشورة حالياً"}</b>${err?"تحقق من الإنترنت وأعد المحاولة بعد قليل":f==="mine"||f==="written"?"":"نعلن هنا عن أول المحاضرات الحضورية والأونلاين قريباً، ونرسل لك إشعاراً عند نشرها."}</div>`;
 }
 const crWa=x=>"https://wa.me/"+SUPPORT_WA+"?text="+encodeURIComponent("مرحباً فريق قضيتي، حجزت مقعداً في محاضرة «"+x.title+"» ("+crPrice(x.price)+") وأريد إكمال الدفع.");
 function crRegForm(id){
@@ -2334,13 +2346,110 @@ function crRegForm(id){
 }
 const CRERR=e=>{ const m=e?.message||""; if(/full/.test(m)) return "المقاعد مكتملة"; if(/not_available/.test(m)) return "المحاضرة غير متاحة حالياً"; if(/not_for_you/.test(m)) return "هذه المحاضرة لفئة أخرى من الحسابات"; if(/rate_limited/.test(m)) return "بلغت حد التسجيل اليوم، حاول غداً"; return ERR(e); };
 document.addEventListener("click",async e=>{
-  const tb=e.target.closest("[data-crt]"); if(tb){ CR.tab=tb.dataset.crt; return viewCourses(); }
   const fb=e.target.closest("[data-crf]"); if(fb){ CR.f=fb.dataset.crf; document.querySelectorAll("[data-crf]").forEach(b=>{ b.classList.toggle("on",b===fb); b.setAttribute("aria-pressed",b===fb); }); return crRender(); }
   const t=e.target.closest("[data-cr]"); if(!t||!LIVE) return; const d=t.dataset, id=d.id;
   if(d.cr==="reg") return crRegForm(id);
   if(d.cr==="go"){ t.disabled=true; const {data:st,error}=await sb.rpc("course_register",{p_course:id}); t.disabled=false; if(error) return toast(CRERR(error));
     closeM(); toast(st==="confirmed"?"تم تسجيلك ✓":"تم حجز مقعدك، أكمل الدفع لتأكيده"); return viewCourses(); }
   if(d.cr==="cancel"){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟ اضغط مرة ثانية"; return; } const {error}=await sb.rpc("course_cancel",{p_course:id}); if(error) return toast(CRERR(error)); toast("أُلغي التسجيل"); return viewCourses(); }
+});
+/* ===== الكورسات المكتوبة: دروس، سؤال لكل درس، اختبار نهائي بعد إكمال الدروس (الأجوبة تبقى في القاعدة) ===== */
+var WCRS={list:null,c:null,seq:0,io:null};
+/* عند مغادرة صفحات الكورس: لا يرسم رد متأخر فوق صفحة ثانية */
+function wcStop(){ if(typeof WCRS==="undefined"||!WCRS) return; WCRS.seq++; WCRS.io&&WCRS.io.disconnect(); WCRS.io=null; window.onscroll=null; }
+const WCRS_AB=["أ","ب","ج"];
+const wcErr=e=>{ const m=String(e?.message||""); if(/locked/.test(m)) return "أكمل الدروس السابقة أولاً"; if(/wait/.test(m)) return "تعيد الاختبار بعد 24 ساعة من المحاولة السابقة"; if(/already_passed/.test(m)) return "اجتزت هذا الاختبار"; if(/not_available/.test(m)) return "الكورس غير متاح حالياً"; return ERR(e); };
+const wcCard=c=>{ const [t,k]=c.passed?["اجتزته","ok"]:c.done?["أكملت "+c.done+" من "+c.lessons,"acc"]:["لم تبدأ",""];
+  return `<button type="button" class="card wc-card" data-wc="open" data-id="${esc(c.id)}"><span class="wc-top"><span class="chip">مكتوبة</span><span class="chip ${k}">${t}</span></span><b>${esc(c.title)}</b><span class="sm mute">${c.lessons} دروس · اختبار نهائي ${c.exam_n} سؤالاً</span><span class="wc-bar"><i style="width:${Math.round(100*c.done/(c.lessons||1))}%"></i></span></button>`; };
+/* رأس صفحات الكورس، ونداء القاعدة مع تجاهل الرد إذا انتقل المستخدم لمكان آخر */
+const wcHead=(back,to,title,sub)=>`<div><button class="back" data-wc="${to}">→ ${back}</button></div><div class="head"><h1 class="wc-h1">${title}</h1></div>${sub?`<p class="sm mute wc-sub">${sub}</p>`:""}`;
+function wcShow(html){ WCRS.io&&WCRS.io.disconnect(); WCRS.io=null; window.onscroll=null; $("#view").innerHTML=`<div class="wc">${html}</div>`; window.scrollTo(0,0); }
+async function wcCall(fn,args,back){
+  const seq=++WCRS.seq; wcShow(back+skel(3));
+  const r=await sb.rpc(fn,args); if(seq!==WCRS.seq||S.view!=="courses") return null;
+  if(r.error){ wcShow(back+`<div class="empty"><b>${esc(wcErr(r.error))}</b></div>`); return null; }
+  return r;
+}
+async function wcOpen(id){
+  const r=await wcCall("wcourse_get",{p_course:id},wcHead("الكورسات","list","الكورس")); if(!r) return;
+  const c=WCRS.c=r.data, done=c.lessons.filter(l=>l.done).length, next=c.lessons.find(l=>!l.done), left=c.lessons.length-done;
+  const rows=c.lessons.map(l=>{ const open=l.done||l===next; return `<button type="button" class="wc-les${open?"":" lk"}" ${open?`data-wc="lesson" data-n="${l.n}"`:"disabled"}><span class="wc-num${l.done?" done":""}">${l.done?"✓":l.n}</span><b>${esc(l.title)}</b>${l===next?'<span class="chip acc">تابع من هنا</span>':open?"":'<span class="chip">مقفل</span>'}</button>`; }).join("");
+  const review=w=>w&&w.length?`<div class="sm" style="margin-top:8px"><b>راجع هذه الدروس:</b> ${w.map(n=>`<button type="button" class="wc-link" data-wc="lesson" data-n="${n}">الدرس ${n}</button>`).join("، ")}</div>`:"";
+  const exam=c.passed?`<div class="card wc-box ok"><b>اجتزت الاختبار النهائي: ${c.passed.score} من ${c.passed.total}</b>${review(c.passed.wrong)}</div>`
+    :left?`<div class="wc-box lock"><b>الاختبار النهائي مقفل</b><div class="sm">ينفتح بعد إكمال الدروس كلها. الباقي: ${left}.</div></div>`
+    :c.retry_at?`<div class="wc-box lock"><b>لم تجتز الاختبار (${c.last.score} من ${c.last.total})</b><div class="sm">تعيده بعد ${fDate(c.retry_at)}، ${fTime(c.retry_at)}.</div>${review(c.last.wrong)}</div>`
+    :`<div class="card wc-box"><b>الاختبار النهائي</b><div class="sm mute">${c.exam_n} سؤالاً، والنجاح من ${c.pass}.</div><button type="button" class="btn acc" data-wc="exam">ابدأ الاختبار النهائي</button></div>`;
+  wcShow(wcHead("الكورسات","list",esc(c.title),`${c.lessons.length} دروس · أكملت ${done} من ${c.lessons.length}`)
+    +`<details class="wc-more"${done?"":" open"}><summary>عن الكورس</summary><div class="wc-art">${c.intro}</div></details>
+    <div class="card wc-list">${rows}</div>${exam}
+    ${(c.appendix||[]).map(a=>`<details class="wc-more"><summary>${esc(a.title)}</summary><div class="wc-art">${a.html}</div></details>`).join("")}
+    <p class="sm mute wc-sub">محتوى تعليمي وليس استشارة قانونية. ارجع إلى النص النافذ قبل أن تبني عليه دعوى. الكورس لا يمنح شهادة.</p>`);
+}
+async function wcLesson(n){
+  const c=WCRS.c; if(!c) return go("courses");
+  const back=wcHead(esc(c.title),"course","الدرس "+n);
+  const r=await wcCall("wcourse_lesson",{p_course:c.id,p_n:n},back); if(!r) return; const l=WCRS.l=r.data;
+  wcShow(wcHead(esc(c.title),"course",`الدرس ${n}: ${esc(l.title)}`)+`<article class="card wc-art" id="wcArt">${l.body}</article><div id="wcEnd"></div>
+    <p class="sm mute wc-sub">محتوى تعليمي وليس استشارة قانونية.</p>
+    <div class="wc-gate">${l.done?"":'<span class="wc-bar"><i id="wcRead" style="width:0"></i></span><div class="sm mute" id="wcReadT">اقرأ الدرس إلى آخره</div>'}
+    <button type="button" class="btn acc wc-wide" id="wcQ" data-wc="q" ${l.done?"":"disabled"}>${l.done?"سؤال الدرس":"سؤال الدرس ينفتح بعد القراءة"}</button></div>`);
+  if(l.done) return;
+  const art=$("#wcArt"), unlock=()=>{ const b=$("#wcQ"); if(!b) return; b.disabled=false; b.textContent="سؤال الدرس"; $("#wcRead").style.width="100%"; $("#wcReadT").textContent="أكملت قراءة الدرس"; WCRS.io&&WCRS.io.disconnect(); window.onscroll=null; };
+  window.onscroll=()=>{ const bar=$("#wcRead"); if(!bar) return; const r=art.getBoundingClientRect(); bar.style.width=Math.max(0,Math.min(100,100*(innerHeight-r.top)/(r.height||1)))+"%"; };
+  if("IntersectionObserver" in window){ WCRS.io=new IntersectionObserver(e=>{ if(e.some(x=>x.isIntersecting)) unlock(); }); WCRS.io.observe($("#wcEnd")); } else unlock();
+}
+function wcQuestion(){
+  const c=WCRS.c, l=WCRS.l; if(!c||!l) return go("courses");
+  WCRS.seq++;
+  wcShow(wcHead("الدرس "+l.n,"back-lesson","سؤال الدرس "+l.n,"أجب جواباً صحيحاً حتى ينفتح ما بعده.")+`<div class="card"><b class="wc-qt">${esc(l.question)}</b></div>
+    <div id="wcOpts">${l.options.map((o,i)=>`<button type="button" class="wc-opt" data-wc="ans" data-i="${i}">${WCRS_AB[i]}) ${esc(o)}</button>`).join("")}</div><div id="wcAfter" aria-live="polite"></div>`);
+}
+async function wcAnswer(btn){
+  const c=WCRS.c, l=WCRS.l, i=+btn.dataset.i, all=[...document.querySelectorAll("#wcOpts .wc-opt")], seq=WCRS.seq;
+  all.forEach(b=>{ b.disabled=true; b.classList.remove("wrong","right"); });
+  const r=await sb.rpc("wcourse_answer",{p_course:c.id,p_n:l.n,p_choice:i}); if(seq!==WCRS.seq) return;
+  if(r.error){ all.forEach(b=>b.disabled=false); return toast(wcErr(r.error)); }
+  const box=$("#wcAfter"); if(!box) return;
+  if(r.data===true){ btn.classList.add("right"); btn.insertAdjacentText("beforeend"," ✓"); l.done=true; const x=c.lessons.find(k=>k.n===l.n); if(x) x.done=true;
+    const nx=c.lessons.find(k=>k.n===l.n+1);
+    box.innerHTML=nx?`<button type="button" class="btn acc wc-wide" data-wc="lesson" data-n="${nx.n}">الدرس ${nx.n}: ${esc(nx.title)}</button>`:`<button type="button" class="btn acc wc-wide" data-wc="course">${c.lessons.every(k=>k.done)?"إلى الاختبار النهائي":"رجوع للدروس"}</button>`;
+  } else { btn.classList.add("wrong"); all.forEach(b=>b.disabled=b===btn); box.innerHTML=`<p class="sm wc-note">إجابة غير صحيحة. راجع الدرس وحاول مرة ثانية.</p><button type="button" class="btn ghost wc-wide" data-wc="back-lesson">ارجع للدرس</button>`; }
+}
+async function wcExam(){
+  const c=WCRS.c; if(!c) return go("courses");
+  const r=await wcCall("wcourse_exam_get",{p_course:c.id},wcHead(esc(c.title),"course","الاختبار النهائي")); if(!r) return;
+  const qs=r.data||[]; WCRS.ans=qs.map(()=>null);
+  wcShow(wcHead(esc(c.title),"course","الاختبار النهائي",`${qs.length} سؤالاً · النجاح من ${c.pass}. تسلّم مرة واحدة، وإذا لم تنجح تعيده بعد 24 ساعة.`)
+    +qs.map((q,k)=>`<div class="card wc-xq"><b class="wc-qt">${k+1}. ${esc(q.question)}</b>${q.options.map((o,i)=>`<button type="button" class="wc-opt" data-wc="pick" data-k="${k}" data-i="${i}" aria-pressed="false">${WCRS_AB[i]}) ${esc(o)}</button>`).join("")}</div>`).join("")
+    +`<div class="wc-gate"><button type="button" class="btn acc wc-wide" id="wcSend" data-wc="send" disabled>سلّم الإجابات (0 من ${qs.length})</button></div>`);
+}
+function wcPick(btn){
+  const k=+btn.dataset.k; WCRS.ans[k]=+btn.dataset.i;
+  btn.parentElement.querySelectorAll(".wc-opt").forEach(b=>{ b.classList.toggle("sel",b===btn); b.setAttribute("aria-pressed",b===btn); });
+  const n=WCRS.ans.filter(x=>x!==null).length, send=$("#wcSend"); send.disabled=n<WCRS.ans.length; send.textContent=`سلّم الإجابات (${n} من ${WCRS.ans.length})`;
+}
+async function wcSend(btn){
+  const c=WCRS.c, seq=WCRS.seq; btn.disabled=true;
+  const r=await sb.rpc("wcourse_exam_submit",{p_course:c.id,p_answers:WCRS.ans}); if(seq!==WCRS.seq) return;
+  if(r.error){ btn.disabled=false; return toast(wcErr(r.error)); }
+  const x=r.data; WCRS.seq++;
+  wcShow(wcHead(esc(c.title),"course","نتيجة الاختبار")+`<div class="wc-ring${x.passed?"":" no"}"><b>${x.score}/${x.total}</b><span class="sm mute">درجتك</span></div>
+    <div style="text-align:center"><h2 style="margin:0">${x.passed?"اجتزت اختبار الكورس":"لم تجتز هذه المرة"}</h2><p class="sm mute">النجاح من ${x.pass} أسئلة.</p><p class="sm mute">نتيجة تدريبية داخل التطبيق، وليست شهادة ولا اعتماداً مهنياً.</p></div>
+    ${x.wrong&&x.wrong.length?`<div class="card wc-list"><h3 style="margin:8px 0">راجع هذه الدروس</h3>${x.wrong.map(n=>`<button type="button" class="wc-les" data-wc="lesson" data-n="${n}"><span class="wc-num">${n}</span><b>${esc((c.lessons.find(l=>l.n===n)||{}).title||"")}</b></button>`).join("")}</div>`:""}
+    <button type="button" class="btn acc wc-wide" data-wc="list">رجوع للكورسات</button>${x.passed?"":'<p class="sm mute" style="text-align:center">تعيد الاختبار بعد 24 ساعة.</p>'}`);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-wc]"); if(!t||!LIVE||t.disabled) return; const k=t.dataset.wc;
+  if(k==="list"){ CR.tab="lec"; window.onscroll=null; return go("courses"); }
+  if(k==="open") return wcOpen(t.dataset.id);
+  if(k==="course") return wcOpen(WCRS.c.id);
+  if(k==="lesson") return wcLesson(+t.dataset.n);
+  if(k==="back-lesson") return wcLesson(WCRS.l.n);
+  if(k==="q") return wcQuestion();
+  if(k==="ans") return wcAnswer(t);
+  if(k==="exam") return wcExam();
+  if(k==="pick") return wcPick(t);
+  if(k==="send") return wcSend(t);
 });
 /* ===== فرص التدريب ===== */
 const TR={list:null,gov:"*"};
@@ -2821,7 +2930,7 @@ $("#outBtn").onclick=()=>logoutFlow();
 $("#fab").onclick=()=>{ if(S.caseId && !mineC(caseOf(S.caseId))) return toast("هذه القضية مع محامٍ آخر، يمكنك نقلها أو الاطلاع عليها فقط"); if(S.view==="office"&&!S.caseId){ S.ws="office"; whoLabel(); return caseForm(); } if(locked()) return paywall(); if(S.caseId) hearingForm(S.caseId); else caseForm(); };
 /* رابط إشعار التعديل القانوني: #law-<رقم القانون> */
 function lawHash(h){ const m=/^law-(\d{1,9})$/.exec(h||""); if(!m) return false; LW.hist=[]; LW.law=m[1]; LW.q=""; LW.arts=[]; LW.off=0; return true; }
-window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(lawHash(h)){ if(S.view!=="laws") go("laws"); else { const qi=$("#lawQ"); if(qi) qi.value=""; LW.kindUI&&LW.kindUI(); lawsRender(); } return; } if(h==="credit") return go("settings"); if(h==="profile"){ go("settings"); return focusProfile(); } if(h==="support"){ go("settings"); return supportChat(); } if(h==="invite"){ if(STU()) return go("training"); go("settings"); return setTimeout(refFocus,300); } if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(h==="agenda") go("today"); else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases"].includes(h)?"office":h); });
+window.addEventListener("hashchange",()=>{ if(!S.user) return; const h=location.hash.slice(1); if(lawHash(h)){ if(S.view!=="laws") go("laws"); else { const qi=$("#lawQ"); if(qi) qi.value=""; LW.kindUI&&LW.kindUI(); lawsRender(); } return; } if(h==="opps"){ CR.tab="opp"; return go("courses"); } if(h==="credit") return go("settings"); if(h==="profile"){ go("settings"); return focusProfile(); } if(h==="support"){ go("settings"); return supportChat(); } if(h==="invite"){ if(STU()) return go("training"); go("settings"); return setTimeout(refFocus,300); } if(h.startsWith("case-")){ if(S.caseId!==h.slice(5)) openCase(h.slice(5)); } else if(h==="agenda") go("today"); else if(VIEWS[h] && (h!==S.view||S.caseId)) go(ORG()&&["today","cases"].includes(h)?"office":h); });
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
@@ -2902,7 +3011,8 @@ document.addEventListener("click",async e=>{
     case "asstCase": return asstFromCase();
     case "drOpen": modal(`<h2>مسودة محفوظة<button class="x" data-close aria-label="إغلاق">×</button></h2><div id="drBox"></div>`); if(window.QAssist&&QAssist.drafts) QAssist.drafts.show(envA(),t.dataset.drid,$("#drBox"),()=>{ closeM(); refresh(); }); return;
     case "sassist": closeM(); return go("sassist");
-    case "courses": closeM(); return go("courses");
+    case "courses": closeM(); CR.tab="lec"; return go("courses");
+    case "opps": closeM(); CR.tab="opp"; return go("courses");
     case "support": return supportChat();
     case "subscribe": return supportChat(t.dataset.msg||"");
     case "delacc": return modal(`<h2>حذف الحساب نهائياً<button class="x" data-close aria-label="إغلاق">×</button></h2>
@@ -2955,7 +3065,7 @@ setInterval(()=>{ if(S.user && !S.caseId && S.view==="today" && $("#modal").clas
 
 if("serviceWorker" in navigator && location.protocol==="https:"){ /* التطبيق يفتح من النسخة المحفوظة فوراً؛ إذا نزل تحديث يتطبّق بهدوء: فوراً بأول ثواني الفتح، أو لما يرجع المستخدم للتطبيق وما عنده نافذة مفتوحة */
   const t0=Date.now(); let had=!!navigator.serviceWorker.controller, pend=false;
-  const idle=()=>!document.querySelector(".modal:not(.hidden)")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  const idle=()=>!document.querySelector("#wcSend")&&!document.querySelector(".modal:not(.hidden)")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had){ had=true; return; } if(Date.now()-t0<6000&&idle()) return location.reload(); pend=true; });
   document.addEventListener("visibilitychange",()=>{ if(pend&&document.visibilityState==="visible"&&idle()) location.reload(); });
   navigator.serviceWorker.register("sw.js").catch(()=>{}); }
@@ -3427,5 +3537,62 @@ a[style*="--warn"],summary[style*="--warn"],.back[data-act=editC],.back[data-act
 @media (prefers-reduced-motion:reduce){.tool.news::after{animation:none}}
 .art{content-visibility:auto;contain-intrinsic-size:auto 220px}
 </style>
+<style>
+/* ===== الكورسات: العدد على الاختصارات والتصنيفات، وصفحات الكورس المكتوب ===== */
+.wc-tools .tool{flex:1 1 0;flex-direction:row;justify-content:flex-start;gap:10px;min-height:58px;padding:9px 14px;border:1px solid var(--line);background:var(--card);border-radius:18px;text-align:start}
+.wc-tools .tool.news::after{left:-4px;margin-left:0;top:-7px}
+#crF{display:flex;gap:8px;overflow-x:auto;padding:9px 2px 4px 8px;margin-bottom:8px;-webkit-mask-image:none;mask-image:none}
+#crF .fchip{position:relative}
+.bdg{position:absolute;top:-8px;left:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#e0243a;color:#fff;border:2px solid var(--page);font-style:normal;font-size:11.5px;font-weight:700;line-height:16px;text-align:center;direction:ltr}
+.wc,.wc-card{max-width:760px}
+.wc-card{display:grid;gap:7px;width:100%;margin-bottom:10px;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.wc-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wc-bar{display:block;height:7px;border-radius:9px;background:var(--soft);overflow:hidden}
+.wc-bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.wc .head h1.wc-h1{font-size:20px;line-height:1.6;white-space:normal}
+.wc-sub{margin:-6px 0 12px;line-height:1.8}
+.wc-list{padding:4px 12px;margin-bottom:10px}
+.wc-les{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.wc-les:last-child{border-bottom:0}
+.wc-les b{flex:1;font-size:14.5px;font-weight:600;line-height:1.6}
+.wc-les.lk{color:var(--mute);cursor:default}
+.wc-num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:2px solid var(--gold)}
+.wc-num.done{background:var(--navy,#1b2a41);border-color:var(--navy,#1b2a41);color:#f0d477}
+.wc-les.lk .wc-num{border-color:var(--line)}
+.wc-box{display:grid;gap:6px;margin-bottom:10px}
+.wc-box.lock{background:var(--warn2);color:var(--warn);border-radius:18px;padding:13px 15px}
+.wc-box.ok{background:var(--ok2)}
+.wc-box .btn{justify-self:start}
+.wc-link{border:0;background:none;padding:4px 0;font:inherit;color:var(--link,#1f4470);text-decoration:underline;cursor:pointer}
+.wc-more{margin:0 0 10px;border:1px solid var(--line);border-radius:18px;padding:0 14px;background:var(--card)}
+.wc-more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.wc-art{line-height:1.95;font-size:15px;overflow-wrap:anywhere}
+article.wc-art{padding:6px 16px;margin-bottom:10px}
+.wc-art h3{font-size:16px;color:var(--warn);margin:14px 0 6px}
+.wc-art p{margin:0 0 10px}
+.wc-art ul,.wc-art ol{padding-inline-start:20px;margin:0 0 10px}
+.wc-art blockquote{margin:0 0 12px;padding:8px 12px;border-inline-start:3px solid var(--gold);background:var(--soft);border-radius:10px}
+.wc-tw{overflow-x:auto;margin:0 0 12px}
+.wc-art table{border-collapse:collapse;min-width:100%;font-size:13px}
+.wc-art th,.wc-art td{border:1px solid var(--line);padding:5px 8px;text-align:start;vertical-align:top}
+.wc-art th{background:var(--soft)}
+.wc-gate{margin:4px 0 16px;display:grid;gap:6px}
+.btn.wc-wide{width:100%;justify-content:center;text-align:center;margin-top:6px;white-space:normal}
+.btn.wc-wide:disabled{opacity:.55;cursor:default}
+.wc-qt{display:block;line-height:1.8}
+.wc-opt{display:block;width:100%;margin-bottom:9px;padding:11px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;text-align:start;line-height:1.7;cursor:pointer}
+.wc-xq{margin-bottom:10px;display:grid;gap:0}
+.wc-xq .wc-qt{margin-bottom:10px}
+.wc-opt:disabled{cursor:default}
+.wc-opt.sel{border-color:var(--gold);background:var(--gold2);font-weight:600}
+.wc-opt.right{border-color:var(--gold);background:var(--gold2);font-weight:600}
+.wc-opt.wrong{border-color:#8a2a35;background:#f8ebed;color:#8a2a35}
+@media (prefers-color-scheme:dark){.wc-opt.wrong{border-color:#f09aa3;background:#33222a;color:#f09aa3}}
+.wc-note{color:light-dark(#8a2a35,#f09aa3);font-weight:600}
+.wc-ring{width:128px;height:128px;margin:14px auto;border-radius:50%;border:5px solid var(--gold);display:grid;place-content:center;text-align:center}
+.wc-ring.no{border-color:var(--warn)}
+.wc-ring b{font-size:30px;line-height:1.3;direction:ltr}
+</style>
+
 </body>
 </html>

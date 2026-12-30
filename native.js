@@ -44,14 +44,17 @@
   Q.ready=P.PushNotifications.checkPermissions().then(r=>{ perm=map(r.receive); }).catch(()=>{});
 
   let waiting=[];
+  /* إذا فشل التفعيل نكتب السبب للمستخدم بعد رسالة التطبيق العامة، حتى نعرف وين وقف */
+  const why=m=>{ Q.err=m; setTimeout(()=>{ try{ window.toast&&toast(m); }catch(e){} },3200); };
   P.PushNotifications.addListener("registration",t=>{ Q.token=t.value; waiting.splice(0).forEach(f=>f(t.value)); });
-  P.PushNotifications.addListener("registrationError",e=>{ console.warn("apns",e); waiting.splice(0).forEach(f=>f("")); });
+  P.PushNotifications.addListener("registrationError",e=>{ console.warn("apns",e); Q.regErr=true; waiting.splice(0).forEach(f=>f("")); });
   P.PushNotifications.addListener("pushNotificationActionPerformed",a=>{ const u=String(a?.notification?.data?.url||""); const i=u.indexOf("#"); if(i>=0) location.hash=u.slice(i); });
 
   Q.subscribe=async function(sb){
+    Q.regErr=false;
     const tok=await new Promise(done=>{ waiting.push(done); setTimeout(()=>done(""),15000); P.PushNotifications.register().catch(()=>done("")); });
-    if(!tok) return false;
-    const {error}=await sb.rpc("push_register_apns",{p_token:tok}); if(error){ console.warn(error); return false; }
+    if(!tok){ why(Q.regErr?"أبل رفضت تسجيل هذا الجهاز للإشعارات":"ما وصل رمز الإشعارات من أبل، حاول مرة ثانية"); return false; }
+    const {error}=await sb.rpc("push_register_apns",{p_token:tok}); if(error){ console.warn(error); why("تعذّر حفظ رمز الإشعارات بالخادم، حاول مرة ثانية"); return false; }
     try{ localStorage.setItem("qd_apns",tok); }catch(e){}
     return true;
   };

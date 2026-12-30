@@ -142,7 +142,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
         <div><label for="aGov">المحافظة</label><select id="aGov"></select></div>
         <div><label for="aStuPh">رقم الهاتف (اختياري)</label><input id="aStuPh" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" placeholder="07xxxxxxxxx"><span class="sm mute">يظهر لفريق «قضيتي» فقط، ولا يظهر لأي مكتب أو محامٍ.</span></div>
         <label for="aAdult" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px"><input type="checkbox" id="aAdult" style="width:18px;height:18px;margin:0;accent-color:var(--acc)"> عمري 18 سنة أو أكثر</label></div>
-      <div id="oAuth" class="hidden" style="display:grid;gap:8px"><button type="button" class="btn line oBtn hidden" data-op="google"><svg class="oIc" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-3.9 7-9.8 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>المتابعة بحساب جوجل</button><div class="oOr sm mute">أو بالبريد الإلكتروني</div></div>
+      <div id="oAuth" class="hidden" style="display:grid;gap:8px"><button type="button" class="btn oBtn oApple hidden" data-op="apple"><svg class="oIc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2.1-3.7 2.2-3.8-1.2-1.7-3-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.9 5.2c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>المتابعة باستخدام Apple</button><button type="button" class="btn line oBtn hidden" data-op="google"><svg class="oIc" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-3.9 7-9.8 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>المتابعة بحساب جوجل</button><div class="oOr sm mute">أو بالبريد الإلكتروني</div></div>
       <div id="emailField"><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required dir="ltr" autocomplete="email" inputmode="email"></div>
       <div id="passField"><label for="aPass">كلمة المرور</label><div class="pw"><input id="aPass" type="password" required minlength="6" dir="ltr" autocomplete="current-password" aria-describedby="pwRules"><button type="button" class="pwEye" data-pw="aPass" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div>
         <ul class="pwRules hidden" id="pwRules" aria-live="polite"><li data-r="len">8 أحرف أو أكثر</li><li data-r="mix">يُفضّل مزج حروف وأرقام</li><li data-r="nosp">دون مسافات</li></ul></div>
@@ -161,7 +161,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
 </section>
 
 <datalist id="uniList"></datalist>
-<style>.oBtn{display:flex;align-items:center;justify-content:center;gap:10px}.oIc{width:20px;height:20px;flex:none}.oOr{display:flex;align-items:center;gap:10px;margin:2px 0}.oOr::before,.oOr::after{content:"";flex:1;border-top:1px solid var(--line)}</style>
+<style>.oBtn{display:flex;align-items:center;justify-content:center;gap:10px}.oIc{width:20px;height:20px;flex:none}.btn.oApple{background:#000;color:#fff;border-color:#000}.oOr{display:flex;align-items:center;gap:10px;margin:2px 0}.oOr::before,.oOr::after{content:"";flex:1;border-top:1px solid var(--line)}</style>
 <!-- ===== هيكل التطبيق ===== -->
 <style>
 #app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
@@ -368,6 +368,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 
 <script src="stat.js?v=1"></script>
 <script src="team.js?v=2"></script>
+<script src="native.js?v=1"></script>
 <script>
 /* نسخ المتاجر (Google Play عبر TWA بـ ?src=play، وآبل عبر Capacitor بـ ?src=ios): تخفي الأسعار والدفع ودعوة الاشتراك. الموقع لا يتغيّر. sessionStorage حتى لا ينتقل الوضع لمتصفح Chrome العادي */
 const STORE=(()=>{ try{ const q=new URLSearchParams(location.search).get("src"); if(q==="play"||q==="ios"){ sessionStorage.setItem("qd_store",q); return q; } if((document.referrer||"").startsWith("android-app://")||window.Capacitor){ sessionStorage.setItem("qd_store","app"); return "app"; } return sessionStorage.getItem("qd_store")||""; }catch(e){ return ""; } })();
@@ -664,8 +665,8 @@ let mode="in";
 const ONAME={google:"جوجل",apple:"أبل"}, OICON={google:'<svg class="oIc" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-3.9 7-9.8 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>',apple:'<svg class="oIc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2.1-3.7 2.2-3.8-1.2-1.7-3-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.9 5.2c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>'};
 let OPROV=null;
 async function oProviders(){ if(OPROV) return OPROV; if(!LIVE) return {}; try{ const c=JSON.parse(sessionStorage.getItem("qd_oprov")||"null"); if(c&&Date.now()-c.t<6e5) return OPROV=c.p; }catch(e){}
-  try{ const r=await fetch(SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:SUPABASE_ANON_KEY}}); const j=await r.json(); OPROV={google:!!j?.external?.google}; try{ sessionStorage.setItem("qd_oprov",JSON.stringify({t:Date.now(),p:OPROV})); }catch(e){} return OPROV; }catch(e){ return {}; } }
-async function oShow(){ const P=await oProviders(); let any=false; document.querySelectorAll(".oBtn").forEach(b=>{ const on=b.dataset.op==="google"?LIVE&&!IOS_WRAP:!!P[b.dataset.op]; b.classList.toggle("hidden",!on); any=any||on; }); $("#oAuth").classList.toggle("hidden",!any||FIN); }
+  try{ const r=await fetch(SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:SUPABASE_ANON_KEY}}); const j=await r.json(); OPROV={google:!!j?.external?.google,apple:!!j?.external?.apple}; try{ sessionStorage.setItem("qd_oprov",JSON.stringify({t:Date.now(),p:OPROV})); }catch(e){} return OPROV; }catch(e){ return {}; } }
+async function oShow(){ const P=await oProviders(); let any=false; document.querySelectorAll(".oBtn").forEach(b=>{ const nat=!!window.QNative?.hasAuth, on=b.dataset.op==="google"?LIVE&&(!IOS_WRAP||(nat&&!QNative.noGoogle&&!!P.google&&!!P.apple)):LIVE&&nat&&!!P.apple; b.classList.toggle("hidden",!on); any=any||on; }); $("#oAuth").classList.toggle("hidden",!any||FIN); }
 /* بيانات نوع الحساب نفسها اللي يرسلها التسجيل بالبريد */
 function aMeta(){ const offN=parseInt($("#aOffN").value,10); return ATYPE==="student"?{account_type:"student",adult_confirmed:true,university:$("#aUni").value.trim(),stage:$("#aStage").value,governorate:$("#aGov").value,phone:enNum($("#aStuPh").value).replace(/[^\d+]/g,"")||null}:{account_type:ATYPE,ref:REFC()||undefined,office_name:ATYPE==="office"?$("#aOffice").value.trim():null,office_lawyers:ATYPE==="office"?offN:null}; }
 function aMiss(needName){ const offN=parseInt($("#aOffN").value,10);
@@ -679,6 +680,7 @@ async function oGo(prov){ if(!LIVE) return amsg("الدخول بحساب "+ONAME
   REM.set($("#aRem").checked); setAcct(ATYPE);
   try{ localStorage.setItem("qd_oauth",JSON.stringify({t:Date.now(),up:mode==="up",type:ATYPE,name:$("#aName").value.trim(),meta:null})); }catch(e){}
   const back=new URL(location.href.split("#")[0]); back.searchParams.delete("qd_t"); if(mode==="up") back.searchParams.set("qd_t",ATYPE);
+  if(IOS_WRAP&&window.QNative?.hasAuth){ const e=await QNative.signIn(prov,sb); if(e===null) return location.reload(); try{ localStorage.removeItem("qd_oauth"); }catch(x){} if(e) amsg(e); return; }
   if(prov==="google"&&location.origin===GSIGN_ORIGIN&&window.crypto?.subtle){ try{ return await gSignGo(back); }catch(e){ console.warn(e); } }
   const {error}=await sb.auth.signInWithOAuth({provider:prov,options:{redirectTo:back.toString()}}); if(error) amsg(AERR(error)); }
 /* الدخول بجوجل من صفحتنا نفسها: شاشة جوجل تكتب «المتابعة إلى qadiyati.app» بدل عنوان الخادم.
@@ -1855,7 +1857,7 @@ async function logoutFlow(force){
   }
   return doLogout(false);
 }
-async function doLogout(wipe){ closeM(); if(wipe&&S.user) await lazy("docs"); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } if(S.user&&(wipe||(!STANDALONE&&!REM.on()))){ try{ localStorage.removeItem("qd_drafts_"+S.user.id); localStorage.removeItem("qd_stu_"+S.user.id); localStorage.removeItem("qd_cs_"+S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); GTOK=null; try{ sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); }catch(e){} const uid=S.user?.id; await DB.signOut(); if(uid) wipeLocal(uid); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
+async function doLogout(wipe){ closeM(); if(wipe&&S.user) await lazy("docs"); if(wipe&&window.QDocs&&S.user){ try{ await QDocs.delUser(S.user.id); }catch(e){} } if(S.user&&(wipe||(!STANDALONE&&!REM.on()))){ try{ localStorage.removeItem("qd_drafts_"+S.user.id); localStorage.removeItem("qd_stu_"+S.user.id); localStorage.removeItem("qd_cs_"+S.user.id); }catch(e){} } Object.assign(DOCS,{byCase:{},n:0,bytes:0,newest:0}); GTOK=null; try{ sessionStorage.removeItem("qd_gtok"); localStorage.removeItem("qd_gtok"); }catch(e){} const uid=S.user?.id; if(LIVE&&window.QNative?.forget) await QNative.forget(sb); await DB.signOut(); if(uid) wipeLocal(uid); S.user=null; Object.assign(S,{cases:[],hearings:[],updates:[],profile:{}}); showAuth(); }
 
 /* ===== اشتراك التقويم ===== */
 function calAsk(delay){
@@ -1956,10 +1958,12 @@ async function touch(id){ const c=caseOf(id); if(!c) return; try{ const s=await 
 /* ===== حسابي ===== */
 /* ===== إشعارات الموبايل (توصل حتى لو التطبيق مسدود) ===== */
 const VAPID_PUBLIC = "BBSQyD275-KB4izAezTs-LC1B4NFeRlFH2jRhhdYRloeiZ6qJZbCbe07Gx1_lnKItx2v9j6NdjNFOUW7PoIMm2w";
-const pushOK = () => LIVE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const pushOK = () => LIVE && (!!window.QNative?.hasPush || ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window));
 function b64u(s){ const p="=".repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); }
 async function pushSubscribe(){
+  if(window.QNative?.hasPush) await QNative.ready;
   if(!pushOK() || Notification.permission!=="granted") return false;
+  if(window.QNative?.hasPush){ const ok=await QNative.subscribe(sb); S.pushOn=ok; return ok; }
   try{
     const reg=await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
@@ -3029,6 +3033,7 @@ ${window.QCredit&&QCredit.data&&+QCredit.data.paid>0?`
         if(LIVE){
           try{ const {data:av}=await sb.storage.from("avatars").list(S.user.id); const ps=(av||[]).map(f=>S.user.id+"/"+f.name); if(ps.length) await sb.storage.from("avatars").remove(ps);
                const {data:vm}=await sb.from("messages").select("audio_path").eq("sender",S.user.id).not("audio_path","is",null); const vp=(vm||[]).map(m=>m.audio_path); if(vp.length) await sb.storage.from("voice").remove(vp); }catch(e){}
+          if(S.user?.identities?.some(i=>i.provider==="apple")) await sb.functions.invoke("apple-token",{body:{action:"revoke"}}).catch(()=>{});
           const {error}=await sb.rpc("delete_my_account"); if(error) throw error;
           try{ await sb.auth.signOut({scope:"local"}); }catch(e){}
         }

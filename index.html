@@ -1080,8 +1080,8 @@ function viewOffice(){
     <span class="mbody"><b>${esc(r.m.name)}${r.m.role==="manager"?' <span class="chip">المدير</span>':""}</b><small>${r.active?arN(r.active,"قضية فعّالة","قضيتان فعّالتان","قضايا فعّالة","قضية فعّالة"):"لا قضايا فعّالة"}${r.up?" · "+arN(r.up,"موعد قادم","موعدان قادمان","مواعيد قادمة","موعداً قادماً"):""}${r.last?" · آخر نشاط "+rel(r.last):""}</small></span>
     <span class="mmoney"><b>${num(r.month)}</b><small>د.ع هذا الشهر</small></span></button>`;
   const R1=rows.slice(0,rows.length>4?3:4), R2=rows.slice(R1.length), selRow=rows.find(r=>r.m.user_id===sel);
-  $("#view").innerHTML=`<div class="hm"><div class="head hm-ohd"><div><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div>
-    <div class="hm-oacts"><button class="btn acc" data-oact="addlaw">+ إضافة محامٍ</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="rename">تعديل الاسم</button></div></div>
+  $("#view").innerHTML=`<div class="hm"><div class="head hm-ohd"><div class="hm-oid"><button type="button" class="hm-olg" data-oact="edit" aria-label="تعديل بيانات المكتب">${avatarHtml(o.logo_url,offLetter(o.name),"hm-oav")}</button><div style="min-width:0"><div class="mute sm">مكتب</div><h1>${esc(o.name)}</h1></div></div>
+    <div class="hm-oacts"><button class="btn acc" data-oact="addlaw">+ إضافة محامٍ</button><button class="btn ghost" data-oact="invite">رابط دعوة</button><button class="btn ghost" data-oact="edit">تعديل بيانات المكتب</button></div></div>
   ${HIDEPAY?(paid?`<div class="subbar info"><span>حساب المكتب فعّال حتى ${fShort(o.paid_until)}</span></div>`:`<div class="subbar warn"><span>حساب المكتب غير مفعّل بعد. يعمل المحامون على حساباتهم الشخصية.</span></div>`):`<div class="subbar ${paid?"info":"warn"}"><span>${paid?"اشتراك المكتب فعّال حتى "+fShort(o.paid_until):"المكتب بلا اشتراك. يعمل كل محامٍ بحسابه الشخصي إلى أن تشترك."}</span><button class="btn ${paid?"ghost":"acc"}" data-act="paywall">${paid?"الاشتراك":"اشترك للمكتب"}</button></div>`}
   ${ntfRow()}
   <div class="hm-st" style="--n:4">
@@ -1901,6 +1901,63 @@ async function calSub(copyOnly){
     if(/android/i.test(navigator.userAgent)){ window.open("https://calendar.google.com/calendar/r?cid="+encodeURIComponent(webcal),"_blank"); return; }
     location.href=webcal;
   }catch(e){ toast("لم ينجح: "+ERR(e)); }
+}
+/* ===== تعديل بيانات المكتب (المدير): الاسم والصورة وعدد المحامين والهاتف والعنوان بمكان واحد =====
+   الهاتف والمحافظة والمنطقة والعنوان محفوظة بملف المدير نفسه (التدريب والدليل يقرآنها منه)، فلا نكررها بجدول المكاتب.
+   تغيير العدد يغيّر السعر المحسوب فقط: لا يزيد مدة الاشتراك ولا يفتح شيئاً إضافياً، وتظهر الزيادة بعد الدفع للإدارة (lawyers_paid). */
+const offLetter = n => String(n||"").replace(/^\s*(مكتب|شركة)\s+/,"").replace(/^ال(?=..)/,"")||"م";
+const offLawyersNow = () => (S.office?.members||[]).filter(m=>m.role!=="manager").length;
+const offPkg = () => Math.max(offLawyersNow(),S.office?.lawyers_planned||0);
+let OED=null; // الصورة المختارة تبقى معلّقة حتى «حفظ»
+function officeEditForm(){
+  const o=S.office, p=S.profile||{}; if(!o||o.role!=="manager") return; OED={blob:null,del:false,url:null,busy:false};
+  modal(`<h2>تعديل بيانات المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <form id="oeF" style="display:grid;gap:14px" novalidate>
+    <div class="avrow"><span id="oeAv">${avatarHtml(o.logo_url,offLetter(o.name),"avbig")}</span><div style="display:grid;gap:6px"><b>صورة المكتب أو شعاره</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><label class="btn ghost" style="min-height:40px"><span id="oePicT">${o.logo_url?"تغيير الصورة":"إضافة صورة"}</span><input type="file" accept="image/*" id="oePic" hidden></label><button type="button" class="btn line${o.logo_url?"":" hidden"}" id="oePicDel" style="min-height:40px">حذف</button></div></div></div>
+    <div><label for="oe_name">اسم المكتب</label><input id="oe_name" maxlength="120" value="${esc(o.name)}"></div>
+    <div><label for="oe_n">عدد المحامين في المكتب (عدا المدير)</label><input id="oe_n" type="number" inputmode="numeric" min="1" max="500" dir="ltr" value="${offPkg()||""}"></div>
+    <div class="offPrice" id="oeP" aria-live="polite"></div>
+    <p class="sm mute" style="margin:0">الهاتف والمحافظة والمنطقة والعنوان هي نفسها في «حسابي»، وتظهر للناس إذا كان ملفك ظاهراً في دليل المحامين.</p>
+    <div><label for="oe_ph">رقم الهاتف</label><input id="oe_ph" type="tel" dir="ltr" inputmode="tel" maxlength="20" value="${esc(p.phone)}"></div>
+    <div class="fg" style="grid-template-columns:1fr 1fr"><div><label for="oe_gov">المحافظة</label><select id="oe_gov">${govOpts(p.governorate||"")}</select></div><div><label for="oe_area">المنطقة</label><input id="oe_area" maxlength="80" value="${esc(p.area)}" placeholder="مثال: الكرادة"></div></div>
+    <div><label for="oe_addr">عنوان المكتب</label><input id="oe_addr" maxlength="200" value="${esc(p.office)}"></div>
+    <div style="display:flex;gap:10px"><button class="btn acc" id="oeSave">حفظ</button><button type="button" class="btn ghost" data-close>إلغاء</button></div>
+  </form>`);
+  const note=()=>{ const h=offEditHtml($("#oe_n").value); $("#oeP").innerHTML=h; $("#oeP").classList.toggle("hidden",!h); }; note(); $("#oe_n").addEventListener("input",note);
+  const pic=(url)=>{ $("#oeAv").innerHTML=avatarHtml(url,offLetter($("#oe_name").value),"avbig"); $("#oePicT").textContent=url?"تغيير الصورة":"إضافة صورة"; $("#oePicDel").classList.toggle("hidden",!url); };
+  $("#oePic").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; const st=OED; try{ const b=await squareJpeg(f); if(OED!==st||!$("#oeF")) return; if(st.url) URL.revokeObjectURL(st.url); st.blob=b; st.del=false; st.url=URL.createObjectURL(b); pic(st.url); }catch(err){ toast("لم تُقرأ الصورة: "+ERR(err)); } };
+  $("#oePicDel").onclick=()=>{ OED.blob=null; OED.del=!!o.logo_url; pic(null); };
+  $("#oeF").onsubmit=e=>{ e.preventDefault(); officeEditSave(); };
+}
+/* ماذا يعني العدد الجديد للسعر، قبل الحفظ */
+function offEditHtml(v){
+  const o=S.office, now=offLawyersNow(), base=offPkg(), n=parseInt(enNum(v),10), act=o.paid_until&&new Date(o.paid_until)>Date.now(), sm=t=>`<span class="sm mute">${t}</span>`;
+  if(!(n>=1&&n<=500)) return sm("اكتب عدداً من "+Math.max(1,now)+" إلى 500.");
+  if(n<now) return sm("في مكتبك الآن "+arN(now,"محامٍ واحد","محاميان","محامين","محامياً")+"، فلا يقلّ العدد عن ذلك.");
+  const eff=n===base?"":!act?"":n>base?"اشتراكك الحالي يبقى فعّالاً حتى "+fShort(o.paid_until)+"، وقد يتواصل معك فريق قضيتي بشأن الفرق.":"اشتراكك الحالي يبقى كما هو حتى "+fShort(o.paid_until)+"، ويُحسب العدد الجديد عند التجديد.";
+  if(HIDEPAY) return n===base?"":sm("سيُحفظ العدد الجديد في بيانات مكتبك.");
+  return `<b>اشتراك المكتب: ${num(officePrice(n))} دينار سنوياً، أو ${num(officeMonthly(n))} شهرياً</b>`+(eff?sm(eff):"");
+}
+async function officeEditSave(){
+  const st=OED, o=S.office, b=$("#oeSave"); if(!st||st.busy||!o) return;
+  const name=$("#oe_name").value.trim(), n=parseInt(enNum($("#oe_n").value),10), now=offLawyersNow(), base=offPkg();
+  if(!name){ $("#oe_name").focus(); return toast("اكتب اسم المكتب"); }
+  // العدد يُفحص فقط إذا تغيّر، حتى لا يمنع مكتباً بلا عدد من حفظ اسمه أو صورته
+  const nChanged=$("#oe_n").value.trim()!==String(base||"");
+  if(nChanged&&!(n>=Math.max(1,now)&&n<=500)){ $("#oe_n").focus(); return toast(n<now?"العدد أقل من المحامين الموجودين في مكتبك ("+now+")":"اكتب عدد المحامين في مكتبك"); }
+  const p=S.profile||{}, np={...p,phone:enNum($("#oe_ph").value.trim()),governorate:$("#oe_gov").value,area:$("#oe_area").value.trim(),office:$("#oe_addr").value.trim()};
+  const ch=["phone","governorate","area","office"].filter(k=>String(p[k]||"")!==np[k]); // نرسل المتغيّر فقط
+  st.busy=true; b.disabled=true; b.textContent="لحظة…";
+  try{
+    const rpc=async(f,a)=>{ const {error}=await sb.rpc(f,a); if(error) throw error; };
+    if(name!==o.name){ await rpc("office_rename",{p_name:name}); o.name=name; }
+    if(nChanged){ await rpc("office_set_planned",{p_n:n}); o.lawyers_planned=n; }
+    if(st.blob){ const url=await uploadImg("offices/"+o.id+"/logo-"+Date.now()+".jpg",st.blob); await rpc("office_set_logo",{p_url:url}); o.logo_url=url; st.blob=null; }
+    else if(st.del){ await rpc("office_set_logo",{p_url:""}); o.logo_url=null; st.del=false; }
+    if(ch.length){ const {error}=await sb.from("profiles").upsert({user_id:S.user.id,...Object.fromEntries(ch.map(k=>[k,np[k]||null])),updated_at:new Date().toISOString()}); if(error) throw error; S.profile=np; }
+    if(st.url) URL.revokeObjectURL(st.url); if(OED===st) OED=null; if(b.isConnected) closeM(); toast("تم حفظ بيانات المكتب"); await reloadAll();
+  }catch(e){ st.busy=false; b.disabled=false; b.textContent="حفظ"; toast(/not_manager/.test(e?.message||"")?"متاح لمدير المكتب فقط":"لم يكتمل الحفظ: "+ERR(e)); }
 }
 function addLawyerForm(){
   modal(`<h2>إضافة محامٍ إلى المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2>
@@ -2974,8 +3031,7 @@ document.addEventListener("click",async e=>{
         closeM(); modal(`<h2>تم إنشاء الحساب ✓<button class="x" data-close aria-label="إغلاق">×</button></h2><p style="margin:0">أرسل للمحامي هذه المعلومات ليدخل:</p><pre class="pre" id="nmsg">${esc("حسابك بقضيتي جاهز ✅\nالرابط: https://qadiyati.app\nالإيميل: "+em+"\nكلمة السر: اللي اتفقنا عليها\nإذا تريد تغيّرها: من شاشة الدخول اضغط «نسيت كلمة المرور».")}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn acc" data-copy>نسخ</button><button class="btn line" data-close>تم</button></div>`); await reloadAll(); }
       catch(err){ t.disabled=false; t.textContent="إنشاء الحساب"; toast("لم يُضَف: "+ERR(err)); } return; }
     if(d.oact==="invite"){ const {data,error}=await sb.rpc("office_invite"); if(error) return toast(OERR(error)); return inviteModal(data); }
-    if(d.oact==="rename"){ modal(`<h2>اسم المكتب<button class="x" data-close aria-label="إغلاق">×</button></h2><input id="o_rn" value="${esc(S.office.name)}"><div style="display:flex;gap:10px"><button class="btn acc" data-oact="rename2">حفظ</button><button class="btn ghost" data-close>إلغاء</button></div>`); return; }
-    if(d.oact==="rename2"){ const {error}=await sb.rpc("office_rename",{p_name:$("#o_rn").value}); if(error) return toast(OERR(error)); closeM(); toast("تم الحفظ"); return reloadAll(); }
+    if(d.oact==="edit") return officeEditForm();
     if(d.oact==="leave"){ if(d.sure!=="1"){ d.sure="1"; t.textContent=S.office.role==="manager"?"متأكد؟ ستصبح قضايا المكتب شخصية لك":"متأكد؟ قضايا المكتب تبقى للمكتب"; return; } const {error}=await sb.rpc("office_leave"); if(error) return toast(OERR(error)); toast("تم"); S.ws="personal"; await reloadAll(); return go("settings"); }
   }
   if(locked() && (d.res||d.edh||d.pay||["addH","addU","editC","addPay"].includes(d.act))){ return paywall(); }
@@ -3203,7 +3259,7 @@ body{overscroll-behavior-y:none}
 .hm .onb li span{font-size:12.5px;line-height:1.5}
 .hm .first{padding:12px 14px;border-radius:16px}.hm .first .fi{width:40px;height:40px}.hm .first b{font-size:16px}
 .hm-ohd{margin-bottom:10px;align-items:center}
-.hm-oacts{display:flex;gap:6px;flex-wrap:wrap}.hm-oacts .btn{min-height:38px;padding:4px 12px;font-size:13.5px}
+.hm-oid{display:flex;align-items:center;gap:12px;min-width:0}.hm-olg{flex:none;border:0;background:none;padding:0;border-radius:50%;cursor:pointer}.hm-olg:focus-visible{outline:3px solid #c9a227;outline-offset:3px}.hm-oav{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:var(--acc2);color:var(--ink);display:grid;place-items:center;font-size:22px;font-weight:700}.hm-oacts{display:flex;gap:6px;flex-wrap:wrap}.hm-oacts .btn{min-height:38px;padding:4px 12px;font-size:13.5px}
 .hm .subbar{padding:8px 12px;font-size:14px;margin-bottom:10px}
 .hm .owk-per{margin-bottom:8px}.hm .owk-day{margin-bottom:10px}.hm .owk-law{margin:6px 2px 4px}
 .hm .stu-madda{padding:12px 14px}.hm .stu-madda h3{font-size:16px;margin:2px 0}

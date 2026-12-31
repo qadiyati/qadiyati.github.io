@@ -1,12 +1,8 @@
-// Builds two TWA Android projects for Google Play from the live web manifests.
+// Builds the TWA Android project (com.lawyerchi.app) for Google Play.
 const {TwaGenerator, TwaManifest, ConsoleLog} = require('@bubblewrap/core');
 const apps = [
   {dir: 'lawyerchi', manifest: 'https://qadiyati.app/manifest.json', pkg: 'com.lawyerchi.app',
    name: 'قضيتي للقانونيين', start: '/index.html?src=play#today'},
-  {dir: 'lawyers', manifest: 'https://qadiyati.app/manifest.json', pkg: 'app.qadiyati.lawyers',
-   name: 'قضيتي للقانونيين', start: '/index.html?src=play#today'},
-  {dir: 'public', manifest: 'https://qadiyati.app/lawyers-manifest.json', pkg: 'app.qadiyati.people',
-   name: 'قضيتي - قانونك ببساطة', start: '/lawyers.html?src=play'},
 ];
 (async () => {
   const log = new ConsoleLog('gen');
@@ -20,7 +16,10 @@ const apps = [
     m.fullScopeUrl = new URL('https://qadiyati.app/');
     m.themeColor = m.themeColor; m.navigationColor = m.themeColor;
     m.enableNotifications = true;
-    m.appVersionCode = 1; m.appVersionName = '1.0.0';
+    m.appVersionCode = 2; m.appVersionName = '1.0.1';
+    // أيقونة المطرقة الذهبية
+    const R = 'https://raw.githubusercontent.com/qadiyati/qadiyati.github.io/48da459e90f13ce47c4aa0aa270e826b13a80d68/';
+    m.iconUrl = R + 'icon-512.png'; m.maskableIconUrl = R + 'icon-maskable-512.png'; m.monochromeIconUrl = undefined;
     m.minSdkVersion = 24;
     m.fallbackType = 'customtabs';
     m.signingKey = {path: '../upload.keystore', alias: 'upload'};

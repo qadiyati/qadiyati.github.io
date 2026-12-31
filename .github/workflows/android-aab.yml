@@ -1,7 +1,7 @@
 name: android-aab
 on:
   push:
-    branches: [android-build]
+    branches: [android-gold-2026-12-31]
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,23 +25,21 @@ jobs:
       - name: Build unsigned bundles
         working-directory: android
         run: |
-          for d in lawyerchi lawyers public; do
+          for d in lawyerchi; do
             (cd out/$d && chmod +x gradlew && ./gradlew --no-daemon bundleRelease)
           done
           mkdir -p ../dist
           cp out/lawyerchi/app/build/outputs/bundle/release/*.aab ../dist/lawyerchi-unsigned.aab
-          cp out/lawyers/app/build/outputs/bundle/release/*.aab ../dist/lawyers-unsigned.aab
-          cp out/public/app/build/outputs/bundle/release/*.aab ../dist/public-unsigned.aab
           ls -la ../dist
       - uses: actions/upload-artifact@v4
         with:
           name: aab-unsigned
           path: dist/
           retention-days: 7
-      - name: Save bundles to android-dist branch
+      - name: Save bundles to android-dist-gold branch
         run: |
           cd dist
-          git init -q -b android-dist
+          git init -q -b android-dist-gold
           git add *.aab
           git -c user.name=Qadiyati -c user.email=info@qadiyati.app commit -qm "unsigned bundles ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-dist
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-dist-gold

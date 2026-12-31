@@ -1,7 +1,7 @@
 // قضيتي: يفتح فوراً من النسخة المحفوظة على الجهاز، ويحدّثها بالخلفية، ويشتغل حتى لو النت ضعيف
-const CACHE = "qadiyati-v181";
+const CACHE = "qadiyati-v182";
 const SHELL = [
-  "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
+  "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png",
   "./lawyers.html", "./lawyers-manifest.json", "./dir-icon-192.png",
   "./vendor/supabase-js-2.45.4/supabase.js", "./team.js?v=2", "./stat.js?v=1", "./errors.js?v=1",
   // ملفات الميزات تنزل بعد فتح التطبيق (index.html: LAZY)؛ نحفظها مسبقاً حتى تشتغل بدون إنترنت. نفس أرقام النسخ
@@ -40,7 +40,7 @@ self.addEventListener("fetch", e => {
 // إشعارات الجلسات وردود المحامين من الخادم
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || ((d.url || "").includes("lawyers.html") ? "قضيتي - قانونك ببساطة" : "قضيتي للقانونيين"), { body: d.body || "", icon: (d.url || "").includes("lawyers.html") ? "dir-icon-192.png" : "icon-192.png", badge: "icon-192.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
+  e.waitUntil(self.registration.showNotification(d.title || ((d.url || "").includes("lawyers.html") ? "قضيتي - قانونك ببساطة" : "قضيتي للقانونيين"), { body: d.body || "", icon: (d.url || "").includes("lawyers.html") ? "dir-icon-192.png" : "icon-192.png", badge: "badge-96.png", dir: "rtl", lang: "ar", tag: d.url || "qadiyati", data: { url: d.url || "./index.html#today" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

@@ -17,11 +17,11 @@
 <meta property="og:title" content="قضيتي للقانونيين: قضاياك وجلساتك والقوانين بمكان واحد">
 <meta property="og:description" content="ملف لكل قضية، وتذكير قبل كل جلسة، ومتابعة الأتعاب، ومكتبة القوانين العراقية.">
 <meta property="og:url" content="https://qadiyati.app/join.html">
-<meta property="og:image" content="https://qadiyati.app/og-join.png">
+<meta property="og:image" content="https://qadiyati.app/og-join.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="قضيتي للقانونيين">
 <link rel="preload" href="fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -2008,7 +2008,7 @@ function scheduleAlerts(){
   });
 }
 async function notify(title,body,tag){
-  try{ const r=await navigator.serviceWorker?.getRegistration(); if(r) return r.showNotification(title,{body,icon:"icon-192.png",badge:"icon-192.png",dir:"rtl",lang:"ar",tag:tag||undefined,data:{url:tag||"./index.html#today"}}); new Notification(title,{body}); }catch(e){}
+  try{ const r=await navigator.serviceWorker?.getRegistration(); if(r) return r.showNotification(title,{body,icon:"icon-192.png",badge:"badge-96.png",dir:"rtl",lang:"ar",tag:tag||undefined,data:{url:tag||"./index.html#today"}}); new Notification(title,{body}); }catch(e){}
 }
 async function touch(id){ const c=caseOf(id); if(!c) return; try{ const s=await DB.save("cases",{id,updated_at:new Date().toISOString()}); Object.assign(c,s); }catch(e){} }
 

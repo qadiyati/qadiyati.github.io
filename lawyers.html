@@ -69,6 +69,11 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .mode{border:0;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600;opacity:.8}
 .mode.on{background:#fff;color:#1b2a41;opacity:1}
 .lsearch{grid-template-columns:1fr!important}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:0 auto 12px;position:relative;z-index:1}
+.box2{display:flex;align-items:center;justify-content:center;gap:9px;min-height:58px;padding:8px 10px;border-radius:16px;border:1.5px solid #ffffff40;background:#ffffff12;color:#fff;font-size:16px;font-weight:600;line-height:1.3;cursor:pointer}
+.box2.on{background:#fff;color:#1b2a41;border-color:#c9a227;box-shadow:inset 0 -4px 0 #c9a227}
+#mbox .lcard{margin-top:34px!important;box-shadow:none;border:1px solid var(--line)}#mbox .lcard .av{box-shadow:0 0 0 5px var(--card)}
+.box2.on svg{color:#8a2a35}.box2:focus-visible{outline:3px solid #c9a227;outline-offset:2px}
 .ptrust{margin-top:10px;font-size:13px;opacity:.85;position:relative;z-index:1}
 .more{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.more>div{background:var(--soft);border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start}.more b{font-size:16px}.more p{margin:0;font-size:14px;color:var(--mute);line-height:1.7}@media(max-width:600px){.more{grid-template-columns:1fr}}
 .art{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
@@ -86,10 +91,14 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     <div id="lyTop">
     <h1>تحتاج محامياً؟ ابحث عن محامٍ موثّق في محافظتك</h1>
     <p>تحقّقنا من رقم الهوية النقابية لكل محامٍ في الدليل. اختر محافظتك ونوع قضيتك، وتواصل مع المحامي مباشرة.</p>
+    <div class="boxes" role="group" aria-label="من تبحث عنه؟">
+      <button type="button" class="box2 on" data-dir="solo" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>المحامون الأفراد</button>
+      <button type="button" class="box2" data-dir="office" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>مكاتب وشركات المحاماة</button>
+    </div>
     <div class="search">
       <label class="gov">المحافظة<select id="gov"><option value="">كل المحافظات</option></select></label>
       <label class="hidden" aria-hidden="true">نوع القضية<select id="spec" tabindex="-1"><option value="">كل الاختصاصات</option></select></label>
-      <label class="q">اسم المحامي أو المنطقة<input id="q" placeholder="مثال: الكرادة، أو اسم المحامي"></label>
+      <label class="q"><span id="qlab">اسم المحامي أو المنطقة</span><input id="q" placeholder="مثال: الكرادة، أو اسم المحامي"></label>
     </div>
     <div class="chipl" id="chipl">نوع القضية</div>
     <div class="chips" id="chips" role="group" aria-labelledby="chipl"></div>
@@ -150,7 +159,7 @@ main{padding:22px 0 50px}
   <p class="note" style="margin-top:14px">النصوص للاطّلاع فقط، ولا تُعدّ استشارة قانونية. القوانين قد تُعدَّل، ولكل قضية ظروفها، لذا راجع محامياً قبل أن تتخذ أي إجراء.</p>
 </main>
 <main class="wrap" id="lyMain">
-  <div class="meta"><span id="count">جارِ التحميل…</span><span class="sm">يتغيّر ترتيب المحامين يومياً إنصافاً للجميع</span></div>
+  <div class="meta"><span id="count">جارِ التحميل…</span><span class="sm" id="dorder">يتغيّر ترتيب المحامين يومياً إنصافاً للجميع</span></div>
   <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </main>
 
@@ -213,6 +222,9 @@ function captcha(){
   });
 }
 let L = [], spec = "";
+/* خانتا الدليل: المحامون الأفراد (من ليس ضمن مكتب مشترك)، ومكاتب وشركات المحاماة. OA = المكاتب المشتركة، وnull إذا لم تصل القائمة فيُعدّ كل مكتب مشتركاً */
+let dir = "solo", OA = null, loaded = false;
+const inOffice = l => !!l.office_id && (!OA || OA.has(l.office_id));
 const nLaw = n => { const m=n%100; return n===1?"محامٍ واحد":n===2?"محاميان":(m>=3&&m<=10)?n+" محامين":(m<=2)?n+" محامٍ":n+" محامياً"; };
 // جهاز المالك أو الإدارة ما تنحسب زياراته (العلامة تنحط لما يفتح لوحة الإدارة أو تطبيق المحامين بحساب إدارة)
 const NOSTAT = (()=>{ try{ return localStorage.getItem("qd_nostat")==="1"; }catch(e){ return false; } })();
@@ -239,14 +251,56 @@ function card(l){
     <button class="btn msg" data-chat="${esc(l.id)}">مراسلة</button></div>
   </article>`;
 }
+const OFF_ICO=`<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>`;
+const nRes = n => { const m=n%100; return n===1?"نتيجة واحدة":n===2?"نتيجتان":(m>=3&&m<=10)?n+" نتائج":n+" نتيجة"; };
+const ent = n => /^\s*(ال)?شرك[ةه]/.test(n||"")?"الشركة":"المكتب"; // «مراسلة الشركة» إذا كان الاسم يبدأ بكلمة شركة
+const nVer = n => { const m=n%100; return n===1?"محامٍ واحد موثّق":n===2?"محاميان موثّقان":(m>=3&&m<=10)?n+" محامين موثّقين":(m<=2)?n+" محامٍ موثّق":n+" محامياً موثّقاً"; };
+/* كل مكتب ومحاموه الظاهرون في الدليل. الترتيب بموضع محامٍ ثابت من كل مكتب، حتى لا يتقدّم المكتب الأكبر */
+function offices(){
+  const m=new Map();
+  L.forEach((l,i)=>{ if(!inOffice(l)) return; let o=m.get(l.office_id);
+    if(!o) m.set(l.office_id,o={id:l.office_id,name:l.office_name||"مكتب محاماة",logo:l.office_logo,ls:[],key:l.id,pos:i});
+    o.ls.push(l); if(l.id<o.key){ o.key=l.id; o.pos=i; } });
+  return [...m.values()].sort((a,b)=>a.pos-b.pos);
+}
+const offAv = (o,big) => o.logo?`<img class="av${big?" big":""}" src="${esc(o.logo)}" alt="شعار ${esc(o.name)}" loading="lazy">`:`<div class="av${big?" big":""}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:${big?36:27}px;height:${big?36:27}px"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>`;
+const uniq = a => [...new Set(a.filter(Boolean))];
+const offHead = (o,big) => `<div class="who"${big?' style="grid-template-columns:76px 1fr"':""}>${offAv(o,big)}<div><h3${big?' style="font-size:22px"':""}>${esc(o.name)}</h3><div class="sub">${esc(uniq(o.ls.map(l=>l.governorate)).join("، "))}</div><span class="ver">✓ ${nVer(o.ls.length)}</span></div></div>`;
+function offCard(o){
+  const sp=uniq(o.ls.flatMap(l=>l.specialties||[]));
+  return `<article class="lcard" tabindex="0" data-oid="${esc(o.id)}">${offHead(o)}
+    ${sp.length?`<div class="tags">${sp.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`:""}
+    <div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn call" data-chatoff="${esc(o.id)}" data-oname="${esc(o.name)}">مراسلة ${ent(o.name)}</button><button class="btn msg">محامو ${ent(o.name)}</button></div>
+  </article>`;
+}
+function openOffice(id){
+  const o=offices().find(x=>x.id===id); if(!o) return;
+  if(location.hash!=="#o-"+id){ if(history.state&&history.state.qdm) history.replaceState({qdm:1},"","#o-"+id); else history.pushState({qdm:1},"","#o-"+id); }
+  $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>${offHead(o,1)}
+    <div class="vnote" style="margin:0">تحقّق فريق «قضيتي» من رقم الهوية النقابية لكل محامٍ يظهر هنا. التوثيق يخص المحامين لا ${ent(o.name)}، والاسم والشعار كما أدخلهما مدير ${ent(o.name)}. «قضيتي» غير تابع لنقابة المحامين.</div>
+    <button class="btn call" data-chatoff="${esc(o.id)}" data-oname="${esc(o.name)}" style="width:100%">${OFF_ICO}مراسلة ${ent(o.name)}</button>
+    ${o.ls.map(card).join("")}
+    <p class="note">عند التواصل، عرّف بنفسك واشرح مشكلتك باختصار. يكون الاتفاق على الأتعاب بينك وبين ${ent(o.name)} مباشرة.</p>`;
+  mOpen(); $("#mbox").scrollTop=0;
+}
 const waLink = l => "https://wa.me/"+intl(l.phone)+"?text="+encodeURIComponent("السلام عليكم، وجدتكم عبر دليل المحامين في تطبيق قضيتي، وأودّ استشارتكم بخصوص قضية.");
 
 function render(){
-  const g=$("#gov").value, q=arN($("#q").value.trim().toLowerCase());
-  const list=L.filter(l=>(!g||l.governorate===g)&&(!spec||(l.specialties||[]).includes(spec))&&(!q||[l.name,l.area,l.office,l.office_name,l.bio].some(v=>arN(String(v||"").toLowerCase()).includes(q))));
-  $("#count").textContent = list.length ? `${nLaw(list.length)}${g?" في "+g:""}${spec?" · "+spec:""}` : "لا توجد نتائج";
-  $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><b>${L.length?"لم نجد محامياً يطابق بحثك":"الدليل في بدايته"}</b>${L.length?`جرّب محافظة أخرى أو اختر «كل الاختصاصات».<br><button class="btn" data-reset style="margin-top:14px">اعرض كل المحامين</button>`:"نضيف المحامين بعد التحقق من رقم الهوية النقابية. عُد إلينا قريباً."}</div>${moreCard()}`;
-  if(list.length) $("#grid").insertAdjacentHTML("beforeend", moreCard());
+  if(!loaded) return; // القائمة لم تصل بعد: يبقى «جارِ التحميل» أو رسالة الخطأ
+  const g=$("#gov").value, q=arN($("#q").value.trim().toLowerCase()), off=dir==="office";
+  const hit=l=>(!g||l.governorate===g)&&(!spec||(l.specialties||[]).includes(spec))&&(!q||[l.name,l.area,l.office,l.office_name,l.bio].some(v=>arN(String(v||"").toLowerCase()).includes(q)));
+  const solo=L.filter(l=>!inOffice(l)&&hit(l)), offs=offices().filter(o=>o.ls.some(hit)), list=off?offs:solo, other=off?solo.length:offs.length;
+  $("#count").textContent = list.length ? `${off?nRes(list.length):nLaw(list.length)}${g?" في "+g:""}${spec?" · "+spec:""}` : "لا توجد نتائج";
+  const swap=other?`<button class="btn call" data-dir="${off?"solo":"office"}" style="margin-top:14px">${off?`المحامون الأفراد: ${nLaw(other)}`:`مكاتب وشركات المحاماة: ${nRes(other)}`}</button><br>`:"";
+  $("#grid").innerHTML = (list.length ? list.map(off?offCard:card).join("") : `<div class="empty" style="grid-column:1/-1"><b>${!L.length?"الدليل في بدايته":off?"لا يوجد مكتب أو شركة محاماة بهذا البحث":"لم نجد محامياً يطابق بحثك"}</b>${L.length?`جرّب محافظة أخرى أو اختر «الكل» في نوع القضية.<br>${swap}<button class="btn" data-reset style="margin-top:14px">${off?"اعرض كل المكاتب والشركات":"اعرض كل المحامين الأفراد"}</button>`:"نضيف المحامين بعد التحقق من رقم الهوية النقابية. عُد إلينا قريباً."}</div>`) + (list.length&&q&&swap?`<div style="grid-column:1/-1;text-align:center">${swap}</div>`:"") + moreCard();
+}
+function setDir(d){
+  dir=d; const off=d==="office";
+  document.querySelectorAll(".box2").forEach(b=>{ const on=b.dataset.dir===d; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
+  $("#qlab").textContent=off?"اسم المكتب أو الشركة أو المحامي":"اسم المحامي أو المنطقة";
+  $("#q").placeholder=off?"مثال: اسم المكتب أو الشركة":"مثال: الكرادة، أو اسم المحامي";
+  $("#dorder").textContent=off?"يتغيّر الترتيب يومياً إنصافاً للجميع":"يتغيّر ترتيب المحامين يومياً إنصافاً للجميع";
+  render();
 }
 function moreCard(){
   return `<div class="more"><div><b>اعرف حقك قبل أن تتصل</b><p>ابحث في القوانين العراقية بكلمتين، مثل «نفقة» أو «إيجار»، واقرأ ما ينص عليه القانون.</p><button class="btn" data-mode="laws">ابحث في القوانين</button></div>
@@ -267,7 +321,7 @@ function openLawyer(id){
     <div class="acts"><a class="btn call" href="tel:+${intl(l.phone)}" data-log="call" data-lid="${esc(l.id)}">اتصال</a><a class="btn wa" href="${esc(waLink(l))}" target="_blank" rel="noopener" data-log="whatsapp" data-lid="${esc(l.id)}">واتساب</a><button class="btn msg" data-chat="${esc(l.id)}">مراسلة المحامي</button></div>
     ${l.office_id?`<button class="btn" data-chatoff="${esc(l.office_id)}" data-oname="${esc(l.office_name)}" style="width:100%">${l.office_logo?`<img class="ologo" src="${esc(l.office_logo)}" alt="">`:`<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>`}مراسلة ${esc(l.office_name)}</button>`:""}
     <p class="note">عند التواصل، عرّف بنفسك واشرح مشكلتك باختصار. يكون الاتفاق على الأتعاب بينك وبين المحامي مباشرة.</p>`;
-  mOpen();
+  mOpen(); $("#mbox").scrollTop=0;
 }
 /* ===== المراسلة ===== */
 let chan=null, curConv=null, me=null;
@@ -277,10 +331,10 @@ async function session(){ const {data}=await sb.auth.getSession(); me=data.sessi
 function chatStart(target){
   $("#mbox").innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button>
   <h3 style="margin:0;font-size:20px">مراسلة ${esc(target.title)}</h3>
-  <p class="note">راسل المحامي من هنا مباشرة، دون الحاجة إلى إنشاء حساب.</p>
+  <p class="note">${target.office?`تصل رسالتك إلى مدير ${ent(target.title)} مباشرة، دون الحاجة إلى إنشاء حساب.`:"راسل المحامي من هنا مباشرة، دون الحاجة إلى إنشاء حساب."}</p>
   <form id="cs" style="display:grid;gap:10px">
-    <label class="fld">الاسم الذي يظهر للمحامي (اختياري)<input id="c_n" maxlength="40" placeholder="مثال: أبو علي، أو اتركه فارغاً" value="${esc(ls.get("qd_vname")||"")}"></label>
-    <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>لا نطلب رقم هاتفك، ولا يظهر للمحامي سوى الاسم الذي تكتبه هنا.</p>
+    <label class="fld">الاسم الذي يظهر ${target.office?"لمدير "+ent(target.title):"للمحامي"} (اختياري)<input id="c_n" maxlength="40" placeholder="مثال: أبو علي، أو اتركه فارغاً" value="${esc(ls.get("qd_vname")||"")}"></label>
+    <p class="sm" style="margin:0;color:var(--mute)"><svg class="i ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>لا نطلب رقم هاتفك، ولا يظهر ${target.office?"لمدير "+ent(target.title):"للمحامي"} سوى الاسم الذي تكتبه هنا.</p>
     <label class="sm" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="c_terms" required ${ls.get("qd_terms")==="1"?"checked":""} style="width:20px;height:20px;accent-color:var(--acc)"> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener" style="color:var(--warn)">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--warn)">سياسة الخصوصية</a></span></label>
     <button class="btn call">ابدأ المراسلة</button><button type="button" class="lnk" data-restore>راسلت محامياً من جهاز آخر؟ استرجع محادثتك</button><div id="c_err" class="note hidden" style="color:var(--warn)"></div></form>`;
   mOpen();
@@ -377,7 +431,7 @@ async function showMine(msg){
 }
 /* النافذة تاخذ خطوة بالسجل: زر الرجوع بالهاتف يسكّرها بدل ما يطلع من الصفحة */
 function mOpen(){ $("#modal").classList.remove("hidden"); if(!(history.state&&history.state.qdm)) history.pushState({qdm:1},"",location.href); }
-const closeReal=()=>{ curConv=null; setTimeout(teamUnread,400); if(chan){ sb.removeChannel(chan); chan=null; } refreshMine(); $("#modal").classList.add("hidden"); if(location.hash.startsWith("#l-")) history.replaceState(null,"",location.pathname+location.search); };
+const closeReal=()=>{ curConv=null; setTimeout(teamUnread,400); if(chan){ sb.removeChannel(chan); chan=null; } refreshMine(); $("#modal").classList.add("hidden"); if(/^#[lo]-/.test(location.hash)) history.replaceState(null,"",location.pathname+location.search); };
 const closeM=()=>{ if(history.state&&history.state.qdm) history.back(); else closeReal(); };
 addEventListener("popstate",()=>{ if(!$("#modal").classList.contains("hidden")) closeReal(); });
 
@@ -392,11 +446,12 @@ document.addEventListener("click",e=>{
   const kc=e.target.closest("[data-keepcopy]"); if(kc) return keepCopy(kc);
   if(e.target.closest("[data-restore]")){ e.preventDefault(); return restoreShow(); }
   if(e.target.closest("[data-reset]")){ $("#gov").value=""; $("#q").value=""; spec=""; $("#spec").value=""; try{ localStorage.removeItem("qd_gov"); }catch(_){} chips(); return render(); }
+  const dr=e.target.closest("[data-dir]"); if(dr) return setDir(dr.dataset.dir);
   const c=e.target.closest("[data-spec]"); if(c){ spec=c.dataset.spec; $("#spec").value=spec; chips(); logFilter(); return render(); }
   if(e.target.closest("[data-close]")||(e.target.id==="modal"&&!curConv)) return closeM();
-  const k=e.target.closest(".lcard"); if(k) openLawyer(k.dataset.id);
+  const k=e.target.closest(".lcard"); if(k) k.dataset.oid?openOffice(k.dataset.oid):openLawyer(k.dataset.id);
 });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter"&&e.target.classList?.contains("lcard")) openLawyer(e.target.dataset.id); if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".bd[data-lmore]")){ e.preventDefault(); e.target.click(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter"&&e.target.classList?.contains("lcard")) e.target.dataset.oid?openOffice(e.target.dataset.oid):openLawyer(e.target.dataset.id); if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".bd[data-lmore]")){ e.preventDefault(); e.target.click(); } });
 /* ===== راسل فريق قضيتي: فقاعة عائمة. الزائر يراسل بلا حساب، والمحادثة مربوطة بهذا المتصفح ===== */
 let teamChan=null, teamSeen=null;
 /* رقم أو رابط واتساب قضيتي برسائل الفريق ينضغط ويفتح واتساب مباشرة */
@@ -552,7 +607,7 @@ document.addEventListener("click",e=>{
   const lsh=e.target.closest("[data-lshare]"); if(lsh) return lshare(lsh);
   if(e.target.closest("[data-loffdl]")){ if(navigator.onLine&&window.LawOff) LawOff.sync({force:true}); return; }
   const lm=e.target.closest("[data-lmore]"); if(lm){ const ar=lm.closest(".art"), bd=ar.querySelector(".bd"); if(!bd.classList.contains("clip")) return; bd.classList.remove("clip"); bd.removeAttribute("role"); bd.removeAttribute("tabindex"); bd.removeAttribute("aria-label"); bd.removeAttribute("data-lmore"); const tl=bd.querySelector(".bdt"); if(tl) tl.hidden=false; ar.querySelectorAll(".lk [data-lmore]").forEach(x=>x.remove()); return; }
-  const nl=e.target.closest("[data-needlawyer]"); if(nl){ spec=nl.dataset.needlawyer||""; if(spec) stat("need_lawyer",spec); $("#spec").value=spec; chips(); setMode("lawyers"); render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  const nl=e.target.closest("[data-needlawyer]"); if(nl){ spec=nl.dataset.needlawyer||""; if(spec) stat("need_lawyer",spec); $("#spec").value=spec; chips(); setMode("lawyers"); setDir("solo"); window.scrollTo({top:0,behavior:"smooth"}); return; }
 });
 $("#lq").oninput=()=>{ clearTimeout(lt); lt=setTimeout(lsearch,400); };
 /* أثناء البحث تختفي الأمثلة والشرح من الأعلى حتى تظهر النتائج مباشرة تحت خانة البحث */
@@ -630,12 +685,14 @@ newsDraw();
 
 (async()=>{
   if(!sb){ $("#count").textContent="تعذّر التحميل. تأكد من الاتصال بالإنترنت."; $("#grid").innerHTML=""; return; }
-  const {data,error}=await sb.rpc("public_lawyers");
+  const [{data,error},of]=await Promise.all([sb.rpc("public_lawyers"),Promise.race([sb.rpc("public_offices").then(x=>x,()=>({})),new Promise(k=>setTimeout(k,2000,{}))])]);
+  if(!of.error&&Array.isArray(of.data)) OA=new Set(of.data);
   if(error){ $("#count").textContent=""; $("#grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><b>تعذّر تحميل الدليل</b>تأكد من الاتصال بالإنترنت، ثم أعد فتح الصفحة.</div>`; console.warn(error.message); return; }
-  L=data||[]; render();
+  L=data||[]; loaded=true; render();
   refreshMine().then(list=>{ pushReg(); const ch=location.hash.match(/^#chat-([0-9a-f-]{36})$/); if(ch){ history.replaceState(null,"",location.pathname); const c=(list||[]).find(x=>x.id===ch[1]); if(c) openChat(c.id,c.title); } });
   try{ if(window.qdStats) qdStats.land("web",stat); if(!sessionStorage.getItem("qd_v")){ sessionStorage.setItem("qd_v","1"); stat("visit",(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?"app":"web"); if($("#gov").value) logFilter(); } }catch(e){}
   const h=location.hash.match(/^#l-([0-9a-f-]{36})$/); if(h) openLawyer(h[1]);
+  const ho=location.hash.match(/^#o-([0-9a-f-]{36})$/); if(ho){ setDir("office"); openOffice(ho[1]); }
 })();
 </script>
 <style>

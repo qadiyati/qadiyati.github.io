@@ -222,7 +222,7 @@ function captcha(){
   });
 }
 let L = [], spec = "";
-/* خانتا الدليل: المحامون الأفراد (من ليس ضمن مكتب مشترك)، ومكاتب وشركات المحاماة. OA = المكاتب المشتركة، وnull إذا لم تصل القائمة فيُعدّ كل مكتب مشتركاً */
+/* خانتا الدليل: المحامون الأفراد (كل محامٍ ظاهر، حتى من يعمل ضمن مكتب أو شركة)، ومكاتب وشركات المحاماة. OA = المكاتب المشتركة، وnull إذا لم تصل القائمة فيُعدّ كل مكتب مشتركاً */
 let dir = "solo", OA = null, loaded = false;
 const inOffice = l => !!l.office_id && (!OA || OA.has(l.office_id));
 const nLaw = n => { const m=n%100; return n===1?"محامٍ واحد":n===2?"محاميان":(m>=3&&m<=10)?n+" محامين":(m<=2)?n+" محامٍ":n+" محامياً"; };
@@ -289,7 +289,7 @@ function render(){
   if(!loaded) return; // القائمة لم تصل بعد: يبقى «جارِ التحميل» أو رسالة الخطأ
   const g=$("#gov").value, q=arN($("#q").value.trim().toLowerCase()), off=dir==="office";
   const hit=l=>(!g||l.governorate===g)&&(!spec||(l.specialties||[]).includes(spec))&&(!q||[l.name,l.area,l.office,l.office_name,l.bio].some(v=>arN(String(v||"").toLowerCase()).includes(q)));
-  const solo=L.filter(l=>!inOffice(l)&&hit(l)), offs=offices().filter(o=>o.ls.some(hit)), list=off?offs:solo, other=off?solo.length:offs.length;
+  const solo=L.filter(hit), offs=offices().filter(o=>o.ls.some(hit)), list=off?offs:solo, other=off?solo.length:offs.length;
   $("#count").textContent = list.length ? `${off?nRes(list.length):nLaw(list.length)}${g?" في "+g:""}${spec?" · "+spec:""}` : "لا توجد نتائج";
   const swap=other?`<button class="btn call" data-dir="${off?"solo":"office"}" style="margin-top:14px">${off?`المحامون الأفراد: ${nLaw(other)}`:`مكاتب وشركات المحاماة: ${nRes(other)}`}</button><br>`:"";
   $("#grid").innerHTML = (list.length ? list.map(off?offCard:card).join("") : `<div class="empty" style="grid-column:1/-1"><b>${!L.length?"الدليل في بدايته":off?"لا يوجد مكتب أو شركة محاماة بهذا البحث":"لم نجد محامياً يطابق بحثك"}</b>${L.length?`جرّب محافظة أخرى أو اختر «الكل» في نوع القضية.<br>${swap}<button class="btn" data-reset style="margin-top:14px">${off?"اعرض كل المكاتب والشركات":"اعرض كل المحامين الأفراد"}</button>`:"نضيف المحامين بعد التحقق من رقم الهوية النقابية. عُد إلينا قريباً."}</div>`) + (list.length&&q&&swap?`<div style="grid-column:1/-1;text-align:center">${swap}</div>`:"") + moreCard();

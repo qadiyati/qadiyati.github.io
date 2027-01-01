@@ -31,26 +31,26 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:18px}.hidde
 <header><img src="gavel-192.png" alt="قضيتي"><h1 id="title">قضيتي</h1><div class="date" id="when"></div></header>
 <main>
   <div class="card" id="box">
-    <div class="done" id="wait">جاري الفتح…</div>
-    <div class="done hidden" id="bad">الرابط غير صحيح أو ناقص.</div>
+    <div class="done" id="wait">لحظة من فضلكم…</div>
+    <div class="done hidden" id="bad">يبدو أن الرابط غير مكتمل. نرجو فتحه من الرسالة التي وصلتكم.</div>
     <div class="hidden" id="open">
       <p id="intro"></p>
       <p class="note" id="note"></p>
       <form id="f" novalidate>
-        <label for="n">الاسم الثلاثي</label><input id="n" autocomplete="name" maxlength="80" required>
+        <label for="n">الاسم الثلاثي الكريم</label><input id="n" autocomplete="name" maxlength="80" required>
         <label for="p">رقم الواتساب</label><input id="p" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="07XXXXXXXXX" maxlength="20" required>
         <label for="k">مجالكم</label>
-        <select id="k" required><option value="">اختاروا</option><option value="law">المحاماة والقانون</option><option value="student">دراسة القانون</option><option value="media">الإعلام وصناعة المحتوى</option><option value="other">مجال آخر</option></select>
+        <select id="k" required><option value="">اختاروا من فضلكم</option><option value="law">المحاماة والقانون</option><option value="student">دراسة القانون</option><option value="media">الإعلام وصناعة المحتوى</option><option value="other">مجال آخر</option></select>
         <div class="hp" aria-hidden="true"><input id="w" tabindex="-1" autocomplete="off"></div>
         <div class="err" id="e" role="alert"></div>
-        <button id="b">أرسل</button>
+        <button id="b">أرغب بالحضور</button>
         <div class="small"><span id="privacy"></span> <a href="privacy.html">سياسة الخصوصية</a></div>
       </form>
     </div>
     <div class="done hidden" id="ok"><b id="ok_title"></b><span id="ok_text"></span></div>
     <div class="done hidden" id="closed"><b id="closed_title"></b><span id="closed_text"></span></div>
   </div>
-  <footer>فريق قضيتي · info@qadiyati.app</footer>
+  <footer>مع تحيات فريق قضيتي · info@qadiyati.app</footer>
 </main>
 <script>
 (function(){
@@ -66,11 +66,11 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:18px}.hidde
       if(!d) return show("bad");
       ["title","when","intro","note","privacy","ok_title","ok_text","closed_title","closed_text"].forEach(function(k){$(k).textContent=d[k]||""});
       b.textContent=d.button; show(d.closed?"closed":"open");
-    }).catch(function(){ $("wait").textContent="ما انفتحت الصفحة. تأكدوا من الإنترنت وحدّثوها."; });
+    }).catch(function(){ $("wait").textContent="تعذّر فتح الصفحة. نرجو التأكد من الإنترنت ثم تحديثها."; });
   }
   addEventListener("hashchange",function(){location.reload()});
   load();
-  var MSG={bad_name:"اكتبوا الاسم الثلاثي بالحروف.",bad_phone:"رقم الواتساب ناقص أو غلط. مثال: 07XXXXXXXXX",bad_field:"اختاروا المجال.",busy:"وصلنا طلبات كثيرة. جربوا بعد ساعة."};
+  var MSG={bad_name:"نرجو كتابة الاسم الثلاثي بالحروف.",bad_phone:"يبدو أن الرقم غير مكتمل أو فيه خطأ. مثال: 07XXXXXXXXX",bad_field:"نرجو اختيار المجال.",busy:"نعتذر منكم، وصلتنا طلبات كثيرة الآن. نرجو المحاولة بعد ساعة."};
   f.addEventListener("submit",function(ev){
     ev.preventDefault(); e.textContent="";
     if($("w").value) return show("ok");
@@ -80,8 +80,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:18px}.hidde
     if(!k) return void(e.textContent=MSG.bad_field);
     b.disabled=true;
     rpc("event_register",{p_key:code,p_name:n,p_phone:p,p_field:k})
-      .then(function(x){ if(x==="ok") return show("ok"); if(x==="closed") return show("closed"); if(x==="bad_key") return show("bad"); e.textContent=MSG[x]||"ما انرسل. جربوا مرة ثانية."; b.disabled=false; })
-      .catch(function(){ e.textContent="ما انرسل. تأكدوا من الإنترنت وجربوا مرة ثانية."; b.disabled=false; });
+      .then(function(x){ if(x==="ok") return show("ok"); if(x==="closed") return show("closed"); if(x==="bad_key") return show("bad"); e.textContent=MSG[x]||"تعذّر إرسال طلبكم. نرجو المحاولة مرة أخرى."; b.disabled=false; })
+      .catch(function(){ e.textContent="تعذّر إرسال طلبكم. نرجو التأكد من الإنترنت والمحاولة مرة أخرى."; b.disabled=false; });
   });
 })();
 </script>

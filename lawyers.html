@@ -141,6 +141,7 @@ main{padding:22px 0 50px}
 .msgs{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--soft);border-radius:14px}
 .bub{max-width:82%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
 .bub small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.nlaw{display:block;color:inherit;font-weight:600;text-decoration:none;padding:9px 0;border-top:1px solid var(--line)}.nlaw::after{content:" ‹";color:var(--warn);font-weight:700}.nlaw:last-of-type{border-bottom:1px solid var(--line)}
 .bub.me{align-self:flex-start;background:var(--deep);color:#fff;border-end-start-radius:4px}
 .bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
 .chat.tmnew{height:auto;max-height:78dvh}.chat.tmnew .msgs{max-height:30dvh}
@@ -436,6 +437,7 @@ const closeM=()=>{ if(history.state&&history.state.qdm) history.back(); else clo
 addEventListener("popstate",()=>{ if(!$("#modal").classList.contains("hidden")) closeReal(); });
 
 document.addEventListener("click",e=>{
+  const nl=e.target.closest("[data-nlaw]"); if(nl){ e.preventDefault(); closeReal(); history.replaceState(null,"","#law="+nl.dataset.nlaw); return lawHashGo(); }
   if(e.target.closest("[data-ntf]")) return ntfAsk();
   const lg=e.target.closest("[data-log]"); if(lg){ log(lg.dataset.lid,lg.dataset.log); return; }
   const ch=e.target.closest("[data-chat]"); if(ch){ const l=L.find(x=>x.id===ch.dataset.chat); return chatStart({lawyer:l.id,title:l.name}); }
@@ -458,7 +460,10 @@ let teamChan=null, teamSeen=null;
 const teamText=m=>m.from_admin?esc(m.body).replace(/(?:على )?(?:الرقم )?(?:https:\/\/wa\.me\/9647835372735|(?:\+964[\s-]?|0)783[\s-]?537[\s-]?2735)(?!\d)/g,'<a href="https://wa.me/9647835372735" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اضغط هنا لفتح واتساب ↗</a>'):esc(m.body);
 /* تطبيق الآيفون: رد آلي قديم فيه سعر أو طريقة دفع يظهر بجملة محايدة */
 const IOS_OLD_PAY=/دينار|\d[,.٬،]000(?!\d)|للاشتراك|لإكمال الاشتراك|سوبر\s*كي|تسديد|رصيد قضيتي|اشتراك[^]{0,80}(?:واتساب|7835372735|wa\.me)/;
-const teamBub=m=>`<div class="bub ${m.from_admin?"them":"me"}">${teamText(APP_SRC==="ios"&&m.from_admin&&(m.ai||!m.admin_id)&&IOS_OLD_PAY.test(m.body)?{...m,body:"الاشتراك غير متاح داخل تطبيق الآيفون."}:m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fT(m.created_at)}</small></div>`;
+/* رسالة قرارات جديدة: كل قرار سطر ينضغط ويفتح نصه (links من قاعدة البيانات) */
+const noticeText=m=>{ let h=esc(m.body); m.links.forEach(l=>{ h=h.replace("• "+esc(l.text)+"\n",()=>`<a class="nlaw" href="#law=${+l.law_id}" data-nlaw="${+l.law_id}">${esc(l.text)}</a>`); }); return h.replace("النص الكامل في «القوانين»، قسم «القرارات».","اضغط على أي قرار لقراءة نصه الكامل."); };
+const isNotice=m=>m.from_admin&&m.notice_id&&Array.isArray(m.links)&&m.links.length>0;
+const teamBub=m=>isNotice(m)?`<div class="bub them">${noticeText(m)}<small>فريق قضيتي · ${fT(m.created_at)}</small></div>`:`<div class="bub ${m.from_admin?"them":"me"}">${teamText(APP_SRC==="ios"&&m.from_admin&&(m.ai||!m.admin_id)&&IOS_OLD_PAY.test(m.body)?{...m,body:"الاشتراك غير متاح داخل تطبيق الآيفون."}:m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fT(m.created_at)}</small></div>`;
 /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
 let teamAI=false, teamWaitT=null;
 const teamAiCheck=async()=>{ try{ const {data}=await sb.rpc("team_ai_on"); teamAI=data===true; }catch(e){ teamAI=false; } };
@@ -654,8 +659,8 @@ document.addEventListener("click",e=>{ if(e.target.closest("#ntfGo")) ntfAsk(); 
 /* ===== تنبيه القوانين الجديدة: اشتراك اختياري، تنبيه عند صدور قانون أو تعديل أو قرار تمييزي جديد ===== */
 function newsDraw(msg){ const el=$("#lnews"); if(!el) return; if(!pushOK()||Notification.permission==="denied"){ el.classList.add("hidden"); return; }
   const on=ls.get("qd_news")==="1" && Notification.permission==="granted";
-  el.innerHTML=on?`<div class="lnews-on">${BELL}<span>يصلك تنبيه عند صدور قانون أو تعديل جديد</span><button type="button" data-newsoff>إيقاف</button></div>`
-    :`<button type="button" class="lnewsb" data-newson>${BELL}نبّهني عند صدور قانون أو تعديل جديد</button><div class="lnews-n">تنبيه واحد عند كل تشريع جديد، بدون تسجيل، وتوقفه متى شئت.</div>`;
+  el.innerHTML=on?`<div class="lnews-on">${BELL}<span>يصلك تنبيه عند صدور قانون أو تعديل أو قرار تمييزي</span><button type="button" data-newsoff>إيقاف</button></div>`
+    :`<button type="button" class="lnewsb" data-newson>${BELL}نبّهني عند صدور قانون أو تعديل أو قرار تمييزي</button><div class="lnews-n">تنبيه عند صدور تشريع أو نشر قرارات تمييزية، بدون تسجيل، وتوقفه متى شئت.</div>`;
   if(msg) el.insertAdjacentHTML("beforeend",`<div class="lnews-n" style="color:var(--warn)">${esc(msg)}</div>`);
   el.classList.remove("hidden"); }
 async function newsOn(b){ if(b){ b.disabled=true; b.textContent="لحظة…"; }

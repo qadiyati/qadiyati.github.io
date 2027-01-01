@@ -345,6 +345,7 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--soft);border-radius:14px}
 .bub{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
 .bub small{display:block;opacity:.8;margin-top:2px}
+.nlaw{display:block;color:inherit;font-weight:600;text-decoration:none;padding:9px 0;border-top:1px solid var(--line)}.nlaw::after{content:" ‹";color:var(--warn);font-weight:700}.nlaw:last-of-type{border-bottom:1px solid var(--line)}
 .bub.me{align-self:flex-start;background:var(--ink);color:var(--bg);border-end-start-radius:4px}.bub.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
 .send{display:flex;gap:8px}.send textarea{flex:1;min-width:0;resize:none;min-height:48px;max-height:120px}
 .attbtn{width:48px;min-height:48px;padding:0;flex:none}
@@ -2109,7 +2110,10 @@ async function supPrep(file){
 const teamText=m=>m.from_admin?esc(m.body).replace(/(?:على )?(?:الرقم )?(?:https:\/\/wa\.me\/9647835372735|(?:\+964[\s-]?|0)783[\s-]?537[\s-]?2735)(?!\d)/g,'<a href="https://wa.me/9647835372735" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">اضغط هنا لفتح واتساب ↗</a>'):esc(m.body);
 /* تطبيق الآيفون: رد آلي قديم فيه سعر أو طريقة دفع يظهر بجملة محايدة */
 const IOS_OLD_PAY=/دينار|\d[,.٬،]000(?!\d)|للاشتراك|لإكمال الاشتراك|سوبر\s*كي|تسديد|رصيد قضيتي|اشتراك[^]{0,80}(?:واتساب|7835372735|wa\.me)/;
-function supBubble(m){ if(IOS_WRAP&&m.from_admin&&(m.ai||!m.admin_id)&&IOS_OLD_PAY.test(m.body)) m={...m,body:"الاشتراك غير متاح داخل تطبيق الآيفون. حالة حسابك تظهر في «حسابي»."}; return `<div class="bub ${m.from_admin?"them":"me"}">${supFile(m)}${m.file_path&&Object.values(SUP_PH).includes(m.body)?"":teamText(m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
+/* رسالة قرارات جديدة: كل قرار سطر ينضغط ويفتح نصه (links من قاعدة البيانات) */
+const noticeText=m=>{ const L=m.links; let h=esc(m.body); L.forEach(l=>{ h=h.replace("• "+esc(l.text)+"\n",()=>`<a class="nlaw" href="#law-${+l.law_id}" data-nlaw="${+l.law_id}">${esc(l.text)}</a>`); }); return h.replace("النص الكامل في «القوانين»، قسم «القرارات».","اضغط على أي قرار لقراءة نصه الكامل."); };
+const isNotice=m=>m.from_admin&&m.notice_id&&Array.isArray(m.links)&&m.links.length>0;
+function supBubble(m){ if(isNotice(m)) return `<div class="bub them">${noticeText(m)}<small>فريق قضيتي · ${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; if(IOS_WRAP&&m.from_admin&&(m.ai||!m.admin_id)&&IOS_OLD_PAY.test(m.body)) m={...m,body:"الاشتراك غير متاح داخل تطبيق الآيفون. حالة حسابك تظهر في «حسابي»."}; return `<div class="bub ${m.from_admin?"them":"me"}">${supFile(m)}${m.file_path&&Object.values(SUP_PH).includes(m.body)?"":teamText(m)}<small>${m.from_admin?(m.ai?"فريق قضيتي · مساعد ذكي · ":"فريق قضيتي · "):""}${fTime(m.created_at)} · ${fShort(m.created_at)}</small></div>`; }
 async function supportChat(prefill){
   if(!LIVE) return toast("المحادثة مع فريق قضيتي متاحة في الحساب الحقيقي فقط");
   /* المساعد التفاعلي: يعمل فقط إذا شغّله الفريق من القاعدة */
@@ -2996,6 +3000,7 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); })
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
+  const nl=e.target.closest("[data-nlaw]"); if(nl){ e.preventDefault(); closeM(); lawHash("law-"+nl.dataset.nlaw); return go("laws"); }
   if(e.target.closest("[data-fab]")) return $("#fab").click();
   const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-sharetxt],[data-conv],[data-avdel],[data-lawopen],[data-lawmore],[data-lawload],[data-lawgo],[data-decmore],[data-lawback],[data-lawart],[data-lawsmore],[data-lawoffdl],[data-lawshow],[data-fkind],[data-doc],[data-docact],[data-refshare]"); if(!t) return;
   const d=t.dataset;

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src https://dxvwfwhoevcasbkeidlk.supabase.co; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>قضيتي</title><meta name="theme-color" content="#111c33"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Plex";src:url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex";src:url("fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Plex";src:url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#f5f5f2;--card:#fff;--ink:#17223a;--mute:#575f70;--line:#dfe2e8;--gold:#d9b25e;--burg:#8a2a35}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1522;--card:#18202f;--ink:#e9edf4;--mute:#a2adbf;--line:#2a3446;--burg:#a93a47}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Plex",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 14px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:21px;margin:0;line-height:1.5}.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:50px;margin-top:8px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;margin-top:10px;font:700 16px "Plex",system-ui,sans-serif;background:var(--burg);color:#fff;border:1px solid var(--burg);border-radius:12px;padding:11px;min-height:50px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.del{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;padding:8px 0 0;cursor:pointer}
+.err{color:var(--burg);font-weight:600;margin-top:10px}.hidden{display:none}
+</style></head>
+<body>
+<main>
+  <div id="wait" class="mute">جاري الفتح…</div>
+  <form id="lf" class="card hidden">
+    <h1>دخول المالك</h1>
+    <input id="le" type="email" placeholder="البريد الإلكتروني" required dir="ltr" autocomplete="email" aria-label="البريد الإلكتروني">
+    <input id="lp" type="password" placeholder="كلمة المرور" required dir="ltr" autocomplete="current-password" aria-label="كلمة المرور">
+    <div class="err hidden" id="lm" role="alert"></div>
+    <button class="btn">دخول</button>
+  </form>
+  <div id="list" class="hidden">
+    <h1 id="title"></h1><div class="mute" id="sub"></div>
+    <div class="err hidden" id="em" role="alert"></div>
+    <button class="btn ghost" id="again" type="button">تحديث القائمة</button>
+    <div id="rows"></div>
+  </div>
+</main>
+<script src="vendor/supabase-js-2.45.4/supabase.js"></script>
+<script>
+(function(){
+  var sb=window.supabase.createClient("https://dxvwfwhoevcasbkeidlk.supabase.co","sb_publishable_O0MC7wv_-BGsrc-NaoAOqA_c4tCma8Y");
+  var SITE="0x4AAAAAAGry4plCXLl1V5ij";
+  var $=function(i){return document.getElementById(i)};
+  var F={law:"المحاماة والقانون",student:"دراسة القانون",media:"الإعلام وصناعة المحتوى",other:"مجال آخر"};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})};
+  var show=function(id){["wait","lf","list"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)})};
+  var fail=function(id,t){$(id).textContent=t;$(id).classList.remove("hidden")};
+  function login(msg){ show("lf"); if(msg) fail("lm",msg); else $("lm").classList.add("hidden"); }
+  async function load(){
+    var s=await sb.auth.getSession(); if(!s.data.session) return login();
+    var r=await sb.rpc("admin_event_regs");
+    if(r.error){
+      if(/owner_only/.test(r.error.message)) return login("هذا الحساب ما عنده صلاحية. ادخل بحساب المالك.");
+      show("list"); return fail("em","ما انفتحت القائمة. تأكد من الإنترنت واضغط تحديث.");
+    }
+    var d=r.data||{}, rows=d.rows||[], msg=d.msg||""; show("list"); $("em").classList.add("hidden");
+    $("title").textContent=(d.title||"انتهت هذه الصفحة")+(d.title?" ("+rows.length+")":"");
+    $("sub").textContent=d.title?"انفتحت رسالة الدعوة لـ "+rows.filter(function(x){return x.invited_at}).length+" · "+(d.sub||""):"";
+    $("rows").innerHTML=rows.map(function(x){ return '<div class="card"><b>'+esc(x.name)+'</b><div class="mute">'+esc(F[x.field]||"")+' · <bdi dir="ltr">'+esc("0"+x.phone.slice(3))+'</bdi>'+(x.invited_at?" · انفتحت رسالة الدعوة":"")+'</div>'+
+      '<a class="btn'+(x.invited_at?" ghost":"")+'" data-i="'+Number(x.id)+'" target="_blank" rel="noopener" href="https://wa.me/'+esc(x.phone)+'?text='+encodeURIComponent(msg.replace("{name}",function(){return x.name}))+'">دعوة واتساب</a>'+
+      '<button type="button" class="del" data-d="'+Number(x.id)+'">حذف</button></div>'; }).join("") || (d.title?'<div class="card mute">بعد ماكو طلبات.</div>':"");
+  }
+  function captcha(){
+    return new Promise(function(res,rej){
+      var go=function(){ var el=$("ts"); if(!el){ el=document.createElement("div"); el.id="ts"; $("lf").appendChild(el); }
+        if(window.__ts!==undefined){ try{turnstile.remove(window.__ts)}catch(e){} }
+        window.__ts=turnstile.render(el,{sitekey:SITE,appearance:"interaction-only",language:"ar",callback:res,"error-callback":function(){rej()},"timeout-callback":function(){rej()}}); };
+      if(window.turnstile) return go();
+      var s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.onload=go; s.onerror=function(){rej()}; document.head.appendChild(s);
+    });
+  }
+  $("lf").onsubmit=async function(e){
+    e.preventDefault(); var tok; try{ tok=await captcha(); }catch(x){ return login("فشل التحقق. حاول مرة ثانية."); }
+    var r=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value,options:{captchaToken:tok}});
+    if(r.error) return login(/Invalid login/i.test(r.error.message)?"البريد أو كلمة المرور غير صحيحة":"ما تم الدخول. حاول مرة ثانية.");
+    $("lp").value=""; show("wait"); load();
+  };
+  $("again").onclick=load;
+  document.addEventListener("click",async function(e){
+    var a=e.target.closest("[data-i]"); if(a){ await sb.rpc("admin_event_invited",{p_id:+a.dataset.i}); return setTimeout(load,500); }
+    var b=e.target.closest("[data-d]"); if(b&&confirm("تمسح هذا الطلب؟")){ var r=await sb.rpc("admin_event_delete",{p_id:+b.dataset.d}); if(r.error) return fail("em","ما انمسح."); load(); }
+  });
+  load();
+})();
+</script>
+</body></html>

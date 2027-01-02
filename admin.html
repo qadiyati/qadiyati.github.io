@@ -485,7 +485,8 @@ const TURNSTILE_SITE_KEY = "0x4AAAAAAGry4plCXLl1V5ij";
 function captcha(){
   if(!TURNSTILE_SITE_KEY) return Promise.resolve(undefined);
   return new Promise((res,rej)=>{
-    const go=()=>{ let el=document.getElementById("cf-ts");
+    let late=false; setTimeout(()=>{ late=true; rej(new Error("لم يكتمل التحقق. حاول مرة أخرى، وإذا تكرر فأغلق الصفحة وافتحها من جديد")); },45000);
+    const go=()=>{ if(late) return; let el=document.getElementById("cf-ts");
       if(!el){ el=document.createElement("div"); el.id="cf-ts"; el.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999"; document.body.appendChild(el); }
       if(window.__tsId!==undefined){ try{ turnstile.remove(window.__tsId); }catch(e){} }
       window.__tsId=turnstile.render(el,{sitekey:TURNSTILE_SITE_KEY,appearance:"interaction-only",language:"ar",
@@ -1298,9 +1299,13 @@ function renderTeam(){
     <div class="acts"><button class="btn ghost sm" data-reset="${esc(t.email)}">إرسال رابط كلمة السر</button><button class="btn ${off?"acc":"ghost"} sm" data-dis="${esc(t.user_id)}" data-to="${off?0:1}">${off?"إعادة التفعيل":"إيقاف"}</button><button class="btn red sm" data-rm="${esc(t.user_id)}">حذف</button></div></div></details>`; }).join("")+(staff.length?"":'<div class="calm">لا يوجد موظفون بعد. أضف أول موظف من الأسفل.</div>');
 }
 
-$("#lf").onsubmit=async e=>{ e.preventDefault(); let tok; try{ tok=await captcha(); }catch(er){ const m=$("#lm"); m.textContent=er.message; m.classList.remove("hidden"); return; }
-  const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value,options:{captchaToken:tok}});
-  if(error){ const m=$("#lm"); m.textContent=/Invalid login/i.test(error.message)?"البريد أو كلمة المرور غير صحيحة":error.message; m.classList.remove("hidden"); return; } show("loading"); boot(); };
+$("#lf").onsubmit=async e=>{ e.preventDefault(); const b=$("#lf button"), m=$("#lm"); if(b.disabled) return;
+  const back=t=>{ b.disabled=false; b.textContent="دخول"; m.textContent=t||""; m.classList.toggle("hidden",!t); };
+  m.classList.add("hidden"); b.disabled=true; b.textContent="لحظة…";
+  let tok; try{ tok=await captcha(); }catch(er){ return back(er.message); }
+  let error; try{ ({error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value,options:{captchaToken:tok}})); }catch(er){ error=er; }
+  if(error) return back(/Invalid login/i.test(error.message)?"البريد أو كلمة المرور غير صحيحة":error.message);
+  back(); show("loading"); boot(); };
 $("#addF").onsubmit=async e=>{ e.preventDefault(); const ps=[...document.querySelectorAll('input[data-g="new"]:checked')].map(i=>i.value);
   const {error}=await sb.rpc("admin_add",{p_email:$("#ne").value,p_perms:ps}); if(error) return toast(ERR(error)); $("#ne").value=""; toast("تمت الإضافة"); load(); };
 $("#xf").onsubmit=async e=>{ e.preventDefault(); const pl=$("#xf").querySelector("input[name=pl]:checked").value, days=pl==="monthly"?30:pl==="quarterly"?90:pl==="yearly"?365:Number($("#xd").value), b=$("#xb"), lbl=b.textContent; b.disabled=true;
@@ -1333,7 +1338,7 @@ document.addEventListener("click",async e=>{
   if(d.ostop){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_stop_office",{p_office:d.ostop}); if(error) return toast(ERR(error)); toast("أُوقف اشتراك المكتب"); await load(); if(offId) openOffDetail(offId); return; }
   if(d.ext) return openExtend(d.ext);
   if(d.stop){ if(d.sure!=="1"){ d.sure="1"; t.textContent="متأكد؟"; return; } const {error}=await sb.rpc("admin_stop",{p_user:d.stop}); if(error) return toast(ERR(error)); toast("أُوقف الاشتراك"); await load(); if(detailId) openDetail(detailId); return; }
-  if(d.out!==undefined){ rcClear(); await sb.auth.signOut(); return show("loginBox"); }
+  if(d.out!==undefined){ rcClear(); await sb.auth.signOut({scope:"local"}); return show("loginBox"); }
   if(d.refresh!==undefined){ rcClear(); await load(); return toast("تم التحديث"); }
   if(d.open){ backOff=offId; return openDetail(d.open); }
   if(d.back!==undefined){ if(backOff&&detailId){ const b=backOff; backOff=null; detailId=null; return openOffDetail(b); } backOff=null; if(history.state&&history.state.d) return history.back(); return closeDetail(); }

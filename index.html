@@ -567,7 +567,7 @@ const DB = {
   async signUp(e,p,name,meta){ if(LIVE){ const {data,error}=await sb.auth.signUp({email:e,password:p,options:{captchaToken:await captcha(),data:{full_name:name,...(meta||{})},emailRedirectTo:location.href.split("#")[0]}}); if(error) throw error; return data; }
     const u={id:"demo",email:e}; ls.set("qd_user",u); const d=local(); d.profile={...d.profile,full_name:name}; ls.set(LKEY,d); return {user:u,session:true}; },
   async reset(e){ if(LIVE){ const {error}=await sb.auth.resetPasswordForEmail(e,{captchaToken:await captcha(),redirectTo:location.href.split("#")[0]}); if(error) throw error; } },
-  async signOut(){ if(LIVE) await sb.auth.signOut(); else ls.set("qd_user",null); },
+  async signOut(){ if(LIVE) await sb.auth.signOut({scope:"local"}); else ls.set("qd_user",null); },
   async load(){
     if(LIVE){
       const [c,h,u,p,v,f,sub,stu]=await Promise.all([

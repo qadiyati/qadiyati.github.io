@@ -3135,7 +3135,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){ /* التطب�
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had){ had=true; return; } if(Date.now()-t0<6000&&idle()) return location.reload(); pend=true; });
   document.addEventListener("visibilitychange",()=>{ if(pend&&document.visibilityState==="visible"&&idle()) location.reload(); });
   navigator.serviceWorker.register("sw.js").catch(()=>{}); }
-if(LIVE) sbReady.then(()=>sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){ S.user=null; showAuth(); } if(ev==="PASSWORD_RECOVERY") setTimeout(newPassForm,600); }));
+if(LIVE) sbReady.then(()=>sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT"){ try{ Object.keys(sessionStorage).filter(k=>/^sb-.*-auth-token$/.test(k)).forEach(k=>sessionStorage.removeItem(k)); }catch(e){} S.user=null; showAuth(); } if(ev==="PASSWORD_RECOVERY") setTimeout(newPassForm,600); }));
 /* رابط «نسيت كلمة المرور»: يفتح نافذة كلمة مرور جديدة مباشرة */
 function newPassForm(){ modal(`<h2>كلمة مرور جديدة<button class="x" data-close aria-label="إغلاق">×</button></h2>
   <form id="npf" style="display:grid;gap:12px"><div><label for="np1">اكتب كلمة المرور الجديدة (8 أحرف أو أكثر)</label><div class="pw"><input id="np1" type="password" required minlength="8" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np1" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div><div><label for="np2">اكتبها مرة أخرى للتأكيد</label><div class="pw"><input id="np2" type="password" required minlength="6" dir="ltr" autocomplete="new-password"><button type="button" class="pwEye" data-pw="np2" aria-label="إظهار كلمة المرور" aria-pressed="false"></button></div></div>

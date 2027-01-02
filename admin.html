@@ -242,7 +242,7 @@ details.note>summary{font-weight:600;color:var(--ink)}
 <div id="loading" class="center mute">جارِ التحميل…</div>
 <div id="loginBox" class="center hidden"><form class="login card" id="lf"><h1>لوحة إدارة قضيتي</h1><p class="mute" style="margin:0">للإدارة فقط.</p>
   <input id="le" type="email" placeholder="البريد الإلكتروني" required dir="ltr" autocomplete="email" aria-label="البريد الإلكتروني"><input id="lp" type="password" placeholder="كلمة المرور" required dir="ltr" autocomplete="current-password" aria-label="كلمة المرور">
-  <div id="lm" class="msg hidden" role="alert"></div><button class="btn">دخول</button></form></div>
+  <div id="lm" class="msg hidden" role="alert"></div><button class="btn" autocomplete="off">دخول</button></form></div>
 <div id="denied" class="center hidden"><div class="card login"><h1>ليست لديك صلاحية</h1><p id="dt" class="mute" style="margin:0"></p><button class="btn ghost" data-out>تسجيل الخروج</button></div></div>
 
 <div id="dash" class="app hidden">
@@ -485,11 +485,12 @@ const TURNSTILE_SITE_KEY = "0x4AAAAAAGry4plCXLl1V5ij";
 function captcha(){
   if(!TURNSTILE_SITE_KEY) return Promise.resolve(undefined);
   return new Promise((res,rej)=>{
-    let late=false; setTimeout(()=>{ late=true; rej(new Error("لم يكتمل التحقق. حاول مرة أخرى، وإذا تكرر فأغلق الصفحة وافتحها من جديد")); },45000);
+    let late=false; const tm=setTimeout(()=>{ late=true; rej(new Error("لم يكتمل التحقق. حاول مرة أخرى، وإذا تكرر فأغلق الصفحة وافتحها من جديد")); },45000);
     const go=()=>{ if(late) return; let el=document.getElementById("cf-ts");
       if(!el){ el=document.createElement("div"); el.id="cf-ts"; el.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999"; document.body.appendChild(el); }
       if(window.__tsId!==undefined){ try{ turnstile.remove(window.__tsId); }catch(e){} }
       window.__tsId=turnstile.render(el,{sitekey:TURNSTILE_SITE_KEY,appearance:"interaction-only",language:"ar",
+        "before-interactive-callback":()=>clearTimeout(tm), // طلب منه يحل تحققاً: له وقت Cloudflare نفسه
         callback:t=>res(t),"error-callback":()=>rej(new Error("فشل التحقق، حاول مرة أخرى")),"timeout-callback":()=>rej(new Error("انتهى وقت التحقق، حاول مرة أخرى"))}); };
     if(window.turnstile) go(); else { const s=document.createElement("script"); s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async=true; s.onload=go; s.onerror=()=>rej(new Error("تعذّر فتح التحقق، تأكد من الإنترنت")); document.head.appendChild(s); }
   });
@@ -1301,9 +1302,10 @@ function renderTeam(){
 
 $("#lf").onsubmit=async e=>{ e.preventDefault(); const b=$("#lf button"), m=$("#lm"); if(b.disabled) return;
   const back=t=>{ b.disabled=false; b.textContent="دخول"; m.textContent=t||""; m.classList.toggle("hidden",!t); };
-  m.classList.add("hidden"); b.disabled=true; b.textContent="لحظة…";
+  m.classList.add("hidden"); b.disabled=true; b.textContent="جارِ الدخول…";
   let tok; try{ tok=await captcha(); }catch(er){ return back(er.message); }
-  let error; try{ ({error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value,options:{captchaToken:tok}})); }catch(er){ error=er; }
+  let error; try{ ({error}=await Promise.race([sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value,options:{captchaToken:tok}}),
+    new Promise((_,no)=>setTimeout(()=>no(new Error("لم يصل رد من الخادم. تأكد من الإنترنت وحاول مرة أخرى")),30000))])); }catch(er){ error=er; }
   if(error) return back(/Invalid login/i.test(error.message)?"البريد أو كلمة المرور غير صحيحة":error.message);
   back(); show("loading"); boot(); };
 $("#addF").onsubmit=async e=>{ e.preventDefault(); const ps=[...document.querySelectorAll('input[data-g="new"]:checked')].map(i=>i.value);

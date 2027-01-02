@@ -444,6 +444,15 @@ function verifyInvite(id){
     "إذا واجهتك مشكلة فيمكنك الكتابة لنا هنا.","","فريق قضيتي","07835372735"].join("\n");
 }
 const waUrl = (p,id) => { const t=verifyInvite(id); return "https://wa.me/"+waNum(p)+(t?"?text="+encodeURIComponent(t):""); };
+/* طلب المالك: أزرار الواتساب تفتح «واتساب بزنس» على هاتفه. للمالك فقط، لأن الموظف قد لا يكون عنده واتساب بزنس. الحاسوب يبقى على wa.me */
+function waBiz(url,ua){
+  const u=new URL(url), phone=u.pathname.slice(1), t=u.searchParams.get("text"), q="phone="+phone+(t?"&text="+encodeURIComponent(t):"");
+  if(/iPhone|iPad|iPod/.test(ua)) return "whatsapp-smb://send?"+q;
+  if(/Android/.test(ua)) return "intent://send?"+q+"#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url="+encodeURIComponent(url)+";end";
+  return "";
+}
+document.addEventListener("click",e=>{ const l=e.target.closest('a[href^="https://wa.me/"]'); if(!l||role!=="owner") return;
+  const b=waBiz(l.href,navigator.userAgent); if(b){ e.preventDefault(); location.href=b; } });
 const waRef = (p,id) => `href="${esc(waUrl(p,id))}"`+(id?` data-waid="${esc(id)}" data-wap="${esc(p)}"`:"");
 /* آخر حالة لصورة الهوية تصل عند فتح اسم المحامي، فيتبدّل نص الدعوة حسبها */
 function waCard(id,rows){ CARDLAST[id]=rows.some(c=>c.status==="review")?"review":(rows[0]?.status||"");

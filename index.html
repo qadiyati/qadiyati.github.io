@@ -224,6 +224,12 @@ main{padding:24px clamp(14px,3vw,40px) 140px;max-width:1100px;width:100%}
 .asst-win{border:1.5px solid var(--line);background:var(--card);overflow:hidden;margin-bottom:14px;position:relative}.asst-win .wh{padding:12px 14px 0;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}.asst-win .wh i{font-style:normal;color:var(--mute);font-size:12px;font-weight:600}.asst-win .wb{padding:14px;display:grid;gap:10px;opacity:.6}.asst-win .wb input,.asst-win .wb textarea{width:100%}.asst-win .wb.live{opacity:1}.asst-win .wb select{width:100%}.asst-opts{flex-wrap:wrap}.asst-opts button{cursor:pointer}.asst-win .lk{font-weight:700}
 .stu-madda{max-width:760px}.stu-madda .ax{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.stu-tag{display:block;font-size:13px;font-weight:700;margin-bottom:2px}.stu-none{max-width:760px;margin:0 0 10px}
 .asst-balrow{display:flex;flex-wrap:wrap;gap:4px 8px;background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.8}
+.exb{display:inline-flex;align-items:center;gap:6px}.exb .aitag{width:18px;height:18px;font-size:11px}
+.exp{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);border-inline-start:3px solid var(--gold);line-height:1.9;max-width:76ch}
+.exp[hidden]{display:none}.exp h4{margin:12px 0 2px;font-size:14px;color:var(--ink)}.exp h4:first-child{margin-top:0}.exp h4.nb{color:var(--warn)}.exp p{margin:0 0 6px}
+.exp ul{margin:0;padding-inline-start:18px;list-style:disc}.exp li{margin-bottom:5px}.exp li.in{margin-inline-start:16px}.exp li::marker{color:var(--gold)}
+.exp-ft{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.exp-ft .lnk{background:none;border:0;padding:4px 0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit}.exp-ft .qchips{margin-top:6px}
+.exp-w i{display:block;height:12px;border-radius:6px;margin:8px 0;background:var(--line);animation:expw 1.2s ease-in-out infinite alternate}.exp-w i:nth-child(2){width:88%}.exp-w i:nth-child(3){width:62%}.exp-w p{margin:10px 0 0}@keyframes expw{from{opacity:.45}to{opacity:1}}@media(prefers-reduced-motion:reduce){.exp-w i{animation:none}}
 .asst-out{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line,#d9d9d9)}
 .asst-file{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:8px 10px}
 .asst-file svg{width:22px;height:22px;fill:none;stroke:#5a2230;stroke-width:1.6;flex:none}.asst-file span{flex:1;font-weight:600}
@@ -476,7 +482,7 @@ const normPhone = p => { let s=enNum(p).replace(/\D/g,""); if(s.startsWith("964"
 
 /* ملفات الميزات الثانوية (الرسائل الصوتية، المستندات، المساعد، البحث بدون إنترنت) تنزل عند الحاجة، وبالخلفية بعد فتح التطبيق، حتى يفتح أسرع.
    إذا غيّرت رقم نسخة أي ملف هنا غيّره كذلك بقائمة SHELL في sw.js */
-const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=31","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=3","QCredit"]}, LZP={};
+const LAZY={voice:["voice.js?v=6","QVoice"],docs:["docs.js?v=2","QDocs"],assist:["assist.js?v=31","QAssist"],lawoff:["lawoff.js?v=2","LawOff"],credit:["credit.js?v=3","QCredit"],explain:["explain.js?v=1","QExplain"]}, LZP={};
 const LZON={lawoff:()=>{ LawOff.onChange(lawOffUI); lawOffUI(); }};
 function lazy(n){ const [src,g]=LAZY[n]; if(window[g]) return Promise.resolve(true);
   return LZP[n]||(LZP[n]=new Promise(res=>{ const s=document.createElement("script"); s.src=src;
@@ -2533,9 +2539,9 @@ async function maddaGet(){
   const d=bgdDay(); try{ const c=JSON.parse(localStorage.getItem("qd_madda")||"null"); if(c&&c.d===d&&c.a&&c.a.body) return c.a; }catch(e){}
   if(!LIVE||!navigator.onLine) return null;
   const {id,n}=maddaPick(d), ok=a=>a&&a.body&&a.body.length>=120&&a.body.length<=1500&&!MADDA_BAD.test(a.body)&&a.heading!=="الهوامش والتعديلات";
-  let a=null; try{ const {data,error}=await sb.from("law_articles").select("law_id,article_label,article_no,heading,body,seq,laws(title)").eq("law_id",id).gte("article_no",n).lte("article_no",n+12).order("article_no").order("seq").limit(20); if(error) return null; a=(data||[]).find(ok)||null; }catch(e){ return null; }
+  let a=null; try{ const {data,error}=await sb.from("law_articles").select("id,law_id,article_label,article_no,heading,body,seq,laws(title)").eq("law_id",id).gte("article_no",n).lte("article_no",n+12).order("article_no").order("seq").limit(20); if(error) return null; a=(data||[]).find(ok)||null; }catch(e){ return null; }
   if(!a) return null;
-  a={law_id:a.law_id,article_label:a.article_label||"",article_no:a.article_no,heading:a.heading||"",body:String(a.body),law_title:(a.laws&&a.laws.title)||""};
+  a={id:a.id,law_id:a.law_id,article_label:a.article_label||"",article_no:a.article_no,heading:a.heading||"",body:String(a.body),law_title:(a.laws&&a.laws.title)||""};
   try{ localStorage.setItem("qd_madda",JSON.stringify({d,a})); }catch(e){}
   return a;
 }
@@ -2560,13 +2566,13 @@ async function maddaRender(){
   S.madda=a; const long=a.body.length>150;
   b.removeAttribute("style"); b.className="art stu-madda"; b.innerHTML=`<div class="stu-tag">مادة اليوم</div><div class="lt">${esc(a.law_title)}</div><h3>${esc(a.article_label)}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}
     <div class="bd ${long?"clip":""}">${esc(a.body)}</div>
-    <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}<button class="btn acc sm" data-stu="explain">اشرحها لي</button><button class="btn ghost sm" data-stu="quiz">اختبرني عليها</button><button class="btn ghost sm" data-stu="open">افتحها في القانون</button></div>
+    <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}${exBtn(a,a.law_title,"acc")}<button class="btn ghost sm" data-stu="quiz">اختبرني عليها</button><button class="btn ghost sm" data-stu="open">افتحها في القانون</button></div>
     <p class="sm mute" id="stuBal" style="margin:8px 0 0" hidden></p>`;
   stuBalFill();
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-stu]"); if(!t||!STU()) return; const k=t.dataset.stu, a=S.madda;
-  if((k==="explain"||k==="quiz")&&a){ S.stuPre={mode:k,label:maddaRef(a),text:maddaAsk(a),go:true}; return go("sassist"); }
+  if(k==="quiz"&&a){ S.stuPre={mode:k,label:maddaRef(a),text:maddaAsk(a),go:true}; return go("sassist"); }
   if(k==="open"&&a){ LW.kind="law"; LW.hist=[]; LW.law=String(a.law_id); LW.q=String(a.article_no); LW.arts=[]; LW.off=0; if(a.law_title&&!lawName(a.law_id)) (LW.extra=LW.extra||[]).push({id:a.law_id,title:a.law_title,kind:"law"}); return go("laws"); }
   if(k==="mine"){ S.stuMine=true; return go("sassist"); }
 });
@@ -2764,10 +2770,12 @@ function lawHi(text,q){ const b=esc(text); if(b.length>HI_MAX*1.3) return b; con
   let out="",pos=0; mg.forEach(([a,e])=>{ const A=map[a], E=map[e-1]+1; if(A<pos) return; out+=b.slice(pos,A)+"<mark>"+b.slice(A,E)+"</mark>"; pos=E; }); return out+b.slice(pos); }
 function lawName(id){ const l=LW.lists.law.items.concat(LW.lists.decision.items,LW.lists.regulation.items,LW.extra||[]).find(x=>String(x.id)===String(id)); return l?l.title:""; }
 function artShare(a,ref){ const b=String(a.body||""); const n=a.article_no||parseInt(String(a.article_label||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D+/g," ").trim().split(" ")[0],10)||""; return `${ref}:\n${b.length>700?b.slice(0,700)+"…":b}\n\nالنص الكامل: https://qadiyati.app/law/${encodeURIComponent(a.law_id)}.html${n?"#a"+n:""}`; }
+// «اشرحها لي» تحت كل مادة (explain.js). لا يظهر للديباجة والأسباب الموجبة والهوامش والجداول، ولا للمواد الملغاة التي لا نص لها، ولا قبل الدخول
+const exBtn=(a,title,cls)=>{ const n=String(a.body||"").length; return LIVE&&S.user&&!S.user.is_anonymous&&/ماد[ةه]|مكرر/.test(a.article_label||"")&&n>=15&&n<=12000?`<button type="button" class="btn ${cls||"ghost"} sm exb" data-explain="${+(a.article_id||a.id)||""}" data-law="${+a.law_id}" data-t="${esc(title||"")}" aria-expanded="false">${AI_TAG}<span class="t">اشرحها لي</span></button>`:""; };
 function artCard(a,q,full){ const long=!full&&(a.body||"").length>420; const ref=`${a.article_label||""} من ${a.law_title||lawName(a.law_id)}`;
   return `<div class="art">${a.law_title&&!LW.law?`<div class="lt">${esc(a.law_title)}</div>`:""}<h3>${esc(a.article_label||"")}</h3>${a.heading?`<div class="hd">${esc(a.heading)}</div>`:""}
   <div class="bd ${long?"clip":""}">${(([h,t])=>lawHi(h,q)+(t?`<span class="bdt"${full?"":" hidden"}>${esc(t)}</span>`:""))(hiSplit(a.body))}</div>
-  <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}<button class="btn ghost sm" data-copytxt="${esc(ref+":\n"+(a.body||""))}">نسخ المادة</button><button class="btn ghost sm" data-sharetxt="${esc(artShare(a,ref))}">مشاركة</button>${!LW.law?`<button class="btn ghost sm" data-lawopen="${a.law_id}">افتح القانون</button>`:""}</div></div>`; }
+  <div class="ax">${long?`<button class="btn ghost sm" data-lawmore>اقرأ المادة كاملة</button>`:""}${exBtn(a,a.law_title||lawName(a.law_id))}<button class="btn ghost sm" data-copytxt="${esc(ref+":\n"+(a.body||""))}">نسخ المادة</button><button class="btn ghost sm" data-sharetxt="${esc(artShare(a,ref))}">مشاركة</button>${!LW.law?`<button class="btn ghost sm" data-lawopen="${a.law_id}">افتح القانون</button>`:""}</div></div>`; }
 async function lawsLoad(){ if(LW.cnt||!LIVE||!navigator.onLine) return; try{ const [a,b,c]=await Promise.all(["law","decision","regulation"].map(k=>sb.from("laws").select("id",{count:"exact",head:true}).eq("kind",k))); if(![a,b,c].some(r=>r.error)){ LW.cnt={law:a.count||0,decision:b.count||0,regulation:c.count||0}; ls.set("qd_lwcnt",LW.cnt); } }catch(e){} }
 /* قائمة التشريعات: أول صفحة تُحفظ على الجهاز حتى تظهر فوراً، وتتحدّث بالخلفية */
 const lawListQ=k=>{ const r=sb.from("laws").select("id,title,law_year,category,articles_count,source_url,region").eq("kind",k).order("region",{ascending:true,nullsFirst:true}); return k==="law"?r.order("featured",{ascending:false}).order("articles_count",{ascending:false}).order("id"):r.order("law_year",{ascending:false}).order("id",{ascending:false}); };
@@ -3001,6 +3009,7 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeM(); })
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")) closeM(); if(e.key==="Enter" && e.target.classList?.contains("tap")) e.target.click(); });
 
 document.addEventListener("click",async e=>{
+  const xb=e.target.closest("[data-explain]"); if(xb){ if(!(await lazy("explain"))) return toast(navigator.onLine?"تعذّر فتح الشرح، حاول مرة أخرى":"شرح المواد يحتاج إلى اتصال بالإنترنت"); return QExplain.toggle(xb,envS()); }
   const nl=e.target.closest("[data-nlaw]"); if(nl){ e.preventDefault(); closeM(); lawHash("law-"+nl.dataset.nlaw); return go("laws"); }
   if(e.target.closest("[data-fab]")) return $("#fab").click();
   const t=e.target.closest("[data-case],[data-back],[data-act],[data-close],[data-res],[data-cal],[data-ics],[data-edh],[data-delc],[data-delh],[data-st],[data-copy],[data-pay],[data-delp],[data-ws],[data-oact],[data-ojoin],[data-omem],[data-orm],[data-otrans],[data-otr],[data-v2],[data-copytxt],[data-sharetxt],[data-conv],[data-avdel],[data-lawopen],[data-lawmore],[data-lawload],[data-lawgo],[data-decmore],[data-lawback],[data-lawart],[data-lawsmore],[data-lawoffdl],[data-lawshow],[data-fkind],[data-doc],[data-docact],[data-refshare]"); if(!t) return;

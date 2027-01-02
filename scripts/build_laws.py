@@ -40,6 +40,10 @@ def plain(t): return str(t or "").replace("ـ","")   # بدون تطويل حت�
 def full_name(l):
     # الاسم مع الرقم والسنة بالأرقام اللاتينية (الناس تكتب "رقم 188 لسنة 1959" بجوجل)
     n=lat(l.get("law_number")).strip(); y=l.get("law_year")
+    t=plain(lat(l["title"]))
+    if re.search(r"\([^)]*رقم",t): return t   # مثل «(ملحق القانون رقم 1 لسنة 2025)»
+    m=re.match(r"قانون\s+رقم\s*\(?\s*(\d+)\s*\)?\s*لسنة\s*\(?\s*(\d{4})",t)
+    if m and m[1]==n: y=int(m[2])   # سنة القانون من اسمه، مو سنة النشر بالجريدة
     if n and y and l.get("kind")=="law": return f"{core(plain(lat(l['title'])))} رقم {n} لسنة {y}"
     return plain(lat(l["title"]))
 def seo_name(l):
@@ -62,17 +66,18 @@ for f in os.listdir(OUT):
 CSS="""@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 body{margin:0;background:#f5f5f2;color:#17223a;font:17px/1.9 "IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:84px;-webkit-tap-highlight-color:transparent}a{color:#1f3358}.w{max-width:860px;margin:0 auto;padding:0 16px}header{background:linear-gradient(160deg,#111c33,#28406b);color:#fff;padding:14px 0 18px;padding-top:calc(14px + env(safe-area-inset-top));border-radius:0 0 30px 30px}header a{color:#fff;text-decoration:none;font-weight:700}h1{font-size:26px;line-height:1.5;margin:22px 0 6px;text-wrap:balance}.m{color:#5f6876;font-size:14px}.bc{font-size:14px;margin-top:14px;color:#5f6876}.bc a{text-decoration:none}.cta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.cta a{background:#1f3358;color:#fff;border-radius:999px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;text-decoration:none;font-weight:700}.cta a.s{background:#1b2a41}
 article{background:#fff;border:1px solid #e3e5ea;border-radius:20px 0 20px 20px;padding:14px 16px;margin:14px 0;content-visibility:auto;contain-intrinsic-size:auto 180px;scroll-margin-top:12px}article:target{border-color:#d9b25e;box-shadow:0 0 0 3px #d9b25e55}article h2{font-size:19px;margin:0}article h2 a{color:inherit;text-decoration:none}article .h{font-size:14px;color:#5f6876}article p{white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}
-.nav2{display:grid;gap:10px;margin:16px 0;background:#fff;border:1px solid #e3e5ea;border-radius:24px;padding:12px}.jump{display:flex;gap:8px}.jump input{flex:1;min-width:0;border:1px solid #e2e6ec;border-radius:999px;padding:10px 16px;min-height:46px;font:inherit;font-size:16px;color:#17223a;background:#f5f5f2}.jump button{border:0;border-radius:999px;background:#1f3358;color:#fff;font:inherit;font-weight:700;padding:0 18px;min-height:46px;cursor:pointer}
+.nav2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:16px 0;background:#fff;border:1px solid #e3e5ea;border-radius:24px;padding:12px}.jump{display:flex;gap:8px}.jump input{flex:1;min-width:0;border:1px solid #e2e6ec;border-radius:999px;padding:10px 16px;min-height:46px;font:inherit;font-size:16px;color:#17223a;background:#f5f5f2}.jump button{border:0;border-radius:999px;background:#1f3358;color:#fff;font:inherit;font-weight:700;padding:0 18px;min-height:46px;cursor:pointer}
 details.toc>summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:40px}details.toc>summary::-webkit-details-marker{display:none}details.toc>summary::after{content:"+";font-size:22px;color:#1f3358}details.toc[open]>summary::after{content:"−"}details.toc nav{font-size:14px;line-height:2.3;max-height:50vh;overflow-y:auto;padding-top:6px}details.toc nav a{margin-inline-end:10px;white-space:nowrap}
+.intro{background:#fff;border:1px solid #e3e5ea;border-top:4px solid #d9b25e;border-radius:24px;padding:14px 16px;margin:14px 0}.intro p{margin:0 0 8px}.intro h2{font-size:16px;margin:12px 0 8px}.intro nav{display:flex;flex-wrap:wrap;gap:8px}.intro nav a{border:1px solid #e3e5ea;border-radius:999px;padding:6px 14px;min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:14px;font-weight:700;text-decoration:none;color:#1f3358;background:#f5f5f2}
 nav.toc{font-size:14px;line-height:2.2}nav.toc a{margin-inline-end:10px}nav.pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;font-weight:600}.box{background:linear-gradient(160deg,#111c33,#28406b);color:#fff;border-radius:24px;padding:16px;margin:16px 0}.box b{display:block;font-size:18px;margin-bottom:4px}.box p{margin:0 0 10px;font-size:15px}.box a{display:inline-block;background:#d9b25e;color:#17223a;border-radius:999px;padding:9px 16px;text-decoration:none;font-weight:700;margin:4px 0 0 6px}.box a.s{background:transparent;color:#fff;border:1px solid #d9b25e}ul{padding-inline-start:20px}footer{color:#5f6876;font-size:14px;padding:20px 0 40px}.app{position:fixed;inset-inline:0;bottom:0;background:#1b2a41;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;box-shadow:0 -4px 16px rgba(27,42,65,.18);z-index:9}.app a{background:#d9b25e;color:#1b2a41;border-radius:999px;padding:8px 16px;text-decoration:none;font-weight:700;white-space:nowrap}
-@media(prefers-color-scheme:dark){body{background:#0f141b;color:#e7ebf1}article,.nav2{background:#18202f;border-color:#2a3446}.jump input{background:#0f141b;color:#e7ebf1;border-color:#263142}a{color:#e6c476}.m,.bc,article .h,footer{color:#9aa4b2}details.toc>summary::after{color:#e6c476}}"""
+@media(prefers-color-scheme:dark){body{background:#0f141b;color:#e7ebf1}article,.nav2,.intro{background:#18202f;border-color:#2a3446}.intro{border-top-color:#d9b25e}.intro nav a{background:#0f141b;color:#e6c476;border-color:#2a3446}.jump input{background:#0f141b;color:#e7ebf1;border-color:#263142}a{color:#e6c476}.m,.bc,article .h,footer{color:#9aa4b2}details.toc>summary::after{color:#e6c476}}"""
 with open(f"{OUT}/s.css","w",encoding="utf-8") as f: f.write(CSS)
 APPBAR=f'<div class="app"><span>ابحث بكل القوانين العراقية من هاتفك</span><a href="{APP}#laws">افتح تطبيق قضيتي</a></div>'
 pages={}   # الرابط → المحتوى (حتى نعرف تاريخ آخر تغيير حقيقي)
 def page(path,title,desc,body,canon,ld=None):
     stat=f'<script src="{SITE}stat.js?v=1" data-site="law" defer></script>'  # عدّاد مشاهدات مجمّع
     lds="".join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False)+'</script>' for x in (ld if isinstance(ld,list) else [ld] if ld else []))
-    h=f"""<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">{stat}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}"><meta property="og:type" content="article"><meta property="og:site_name" content="قضيتي"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{SITE}og-lawyers.png"><meta property="og:url" content="{canon}"><meta property="og:locale" content="ar_IQ"><link rel="icon" href="{SITE}icon-192.png"><meta name="theme-color" content="#1b2a41"><link rel="stylesheet" href="{SITE}law/s.css?v=3">{lds}</head><body><header><div class="w"><a href="{SITE}law/">قضيتي · القوانين العراقية</a></div></header><main class="w">{body}</main><footer class="w">النصوص منقولة من قاعدة التشريعات العراقية الرسمية للاطّلاع فقط، ولا تُعدّ استشارة قانونية. تأكد من آخر تعديل في المصدر، وراجع محامياً قبل أن تتخذ أي إجراء. · <a href="{APP}">قضيتي - قانونك ببساطة ودليل المحامين</a> · <a href="{SITE}join.html">قضيتي للقانونيين</a></footer>{APPBAR}</body></html>"""
+    h=f"""<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">{stat}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}"><meta property="og:type" content="article"><meta property="og:site_name" content="قضيتي"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{SITE}og-lawyers.png"><meta property="og:url" content="{canon}"><meta property="og:locale" content="ar_IQ"><link rel="icon" href="{SITE}icon-192.png"><meta name="theme-color" content="#1b2a41"><link rel="stylesheet" href="{SITE}law/s.css?v=4">{lds}</head><body><header><div class="w"><a href="{SITE}law/">قضيتي · القوانين العراقية</a></div></header><main class="w">{body}</main><footer class="w">النصوص منقولة من قاعدة التشريعات العراقية الرسمية للاطّلاع فقط، ولا تُعدّ استشارة قانونية. تأكد من آخر تعديل في المصدر، وراجع محامياً قبل أن تتخذ أي إجراء. · <a href="{APP}">قضيتي - قانونك ببساطة ودليل المحامين</a> · <a href="{SITE}join.html">قضيتي للقانونيين</a></footer>{APPBAR}</body></html>"""
     with open(path,"w",encoding="utf-8") as f: f.write(h)
     pages[canon]=h.replace(stat,"")  # العدّاد ما يغيّر تاريخ الصفحة بخريطة الموقع
 def crumbs(items):
@@ -82,8 +87,27 @@ def bc_html(items): return '<nav class="bc">'+" ‹ ".join(f'<a href="{u}">{e(n)
 CTA=f'<div class="cta"><a href="{APP}">تحتاج محامياً في هذا الموضوع؟</a><a class="s" href="{APP}#laws">ابحث في القوانين والقرارات</a></div>'
 def appbox(link,what):
     return f'<div class="box"><b>{e(what)}</b><p>بتطبيق «قضيتي» تبحث بكل القوانين والقرارات العراقية، وتشارك المادة، وتلقى محامياً حسب محافظتك واختصاصه.</p><a href="{link}">افتح بتطبيق قضيتي</a><a class="s" href="{APP}">دليل المحامين</a></div>'
+# مقدمة قصيرة وقوانين قريبة فوق نص أكثر القوانين بحثاً (المفتاح = رقم القانون بقاعدة البيانات)
+INTRO={
+ 5:(["قانون العقوبات رقم 111 لسنة 1969 هو القانون الرئيسي للجرائم وعقوباتها في العراق. ينقسم إلى أربعة كتب: المبادئ العامة، ثم الجرائم المضرة بالمصلحة العامة، ثم الجرائم الواقعة على الأشخاص، ثم المخالفات. تبدأ مواد القتل العمد من المادة 405، والسرقة من المادة 439، والاحتيال من المادة 456.",
+     "كثير من مبالغ الغرامات المكتوبة في المواد قديمة. القانون رقم 6 لسنة 2008 وضع للغرامة حداً أدنى وحداً أعلى بحسب نوع الجريمة: مخالفة أو جنحة أو جناية."],
+    [(6,"أصول المحاكمات الجزائية"),(7364,"قانون تعديل الغرامات رقم 6 لسنة 2008"),(14,"رعاية الأحداث"),(15,"المخدرات والمؤثرات العقلية"),(27,"مكافحة الإرهاب")]),
+ 3:(["قانون الأحوال الشخصية رقم 188 لسنة 1959 ينظم الزواج والطلاق والتفريق والعدة والنسب والحضانة والنفقة والوصية والميراث.",
+     "القانون رقم 1 لسنة 2025 أجاز للعراقي المسلم والعراقية المسلمة اختيار تطبيق أحكام المذهب الشيعي الجعفري على أحوالهما الشخصية، بشروط وإجراءات أمام محكمة الأحوال الشخصية. إذا اختارها الزوجان عند عقد الزواج وتسجيله، تسري عليهما وعلى أولادهما القاصرين ولا يمكنهما تغيير الاختيار لاحقاً. أما العقود المسجلة قبل نفاذ القانون فلها شروط خاصة مذكورة في نصه. وهذه الأحكام مجموعة في مدونة منفصلة.",
+     "في إقليم كوردستان عُدّل تطبيق قانون الأحوال الشخصية رقم 188 لسنة 1959 بالقانون رقم 15 لسنة 2008 الصادر في الإقليم."],
+    [(20,"القانون رقم 1 لسنة 2025"),(19,"مدونة الأحكام الجعفرية"),(10,"رعاية القاصرين"),(4,"المرافعات المدنية"),(178,"الأحوال الشخصية للأجانب")]),
+ 17:(["القانون المدني رقم 40 لسنة 1951 ينظم المعاملات بين الناس: العقود مثل البيع والإيجار والمقاولة والوكالة والكفالة، والتعويض عن الضرر، والملكية والرهن وحقوق الامتياز. أرقام مواده تصل إلى 1383، ونُفذ بعد سنتين من نشره في أيلول 1951.",
+      "مواد الإثبات التي كانت فيه، من 444 إلى 505، ألغاها قانون الإثبات رقم 107 لسنة 1979، ومعها المادة 13."],
+     [(7,"قانون الإثبات"),(4,"المرافعات المدنية"),(8,"قانون التنفيذ"),(11,"قانون التجارة"),(13,"إيجار العقار"),(21,"التسجيل العقاري")]),
+}
+def intro_html(i,have):
+    if i not in INTRO: return ""
+    paras,rel=INTRO[i]
+    links="".join(f'<a href="{r}.html">{e(n)}</a>' for r,n in rel if r in have)
+    return '<section class="intro">'+"".join(f"<p>{e(p)}</p>" for p in paras)+(f'<h2>قوانين قريبة</h2><nav>{links}</nav>' if links else "")+'</section>'
 law_urls=[]; art_urls=[]
 LAWS_IDX=f"{SITE}law/"
+have={l["id"] for l in laws if arts.get(l["id"])}
 for l in laws:
     A=arts.get(l["id"],[])
     if not A: continue
@@ -123,7 +147,7 @@ for l in laws:
     items=[("القوانين العراقية",LAWS_IDX),(name,canon)]
     src=f' · <a href="{e(l["source_url"])}" rel="nofollow">المصدر الرسمي</a>' if l.get("source_url") else ""
     sub=e(name) if name!=l["title"] else ""
-    body=bc_html(items)+f'<h1>{e(plain(l["title"]))}</h1><div class="m">{" · ".join(x for x in [sub,e(meta)] if x)}{src}</div>{CTA}'
+    body=bc_html(items)+f'<h1>{e(plain(l["title"]))}</h1><div class="m">{" · ".join(x for x in [sub,e(meta)] if x)}{src}</div>{CTA}'+intro_html(l['id'],have)
     if toc:
         nA=sum(1 for a in A if a.get("article_no"))
         body+=('<div class="nav2"><form class="jump" onsubmit="event.preventDefault();var n=(this.n.value||\'\').replace(/[٠-٩]/g,function(d){return \'٠١٢٣٤٥٦٧٨٩\'.indexOf(d)}).replace(/\\D/g,\'\');if(n)location.hash=\'a\'+n"><input name="n" inputmode="numeric" autocomplete="off" aria-label="رقم المادة" placeholder="اكتب رقم المادة، مثال: 25"><button>اذهب</button></form>'
@@ -159,7 +183,7 @@ for name,items,label in (("laws",L,"القوانين العراقية الناف
         lists.append((fn,f"{label} ({n})"))
 feat="".join(f'<li><a href="{l["id"]}.html">{e(full_name(l))}</a></li>' for l in L if l.get("featured"))
 idx=f'<h1>القوانين العراقية والأنظمة والتعليمات وقرارات مجلس قيادة الثورة والمحكمة الاتحادية</h1><p>{len(L):,} قانون نافذ و{len(D):,} قرار و{len(RG):,} نظام وتعليمات، بنصها الكامل مع آخر التعديلات، من قاعدة التشريعات العراقية الرسمية.</p>{appbox(APP+"#laws","ابحث بكل القوانين من تطبيق قضيتي")}<h2>أهم القوانين</h2><ul>{feat}</ul><h2>كل التشريعات</h2><ul>'+"".join(f'<li><a href="{fn}">{e(t)}</a></li>' for fn,t in lists)+"</ul>"
-page(f"{OUT}/index.html","القوانين العراقية بنصها الكامل | قضيتي","كل القوانين العراقية النافذة وقرارات مجلس قيادة الثورة والمحكمة الاتحادية العليا بنصها الكامل مع آخر التعديلات، مع بحث سريع.",idx,LAWS_IDX)
+page(f"{OUT}/index.html","القوانين العراقية بنصها الكامل | قضيتي","القوانين العراقية النافذة وقرارات مجلس قيادة الثورة والمحكمة الاتحادية العليا بنصها الكامل مع آخر التعديلات، مع بحث سريع.",idx,LAWS_IDX)
 idx_urls.insert(0,LAWS_IDX)
 # تاريخ آخر تغيير حقيقي لكل صفحة (جوجل يتجاهل lastmod إذا كله "اليوم")
 today=datetime.date.today().isoformat()
